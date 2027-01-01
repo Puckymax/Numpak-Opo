@@ -471,7 +471,7 @@ async function main() {
         g.position.set(0, 0, 0)
         g.rotation.set(0, 0, 0)
         const h = i === 5 ? 2.35 : i > 5 && i < 8 ? 1.66 : i === 0 ? 0.72 : parts.fork ? 0.62 : 1
-        let d = [5.65, 3.88, 3.8, 3.9, 3.94, 12.6, 9.3, 9.4, 3.9][i]
+        let d = [5.65, 3.88, 3.8, 3.9, 3.94, 12.6, 9.3, 9.4, 3.9, 4.39][i]
         c.position.set(d * 0.78, h + d * 0.32, -d * 0.63)
         c.lookAt(0, h, i === 5 ? -1 : 0)
         renderer.render(s, c)
@@ -560,12 +560,12 @@ async function main() {
     obj.visible = true
     obj.position.set(0, 0, 0)
     obj.rotation.set(0, 0, 0)
-    spin = 2.25
+    spin = showIndex === 9 ? 2.41 : 2.25
     lift = showIndex === 4 ? 0.56 : 0.215
     dolly = 1
     dirty = true
     $('#showName').textContent = fleet[showIndex][0]
-    $('#count').textContent = '0' + (showIndex + 1) + ' / 09'
+    $('#count').textContent = String(showIndex + 1).padStart(2, '0') + ' / ' + fleet.length
   }
   function inspect() {
     close()
@@ -601,8 +601,8 @@ async function main() {
     if (!dirty) return
     dirty = false
     const i = showIndex,
-      h = [0.59, 0.636, 0.604, 0.55, 0.115, 2.59, 1.71, 1.71, 0.63][i]
-    const distance = [6.74, 3.12, 3.21, 2.96, 1.39, 14.97, 11.78, 11.78, 3.25][i] * dolly
+      h = [0.59, 0.636, 0.604, 0.55, 0.115, 2.59, 1.71, 1.71, 0.63, 0.88][i]
+    const distance = [6.74, 3.12, 3.21, 2.96, 1.39, 14.97, 11.78, 11.78, 3.25, 5.36][i] * dolly
     studioCam.aspect = cam.aspect
     const d = distance * Math.max(1, (i === 0 || [5, 6, 7].includes(i) ? 1.62 : 1.1) / cam.aspect)
     studioCam.far = Math.max(132, d + 24)
@@ -746,15 +746,17 @@ async function main() {
     )
     const motorcycle = Boolean(player.parts.fork)
     if (player.parts.rider) player.parts.rider.visible = mode !== 1
-    model.visible = mode !== 1 || id === 0 || motorcycle
-    driver.visible = mode === 1 && id !== 0 && !motorcycle
+    model.visible = mode !== 1 || id === 0 || id === 9 || motorcycle
+    driver.visible = mode === 1 && id !== 0 && id !== 9 && !motorcycle
     if (mode === 1) {
       if (id === 0) cam.position.set(x - sin(angle) * 0.4, 0.99, z - cos(angle) * 0.4)
+      else if (id === 9)
+        cam.position.set(0, 1.98, 0.48).applyQuaternion(model.quaternion).add(model.position)
       else if (motorcycle) {
         cam.position.set(0, 1.424, 0.184).applyQuaternion(model.quaternion).add(model.position)
       } else cam.position.set(x, h, z)
       cam.rotation.set(
-        (motorcycle ? -0.067 : id === 0 ? 0.067 : 0.11) - el * 0.62,
+        (id === 9 ? 0.135 : motorcycle ? -0.067 : id === 0 ? 0.067 : 0.11) - el * 0.62,
         angle + az,
         motorcycle ? model.rotation.z : 0,
         'YXZ',
@@ -853,6 +855,8 @@ async function main() {
       }
     }
     if (player.parts.fork) player.parts.fork.rotation.y = turn * 0.226
+    const cycle = player.parts.pedal?.(dt * velocity) ?? 0
+    player.parts.pose?.(dt, velocity, turn, brake, cycle)
     const display = player.parts.display
     if (display) {
       const kph = Math.round(Math.abs(velocity) * 3.6)
@@ -936,7 +940,11 @@ async function main() {
       prevMap = now
     }
     if (ac) {
-      gain.gain.setTargetAtTime(sound && id !== 3 && id !== 4 ? 0.053 : 0, ac.currentTime, 0.05)
+      gain.gain.setTargetAtTime(
+        sound && id !== 3 && id !== 4 && id !== 9 ? 0.053 : 0,
+        ac.currentTime,
+        0.05,
+      )
       osc.frequency.setTargetAtTime(
         (id === 5 ? 33 : 42) + ratio * 63 + ((ratio * 6) % 1) * 48,
         ac.currentTime,

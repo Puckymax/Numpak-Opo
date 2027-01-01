@@ -1,3 +1,5 @@
+import { becak } from './becak'
+import { pedals, poseRider } from './riders.mjs'
 import { batch, motor } from './motor'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -12,6 +14,7 @@ export const fleet = [
   ['Damkar', 105, 4.1, 4.1, 1.31, 2.35, 11.3],
   ['Truk Tangki', 90, 3.4, 4.3, 1.26, 2.35, 11.5],
   ['Motor Mberr', 140, 7.6, 1.4, 0.4, 1.52, 5.1],
+  ['Becak Solo', 23, 2.6, 1.79, 0.81, 1.3, 6.15],
 ]
 const rubber = 0x13151a,
   dark = 0x20252b,
@@ -284,8 +287,6 @@ function pedalOrBoard(g, id, c) {
     rod(g, chrome, [s * 0.268, 1.052, -0.486], [s * 0.394, 1.016, -0.508], 0.009)
 
     rod(g, c, [dx, 0.329, end], [0, 0.865, 0.131], 0.014)
-    rod(g, dark, [0, 0.332, 0], [dx * 2.12, 0.332 + s * 0.158, 0], 0.016)
-    box(g, chrome, dx * 2.12, 0.332 + s * 0.158, 0, 0.095, 0.017, 0.074)
   }
   ring(g, chrome, 0.065, 0.337, 0, 0.101, 0.01)
   for (const y of [0.248, 0.416])
@@ -536,6 +537,8 @@ export function vehicle(id, color, low = false, gt) {
     }
     for (let s of [-1, 1]) box(g, brake, s * 0.884, 0.768, 3.721, 0.44, 0.22, 0.05)
     label(g, 'AD 4527 NO', 0, 0.785, 3.72, 0.59, 0.16)
+  } else if (id === 9) {
+    becak(g, wheels, parts, { put, part, box, rod, pipe, egg, tire, ring, label })
   } else {
     const bike = id === 3,
       skate = id === 4,
@@ -558,73 +561,70 @@ export function vehicle(id, color, low = false, gt) {
       }
       pedalOrBoard(g, id, c)
     } else motor(g, id, c, brake, wheels, parts, { part, put, rod, ring, pipe, egg, box, label })
-    const riderStart = g.children.length
+    const rider = (parts.rider = put(g, new T.Group(), 0, 0, 0))
+    const torso = put(rider, new T.Group(), 0, 0, 0)
+    const head = put(torso, new T.Group(), 0, 0, 0)
     let y = skate ? 0.996 : bike ? 0.995 : 0.94
     let shirt = id === 1 ? 0x12614d : id === 2 ? 0xaf201b : 0x252532
-    egg(g, shirt, 0, y + 0.234, 0.036, 0.253, 0.367, 0.181).rotation.x = racing ? -0.7 : -0.2
+    egg(torso, shirt, 0, y + 0.234, 0.036, 0.253, 0.367, 0.181).rotation.x = racing ? -0.7 : -0.2
     for (let s of [-1, 1]) {
-      let k = skate ? [s * 0.137, 0.55, s * 0.14] : [s * 0.21, 0.593, -0.157]
-      rod(g, 0x293441, [s * 0.13, y, 0.082], k, 0.106)
-      rod(
-        g,
-        0x263342,
-        k,
-        [
-          s * (skate ? 0.05 : bike ? 0.18 : 0.22),
-          skate ? 0.219 : 0.341,
-          bike || skate ? s * 0.187 : id === 1 ? -0.124 : 0.221,
-        ],
-        0.083,
-      )
-      box(
-        g,
-        white,
-        s * (skate ? 0.05 : bike ? 0.18 : 0.22),
-        skate ? 0.2 : bike ? 0.302 : 0.389,
-        bike || skate ? s * 0.187 : id === 1 ? -0.124 : 0.221,
-        0.15,
-        0.109,
-        0.264,
-        0.04,
-      )
-      let elbow = skate ? [s * 0.34, y + 0.25, 0.011] : [s * 0.31, y + 0.2, -0.073]
-      rod(g, shirt, [s * 0.154, y + 0.384, 0], elbow, 0.088)
-      rod(g, shirt, elbow, skate ? [s * 0.525, 1.164, 0.082] : [s * 0.351, 1.054, -0.45], 0.066)
+      if (!bike) {
+        let k = skate ? [s * 0.137, 0.55, s * 0.14] : [s * 0.21, 0.593, -0.157]
+        rod(rider, 0x293441, [s * 0.13, y, 0.082], k, 0.106)
+        rod(
+          rider,
+          0x263342,
+          k,
+          [
+            s * (skate ? 0.05 : 0.22),
+            skate ? 0.219 : 0.341,
+            skate ? s * 0.187 : id === 1 ? -0.124 : 0.221,
+          ],
+          0.083,
+        )
+        box(
+          rider,
+          white,
+          s * (skate ? 0.05 : 0.22),
+          skate ? 0.2 : 0.389,
+          skate ? s * 0.187 : id === 1 ? -0.124 : 0.221,
+          0.15,
+          0.109,
+          0.264,
+          0.04,
+        )
+      }
+      if (skate) {
+        const elbow = [s * 0.34, y + 0.25, 0.011]
+        rod(rider, shirt, [s * 0.154, y + 0.384, 0], elbow, 0.088)
+        rod(rider, shirt, elbow, [s * 0.525, 1.164, 0.082], 0.066)
+      }
     }
     const helmetZ = racing ? -0.243 : -0.109
-    ring(g, rubber, 0, y + 0.584, helmetZ, 0.159, 0.009, 'y')
+    ring(head, rubber, 0, y + 0.584, helmetZ, 0.159, 0.009, 'y')
     for (const side of [-1, 1]) {
-      rod(g, chrome, [side * 0.168, y + 0.663, helmetZ], [side * 0.177, y + 0.663, helmetZ], 0.028)
-      egg(
-        g,
-        rubber,
-        side * (skate ? 0.525 : 0.351),
-        skate ? 1.164 : 1.054,
-        skate ? 0.082 : -0.45,
-        0.057,
-        0.056,
-        0.079,
-      )
-      egg(g, shirt, 0.157 * side, y + 0.38, racing ? -0.065 : 0, 0.104, 0.106, 0.097)
+      rod(head, chrome, [side * 0.168, y + 0.663, helmetZ], [side * 0.177, y + 0.663, helmetZ], 0.028)
+      if (skate) egg(rider, rubber, side * 0.525, 1.164, 0.082, 0.057, 0.056, 0.079)
+      egg(torso, shirt, 0.157 * side, y + 0.38, racing ? -0.065 : 0, 0.104, 0.106, 0.097)
     }
-    box(g, 0x19232a, 0, y + 0.117, 0.044, 0.441, 0.054, 0.326, 0.025)
+    box(torso, 0x19232a, 0, y + 0.117, 0.044, 0.441, 0.054, 0.326, 0.025)
     if (racing)
       for (let x of [-1, 1])
         pipe(
-          g,
+          torso,
           white,
           0.016,
           [x * 0.08, y + 0.443, -0.029],
           [x * 0.139, y + 0.392, 0.074],
           [x * 0.192, y + 0.27, 0.126],
         )
-    egg(g, dark, 0, y + 0.49, racing ? -0.17 : -0.079, 0.11, 0.136, 0.12)
-    egg(g, id === 1 ? amber : white, 0, y + 0.668, racing ? -0.243 : -0.109, 0.173, 0.201, 0.184)
-    egg(g, glass, 0, y + 0.673, racing ? -0.318 : -0.188, 0.176, 0.128, 0.16)
+    egg(torso, dark, 0, y + 0.49, racing ? -0.17 : -0.079, 0.11, 0.136, 0.12)
+    egg(head, id === 1 ? amber : white, 0, y + 0.668, racing ? -0.243 : -0.109, 0.173, 0.201, 0.184)
+    egg(head, glass, 0, y + 0.673, racing ? -0.318 : -0.188, 0.176, 0.128, 0.16)
     if (!bike && !skate) {
       for (const s of [-1, 1]) {
         pipe(
-          g,
+          head,
           id === 1 ? dark : c,
           0.019,
           [s * 0.055, y + 0.56, helmetZ + 0.139],
@@ -634,7 +634,7 @@ export function vehicle(id, color, low = false, gt) {
           [s * 0.045, y + 0.822, helmetZ - 0.117],
         )
         pipe(
-          g,
+          torso,
           white,
           0.014,
           [s * 0.245, y + 0.391, -0.058],
@@ -642,14 +642,18 @@ export function vehicle(id, color, low = false, gt) {
           [s * 0.139, y + 0.329, 0.175],
           [s * 0.023, y + 0.288, 0.208],
         )
-        egg(g, dark, s * 0.115, y + 0.377, 0.13, 0.072, 0.031, 0.039)
+        egg(torso, dark, s * 0.115, y + 0.377, 0.13, 0.072, 0.031, 0.039)
       }
-      ring(g, dark, 0, y + 0.614, helmetZ, 0.166, 0.009, 'y')
-      box(g, dark, 0, y + 0.606, helmetZ + 0.172, 0.097, 0.036, 0.019, 0.008)
+      ring(head, dark, 0, y + 0.614, helmetZ, 0.166, 0.009, 'y')
+      box(head, dark, 0, y + 0.606, helmetZ + 0.172, 0.097, 0.036, 0.019, 0.008)
     }
-    const rider = (parts.rider = new T.Group())
-    for (const mesh of g.children.slice(riderStart)) rider.add(mesh)
-    g.add(rider)
+    // Change pivot positions without changing the neutral pose.
+    head.position.set(0, y + 0.56, helmetZ)
+    for (const mesh of head.children) mesh.position.sub(head.position)
+    torso.position.y = y
+    for (const mesh of torso.children) mesh.position.y -= y
+    if (bike) pedals(g, rider, parts, { rod, box }, 0, y, 0.102)
+    if (!skate) poseRider(rider, torso, head, parts, { rod, egg }, shirt, y, racing, bike)
   }
   if ([5, 6, 7].includes(id)) industrial(g, id, parts)
   return { g, wheels, parts, brake }
