@@ -1,3 +1,5 @@
+import { parkedBecak } from './keraton-layout.mjs'
+import { palacePoint, palaceAxis } from './map.mjs'
 import { platformAt } from './foot.mjs'
 import { carriage, cabFront, instrumentPanel, stationBuildings, passengers } from './railway'
 import * as T from 'three'
@@ -107,6 +109,36 @@ export function becakTraffic(scene, traffic, soft) {
     }
     scene.add(g)
     traffic.push({ ...npc, X, half: 1.47, offset: -5.35, spd: 3.1 + (i % 4) * 0.36 })
+  }
+}
+
+// The stationary cabs share a single mesh set. They are independent of the
+// passenger service on Slamet Riyadi and have no active driver.
+export function palaceCabs(scene, world, soft) {
+  const { g, parts } = vehicle(9)
+  g.remove(parts.rider)
+  g.updateMatrixWorld(true)
+  const parked = new T.Group()
+  g.traverse((o) => {
+    if (!o.isMesh) return
+    const mesh = o.clone(false)
+    o.matrixWorld.decompose(mesh.position, mesh.quaternion, mesh.scale)
+    parked.add(mesh)
+  })
+  batch(parked)
+  if (soft) parked.traverse((o) => (o.castShadow = false))
+  const [a, b] = palaceAxis
+  const cabs = parkedBecak.map(([x, z]) => {
+    const [u, v] = palacePoint(x, z)
+    const cab = parked.clone()
+    cab.position.set(u, 0.025, v)
+    cab.rotation.y = Math.atan2(b, a) + (z < 0 ? Math.PI : 0)
+    world.furniture.rectangle(u, v, a, b, 0.79, 1.55, 2.05)
+    scene.add(cab)
+    return cab
+  })
+  return (x, z) => {
+    for (const g of cabs) g.visible = (g.position.x - x) ** 2 + (g.position.z - z) ** 2 < 86 ** 2
   }
 }
 

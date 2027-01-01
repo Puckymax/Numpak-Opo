@@ -25,7 +25,7 @@ import { explore } from './explore'
 import { transferGuide, busLanding, doorClear, shelterPoint } from './transfer.mjs'
 import { doorOffset } from './foot.mjs'
 import { coachPitch, service } from './transit-sim.mjs'
-import { bataraKresna, stands, becakTraffic } from './transit'
+import { bataraKresna, stands, becakTraffic, palaceCabs } from './transit'
 import { neighbourhood } from './activity'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
@@ -141,6 +141,7 @@ async function main() {
   const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
   const multisample = pipeline.effects ? pipeline.samples > 0 : gl.getContextAttributes().antialias
   for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = multisample
+  const showCabs = palaceCabs(scene, world, soft)
   const activity = neighbourhood(scene, world)
   const vehicles = fleet.map((_, i) => vehicle(i, undefined, false, gt.scene))
   const trips = service(world.mainAt)
@@ -1736,6 +1737,7 @@ async function main() {
     }
     showStands(clock, cam)
     world.show(cam.position.x, cam.position.z)
+    showCabs(cam.position.x, cam.position.z)
     activity(clock, cam.position.x, cam.position.z, quality.mobile ? cam : null)
     if (Math.hypot(sun.target.position.x - x, sun.target.position.z - z) > 14 || !sun.shadow.map) {
       sun.target.position.set(x, 0, z)

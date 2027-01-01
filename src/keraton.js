@@ -1,3 +1,4 @@
+import { market } from './keraton-market'
 import { palaceAxis, palacePoint as at } from './map.mjs'
 import { stationKit } from './station-kit'
 
@@ -45,7 +46,8 @@ function crest(c) {
 
 export function keraton(kit) {
   const { quad, mat, texture, flag, tree } = kit
-  const { point, beam, ground, block, solid, sign } = stationKit(at, ...palaceAxis, kit)
+  const local = stationKit(at, ...palaceAxis, kit)
+  const { point, beam, ground, block, solid, sign } = local
   mat('sunSeal', texture(512, 512, crest), { alphaTest: 0.45 })
   // North-facing signs are read from negative Z, opposite the station facades.
   function panel(x, y, z, w, h, key, side = -1) {
@@ -185,6 +187,21 @@ export function keraton(kit) {
   function kori() {
     ground(74, 21, 94, 45, 0.008, 0xfff6de, 'pavers')
     ground(74, 21, 8, 46, 0.022, 0xcfc5af)
+    for (let j = 0; j < 19; j++) ground(74, j * 2, 8, 0.036, 0.028, 0xaca089)
+    for (const side of [-1, 1]) {
+      ground(74 + side * 4.1, 21, 0.21, 46, 0.024, 0x9b8559)
+      for (const z of [6, 24]) {
+        const x = 74 + side * 8
+        block(x, 0, z, 2.8, 0.41, 1.3, limestone)
+        block(x, 0.41, z, 2.95, 0.1, 1.45, ivory)
+        block(x, 0.51, z, 2.65, 0.41, 1.15, 0x4c7338)
+        kit.furniture.rectangle(...at(x, z), ...palaceAxis, 1.45, 0.71, 1)
+        for (let j = -5; j <= 5; j++) {
+          const u = x + j * 0.22
+          block(u, 0.88, z + 0.3 * Math.cos(j), 0.14, 0.2, 0.13, j % 2 ? 0xb8231a : gold)
+        }
+      }
+    }
     wall(66, 44, 194, 2, 4)
     wall(-31, 151, 2, 216)
     wall(163, 128, 2, 168)
@@ -335,25 +352,78 @@ export function keraton(kit) {
       finial(x + s * 0.74, 4.96, z, 0.25)
     }
   }
+  // Split entrance at the north approach. Keep the full roadway clear.
+  function gladag() {
+    const x = 76.5,
+      z = -465
+    sign('gladag', 'G L A D A G', '#214053', '#f8d484', 116)
+    for (const side of [-1, 1]) {
+      const u = x + side * 8
+      wall(u, z, 3.4, 3.1, 4.5)
+      wall(u + side * 7, z, 11, 1.1, 2.25)
+      for (let j = 0; j < 5; j++) {
+        const y = 4.7 + j * 0.82,
+          w = 3.85 - j * 0.61
+        block(u, y, z, w, 0.78, w, ivory)
+        block(u, y + 0.61, z, w + 0.25, 0.23, w + 0.25, limestone)
+        block(u, y + 0.51, z, w + 0.06, 0.09, w + 0.06, blue)
+      }
+      finial(u, 8.84, z, 1.17)
+      panel(u, 2.2, z - 1.57, 2.18, 0.62, 'gladag')
+      panel(u, 3, z - 1.57, 1.02, 1.02, 'sunSeal')
+      for (let i = 1; i <= 3; i++) {
+        const a = u + side * 4 * i
+        column(a, z, 3.8 - i * 0.31)
+        finial(a, 4 - i * 0.31, z, 0.68)
+      }
+      for (const d of [20, 30, 40]) tree(...at(x + side * 13, z + d), 10, 6)
+    }
+  }
+
+  // Southern pavilion and boundary across from the north edge of the square.
+  function southCourt() {
+    hall(45, 437, 40, 21)
+    for (const side of [-1, 1]) {
+      wall(45 + side * 31, 451, 52, 1.1, 2.44)
+      for (let i = 1; i < 7; i++) {
+        const x = 45 + side * (5 + i * 8)
+        column(x, 451, 3.2)
+        finial(x, 3.38, 451, 0.65)
+        if (i % 2) tree(...at(x, 458), 10)
+      }
+      column(45 + side * 5, 451, 5)
+      flag(...at(45 + side * 8, 455), ...palaceAxis)
+    }
+    limasan(45, 5.14, 451, 14, 7, 0x563933)
+    block(45, 0, 451, 9.5, 5, 1, blue)
+    solid(45, 451, 10, 1)
+    for (let i = -8; i <= 8; i++) block(45 + i * 0.53, 0.47, 451.55, 0.4, 3.54, 0.16, indigo)
+    panel(45, 4.22, 451.62, 1.55, 1.55, 'sunSeal', 1)
+  }
   function squares() {
     mat(
       'palaceField',
-      texture(1024, 1024, (c) => {
-        c.fillStyle = '#94a465'
-        c.fillRect(0, 0, 1024, 1024)
-        for (let i = 0; i < 42000; i++) {
-          const x = 512 + 511 * Math.sin(i * 2.38),
-            z = 512 + 511 * Math.cos(i * 5.137)
-          c.fillStyle = i % 3 ? '#5c703c11' : '#e7c78222'
-          c.fillRect(x, z, Math.sin(i * 3) * 24, Math.cos(i * 4) * 20)
-        }
-        for (let i = 0; i < 65000; i++) {
-          c.fillStyle = i % 2 ? '#e1d3a963' : '#48492142'
-          c.fillRect((i * 733) % 1024, (i * i * 17 + Math.sin(i) * 937) % 1024, 2, 2)
-        }
-      }),
+      texture(
+        1024,
+        1024,
+        (c) => {
+          c.fillStyle = '#93a368'
+          c.fillRect(0, 0, 1024, 1024)
+          for (let i = 0; i < 42000; i++) {
+            const x = (i * 787.4) % 1024,
+              z = (i * 793.25) % 1024
+            c.fillStyle = i % 3 ? '#5c703c11' : '#e7c78222'
+            c.fillRect(x, z, Math.sin(i * 3) * 43, Math.cos(i * 4) * 36)
+          }
+          for (let i = 0; i < 65000; i++) {
+            c.fillStyle = i % 2 ? '#e1d3a963' : '#48492142'
+            c.fillRect((i * 733) % 1024, (i * i * 17 + Math.sin(i) * 937) % 1024, 2, 2)
+          }
+        },
+        true,
+      ),
     )
-    ground(74, -307, 180, 196, -0.012, 0xfff0d2, 'palaceField')
+    ground(74, -293, 180, 224, -0.009, 0xfff0d2, 'palaceField')
     ground(49, 572, 128, 192, 0.006, 0xf9f4dd, 'palaceField')
     ground(45, 572, 5, 192, 0.019, 0xd3bf90)
     ground(49, 567, 128, 4, 0.016, 0xd3bf90)
@@ -383,7 +453,10 @@ export function keraton(kit) {
       for (let i = 0; i < 9; i++) tree(...at(74 + side * 76, 12 + i * 18), 11 + Math.cos(i) * 3)
     }
   }
+  market(kit, local, panel)
   squares()
+  gladag()
+  southCourt()
   pagelaran()
   kori()
   gading()

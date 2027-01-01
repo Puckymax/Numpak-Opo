@@ -1,4 +1,4 @@
-import { inCity } from './map.mjs'
+import { inCity, palaceArea, palaceLocal } from './map.mjs'
 import { Box3 } from 'three'
 import { cameraReach, followDistance } from './camera.mjs'
 import { traveller } from './avatar'
@@ -186,6 +186,17 @@ export function explore(scene, world, train, traffic, trips, soft) {
     const stopDist = distance(x, z, s.target)
     if (stopDist < 36)
       return { hint: true, label: 'Tangga ' + s.station.name + ' • ' + Math.ceil(stopDist) + ' m' }
+    const area = !state.guide && palaceArea(x,z)
+    if (area) {
+      const [u,v] = palaceLocal(x,z)
+      const [name,a,b] = area.id === 'keraton'
+        ? (v < -111 ? ['Pagelaran',74,-174] : ['Kori Kamandungan Lor',74,38])
+        : area.id === 'alunUtara'
+          ? (v > -255 ? ['Pagelaran',74,-174] : ['Beringin kembar',74,-311])
+          : (v > 645 ? ['Gapura Gading',45,710] : ['Beringin kembar',45,583])
+      const metres = Math.round(hypot(u-a,v-b))
+      return {hint: true, label: metres <= 6 ? name : name + ' • ' + metres + ' m'}
+    }
     return { hint: true, label: 'Dekati kendaraan atau peron' }
   }
   function ride(cab) {

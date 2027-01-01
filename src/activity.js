@@ -1,6 +1,7 @@
+import { vendors, benches as palaceBenches, promenades } from './keraton-layout.mjs'
 import { seatRows, walkingLanes } from './balapan-layout.mjs'
 import { runnerAt } from './manahan-track.mjs'
-import { balapanPoint, balapanAxis, stadiumPoint, stadiumAxis } from './map.mjs'
+import { palaceAxis, palacePoint, balapanPoint, balapanAxis, stadiumPoint, stadiumAxis } from './map.mjs'
 import { atPlatform } from './transit-sim.mjs'
 import * as T from 'three'
 
@@ -90,6 +91,20 @@ export function neighbourhood(scene, world) {
     visitor(32 * side, 18, 'talk', side > 0 ? Math.PI : 0)
     visitor(32 * side, -7, 'talk', side > 0 ? Math.PI : 0)
   }
+  const palaceVisitor = (...args) => {
+    add(...args)
+    people.at(-1).palace = true
+  }
+  for (const [x,z,dir] of vendors) {
+    palaceVisitor(x+.38,z+dir*.91,'serve',-dir*Math.PI/2)
+    palaceVisitor(x-.64,z-dir*1.13,'talk',dir*1.31)
+    palaceVisitor(x+.58,z-dir*1.38,'eat',dir*1.89)
+  }
+  for (const [x,z] of palaceBenches) {
+    palaceVisitor(x-.5,z,'sit',Math.PI/2)
+    palaceVisitor(x+.4,z,'phone',Math.PI/2)
+  }
+  for (const [i, [x,z]] of promenades.entries()) palaceVisitor(x,z,'walk',0,1.04 + (i%6)*.064)
   const fabric = [
     0xae4132, 0xe2b346, 0x497674, 0x263c55, 0xe2d5bb, 0x297d52, 0x842f3d, 0x35414c, 0x6286a2, 0xd17b41,
     0x51405c,
@@ -148,16 +163,17 @@ export function neighbourhood(scene, world) {
     }
     nearby.length = 0
     closePeople.count = farPeople.count = shadows.count = 0
-    for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker, balapan, manahan, lane } of people) {
-      if (manahan ? cx > -1200 || cz > -1200 : balapan ? cz > -1290 : Math.abs(cx - X) > 124) continue
+    for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker, balapan, manahan, palace, lane } of people) {
+      if (palace ? cz < 250 || cx < 380 || cx > 1220 : manahan ? cx > -1200 || cz > -1200 : balapan ? cz > -1290 : Math.abs(cx - X) > 124) continue
       const run = job === 'run',
         sit = job === 'sit' || job === 'phone',
         talk = job === 'talk' || job === 'serve'
       const t = time * speed + (X === 155 || X === 162 || X === 181 || X === -734 ? 0 : id * 7)
       const travel = (t + 16) % 64
       const x0 = X + (speed ? (travel < 32 ? travel - 16 : 48 - travel) : 0)
-      if (!manahan && !balapan && !walker && S > 0 && atPlatform(x0)) continue
+      if (!palace && !manahan && !balapan && !walker && S > 0 && atPlatform(x0)) continue
       const [x, z, a, b] = lane ? runnerAt(lane, X + time * speed)
+        : palace ? [...palacePoint(x0, S), ...palaceAxis]
         : manahan ? [...stadiumPoint(x0, S), ...stadiumAxis]
         : balapan ? [...balapanPoint(x0, S), ...balapanAxis]
         : walker ? crossing.at(walker.d, walker.s) : mainAt(x0, S)

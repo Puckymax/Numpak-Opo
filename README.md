@@ -12,6 +12,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3E • Keraton Surakarta Hadiningrat
 
+![Menara Panggung Sangga Buwana di balik Kori Kamandungan Lor](docs/verifikasi/keraton/menara.jpg)
+
+[Galeri dan pengujian 3E](docs/verifikasi/keraton) · [Peta](docs/verifikasi/keraton/peta.jpg) · [Pagelaran](docs/verifikasi/keraton/pagelaran.jpg) · [Gerobak jajanan](docs/verifikasi/keraton/jajan.jpg) · [Gapura Gading](docs/verifikasi/keraton/gading.jpg)
+
 Buka **M** atau ketuk ikon peta. Pilih salah satu tujuan berikut, atau ketuk namanya di peta.
 
 - **Alun-Alun Utara** menghadap Pagelaran. Ikuti jalur tengah ke utara untuk melihat sepasang beringin berpagar.
@@ -19,6 +23,8 @@ Buka **M** atau ketuk ikon peta. Pilih salah satu tujuan berikut, atau ketuk nam
 - **Alun-Alun Selatan** menghadap lapangan. Berbalik ke selatan untuk melewati Gapura Gading menuju Jl. Veteran.
 
 Tekan **R** lalu **X** untuk kembali ke mobil. Di layar sentuh, pilih **Peta → Kendaraan saya → Masuk**. Pindah lokasi lewat peta membatalkan perjalanan aktif. Bangunan adalah interpretasi visual dengan bentuk, warna, ornamen dan ukuran perkiraan. Pagelaran menggunakan tapak yang sudah ada di peta pusat.
+
+Saat berjalan tanpa panduan transit, lihat jarak lurus ke tengara sekitar. Delapan gerobak menampilkan jajanan khas Solo. Ada 18 pejalan kaki, 24 pedagang dan pengunjung di gerobak serta 12 pengunjung di bangku. Lima becak di kawasan ini diparkir. Pilih **Garasi → Becak Solo** untuk mengayuh sendiri atau **Peta → Pangkalan becak Ngarsopuro** untuk naik sebagai penumpang.
 
 Peta diperluas sampai Jl. Veteran dan Gading. Dari Gladag, ikuti jalan ke Alun-Alun Utara. Gunakan jalan di sisi timur kompleks untuk menuju selatan. Sambungan jalan dari dua alun-alun ke tiga stasiun diuji pada graf tanpa memperhitungkan arah lalu lintas.
 

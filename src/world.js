@@ -227,8 +227,8 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       pt(1, 0.5),
       pt(1, -0.5),
       pt(0, -0.5),
-      m === 'staBallast' ? l / 2 : m === 'walk' ? l / 12 : m === 'asphalt' ? l / 9 : m === 'pavers' ? l / 3 : 1,
-      m === 'asphalt' ? w / 9 : m === 'pavers' ? w / 3 : 1,
+      m === 'staBallast' ? l / 2 : m === 'walk' ? l / 12 : m === 'asphalt' ? l / 9 : m === 'pavers' ? l / 3 : m === 'palaceField' ? l / 32 : 1,
+      m === 'asphalt' ? w / 9 : m === 'pavers' ? w / 3 : m === 'palaceField' ? w / 32 : 1,
     )
   }
   function wall(x, z, u, v, y, h, c, m = 'flat', w = 1, n = 1) {
@@ -259,7 +259,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     // Intersect two different elevations at the centre of the trunk.
     const rot = rnd() * PI,
       wide = Math.min(maxWidth, h * ((roadside ? 0.636 : 0.54) + rnd() * 0.23))
-    if (!placePalace && palaceArea(x, z)) return
+    if (!placePalace && (palaceArea(x, z) || (x > 985 && x < 1060 && z > 335 && z < 425))) return
     if (x > 222 && x < 270 && z > -111 && z < -78) return
     furniture.circle(x, z, Math.min(0.39, h * 0.027), h)
     if (roadside) {
