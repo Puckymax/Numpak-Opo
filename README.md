@@ -2,7 +2,7 @@
 
 Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 3G](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (17,50 MB, versi gim dari [`f4b2424`](https://github.com/Puckymax/Numpak-Opo/commit/f4b24240c37058a617860c1c44520c806c504ef4)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 3H](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (18,33 MB, versi gim dari [`74e0444`](https://github.com/Puckymax/Numpak-Opo/commit/74e04447d78d6aad51629c318357ed8cb9f1dc4d)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -27,7 +27,7 @@ OSM menjadi acuan posisi, jaringan jalan dan batas tapak. Bentuk visual tugu, ge
 
 Jalur barat menyambung di dua titik OSM pada Jl. Jenderal Ahmad Yani, sebelum batas peta lama. Kedua jalur menuju [Bundaran Kartasura](https://www.openstreetmap.org/node/11552906247), dengan cabang ke arah Boyolali dan Jogja. Peta mencakup bagian pusat Kartasura dan sekitarnya.
 
-**Uji 3H** • Build dan 84 tes otomatis lulus. Di Chromium, sepuluh kendaraan melewati pemeriksaan 180 posisi per kendaraan di bundaran. Uji PC mencakup lorong pasar, ruang tunggu dan gapura. Uji sentuh di dua orientasi memakai emulasi Chromium. Versi HTML di bagian atas tetap 3G sampai pengujian rilis selesai.
+**Uji 3H** • Build dan 84 tes otomatis lulus. Di Chromium, sepuluh kendaraan melewati pemeriksaan 180 posisi per kendaraan di bundaran. Uji PC mencakup lorong pasar, ruang tunggu dan gapura. Uji sentuh di dua orientasi memakai emulasi Chromium. Uji permainan web dan HTML mandiri masing-masing menghasilkan 39 gambar. Tujuh tujuan 3A–G dan perpindahan moda lulus. Playwright memuat isi HTML di Chromium tanpa jaringan melalui `setContent`. Pengujian pada iPhone fisik masih terbuka.
 
 **Sumber peta** • [Kueri Overpass](kartasura.overpassql) dan [ekstrak OSM dalam meter lokal](kartasura-osm.json.gz) © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Hasilnya memuat 1.259 ruas, 3.683 tapak bangunan sekitar dari OSM, 17 bidang hijau dan aliran sungai. Bentuk 1.227 bidang pelengkap, tinggi bangunan tanpa data tingkat dan lebar jalan adalah perkiraan. Dua ruko simulasi 3G di atas lanjutan jalan telah disingkirkan.
 
