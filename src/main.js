@@ -1,4 +1,7 @@
-import { service } from './transit-sim.mjs'
+import { soundscape } from './sfx.mjs'
+import { explore } from './explore'
+import { doorOffset } from './foot.mjs'
+import { coachPitch, service } from './transit-sim.mjs'
 import { bataraKresna, stands, becakTraffic } from './transit'
 import { neighbourhood } from './activity'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -138,10 +141,8 @@ async function main() {
     prevMap = 0
   let keys = {},
     sound = false,
-    ac,
-    osc,
-    gain,
-    filter
+    sounds,
+    siren = false
   const names = ['Kejar', 'Pengemudi', 'Sinematik', 'Bebas']
   const traffic = []
   for (let i = 0; i < 30; i++) {
@@ -184,7 +185,96 @@ async function main() {
     })
   }
   becakTraffic(scene, traffic, soft)
+  const foot = explore(scene, world, train, traffic, trips, soft)
+  const firstDoor = coachPitch / 2 + doorOffset
+  let boardedDoor = firstDoor
+  function park() {
+    if (foot.parked) return
+    siren = false
+    trips.cancel()
+    foot.park(id, x, z, angle, model, player.parts)
+  }
+  function onFoot(u, v, yaw) {
+    park()
+    keys = {}
+    foot.active = true
+    foot.first = false
+    driver.visible = false
+    document.body.classList.remove('onRail', 'manualRail', 'byCab')
+    document.body.classList.add('onFoot')
+    x = u
+    z = v
+    angle = heading = yaw
+    velocity = turn = az = mode = 0
+    zoom = 1
+    el = 0.24
+    frameCamera()
+    $('#notice').style.opacity = 0
+  }
+  function enterParked() {
+    const parked = foot.parked
+    x = parked.x
+    z = parked.z
+    angle = parked.angle
+    keys = {}
+    select(id)
+    toast('Naik ' + fleet[id][0])
+  }
+  function goPlatform(index) {
+    const p = train.platforms[index]
+    onFoot(...p.at(firstDoor), p.heading + PI / 2)
+    toast('Peron ' + p.station.name + ' • X untuk berinteraksi')
+  }
+  function interact() {
+    if (line.role) return alight()
+    if (foot.taxi) {
+      const point = foot.exit(foot.position(foot.taxi))
+      if (!point) return toast('Belum ada ruang untuk turun')
+      const stop = foot.taxi.point
+      const arrived = foot.taxi.X >= stop.Y - 0.001
+      foot.finish()
+      onFoot(...point, angle)
+      if (arrived) toast('Tiba di ' + stop.end)
+      return
+    }
+    if (!foot.active) {
+      if (Math.abs(velocity) > 0.15) return toast('Berhenti dulu untuk turun')
+      if (train.onTrack(x, z, fleet[id][4]) || foot.platform(x, z).sample(x, z).height)
+        return toast('Parkir di luar jalur kereta')
+      if (trips.ride) return toast('Antar penumpang terlebih dahulu')
+      const point = foot.exit({ x, z, angle, width: fleet[id][4], half: fleet[id][3] })
+      if (!point) return toast('Cari ruang kosong untuk turun')
+      onFoot(...point, angle)
+      return
+    }
+    const action = foot.action(x, z)
+    switch (action.type) {
+      case 'enter':
+        return enterParked()
+      case 'terminal':
+        return trainMenu()
+      case 'wait':
+        line.waitAt(action.station)
+        return toast('Menunggu kedatangan Batara Kresna')
+      case 'train':
+        if (line.boardAt(action.station)) rideTrain(action.door)
+        return
+      case 'cab':
+        foot.ride(action.cab)
+        ;({ x, z, angle } = foot.position(action.cab))
+        keys = {}
+        velocity = az = 0
+        foot.first = false
+        document.body.classList.remove('onFoot')
+        document.body.classList.add('byCab')
+        return
+      default:
+        toast(action.label)
+    }
+  }
+  $('#interact').onclick = interact
   function serve() {
+    if (foot.active || foot.taxi) return
     if (id === 9) toast(trips.act(x, z, velocity, clock))
   }
   $('#fare').onclick = serve
@@ -208,12 +298,17 @@ async function main() {
     mode = 0
   }
   function select(i) {
+    if (foot.active) {
+      document.body.classList.remove('onFoot')
+      foot.unpark()
+    }
     if (model) scene.remove(model)
     if (i !== 9 && trips.ride) {
       trips.cancel()
       toast('Perjalanan dibatalkan • Ganti kendaraan')
     }
     $('#fare').hidden = i !== 9
+    siren = false
     id = i
     player = vehicles[i]
     model = player.g
@@ -284,23 +379,21 @@ async function main() {
     gauge.push(line)
   }
   function audio() {
-    if (!ac) {
-      ac = new AudioContext()
-      gain = ac.createGain()
-      osc = ac.createOscillator()
-      osc.type = 'sawtooth'
-      filter = ac.createBiquadFilter()
-      filter.frequency.value = 142
-      gain.gain.value = 0
-      osc.connect(filter).connect(gain).connect(ac.destination)
-      osc.start()
-    }
-    ac.resume()
+    sounds ??= soundscape(asset, (name) => toast('Gagal memuat suara ' + name))
     sound = !sound
+    sounds.enable(sound)
+    if (!sound) siren = false
     $('#audio').innerHTML = '<i data-lucide="' + (sound ? 'volume-2' : 'volume-x') + '"></i>'
     icons()
-    toast(sound ? 'Suara mesin aktif' : 'Suara mesin mati')
+    toast(sound ? 'Suara aktif' : 'Suara mati')
   }
+  function toggleSiren() {
+    if (id !== 6 || foot.parked) return
+    if (!sound) audio()
+    siren = !siren
+    toast(siren ? 'Sirene damkar aktif' : 'Sirene damkar mati')
+  }
+  $('#siren').onclick = toggleSiren
   function mapDraw(c, full) {
     const W = c.canvas.width,
       H = c.canvas.height,
@@ -366,8 +459,11 @@ async function main() {
       c.stroke()
     }
     for (const station of line.stations) dot(world.mainAt(station.x - 24, 9), '#ffedd3', full ? 9 : 4)
+    if (foot.parked) dot([foot.parked.x, foot.parked.z], '#66aaff', full ? 14 : 7)
+    if (foot.active || foot.taxi)
+      for (const r of foot.ranks) dot(world.mainAt(r.X, r.offset), '#4fdfcf', full ? 14 : 7)
     dot(train.position(), '#ff7355', full ? 13 : 7)
-    if (!line.role && id === 9) {
+    if (!line.role && !foot.active && !foot.taxi && id === 9) {
       const trip = trips.status(x, z, clock)
       if (!trips.ride)
         for (const p of trips.points) if (clock >= p.ready) dot(p.curb, '#4fdfcf', full ? 13 : 6)
@@ -411,10 +507,7 @@ async function main() {
     $('h2').textContent = title
     $('#content').innerHTML = body
     if (!modal.open) modal.showModal()
-    if (gain) {
-      gain.gain.cancelScheduledValues(ac.currentTime)
-      gain.gain.value = 0
-    }
+    sounds?.silence()
   }
   const close = () => {
     modal.close()
@@ -430,6 +523,7 @@ async function main() {
     if (e.target === modal && e.clientX < modal.getBoundingClientRect().left) close()
   }
   function trainMenu() {
+    if (foot.taxi) return toast('Turun dari becak terlebih dahulu')
     if (line.role) {
       dialog(
         'Batara Kresna',
@@ -450,6 +544,7 @@ async function main() {
       <div class="railIntro">LINTAS KOTA &nbsp; / &nbsp; SOLO &nbsp; → &nbsp; GLADAG</div>
       <p>Pilih stasiun awal untuk langsung naik. Lima perhentian simulasi mengikuti rel di Jl. Slamet Riyadi.</p>
       <div class="route">${line.stations.map((p, i) => (i === starts.length ? '<span>Gladag</span>' : '<button data-stop="' + i + '" aria-pressed="' + (p === nearest) + '">' + p.name + '</button>')).join('')}</div>
+      <button id="visitPlatform">Jalan kaki di peron</button>
       <div class="roles">
       <button id="ride"><strong>Naik sebagai penumpang</strong><small>Perjalanan otomatis • C ganti kamera</small></button>
       <button class="yellow" id="drive"><strong>Jadi masinis</strong><small>W maju • S rem • Spasi rem darurat</small></button>
@@ -463,21 +558,33 @@ async function main() {
         start = Number(b.dataset.stop)
         for (const option of buttons) option.setAttribute('aria-pressed', option === b)
       }
+    $('#visitPlatform').onclick = () => {
+      close()
+      goPlatform(start)
+    }
     function board(mode) {
       if (!line.board(start, mode)) return
       close()
-      trips.cancel()
-      origin = line.current
-      requestedStop = false
-      motionView(mode === 'driver' ? 0 : 1)
-      velocity = 0
-      model.visible = driver.visible = false
-      document.body.classList.add('onRail')
-      $('#current').textContent = 'Batara Kresna'
-      $('#notice').style.opacity = 0
+      rideTrain(firstDoor)
     }
     $('#ride').onclick = () => board('passenger')
     $('#drive').onclick = () => board('driver')
+  }
+  function rideTrain(door) {
+    park()
+    foot.active = false
+    foot.first = false
+    keys = {}
+    boardedDoor = door
+    origin = line.current
+    requestedStop = false
+    motionView(line.role === 'driver' ? 0 : 1)
+    velocity = 0
+    driver.visible = false
+    document.body.classList.remove('onFoot')
+    document.body.classList.add('onRail')
+    $('#current').textContent = 'Batara Kresna'
+    $('#notice').style.opacity = 0
   }
   function motionView(index) {
     railView = index
@@ -497,10 +604,8 @@ async function main() {
       requestedStop = !requestedStop
       return
     }
-    document.body.classList.remove('onRail', 'manualRail')
-    resetAt(line.current.x - 19)
-    select(id)
-    frameCamera()
+    const p = train.platforms.find((p) => p.station === line.current)
+    onFoot(...p.at(boardedDoor), p.heading + PI / 2)
     toast('Turun di ' + line.current.name)
   }
   $('#rail').onclick = trainMenu
@@ -517,7 +622,8 @@ async function main() {
     $('#resume').onclick = close
     $('#how').onclick = help
     $('#reset').onclick = () => {
-      resetAt()
+      if (foot.taxi) interact()
+      else resetAt()
       close()
     }
   }
@@ -530,7 +636,10 @@ async function main() {
           ['S / ↓', 'Rem dan mundur'],
           ['A D / ← →', 'Belok'],
           ['Spasi', 'Rem tangan'],
+          ['X', 'Turun, masuk kendaraan atau naik di peron'],
+          ['Shift', 'Tahan untuk lari • WASD berjalan'],
           ['N', 'Batara Kresna • penumpang atau masinis'],
+          ['H', 'Sirene damkar'],
           ['B', 'Becak • Berhenti untuk jemput / antar'],
           ['C', 'Kejar, pengemudi, sinematik, bebas'],
           ['T', 'Lihat 360° • A / D untuk memilih'],
@@ -547,11 +656,30 @@ async function main() {
     )
   }
   function bigmap() {
+    if (foot.taxi) return toast('Turun dari becak terlebih dahulu')
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Merah: Batara Kresna • Krem: stasiun • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div>',
+      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Merah: Batara Kresna • Krem: stasiun • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
+    $('#platform').onclick = () => {
+      const index = train.platforms.indexOf(foot.platform(x, z))
+      close()
+      goPlatform(index)
+    }
+    $('#rank').onclick = () => {
+      const cab = foot.ranks[2]
+      const [u, v, a, b] = world.mainAt(cab.start, -9)
+      close()
+      onFoot(u, v, Math.atan2(-a, -b) - PI / 2)
+    }
+    $('#returnCar').hidden = !foot.parked
+    $('#returnCar').onclick = () => {
+      const point = foot.exit(foot.parked)
+      if (!point) return
+      close()
+      onFoot(...point, foot.parked.angle)
+    }
     const cv = $('#bigmap')
     mapDraw(cv.getContext('2d'), true)
     cv.onclick = (e) => {
@@ -604,7 +732,21 @@ async function main() {
     )
   }
   let photos
+  function chooseVehicle(i) {
+    if (foot.active) {
+      const r = nearest(x, z, world.roads)
+      if (
+        world.blocked(r.u, r.v, fleet[i][4]) ||
+        line.blocks(r.u, r.v, fleet[i][4]) ||
+        foot.platform(r.u, r.v).sample(r.u, r.v).height
+      )
+        resetAt()
+      else spawn(r.u, r.v, r.a, r.b)
+    }
+    select(i)
+  }
   function garage() {
+    if (foot.taxi) return toast('Turun dari becak terlebih dahulu')
     if (line.role) return trainMenu()
     if (!photos) {
       const s = new T.Scene(),
@@ -669,7 +811,7 @@ async function main() {
     document.querySelectorAll('.grid button').forEach(
       (b, i) =>
         (b.onclick = () => {
-          select(i)
+          chooseVehicle(i)
           close()
         }),
     )
@@ -728,10 +870,7 @@ async function main() {
     keys = {}
     drag = false
     document.body.classList.add('inspect')
-    if (gain) {
-      gain.gain.cancelScheduledValues(ac.currentTime)
-      gain.gain.value = 0
-    }
+    sounds?.silence()
     showVehicle(id)
   }
   function leaveStudio(use = false) {
@@ -742,7 +881,7 @@ async function main() {
     drag = false
     keys = {}
     document.body.classList.remove('inspect')
-    if (use) select(showIndex)
+    if (use) chooseVehicle(showIndex)
     last = performance.now()
   }
   $('#prev').onclick = () => showVehicle(showIndex - 1)
@@ -774,6 +913,11 @@ async function main() {
     renderer.render(studio, studioCam)
   }
   function camera() {
+    if (foot.active || foot.taxi) {
+      foot.first = !foot.first
+      el = foot.first ? 0.18 : 0.24
+      return
+    }
     if (line.role) return motionView((railView + 1) % views.length)
     mode = (mode + 1) % 4
     az = 0
@@ -795,6 +939,13 @@ async function main() {
     }
   }
   function reset() {
+    if (foot.taxi) return interact()
+    if (foot.active) {
+      const point = foot.exit(foot.parked)
+      if (point) onFoot(...point, foot.parked.angle)
+      else toast('Tempat parkir terhalang')
+      return
+    }
     let r = nearest(x, z, world.roads)
     if (
       train.motion.blocks(r.u, r.v, fleet[id][4]) ||
@@ -837,6 +988,11 @@ async function main() {
     }
     if ([' ', 'w', 's', 'a', 'd', 'escape'].includes(k)) e.preventDefault()
     if (e.repeat) return
+    if (k === 'x' || (k === 'e' && (foot.active || foot.taxi || line.role || id !== 5))) {
+      e.preventDefault()
+      interact()
+      return
+    }
     keys[k] = 1
     if (line.role) {
       ;({
@@ -853,9 +1009,10 @@ async function main() {
     }
     ;({
       n: trainMenu,
+      h: toggleSiren,
       b: serve,
       c: camera,
-      t: inspect,
+      t: foot.taxi ? null : inspect,
       g: garage,
       r: reset,
       m: bigmap,
@@ -971,7 +1128,8 @@ async function main() {
     }
   }
   function view(dt) {
-    if (!line.role) roadView(dt)
+    if (!line.role && !foot.active && !foot.taxi) roadView(dt)
+    foot.draw(cam, x, z, angle, (foot.taxi ? angle : heading) + az, el, zoom, velocity, clock)
     train.draw(cam, railView, az, el, zoom)
     showStands(clock, cam)
     world.show(cam.position.x, cam.position.z)
@@ -987,9 +1145,11 @@ async function main() {
   function tick(dt) {
     clock += dt
     const [, , , base, r] = fleet[id]
+    const person = foot.active || foot.taxi
+    const platform = foot.active ? foot.platform(x, z).sample(x, z) : null
     const control = keys[' '] ? -2 : keys.s ? -1 : keys.w ? 1 : 0
-    line.advance(dt, x, z, r, control)
-    world.lights.update(dt, traffic, x, z, line.role ? null : base)
+    line.advance(dt, x, z, person ? 0.29 : r, control, platform?.deck ? platform.station : null)
+    world.lights.update(dt, traffic, x, z, line.role || foot.taxi ? null : foot.active ? 0.29 : base)
     if (line.role) {
       const [u, v] = train.position()
       angle = train.heading()
@@ -997,8 +1157,28 @@ async function main() {
       z = v
       velocity = line.speed
       if (requestedStop && line.canLeave) alight()
-    } else driveRoad(dt)
-    moveTraffic(dt, base, r)
+    } else if (foot.active) {
+      ;[x, z, angle, velocity] = foot.walk(
+        dt,
+        x,
+        z,
+        angle,
+        heading + az,
+        input('w', 's'),
+        input('d', 'a'),
+        keys.shift,
+      )
+    } else if (!foot.taxi) driveRoad(dt)
+    moveTraffic(dt, person ? 0.29 : base, person ? 0.29 : r)
+    if (foot.taxi) {
+      const cab = foot.taxi
+      const pos = foot.position(cab)
+      angle = pos.angle
+      velocity = dt ? Math.hypot(pos.x - x, pos.z - z) / dt : 0
+      x = pos.x
+      z = pos.z
+      if (cab.X >= cab.point.Y - 0.001) interact()
+    }
   }
   function driveRoad(dt) {
     const [, max, acc, base, r] = fleet[id]
@@ -1024,6 +1204,7 @@ async function main() {
     } else if (
       speed > 0 &&
       (world.blocked(u, v, r) ||
+        foot.platform(u, v).sample(u, v).height > 0 ||
         (train.motion.blocks(u, v, r) && !train.motion.blocks(x, z, r)) ||
         world.lights.crossings.some((c) => c.blocks(u, v, base) && !c.blocks(x, z, base)) ||
         traffic.some(({ g, parts }) => {
@@ -1089,6 +1270,15 @@ async function main() {
       const lateral = Math.abs((z - cz) * tx - (x - cx) * tz)
       const dir = Math.sign(car.spd)
       let step = Math.abs(car.spd) * dt
+      if (car.rank) {
+        if (foot.taxi !== car) {
+          step = 0
+          if (car.returnIn > 0) {
+            car.returnIn = Math.max(0, car.returnIn - dt)
+            if (!car.returnIn) car.X = car.start
+          }
+        } else step = Math.min(step, Math.max(0, car.point.Y - car.X))
+      }
       if (car.stops) {
         const stop = car.stops.find((X) => X !== car.served && (X - car.X) * dir >= 0)
         const distance = Math.abs(stop - car.X)
@@ -1109,7 +1299,20 @@ async function main() {
         if (gap > 0 && Math.abs(car.offset - other.offset) < 0.6)
           spaceLeft = Math.min(spaceLeft, Math.max(0, gap - car.half - other.half - 1.1))
       }
-      if (!line.role && ahead >= 0 && lateral < r + 1.35)
+      const parked = foot.parked
+      if (parked && Math.abs(parked.x - cx) < 22) {
+        const dx = parked.x - cx,
+          dz = parked.z - cz
+        const gap = (dx * tx + dz * tz) * dir
+        if (gap > 0 && Math.abs(dz * tx - dx * tz) < parked.width + 1)
+          spaceLeft = Math.min(spaceLeft, Math.max(0, gap - parked.half - car.half - 0.6))
+      }
+      if (foot.taxi && car !== foot.taxi) {
+        const gap = (foot.taxi.X - car.X) * dir
+        if (gap > 0 && Math.abs(car.offset - foot.taxi.offset) < (car.stops ? 2.1 : 1.6))
+          spaceLeft = Math.min(spaceLeft, Math.max(0, gap - car.half - 2))
+      }
+      if (!line.role && !foot.taxi && ahead >= 0 && lateral < r + 1.35)
         spaceLeft = Math.min(spaceLeft, Math.max(0, ahead - base - car.half - 0.8))
       step = Math.min(step, spaceLeft, dt * Math.sqrt(7 * spaceLeft))
       car.brake.emissiveIntensity = step < Math.abs(car.spd) * dt ? 3.6 : 0.4
@@ -1130,6 +1333,36 @@ async function main() {
   function hud(now) {
     const speed = Math.round(Math.abs(velocity) * 3.6),
       ratio = speed / (line.role ? 48 : fleet[id][1])
+    if (!line.role) {
+      const action = foot.active ? foot.action(x, z) : null
+      const cab = foot.taxi
+      const label = cab
+        ? 'Turun becak'
+        : foot.active
+          ? (action.label ?? 'Masuk ' + fleet[id][0])
+          : 'Turun'
+      $('#interact span').textContent = label
+      $('#interact').classList.toggle('ready', !!action?.type || !!cab)
+      $('#interact kbd').hidden = foot.active && !action.type
+      $('#interact').disabled = !!(foot.active && !action.type)
+      if (foot.active || cab) {
+        const p = foot.platform(x, z).sample(x, z)
+        $('#footTitle').textContent = cab
+          ? 'Becak • ' + cab.point.end
+          : p.deck
+            ? 'Peron ' + p.station.name
+            : p.steps
+              ? 'Tangga ' + p.station.name
+              : speed > 8
+                ? 'Berlari'
+                : 'Jalan kaki'
+        $('#footHint').textContent = cab
+          ? Math.ceil(cab.point.Y - cab.X) + ' m • Diantar pengayuh'
+          : p.deck
+            ? 'X naik / tunggu • C kamera'
+            : 'WASD jalan • Shift lari • C kamera'
+      }
+    }
     if (line.role) {
       const manual = line.role === 'driver'
       document.body.classList.toggle('manualRail', manual)
@@ -1157,7 +1390,7 @@ async function main() {
     gauge.forEach((line, i) =>
       line.setAttribute('stroke', i < ratio * 52 + 2 ? '#ffcd23' : i > 46 ? '#ff6748' : '#ffffffe0'),
     )
-    if (!line.role && id === 9) {
+    if (!line.role && !foot.active && !foot.taxi && id === 9) {
       const { count, label, distance } = trips.status(x, z, clock)
       const action = trips.ride ? 'Antar' : 'Jemput'
       $('#fare strong').textContent = label
@@ -1180,20 +1413,26 @@ async function main() {
       mapDraw(ctx, false)
       prevMap = now
     }
-    if (ac) {
-      gain.gain.setTargetAtTime(
-        sound && (line.role || (id !== 3 && id !== 4 && id !== 9)) ? 0.053 : 0,
-        ac.currentTime,
-        0.05,
+    $('#siren').hidden = id !== 6 || !!foot.parked
+    $('#siren').setAttribute('aria-pressed', String(siren))
+    if (sound) {
+      const source = line.role ? 'rail' : foot.active ? 'foot' : foot.taxi ? 9 : id
+      const throttle = !!(keys.w || foot.taxi || (id === 5 && (keys.j || keys.k || keys.q || keys.e)))
+      sounds.update(
+        source,
+        velocity,
+        foot.taxi ? speed / fleet[9][1] : ratio,
+        throttle,
+        siren,
+        line.phase,
+        foot.stepDistance,
       )
-      osc.frequency.setTargetAtTime(
-        line.role ? 35 + ratio * 90 : (id === 5 ? 33 : 42) + ratio * 63 + ((ratio * 6) % 1) * 48,
-        ac.currentTime,
-        0.08,
-      )
-      filter.frequency.value = line.role ? 112 + ratio * 260 : (id === 8 ? 600 : 164) + ratio * 320
     }
+    foot.stepDistance = 0
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) sounds?.silence()
+  })
   function animate(now) {
     let dt = Math.min(0.12, (now - last) / 1000)
     last = now

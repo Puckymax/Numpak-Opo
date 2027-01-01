@@ -1,3 +1,4 @@
+import { platformAt } from './foot.mjs'
 import { carriage, cabFront, instrumentPanel, stationBuildings, passengers } from './railway'
 import * as T from 'three'
 import { modelling, vehicle } from './vehicles'
@@ -189,8 +190,9 @@ function coach(index) {
 export function bataraKresna(scene, points, crossings, soft) {
   const rail = track(points)
   const stations = stationsOn(rail)
+  const platforms = stations.map((station) => platformAt(rail, station))
   const motion = trainMotion(rail, crossings, rail.project(112, 0).s, stations)
-  const showStations = stationBuildings(scene, rail, stations)
+  const showStations = stationBuildings(scene, platforms)
   const coaches = [0, 1, 2].map(coach)
   for (const { g, bogies } of coaches)
     for (const obj of [g, ...bogies]) {
@@ -225,6 +227,8 @@ export function bataraKresna(scene, points, crossings, soft) {
   }
   return {
     motion,
+    platforms,
+    onTrack: (x, z, r) => rail.project(x, z).distance < 1.5 + r,
     position: () => rail.at(motion.front - coachPitch / 2),
     heading() {
       const [x, z] = this.position()

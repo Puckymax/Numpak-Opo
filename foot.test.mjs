@@ -1,0 +1,117 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { track, stationsOn, trainMotion, coachPitch } from './src/transit-sim.mjs'
+import {
+  stride,
+  walkSpeed,
+  runSpeed,
+  exitPoint,
+  clearance,
+  doorOffset,
+  platformAt,
+} from './src/foot.mjs'
+import { layers } from './src/sfx.mjs'
+
+const rail = track(JSON.parse(readFileSync('assets/solo.json')).rails[0])
+const stops = stationsOn(rail)
+test('walking is camera-relative, and diagonal movement cannot exceed the sprint speed', () => {
+  for (const yaw of [-Math.PI, 0.32, 1.84]) {
+    for (const [run, speed] of [
+      [true, runSpeed],
+      [false, walkSpeed],
+    ]) {
+      for (const [w, d] of [
+        [1, 0],
+        [0, 1],
+        [-1, -1],
+        [1, 1],
+      ]) {
+        assert.ok(Math.abs(Math.hypot(...stride(w, d, yaw, run)) - speed) < 1e-6)
+      }
+    }
+  }
+  assert.ok(stride(1, 0, -Math.PI / 2, false)[0] > 0)
+  assert.ok(runSpeed > walkSpeed)
+})
+test('exit uses the opposite side if blocked, refuses trapped exits and stays within reach', () => {
+  for (const angle of [0, 1.57, 2.5]) {
+    const v = { x: 45, z: 9, angle, half: 4.3, width: 1.31 }
+    const a = exitPoint(v, () => true)
+    const b = exitPoint(v, (x, z) => x !== a[0] || z !== a[1])
+    assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) > 4)
+    assert.ok(clearance(v, ...b) > 0.29 && clearance(v, ...b) < 1.59)
+    assert.equal(
+      exitPoint(v, () => false),
+      null,
+    )
+  }
+})
+test('both staircases connect street to deck and all six door positions are accessible from the platform only', () => {
+  for (const station of stops) {
+    const p = platformAt(rail, station)
+    for (const sign of [-1, 1]) {
+      let h = 0
+      for (let i = 29; i >= 25; i -= 0.05) {
+        const { height } = p.sample(...p.at(25.5 + sign * i))
+        assert.ok(height >= h && height - h < 0.2)
+        h = height
+      }
+      assert.equal(h, 1.12)
+    }
+    for (let car = 0; car < 3; car++) {
+      const mid = (car + 0.5) * coachPitch
+      assert.ok(!p.sample(...p.at(mid)).nearDoor)
+      for (const side of [-1, 1]) {
+        const d = mid + side * doorOffset
+        const s = p.sample(...p.at(d))
+        assert.ok(s.deck && s.nearDoor && !s.furniture)
+        assert.equal(s.door, d)
+        assert.ok(!p.sample(...p.at(d, -2.5)).nearDoor)
+      }
+    }
+  }
+})
+test('waiting, boarding and leaving follow actual stops without restarting the train or exchange', () => {
+  const t = trainMotion(rail, [], 0, stops)
+  const advance = (n) => {
+    for (let i = 0; i < n; i++) t.advance(0.01, 0, 300, 0.29, 0, stops[2])
+  }
+  assert.ok(!t.waitAt(stops.at(-1)))
+  assert.ok(t.waitAt(stops[2]))
+  assert.ok(!t.boardAt(stops[2]))
+  for (let i = 0; i < 1200 && !t.current; i++) advance(1)
+  assert.ok(!t.boardAt(stops[2]))
+  advance(1250)
+  const when = t.dwell
+  assert.equal(t.door, 1)
+  assert.ok(!t.boardAt(stops[3]))
+  assert.ok(t.boardAt(stops[2]))
+  assert.equal(t.dwell, when)
+  assert.equal(t.front, stops[2].s)
+  assert.ok(!t.waitAt(stops[0]))
+  advance(450)
+  assert.ok(!t.leave())
+  advance(1600)
+  assert.equal(t.current, stops[3])
+  assert.ok(t.leave())
+})
+test('all vehicles use packaged recordings and only the fire truck uses the siren', () => {
+  const sounds = readdirSync('assets/sfx')
+  for (const id of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'rail']) {
+    for (const v of [0, 0.03, 0.25, 0.55, 0.8, 1]) {
+      const mix = layers(id, v * 10, v, true, true)
+      if (v > 0) assert.ok(mix.length)
+      assert.equal(
+        mix.some(([name]) => name === 'siren'),
+        id === 6,
+      )
+      for (const [name, vol, rate] of mix) {
+        assert.ok(sounds.includes(name + '.mp3'))
+        assert.ok(vol > 0 && vol < 1 && rate > 0 && rate < 2)
+      }
+    }
+  }
+  assert.equal(layers(6, 0, 0, false, false).length, 1)
+  for (const id of [3, 4, 9, 'foot']) assert.deepEqual(layers(id, 0, 0, false, false), [])
+})

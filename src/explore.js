@@ -1,0 +1,224 @@
+import { traveller } from './avatar'
+import { clearance, exitPoint, stride } from './foot.mjs'
+import { vehicle, fleet, modelling } from './vehicles'
+
+const { sin, cos, hypot } = Math
+const distance = (x, z, p) => hypot(p[0] - x, p[1] - z)
+const closest = (list, dist) => list.reduce((a, b) => (dist(a) < dist(b) ? a : b))
+const radius = 0.29
+const curb = -6.98
+
+export function explore(scene, world, train, traffic, trips, soft) {
+  const line = train.motion
+  const avatar = traveller(scene)
+  const arrow = modelling.label(scene, 'PERON', 0, 0, 0, 1.18, 0.353, '#123c40', '#ffdf73')
+  arrow.visible = arrow.castShadow = false
+  // A separate rank at the curb leaves the existing becak driver jobs intact.
+  const ranks = trips.points.map((point) => {
+    const npc = vehicle(9)
+    const start = point.X + 6
+    const cab = {
+      ...npc,
+      point,
+      start,
+      X: start,
+      half: 1.49,
+      offset: curb,
+      spd: 3.95,
+      rank: true,
+      returnIn: 0,
+    }
+    scene.add(npc.g)
+    if (soft) npc.g.traverse((o) => (o.castShadow = false))
+    traffic.push(cab)
+    return cab
+  })
+  const state = {
+    active: false,
+    parked: null,
+    taxi: null,
+    first: false,
+    stepDistance: 0,
+    travel: 0,
+    ranks,
+    platform,
+    position,
+    walk,
+    draw,
+    action,
+    park,
+    unpark,
+    ride,
+    finish,
+    exit,
+  }
+  function platform(x, z) {
+    return closest(train.platforms, (p) => distance(x, z, p.center))
+  }
+  function nearestRank(x, z) {
+    return closest(ranks, (r) => (r.returnIn ? Infinity : distance(x, z, world.mainAt(r.X, curb))))
+  }
+  function position(car) {
+    const [x, z, a, b] = world.mainAt(car.X, car.offset)
+    return {
+      x,
+      z,
+      angle: Math.atan2(-a, -b),
+      half: car.half,
+      width: car.parts?.cab ? 0.76 : car.stops ? 1.22 : car.half < 1 ? 0.42 : 1,
+    }
+  }
+  function park(id, x, z, angle, model, parts) {
+    state.parked = { x, z, angle, half: fleet[id][3], width: fleet[id][4], model, parts }
+    model.rotation.set(0, angle, 0)
+    model.position.set(x, 0.036, z)
+    model.visible = true
+    if (parts.rider) parts.rider.visible = false
+  }
+  function unpark() {
+    state.parked = null
+    state.active = false
+    avatar.g.visible = arrow.visible = false
+  }
+  function free(x, z, height = 0) {
+    if (x < -1095 || x > 1206 || z < -875 || z > 766) return false
+    const p = platform(x, z).sample(x, z)
+    if (Math.abs(p.height - height) > 0.205 || p.furniture) return false
+    if (p.deck || p.steps) return p.side > 1.88 && p.side < 4.95
+    if (line.blocks(x, z, radius) || world.blocked(x, z, radius)) return false
+    if (state.parked && clearance(state.parked, x, z) < radius) return false
+    if (traffic.some((c) => Math.abs(c.X - x) < 12 && clearance(position(c), x, z) < radius))
+      return false
+    return !world.lights.crossings.some((c) => c.blocks(x, z, radius))
+  }
+  function exit(vehicle) {
+    return exitPoint(vehicle, (x, z) => free(x, z), !!state.taxi)
+  }
+  function walk(dt, x, z, angle, yaw, w, d, run) {
+    const [dx, dz] = stride(w, d, yaw, run)
+    const u = x + dx * dt,
+      v = z + dz * dt
+    const p = platform(x, z)
+    const height = p.sample(x, z).height
+    let nx = x,
+      nz = z
+    if ((dx || dz) && free(u, v, height)) {
+      nx = u
+      nz = v
+    } else if (dx || dz) {
+      // Slide along the edge of a platform, even on the diagonal Solo track.
+      const f = p.sample(u, v)
+      if (f.height || height) {
+        const here = p.sample(x, z)
+        for (const q of [p.at(f.back, here.side), p.at(here.back, f.side)]) {
+          if (distance(x, z, q) > 0.0001 && free(...q, height)) {
+            ;[nx, nz] = q
+            break
+          }
+        }
+      } else if (dx && free(u, z, height)) nx = u
+      else if (dz && free(x, v, height)) nz = v
+    }
+    const length = hypot(nx - x, nz - z)
+    state.travel += length
+    state.stepDistance += length
+    const turn = Math.atan2(-dx, -dz) - angle
+    if (dx || dz) angle += Math.atan2(sin(turn), cos(turn)) * (1 - Math.exp(-19 * dt))
+    return [nx, nz, angle, dt ? length / dt : 0]
+  }
+  function action(x, z) {
+    const p = platform(x, z),
+      s = p.sample(x, z)
+    if (s.deck) {
+      if (s.station === line.stations.at(-1))
+        return { label: 'Pilih peron keberangkatan', type: 'terminal' }
+      if (line.current === s.station && line.closing) return { label: 'Kereta berangkat…' }
+      if (line.current !== s.station) {
+        if (line.next === s.station && line.remaining < 60)
+          return { label: 'Kereta mendekat • ' + Math.ceil(line.remaining) + ' m' }
+        return { label: 'Tunggu kereta', type: 'wait', station: s.station }
+      }
+      if (!line.canLeave) return { label: 'Pintu membuka…' }
+      if (s.nearDoor)
+        return { label: 'Naik Batara Kresna', type: 'train', station: s.station, door: s.door }
+      return { label: 'Dekati pintu • ' + Math.ceil(distance(x, z, s.target)) + ' m' }
+    }
+    const cab = nearestRank(x, z)
+    if (!cab.returnIn && clearance(position(cab), x, z) < 1.7)
+      return { label: 'Naik becak → ' + cab.point.end, type: 'cab', cab }
+    if (state.parked && clearance(state.parked, x, z) < 1.59) return { type: 'enter' }
+    return { label: 'Dekati kendaraan atau peron' }
+  }
+  function ride(cab) {
+    state.taxi = cab
+    state.active = false
+    arrow.visible = false
+    cab.parts.cab.add(avatar.g)
+    avatar.g.scale.setScalar(0.926)
+    avatar.g.position.set(0, 0.054, -0.536)
+    avatar.g.rotation.set(0, 0, 0)
+    avatar.pose(0, 0, 0, true)
+    avatar.g.visible = true
+  }
+  function finish() {
+    state.taxi.returnIn = 18
+    state.taxi = null
+    scene.add(avatar.g)
+    avatar.g.scale.setScalar(1)
+  }
+  function draw(cam, x, z, angle, yaw, pitch, zoom, speed, time) {
+    const { parked, taxi, first, active } = state
+    if (parked) {
+      // Garage previews temporarily borrow the same model.
+      parked.model.position.set(parked.x, 0.036, parked.z)
+      parked.model.rotation.set(0, parked.angle, 0)
+      parked.model.visible = hypot(x - parked.x, z - parked.z) < 245
+      if (parked.parts.rider) parked.parts.rider.visible = false
+    }
+    arrow.visible = false
+    avatar.g.visible = (active || !!taxi) && !first
+    if (!active && !taxi) return
+    const p = platform(x, z).sample(x, z)
+    const y = taxi ? 0 : p.height + 0.045
+    if (active) {
+      avatar.g.position.set(x, y, z)
+      avatar.g.rotation.set(0, angle, 0)
+      avatar.pose(speed, state.travel, time)
+      state.travel = 0
+      const [u, v] = p.target
+      if (
+        (!p.deck && distance(x, z, p.target) < 40) ||
+        (p.deck && !p.nearDoor && line.current === p.station)
+      ) {
+        arrow.visible = true
+        arrow.position.set(u, p.deck ? 2.4 : 1.82 + 0.07 * Math.sin(time * 3), v)
+      }
+    }
+    if (first) {
+      cam.position.set(x, y + 1.63, z)
+      if (taxi) cam.position.set(x - sin(angle) * 0.69, 1.42, z - cos(angle) * 0.69)
+      cam.rotation.set(0.18 - pitch, yaw, 0, 'YXZ')
+    } else {
+      const length = (taxi ? 5.5 : p.deck ? 2.62 : 3.85) * zoom
+      const target = y + (taxi ? 1.16 : 1.14)
+      let d = length
+      for (let step = 0.4; step < length; step += 0.25) {
+        const u = x + sin(yaw) * step,
+          v = z + cos(yaw) * step
+        if (line.blocks(u, v, 0.14) || world.blocked(u, v, 0.12)) {
+          d = Math.max(0.28, step - 0.2)
+          break
+        }
+      }
+      if (d < 1) avatar.g.visible = false
+      cam.position.set(
+        x + sin(yaw) * d,
+        Math.min(p.deck || p.steps ? 4.26 : 10, target + 0.52 + pitch * d),
+        z + cos(yaw) * d,
+      )
+      cam.lookAt(x, target, z)
+    }
+    if (arrow.visible) arrow.lookAt(cam.position)
+  }
+  return state
+}

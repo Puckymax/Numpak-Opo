@@ -10,6 +10,7 @@ export function service(mainAt) {
   const points = routes.map(([name, X, end, Y]) => ({
     name,
     X,
+    Y,
     end,
     start: mainAt(X, -2.05),
     finish: mainAt(Y, -2.05),
@@ -158,6 +159,9 @@ export function trainMotion(rail, crossings, initial, stations = []) {
     get traction() {
       return traction
     },
+    get closing() {
+      return closing > 0
+    },
     get canLeave() {
       return !!current && dwell >= 1 && !closing
     },
@@ -177,6 +181,24 @@ export function trainMotion(rail, crossings, initial, stations = []) {
       arrive(stations[index])
       return true
     },
+    // Boarding from the platform must never relocate the train or replay the exchange.
+    boardAt(station) {
+      if (role || !next || current !== station || !this.canLeave) return false
+      role = 'passenger'
+      return true
+    },
+    // Explicit wait skips to the next approach. An arriving train keeps its actual position.
+    waitAt(station) {
+      if (role || !stations.includes(station) || station === stations.at(-1)) return false
+      if (current === station) return false
+      if (next === station && station.s - front < 60) return true
+      current = null
+      next = station
+      front = station.s - 36
+      speed = 7
+      traction = closing = dwell = 0
+      return true
+    },
     switchRole() {
       if (role) role = role === 'driver' ? 'passenger' : 'driver'
     },
@@ -189,7 +211,7 @@ export function trainMotion(rail, crossings, initial, stations = []) {
       const p = rail.project(x, z)
       return p.distance < r + 1.48 && p.s > front - trainLength - r && p.s < front + r
     },
-    advance(dt, x, z, r, control = 0) {
+    advance(dt, x, z, r, control = 0, waitingAt = null) {
       let room = next ? next.s - front : Infinity
       if (!role) {
         const player = rail.project(x, z)
@@ -208,7 +230,9 @@ export function trainMotion(rail, crossings, initial, stations = []) {
         // Closing takes a full second and cannot be interrupted by throttle.
         if (
           closing ||
-          (dwell >= exchangeTime && (next || !role) && (manual ? control > 0 : dwell >= 10))
+          (dwell >= exchangeTime &&
+            (next || !role) &&
+            (manual ? control > 0 : dwell >= (!role && waitingAt === current ? 24 : 10)))
         ) {
           closing += dt
           if (closing >= 1) {

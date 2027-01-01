@@ -2,6 +2,7 @@ import * as T from 'three'
 import { modelling } from './vehicles'
 import { batch } from './motor'
 import { texture } from './world'
+import { doorOffset } from './foot.mjs'
 import { exchangeTime, trainLength } from './transit-sim.mjs'
 
 const { put, box, rod, egg, label } = modelling
@@ -45,7 +46,7 @@ export function carriage(g, index) {
       pane(g, x, 2.53, end * 7.42, 0.01, 1.15, 1.65)
       for (const edge of [5.318, 6.634, 8.15]) box(g, iron, x, 2.142, end * edge, 0.13, 2.099, 0.167)
       for (const split of sides) {
-        const door = group(g, side * 1.46, 0, end * 5.98)
+        const door = group(g, side * 1.46, 0, end * doorOffset)
         box(door, red, 0, 1.592, 0, 0.06, 1.016, 0.586)
         box(door, red, 0, 3.065, 0, 0.06, 0.224, 0.586)
         pane(door, 0, 2.537, 0, 0.008, 0.87, 0.484)
@@ -108,7 +109,7 @@ export function carriage(g, index) {
   }
   return (amount) => {
     for (const { door, side, split, end } of doors)
-      door.position.z = end * 5.98 + split * (0.292 + (side > 0 ? amount * 0.58 : 0))
+      door.position.z = end * doorOffset + split * (0.292 + (side > 0 ? amount * 0.58 : 0))
   }
 }
 
@@ -271,8 +272,8 @@ export function passengers(g, index) {
     const route = [
       [0.59, -4.47],
       [0, -4.47],
-      [0, -5.98],
-      [2.62, -5.98],
+      [0, -doorOffset],
+      [2.62, -doorOffset],
       [3.4, boarding ? -4.72 : -7.27],
     ]
     const d = Math.min(3.999, Math.max(0, 4 * t))
@@ -303,13 +304,12 @@ export function passengers(g, index) {
   }
 }
 
-export function stationBuildings(scene, rail, stations) {
-  const stops = stations.map((stop, i) => {
+export function stationBuildings(scene, platforms) {
+  const stops = platforms.map(({ station: stop, at, heading }, i) => {
     const g = group(scene)
-    const [x, z] = rail.at(stop.s - trainLength * 0.5)
-    const [u, v] = rail.at(stop.s)
+    const [x, z] = at(trainLength * 0.5, 0)
     g.position.set(x, 0, z)
-    g.rotation.y = Math.atan2(x - u, z - v)
+    g.rotation.y = heading
     const deck = 0xd2bb98
     box(g, 0x665e52, 3.39, 0.487, 0, 3.62, 1, 52)
     box(g, deck, 3.39, 1.029, 0, 3.62, 0.17, 52)

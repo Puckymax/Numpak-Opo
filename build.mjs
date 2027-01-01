@@ -37,6 +37,10 @@ let css = readFileSync('style.css', 'utf8').replace(
   /url\(assets\/([^)]+)\)/g,
   (_, file) => 'url(' + dataURI(file, 'font/woff2') + ')',
 )
+for (const name of readdirSync('dist/assets/sfx').filter((name) => name.endsWith('.mp3'))) {
+  const file = 'sfx/' + name
+  localAssets[file] = dataURI(file, 'audio/mpeg')
+}
 const licenses = readdirSync('dist/assets')
   .filter((n) => n.endsWith('.txt'))
   .map((n) => n + '\n' + readFileSync('dist/assets/' + n, 'utf8'))

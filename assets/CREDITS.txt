@@ -19,3 +19,50 @@ https://polyhaven.com/a/asphalt_04
 
 Textures ruko.png and trembesi.png generated for Numpak Opo? with OpenAI.
 They illustrate local architectural and botanical styles and are not photographs.
+
+Vehicle and pedestrian recordings in assets/sfx
+Clips were trimmed, converted to mono MP3 and level matched. Loop ends were
+crossfaded. The player blends the recordings and varies playback speed.
+
+v12-idle, v12-low, v12-mid, v12-high
+"Lamborghini Murcielago SV / Pure Sound / Loudest Sound" by Best Supercars Sound
+https://www.youtube.com/watch?v=3xZiKHKOs7A
+Creative Commons Attribution (CC BY, YouTube), https://creativecommons.org/licenses/by/3.0/
+Source edit and licence information
+https://github.com/ianv1/redline/blob/1cccdea69619ed159dc9985572684bb37e4ee712/public/sounds/lamborghini-murcielago-sv-v12/CREDITS.md
+No endorsement implied.
+
+All remaining clips are CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+The numbers below refer to original recordings at https://freesound.org/s/NUMBER/
+
+From https://github.com/Average-Alex/games/tree/5df411fbbbc4a064be8b3b9964b9802a157d4026/wheelie-city/assets/engine
+r6-0 to r6-2 — Yamaha R6, bodhistone 855305
+cr85-0 to cr85-2 — Honda CR85, Olympia_94 704792
+single0, single1 — single cylinder motorcycle, richwise 361407
+
+From https://github.com/reneodlt/civitas/blob/cd618f4cc77595e792501e7b234e2824c2c55064/packages/client/src/audio/CREDITS.md
+siren — Fire Truck Siren, contramundum 315758
+scooter — Scooter drive by, nickpursehouse 509522
+step-a, step-b — concrete footsteps 1, patchytherat 535052
+reverse — Back Up BEEP Only, Bon_Vivant_Pictures 449081
+diesel — Driving - truck interior - ambience, jodybruchon 433871
+machine — Machinery Hum, Soapuel 489440
+
+From https://github.com/SunkenInTime/citadel-downhill/blob/28503c0c48d46b12cbb004d9076e01afecee620e/public/assets/audio/CREDITS.md
+hub — bike-wheel-free-looped, yurkobb 274481
+chain — BMX, Rotating Chain and Wheels, hisoul 442382
+tyre — BMX, Continuous Ride, Detail, hisoul 442375
+
+From https://github.com/Deepspace000/exhibition-loop/blob/0140c8cb87657325fb77cc8038f6962e5c3964fd/sounds/CREDITS.md
+rail — Inside a passenger car, avakas 197124
+train — Queensland Rail InterCity Express motor idling, JotrainG 700034
+open — Train doors opening and closing, JoeDinesSound 341270
+close — Subway door closing, itinerantmonk108 705146
+
+From https://github.com/zhuxu317/game-sfx-skill/blob/7da7706b1afaed7a0620878203c302c022c3be18/catalog.csv
+road, tank, fire, truck, tracks — Vehicle Essentials by Nox_Sound_Design
+Car Drive Exterior, Truck Idle Exterior Rear and Front, Truck Drive Exterior
+and Truck Drive Dirty Ground Exterior, take 01
+https://nox-sound-design.itch.io/essentials-series-sfx-nox-sound
+skate — Parisian skate park ambience 1, Joseph Sardin & Axeline T.
+https://bigsoundbank.com/parisian-skate-park-ambience-1-s3543.html
