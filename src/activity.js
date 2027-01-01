@@ -113,11 +113,10 @@ export function neighbourhood(scene, world) {
       const distance2 = (cx - x) ** 2 + (cz - z) ** 2
       if (distance2 > 10000 || shadows.count >= shadows.instanceMatrix.count) continue
       sphere = distance2 < 24 * 24 ? closePeople : farPeople
-      if (sphere.count > sphere.instanceMatrix.count - 48) continue
+      if (sphere.count > sphere.instanceMatrix.count - 60) continue
       if (!walker && Math.abs(x - cx) < 35) nearby.push([x, z])
       const turn = speed
-        ? Math.PI *
-          (T.MathUtils.smoothstep(travel, 31.45, 32.55) + T.MathUtils.smoothstep(travel, 63, 64))
+        ? Math.PI * (T.MathUtils.smoothstep(travel, 31.45, 32.55) + T.MathUtils.smoothstep(travel, 63, 64))
         : 0
       const theta = Math.atan2(b, a) + yaw + turn + (walker ? (walker.dir * Math.PI) / 2 : 0)
       const moving = speed || walker?.walking
@@ -130,13 +129,14 @@ export function neighbourhood(scene, world) {
         .setPosition(x + 0.09, 0.042, z + 0.07)
       shadows.setMatrixAt(shadows.count++, m)
       const skin = [0xc48660, 0x9d5e3f, 0xd1a076, 0xb77551][id % 4],
-        hair = 0x231d1b
+        hair = [0x231d1b, 0x2e211a, 0x191819, 0x403329][id % 4]
       const shirt = fabric[id % fabric.length],
         pants = [0x25272d, 0x313e50, 0x594838][id % 3],
         scarf = !run && id % 5 === 1
       const hip = sit ? 0.627 : 0.91 + (run ? 0.078 : 0.033) * swing * swing,
         lean = run ? 0.13 : sit ? 0.062 : 0.026
-      const head = hip + 0.657 + 0.009 * idle
+      const head = hip + 0.657 + 0.009 * idle - (job === 'phone' ? 0.035 : 0)
+      const glance = (talk ? 0.032 : 0.01) * Math.sin(time * 1.7 + id)
       for (const side of [-1, 1]) {
         const step = swing * side,
           lift = moving ? Math.max(0, side * Math.cos(phase)) : 0
@@ -153,14 +153,16 @@ export function neighbourhood(scene, world) {
         const elbow = lean - step * 0.178 - (run ? 0.09 : 0),
           ey = hip + 0.2
         const hand = sit
-          ? 0.366
+          ? job === 'phone'
+            ? 0.306
+            : 0.366
           : talk
             ? 0.255 + 0.072 * idle
             : job === 'eat'
               ? 0.239 - 0.124 * idle
               : elbow + 0.084 - step * 0.145 + (run ? 0.184 : 0)
         const hy = sit
-          ? hip + 0.18
+          ? hip + (job === 'phone' ? 0.35 : 0.18)
           : talk
             ? hip + 0.32 + 0.102 * idle
             : job === 'eat'
@@ -183,11 +185,26 @@ export function neighbourhood(scene, world) {
         shape(shirt, lean + 0.163, head + 0.082, 0, 0.114, 0.016, 0.132)
       }
       if (distance2 < 16 * 16) {
+        if (!scarf && !run && id % 4 !== 0) {
+          for (const s of [-1, 1]) shape(hair, lean + 0.045, head + 0.086, s * 0.069, 0.091, 0.068, 0.068)
+        }
+        if (job === 'serve') {
+          shape(0x325e58, lean + 0.129, hip + 0.248, 0, 0.063, 0.23, 0.171)
+          shape(0xe3c699, lean + 0.19, hip + 0.199, 0, 0.008, 0.049, 0.088)
+        }
         // Small facial and clothing details only occupy instances near the camera.
         shape(skin, lean + 0.151, head - 0.004, 0, 0.025, 0.034, 0.024)
         shape(0x723a32, lean + 0.146, head - 0.048, 0, 0.009, 0.009, 0.031)
         for (const side of [-1, 1]) {
-          shape(hair, lean + 0.145, head + 0.023, 0.044 * side, 0.012, 0.012, 0.009)
+          shape(
+            hair,
+            lean + 0.145,
+            head + 0.023,
+            0.044 * side + glance * 0.36,
+            0.012,
+            Math.sin(time * 2 + id) > 0.997 ? 0.003 : 0.012,
+            0.009,
+          )
           shape(hair, lean + 0.141, head + 0.046, 0.046 * side, 0.01, 0.008, 0.028)
           if (!scarf) shape(skin, lean + 0.008, head - 0.024, side * 0.115, 0.032, 0.047, 0.023)
           if (!run && id % 3 === 0) {
@@ -233,8 +250,11 @@ export function neighbourhood(scene, world) {
           shape(0xc1ab78, lean * 0.4 + 0.164, hip + 0.083, 0, 0.017, 0.023, 0.038)
         }
       }
-      if (job === 'phone' || job === 'sit')
-        shape(job === 'sit' ? 0xd0b694 : 0x242933, 0.385, hip + 0.196, 0, 0.06, 0.019, 0.155)
+      if (job === 'sit') shape(0xd0b694, 0.385, hip + 0.196, 0, 0.06, 0.019, 0.155)
+      if (job === 'phone') {
+        shape(0x242933, 0.327, hip + 0.365, 0, 0.019, 0.095, 0.056)
+        shape(0x8fb6c8, 0.311, hip + 0.367, 0, 0.008, 0.078, 0.047)
+      }
       if (job === 'walk' && id % 2 === 0) {
         shape(0x693f24, -0.156, hip + 0.263, 0, 0.12, 0.216, 0.174)
         for (let side of [-1, 1])

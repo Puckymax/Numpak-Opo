@@ -26,12 +26,20 @@ export function traveller(scene) {
     box(torso, ink, s * 0.16, 0.356, -0.112, 0.054, 0.32, 0.039, 0.015).rotation.z = -s * 0.126
     rod(torso, ink, [s * 0.17, 0.45, -0.113], [s * 0.16, 0.46, 0.17], 0.03)
   }
+  for (const s of [-1, 1]) {
+    box(torso, ink, s * 0.101, 0.19, -0.142, 0.098, 0.012, 0.011).rotation.z = s * 0.31
+    box(torso, cream, s * 0.174, 0.365, -0.138, 0.034, 0.04, 0.014)
+  }
   batch(torso)
   const pack = joint(torso, 0, 0.26, 0.186)
   box(pack, 0x114c53, 0, 0.018, 0, 0.369, 0.457, 0.172, 0.068)
   box(pack, 0x197578, 0, -0.078, 0.087, 0.314, 0.182, 0.085, 0.032)
   box(pack, cream, 0, -0.028, 0.13, 0.268, 0.014, 0.008)
   box(pack, ochre, 0, 0.116, 0.092, 0.098, 0.069, 0.014, 0.006)
+  for (const s of [-1, 1]) {
+    box(pack, ink, 0.128 * s, 0.035, 0.094, 0.024, 0.149, 0.023)
+    box(pack, cream, 0.128 * s, 0.012, 0.111, 0.036, 0.03, 0.019)
+  }
   batch(pack)
   const head = joint(torso, 0, 0.66, -0.022)
   egg(head, skin, 0, 0.01, 0, 0.134, 0.165, 0.139)
@@ -47,6 +55,7 @@ export function traveller(scene) {
   egg(head, skin, 0, -0.018, -0.131, 0.021, 0.024, 0.023)
   rod(head, 0x7a3627, [-0.026, -0.065, -0.129], [0.026, -0.065, -0.129], 0.007)
   batch(head)
+  head.scale.set(0.91, 0.92, 0.91)
   const limbs = [-1, 1].map((s) => {
     const shoulder = joint(torso, s * 0.21, 0.418, 0)
     rod(shoulder, ochre, [0, 0, 0], [s * 0.04, -0.282, 0], 0.078)
@@ -128,8 +137,9 @@ export function traveller(scene) {
       Math.cos(phase) * moving * 0.135,
       Math.sin(phase) * moving * 0.042,
     )
-    head.rotation.x = -torso.rotation.x
+    head.rotation.x = -torso.rotation.x + 0.027 * moving * Math.cos(phase * 2) + 0.018 * idle
     head.rotation.y = -torso.rotation.y * 0.65 + idle * 0.14
+    pack.rotation.x = 0.06 * run * Math.sin(phase * 2 - 0.46)
     pack.rotation.z = torso.rotation.z * -0.4
     pack.position.y = 0.26 + 0.016 * moving * Math.cos(2 * phase)
     for (const move of limbs) move(phase, moving, run, seated, transfer, idle)

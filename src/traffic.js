@@ -5,11 +5,11 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 // retain their own materials. Reuse each model across its colour variant.
 const finish = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.21 })
 const cache = new Map()
-function pack(group, glass, brake) {
+function pack(group, glass, brake, enamel) {
   const byMaterial = new Map()
   for (const mesh of group.children.slice()) {
     if (mesh.material.transparent) continue
-    const material = mesh.material === glass || mesh.material === brake ? mesh.material : finish
+    const material = [glass, brake, enamel].includes(mesh.material) ? mesh.material : finish
     if (!byMaterial.has(material)) byMaterial.set(material, [])
     mesh.updateMatrix()
     const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
@@ -32,7 +32,7 @@ const alloy = 0xb4babb,
   black = 0x171b21,
   amber = 0xff9221,
   ivory = 0xf5f5ed
-export function trafficDetail(g, bike, color, brake, { rod, box, windowMat }, buildBody) {
+export function trafficDetail(g, bike, color, brake, { rod, box, windowMat, paint }, buildBody) {
   const key = Number(bike) + ':' + color
   let model = cache.get(key)
   if (!model) {
@@ -70,6 +70,9 @@ export function trafficDetail(g, bike, color, brake, { rod, box, windowMat }, bu
         for (const z of [-1.34, 1.34]) {
           rod(trim, alloy, [s * 0.966, 0.355, z], [s * 0.977, 0.355, z], 0.244, 18)
           rod(trim, black, [s * 0.978, 0.355, z], [s * 0.982, 0.355, z], 0.196, 16)
+          // A machined disc and coloured caliper behind the spokes.
+          rod(trim, 0x899193, [s * 0.982, 0.355, z], [s * 0.985, 0.355, z], 0.163, 14)
+          box(trim, 0x96291d, s * 0.987, 0.365, z - 0.129, 0.012, 0.116, 0.053)
           for (let j = 0; j < 6; j++) {
             const t = (Math.PI * j) / 3
             rod(
@@ -113,7 +116,7 @@ export function trafficDetail(g, bike, color, brake, { rod, box, windowMat }, bu
       }
     }
     pack(far, windowMat, brake)
-    pack(g, windowMat, brake)
+    pack(g, windowMat, brake, bike ? null : paint)
     const body = new T.Group()
     body.add(...g.children.filter((m) => !m.material.transparent))
     model = { body, trim, far, brake }

@@ -109,7 +109,43 @@ try {
     undefined,
     { polling: 200 },
   )
-  if (process.env.SETTINGS) {
+  if (process.env.CAST) {
+    await p.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
+    for (const [name, X, from, to] of [
+      ['warga', 168, [166, -11, 1.41], [168, -13.7, 1.24]],
+      ['mobil', 145, [149.7, -4.85, 1.14], [145, -2, 0.75]],
+      ['lampu', 145, [149.7, -4.85, 1.14], [145, -2, 0.75]],
+      ['pejalan', 148, null, null],
+    ]) {
+      if (name === 'pejalan') await p.keyboard.press('x')
+      const shot = await p.evaluate(
+        ({ name, X, from, to }) => {
+          const { world, cam, climate, scene } = journey
+          if (name !== 'pejalan') journey.resetAt(X)
+          climate.choose(name === 'lampu' ? 2 : 0)
+          journey.step(name === 'pejalan' ? 1 : 0.04)
+          if (from) {
+            const [x, z] = world.mainAt(...from)
+            const [a, b] = world.mainAt(...to)
+            cam.position.set(x, from[2], z)
+            cam.lookAt(a, to[2], b)
+            world.show(x, z)
+          }
+          return {
+            ...journey.render(),
+            walking: journey.state.walking,
+            beam: scene.children.find((o) => o.isSpotLight)?.intensity,
+          }
+        },
+        { name, X, from, to },
+      )
+      console.log(name, shot)
+      assert.equal(shot.walking, name === 'pejalan')
+      if (shot.beam !== undefined) assert.equal(shot.beam > 0, name === 'lampu')
+      if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
+      assert.deepEqual(errors, [])
+    }
+  } else if (process.env.SETTINGS) {
     for (const [i, key] of ['low', 'medium', 'high', 'ultra'].entries()) {
       await p.waitForFunction(() => typeof window.journey?.render === 'function', undefined, { polling: 200 })
       const gpu = await p.evaluate(() => {

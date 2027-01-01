@@ -308,13 +308,15 @@ export function vehicle(id, color, low = false, gt) {
     wheels.push(o)
     return o
   }
-  const paint = new T.MeshStandardMaterial({
+  const paint = new T.MeshPhysicalMaterial({
+    clearcoat: 0.72,
+    clearcoatRoughness: 0.18,
     color: color || 0xffb300,
     metalness: 0.26,
     roughness: 0.26,
   })
   if (low) {
-    trafficDetail(g, id === 1, color, brake, { rod, box, windowMat }, () => {
+    trafficDetail(g, id === 1, color, brake, { rod, box, windowMat, paint }, () => {
       if (id === 0) {
         box(g, paint, 0, 0.59, 0, 1.87, 0.78, 4.26, 0.21)
         box(g, windowMat, 0, 1.16, 0.06, 1.68, 0.56, 2.45, 0.18)
@@ -357,9 +359,10 @@ export function vehicle(id, color, low = false, gt) {
         box(g, rubber, 0, 0.565, 0.834, 0.23, 0.11, 0.027)
         rod(g, dark, [-0.37, 1.027, -0.42], [0.37, 1.027, -0.42], 0.027, 6)
         egg(g, jacket, 0, 1.175, 0.054, 0.244, 0.394, 0.186).rotation.x = -0.21
-        egg(g, courier ? jacket : white, 0, 1.674, -0.066, 0.186, 0.206, 0.202)
+        const helmet = courier ? jacket : color===0xd6d9d8 ? 0xd47723 : white
+        egg(g, helmet, 0, 1.674, -0.066, 0.186, 0.206, 0.202)
         egg(g, dark, 0, 1.576, -0.066, 0.177, 0.086, 0.194)
-        egg(g, white, 0, 1.641, -0.066, 0.189, 0.022, 0.204)
+        egg(g, courier ? white : 0x45485a, 0, 1.641, -0.066, 0.189, 0.022, 0.204)
         egg(g, windowMat, 0, 1.683, -0.159, 0.181, 0.112, 0.151)
         for (const s of [-1, 1]) {
           rod(g, chrome, [s * 0.091, 0.3, -0.613], [s * 0.091, 0.84, -0.491], 0.025, 6)
@@ -389,6 +392,11 @@ export function vehicle(id, color, low = false, gt) {
       o.castShadow = true
       o.receiveShadow = true
       const m = o.material
+      if (m.name === 'Headlight') {
+        parts.headlight = m
+        m.emissive.setHex(0xe1f1ff)
+        m.emissiveIntensity = .52
+      }
       if (m.name === 'Glass') {
         m.color.setHex(0x253640)
         m.metalness = 0.65
