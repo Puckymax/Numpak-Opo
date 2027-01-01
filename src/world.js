@@ -1,4 +1,4 @@
-import { routes } from './transit-sim.mjs'
+import { routes, atPlatform } from './transit-sim.mjs'
 import { shopfronts, sideWalls } from './shopfronts'
 import { pavement } from './pavement'
 import { cityWalk } from './citywalk'
@@ -573,12 +573,13 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       tube([i * 0.51 - 0.255, 2.38, 1.29], [i * 0.51 + 0.255, 2.38, 1.29], 0.117, col)
     }
     if ([-747, 168, 246, 411].includes(X)) continue
+    if (atPlatform(X + 5)) continue
     const shop = place(X + 5, 12.3)
     shop.tube([0, 0, 0], [0, 5.2, 0], 0.086, 0x48403a)
     shop.panel(X % 2 ? 'coffee' : 'batik', -0.1, 4.15, 0, 2.55, 0.89)
   }
   for (let X = -1060; X < 945; X += 23) {
-    if (close(X, 14) || [-729, -394, -595].some((t) => Math.abs(t - X) < 7)) continue
+    if (atPlatform(X) || close(X, 14) || [-729, -394, -595].some((t) => Math.abs(t - X) < 7)) continue
     benches.push(X)
     const { tube } = place(X, X < -820 ? 12.7 : 10.15)
     for (let i = 0; i < 4; i++) tube([-1, 0.52, i * 0.136], [1, 0.52, i * 0.136], 0.084, 0x834021)
@@ -624,6 +625,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     733, 824, 899,
   ]) {
     const side = X % 2 ? -14.14 : 12.7
+    if (side > 0 && atPlatform(X)) continue
     for (let j = 0; j < 4; j++)
       parked(X + j * 1.18, side, -1.14 + 0.29 * sin(j + X), [0x293849, 0xb62017, 0xf4f4f4, 0x3a3a3a][j])
   }
@@ -689,6 +691,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       for (let s of [-3.7, 0])
         if (X % 8 === -2 || X % 8 === 6) strip(x, z, a, b, 0, s, 3.7, 0.14, 0.034, 0xefede2, 'paint')
       for (let side of [-1, 1]) {
+        if (side > 0 && atPlatform(X)) continue
         for (let j = 0; j < 4; j++) {
           const [u, v] = along(x, z, a, b, j * 1.05, side < 0 ? -7.34 : south - 0.52)
           wall(u, v, u + a * 1.05, v + b * 1.05, 0, 0.24, j % 2 ? 0xf1eee6 : 0x29292a)
@@ -740,7 +743,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   }
   for (let X = -1080; X < 920; X += 38) {
     const [x, z, a, b] = mainAt(X, X < -820 ? 13 : 12)
-    if (!close(X, 8) && ![-729, -394, -595].some((t) => Math.abs(t - X) < 11)) {
+    if (!atPlatform(X) && !close(X, 8) && ![-729, -394, -595].some((t) => Math.abs(t - X) < 11)) {
       bar([x, 0, z], [x, 10, z], 0.17, 0x534b45)
       bar([x - b * 1.3, 9.8, z + a * 1.3], [x + b * 1.3, 9.8, z - a * 1.3], 0.1, 0x3c3330)
     }

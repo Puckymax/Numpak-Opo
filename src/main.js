@@ -7,6 +7,7 @@ import * as T from 'three'
 import {
   createIcons,
   CarFront,
+  TrainFront,
   VolumeX,
   Volume2,
   Camera,
@@ -29,6 +30,7 @@ const icons = () =>
   createIcons({
     icons: {
       CarFront,
+      TrainFront,
       VolumeX,
       Volume2,
       Camera,
@@ -110,6 +112,11 @@ async function main() {
   const trips = service(world.mainAt)
   const showStands = stands(scene, trips, vehicles[9].parts.cab, soft)
   const train = bataraKresna(scene, data.rails[0], world.lights.crossings, soft)
+  const line = train.motion
+  const views = ['Kabin', 'Gerbong', 'Luar', 'Pintu', 'Jendela']
+  let railView = 0,
+    requestedStop = false,
+    origin
   let id = 0,
     player,
     model,
@@ -236,10 +243,19 @@ async function main() {
       b.onlostpointercapture = b.onpointerup = () => (keys[b.dataset.key] = 0)
     })
   }
+  function frameCamera() {
+    cam.fov = cam.aspect < 1 ? 74 : 55
+    if (line.role) {
+      cam.fov = cam.aspect < 1 ? 89 : 77
+      // Fit the instrument panel across narrow portrait screens.
+      if (railView === 0 && cam.aspect < 1)
+        cam.fov = clamp(T.MathUtils.radToDeg(2 * Math.atan(0.66 / cam.aspect)), 89, 115)
+    }
+    cam.updateProjectionMatrix()
+  }
   function resize() {
     cam.aspect = innerWidth / innerHeight
-    cam.fov = cam.aspect < 1 ? 74 : 55
-    cam.updateProjectionMatrix()
+    frameCamera()
     renderer.setPixelRatio(
       Math.min(devicePixelRatio, 1.6, Math.sqrt((soft ? 595000 : 2600000) / (innerWidth * innerHeight))),
     )
@@ -349,8 +365,9 @@ async function main() {
       c.lineWidth = 3
       c.stroke()
     }
+    for (const station of line.stations) dot(world.mainAt(station.x - 24, 9), '#ffedd3', full ? 9 : 4)
     dot(train.position(), '#ff7355', full ? 13 : 7)
-    if (id === 9) {
+    if (!line.role && id === 9) {
       const trip = trips.status(x, z, clock)
       if (!trips.ride)
         for (const p of trips.points) if (clock >= p.ready) dot(p.curb, '#4fdfcf', full ? 13 : 6)
@@ -412,7 +429,86 @@ async function main() {
   modal.onclick = (e) => {
     if (e.target === modal && e.clientX < modal.getBoundingClientRect().left) close()
   }
+  function trainMenu() {
+    if (line.role) {
+      dialog(
+        'Batara Kresna',
+        '<p>Perjalanan dijeda. Tekan C untuk berpindah kamera atau seret untuk menoleh. Tekan N untuk membuka menu ini.</p><p>Tekan H untuk berganti peran. Masinis mengatur traksi dengan W, mengerem dengan S atau Spasi. Sistem membantu berhenti di peron. Penumpang dapat menikmati perjalanan otomatis.</p><div class="row"><button class="yellow" id="resumeRail">Lanjut</button><button id="callStop">Turun di stasiun</button></div>',
+      )
+      $('#resumeRail').onclick = close
+      $('#callStop').onclick = () => {
+        close()
+        alight()
+      }
+      return
+    }
+    const starts = line.stations.slice(0, -1)
+    const nearest = starts.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a))
+    dialog(
+      'Batara Kresna',
+      `
+      <div class="railIntro">LINTAS KOTA &nbsp; / &nbsp; SOLO &nbsp; → &nbsp; GLADAG</div>
+      <p>Pilih stasiun awal untuk langsung naik. Lima perhentian simulasi mengikuti rel di Jl. Slamet Riyadi.</p>
+      <div class="route">${line.stations.map((p, i) => (i === starts.length ? '<span>Gladag</span>' : '<button data-stop="' + i + '" aria-pressed="' + (p === nearest) + '">' + p.name + '</button>')).join('')}</div>
+      <div class="roles">
+      <button id="ride"><strong>Naik sebagai penumpang</strong><small>Perjalanan otomatis • C ganti kamera</small></button>
+      <button class="yellow" id="drive"><strong>Jadi masinis</strong><small>W maju • S rem • Spasi rem darurat</small></button>
+      </div>
+      <p>Tekan E untuk turun di peron atau meminta berhenti di stasiun berikutnya.${trips.ride ? ' Naik kereta membatalkan perjalanan becak.' : ''}</p>`,
+    )
+    let start = starts.indexOf(nearest)
+    const buttons = document.querySelectorAll('[data-stop]')
+    for (const b of buttons)
+      b.onclick = () => {
+        start = Number(b.dataset.stop)
+        for (const option of buttons) option.setAttribute('aria-pressed', option === b)
+      }
+    function board(mode) {
+      if (!line.board(start, mode)) return
+      close()
+      trips.cancel()
+      origin = line.current
+      requestedStop = false
+      motionView(mode === 'driver' ? 0 : 1)
+      velocity = 0
+      model.visible = driver.visible = false
+      document.body.classList.add('onRail')
+      $('#current').textContent = 'Batara Kresna'
+      $('#notice').style.opacity = 0
+    }
+    $('#ride').onclick = () => board('passenger')
+    $('#drive').onclick = () => board('driver')
+  }
+  function motionView(index) {
+    railView = index
+    frameCamera()
+    az = el = 0
+    zoom = 1
+    $('#railCamera').textContent = views[railView] + ' · C'
+  }
+  function changeDuty() {
+    if (!line.role) return
+    line.switchRole()
+    motionView(line.role === 'driver' ? 0 : 1)
+  }
+  function alight() {
+    if (!line.role) return
+    if (!line.leave()) {
+      requestedStop = !requestedStop
+      return
+    }
+    document.body.classList.remove('onRail', 'manualRail')
+    resetAt(line.current.x - 19)
+    select(id)
+    frameCamera()
+    toast('Turun di ' + line.current.name)
+  }
+  $('#rail').onclick = trainMenu
+  $('#railCamera').onclick = camera
+  $('#switchDuty').onclick = changeDuty
+  $('#alight').onclick = alight
   function pause() {
+    if (line.role) return trainMenu()
     dialog(
       'Jeda',
       '<div class="row"><button class="yellow" id="resume">Lanjut main</button><button id="how">Kontrol</button><button id="reset">Kembali ke awal</button></div><p>Solo • Eksplorasi bebas</p><p>Jalan dan bentuk dasar bangunan mengikuti OpenStreetMap. Detail kota, rambu dan lalu lintas merupakan simulasi.</p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors • ODbL</a> · <a id="mapData" download="solo.json">Unduh data peta</a>',
@@ -434,6 +530,7 @@ async function main() {
           ['S / ↓', 'Rem dan mundur'],
           ['A D / ← →', 'Belok'],
           ['Spasi', 'Rem tangan'],
+          ['N', 'Batara Kresna • penumpang atau masinis'],
           ['B', 'Becak • Berhenti untuk jemput / antar'],
           ['C', 'Kejar, pengemudi, sinematik, bebas'],
           ['T', 'Lihat 360° • A / D untuk memilih'],
@@ -450,9 +547,10 @@ async function main() {
     )
   }
   function bigmap() {
+    if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Merah: Batara Kresna • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div>',
+      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Merah: Batara Kresna • Krem: stasiun • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div>',
     )
     const cv = $('#bigmap')
     mapDraw(cv.getContext('2d'), true)
@@ -507,6 +605,7 @@ async function main() {
   }
   let photos
   function garage() {
+    if (line.role) return trainMenu()
     if (!photos) {
       const s = new T.Scene(),
         c = new T.PerspectiveCamera(35, 1.82, 0.05, 100),
@@ -675,6 +774,7 @@ async function main() {
     renderer.render(studio, studioCam)
   }
   function camera() {
+    if (line.role) return motionView((railView + 1) % views.length)
     mode = (mode + 1) % 4
     az = 0
     el = mode === 3 ? -0.22 : 0.24
@@ -732,13 +832,27 @@ async function main() {
       return
     }
     if (modal.open) {
-      if (!e.repeat && (k === 'm' || k === 'g' || k === 'p')) close()
+      if (!e.repeat && (k === 'm' || k === 'g' || k === 'p' || k === 'n')) close()
       return
     }
     if ([' ', 'w', 's', 'a', 'd', 'escape'].includes(k)) e.preventDefault()
     if (e.repeat) return
     keys[k] = 1
+    if (line.role) {
+      ;({
+        c: camera,
+        n: trainMenu,
+        e: alight,
+        h: changeDuty,
+        p: pause,
+        escape: pause,
+        v: audio,
+        f: full,
+      })[k]?.()
+      return
+    }
     ;({
+      n: trainMenu,
       b: serve,
       c: camera,
       t: inspect,
@@ -771,7 +885,7 @@ async function main() {
       return
     }
     az -= e.movementX * 0.006
-    el = clamp(el + e.movementY * 0.006, mode === 3 ? -1.4 : 0.03, 1.4)
+    el = clamp(el + e.movementY * 0.006, line.role || mode === 3 ? -1.4 : 0.03, 1.4)
   }
   game.onwheel = (e) => {
     if (inspection) {
@@ -796,7 +910,7 @@ async function main() {
     gaugeBox = new T.Mesh(new T.PlaneGeometry(0.27, 0.135), new T.MeshBasicMaterial({ map: dial }))
   gaugeBox.position.set(0, -0.178, -0.638)
   driver.add(gaugeBox)
-  function view(dt) {
+  function roadView(dt) {
     const [, , , , , h, d] = fleet[id],
       a = heading + az
     model.position.set(x, 0.036, z)
@@ -855,7 +969,10 @@ async function main() {
       cam.position.set(x + sin(spin) * dist * cos(pitch), y, z + cos(spin) * dist * cos(pitch))
       cam.lookAt(x, h * 1.36, z)
     }
-    train.draw(cam)
+  }
+  function view(dt) {
+    if (!line.role) roadView(dt)
+    train.draw(cam, railView, az, el, zoom)
     showStands(clock, cam)
     world.show(cam.position.x, cam.position.z)
     activity(clock, cam.position.x, cam.position.z)
@@ -869,9 +986,22 @@ async function main() {
   const input = (a, b) => (keys[a] || 0) - (keys[b] || 0)
   function tick(dt) {
     clock += dt
+    const [, , , base, r] = fleet[id]
+    const control = keys[' '] ? -2 : keys.s ? -1 : keys.w ? 1 : 0
+    line.advance(dt, x, z, r, control)
+    world.lights.update(dt, traffic, x, z, line.role ? null : base)
+    if (line.role) {
+      const [u, v] = train.position()
+      angle = train.heading()
+      x = u
+      z = v
+      velocity = line.speed
+      if (requestedStop && line.canLeave) alight()
+    } else driveRoad(dt)
+    moveTraffic(dt, base, r)
+  }
+  function driveRoad(dt) {
     const [, max, acc, base, r] = fleet[id]
-    train.motion.advance(dt, x, z, r)
-    world.lights.update(dt, traffic, x, z, base)
     const gas = input('w', 's')
     if (mode === 0 && !drag && Math.abs(velocity) > 1) az *= Math.exp(-dt * 3)
     if (mode !== 3) heading += (angle - heading) * (1 - Math.exp(-6 * dt))
@@ -951,6 +1081,8 @@ async function main() {
         boom.rotation.x = clamp(boom.rotation.x + input('j', 'k') * dt * 0.64, -0.282, 0.66)
       stick.rotation.x = boom.rotation.x * -0.28
     }
+  }
+  function moveTraffic(dt, base, r) {
     for (const car of traffic) {
       const [cx, cz, tx, tz] = world.mainAt(car.X, car.offset)
       const ahead = ((x - cx) * tx + (z - cz) * tz) * Math.sign(car.spd)
@@ -977,7 +1109,7 @@ async function main() {
         if (gap > 0 && Math.abs(car.offset - other.offset) < 0.6)
           spaceLeft = Math.min(spaceLeft, Math.max(0, gap - car.half - other.half - 1.1))
       }
-      if (ahead >= 0 && lateral < r + 1.35)
+      if (!line.role && ahead >= 0 && lateral < r + 1.35)
         spaceLeft = Math.min(spaceLeft, Math.max(0, ahead - base - car.half - 0.8))
       step = Math.min(step, spaceLeft, dt * Math.sqrt(7 * spaceLeft))
       car.brake.emissiveIntensity = step < Math.abs(car.spd) * dt ? 3.6 : 0.4
@@ -997,7 +1129,22 @@ async function main() {
   }
   function hud(now) {
     const speed = Math.round(Math.abs(velocity) * 3.6),
-      ratio = speed / fleet[id][1]
+      ratio = speed / (line.role ? 48 : fleet[id][1])
+    if (line.role) {
+      const manual = line.role === 'driver'
+      document.body.classList.toggle('manualRail', manual)
+      $('#duty').textContent = 'BATARA KRESNA   /   ' + (manual ? 'MASINIS' : 'PENUMPANG')
+      $('#station').textContent =
+        line.current?.name ?? '→ ' + line.next.name + '  ·  ' + Math.ceil(line.remaining) + ' m'
+      $('#boarding').textContent = line.current
+        ? line.phase + (line.next ? '  ·  Lanjut ke ' + line.next.name : '')
+        : manual
+          ? 'W maju  ·  S rem  ·  Spasi darurat'
+          : 'Perjalanan otomatis'
+      $('#railProgress').value = (line.front - origin.s) / (line.stations.at(-1).s - origin.s)
+      $('#switchDuty').textContent = manual ? 'Jadi penumpang' : 'Jadi masinis'
+      $('#alight').textContent = requestedStop ? 'Batal turun' : line.current ? 'Turun' : 'Pesan turun'
+    }
     $('#speed').textContent = speed
     $('#gear').textContent = speed
       ? velocity < 0
@@ -1006,10 +1153,11 @@ async function main() {
           ? 'D'
           : Math.min(6, 1 + Math.floor(ratio * 6))
       : 'N'
+    if (line.role) $('#gear').textContent = line.speed ? 'D' : 'N'
     gauge.forEach((line, i) =>
       line.setAttribute('stroke', i < ratio * 52 + 2 ? '#ffcd23' : i > 46 ? '#ff6748' : '#ffffffe0'),
     )
-    if (id === 9) {
+    if (!line.role && id === 9) {
       const { count, label, distance } = trips.status(x, z, clock)
       const action = trips.ride ? 'Antar' : 'Jemput'
       $('#fare strong').textContent = label
@@ -1028,22 +1176,22 @@ async function main() {
     }
     if (now - prevMap > 95) {
       location = nearest(x, z, world.roads)
-      $('#road').textContent = location.n || 'Jalan lokal • Solo'
+      $('#road').textContent = line.role ? 'Lintas Solo • Gladag' : location.n || 'Jalan lokal • Solo'
       mapDraw(ctx, false)
       prevMap = now
     }
     if (ac) {
       gain.gain.setTargetAtTime(
-        sound && id !== 3 && id !== 4 && id !== 9 ? 0.053 : 0,
+        sound && (line.role || (id !== 3 && id !== 4 && id !== 9)) ? 0.053 : 0,
         ac.currentTime,
         0.05,
       )
       osc.frequency.setTargetAtTime(
-        (id === 5 ? 33 : 42) + ratio * 63 + ((ratio * 6) % 1) * 48,
+        line.role ? 35 + ratio * 90 : (id === 5 ? 33 : 42) + ratio * 63 + ((ratio * 6) % 1) * 48,
         ac.currentTime,
         0.08,
       )
-      filter.frequency.value = (id === 8 ? 600 : 164) + ratio * 320
+      filter.frequency.value = line.role ? 112 + ratio * 260 : (id === 8 ? 600 : 164) + ratio * 320
     }
   }
   function animate(now) {

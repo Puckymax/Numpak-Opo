@@ -22,6 +22,9 @@
         <button id="garage" class="yellow" title="Garasi (G)">
           <i data-lucide="car-front"></i><span>Garasi</span>
         </button>
+        <button id="rail" title="Batara Kresna (N)" aria-label="Batara Kresna">
+          <i data-lucide="train-front"></i>
+        </button>
         <button id="cam" title="Ganti kamera (C)" aria-label="Ganti kamera">
           <i data-lucide="camera"></i>
         </button>
@@ -69,6 +72,21 @@
       ><span><kbd>Spasi</kbd> Rem</span><span><kbd>C</kbd> Kamera</span><span><kbd>R</kbd> Reset</span
       ><button id="guide" title="Panduan kontrol"><i data-lucide="keyboard"></i></button>
     </div>
+    <section id="railHud">
+      <div id="journey">
+        <small id="duty"></small>
+        <strong id="station"></strong>
+        <span id="boarding"></span>
+        <progress id="railProgress" max="1" value="0"></progress>
+      </div>
+      <div id="railControls">
+        <button id="switchDuty"></button>
+        <button id="railCamera"></button>
+        <button id="alight">Turun</button>
+        <button data-key="s" class="manual">Rem</button>
+        <button data-key="w" class="manual yellow">Maju</button>
+      </div>
+    </section>
     <div id="extra"></div>
     <div id="touch">
       <div><button data-key="a">❮</button><button data-key="d">❯</button></div>

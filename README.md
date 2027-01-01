@@ -1,6 +1,6 @@
 # Numpak Opo? • Solo
 
-Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam atau truk tangki.
+Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki atau kereta Batara Kresna.
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -48,11 +48,41 @@ Gerakan pedal sepeda dan becak mengikuti jarak tempuh. Lutut menekuk mengikuti p
 
 ## Batara Kresna
 
-Dari posisi awal Ngarsopuro, seret kamera ke kanan jalan untuk melihat rangkaian tiga kereta merah dan krem melintas ke timur. Titik merah di peta mengikuti kereta terdepan. Kedua bogie tiap kereta mengikuti rel di data peta. Kereta mengerem jika pemain menghalangi rel atau pejalan kaki sudah menyeberang. Penyeberang yang masih menunggu memberi jalan sampai gerbong terakhir lewat.
+Tekan **N** atau ketuk ikon kereta di bagian atas. Pilih stasiun awal, lalu **Naik sebagai penumpang** untuk perjalanan otomatis atau **Jadi masinis** untuk mengendalikan kereta. Coba **Ngarsopuro → Pasar Pon** untuk perjalanan pendek. Naik kereta membatalkan perjalanan becak aktif.
 
-Kereta ini bagian dari lalu lintas kota dan belum bisa dinaiki. Model, waktu lintasan berulang dan titik berhenti merupakan simulasi. Peta hanya mencakup sebagian lintasan Solo–Wonogiri.
+**Sriwedari → Danar Hadi → Ngarsopuro → Pasar Pon → Gladag**
 
-![Batara Kresna melintas di Slamet Riyadi](docs/batara-kresna.jpg)
+Kelima stasiun ini adalah perhentian fiktif di sepanjang rel Jl. Slamet Riyadi. Rute permainan satu arah dan berakhir di Gladag. Peta baru mencakup sebagian lintasan Solo–Wonogiri. Nama stasiun, model kereta dan waktu perjalanan merupakan interpretasi untuk gim.
+
+![Panel instrumen dan pandangan ke Slamet Riyadi dari kabin masinis](docs/batara-kabin.jpg)
+
+| Kontrol kereta | Fungsi |
+| --- | --- |
+| W / ↑ atau Maju | Tahan untuk menutup pintu setelah penumpang naik dan mempercepat kereta |
+| S / ↓ atau Rem | Rem biasa |
+| Spasi | Rem darurat |
+| H | Berganti peran di tengah perjalanan |
+| C | Beralih antara kabin, gerbong, luar, pintu dan jendela |
+| Seret | Menoleh dari posisi kamera saat ini |
+| E | Turun saat pintu terbuka, atau minta turun di perhentian berikutnya. Tekan lagi untuk membatalkan permintaan |
+| N / Esc | Jeda dan panduan perjalanan |
+
+Di kabin, perhatikan kecepatan, nama stasiun berikutnya dan sisa jarak. Lepaskan **W** untuk meluncur. Bantuan rem membatasi kecepatan hingga 48 km/jam dan menghentikan kereta di peron. Kereta memberi jalan kepada pejalan kaki yang sudah menyeberang. Jika berhenti di tengah lintasan sebagai masinis, tahan **W** untuk melanjutkan saat jalur kosong.
+
+![Kursi, rak bagasi dan pegangan tangan di gerbong](docs/batara-gerbong.jpg)
+
+Di tiap peron, pintu geser sisi kanan membuka. Penumpang turun lebih dulu. Di stasiun antara, penumpang berikutnya berjalan masuk dan duduk. Kereta baru bergerak setelah pintu menutup. Gunakan kamera **Pintu** untuk melihat pergantian penumpang.
+
+![Penumpang naik dari peron Ngarsopuro](docs/batara-peron.jpg)
+
+Pemain naik melalui menu dan menggunakan posisi kamera tetap di dalam kereta. Saat turun, pemain kembali ke kendaraan semula di jalan dekat stasiun. Pilih **N** lagi untuk memulai perjalanan baru. Saat pemain berkendara di jalan, rangkaian tiga gerbong tetap melintas dan berhenti di stasiun. Titik merah di peta menunjukkan kepala kereta dan titik krem menunjukkan peron.
+
+## Usulan pengembangan berikutnya
+
+1. **Jalan kaki dan pindah moda di Ngarsopuro.** Mulai dengan satu perjalanan utuh dari turun becak, berjalan ke peron, naik melalui pintu terbuka, sampai turun di Pasar Pon. Pertahankan menu perjalanan cepat.
+2. **Bus kota yang bisa dinaiki dan dikemudikan.** Sambungkan dua halte ke pangkalan becak dan peron. Pakai kembali aturan pintu dan antrean penumpang.
+3. **Perluasan jalur kereta.** Verifikasi geometri rel dan letak stasiun Purwosari–Solo Kota, tambahkan perjalanan balik, lalu perluas bertahap menuju Wonogiri. Ukur performa di ponsel sebelum memperbesar peta.
+4. **Misi dan progres tersimpan.** Beri pemain pilihan pekerjaan antarmoda, tarif, penilaian ketepatan waktu dan penyimpanan lokal. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
 
 ## Pertokoan dan trotoar
 
@@ -110,6 +140,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | --- | --- |
 | W A S D atau panah | Gas, belok, rem dan mundur |
 | Spasi | Rem tangan |
+| N | Pilih stasiun dan peran di Batara Kresna |
 | B | Jemput atau antar penumpang saat becak berhenti |
 | T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari sepuluh kendaraan |
@@ -132,7 +163,7 @@ Cakupan sekitar 2,31 × 1,65 km. Belum mencakup seluruh Solo. Tabrakan, gerak ke
 
 ## Pengujian
 
-Jalankan `npm test` setelah menjalankan server, atau `OFFLINE=1 npm test` untuk menguji isi file HTML mandiri tanpa jaringan. Gunakan variabel lingkungan CHROME bila letak Chromium berbeda dari /usr/bin/chromium. Playwright menjalankan langkah per frame, menguji akselerasi, kunjungan ke Pasar Triwindu, kamera, penampil 360° dan pergantian kendaraan, serta menyimpan tangkapan layar untuk pemeriksaan visual. Tes ini tidak mengukur FPS.
+Jalankan `npm test` setelah menjalankan server, atau `OFFLINE=1 npm test` untuk menguji isi file HTML mandiri tanpa jaringan. Gunakan variabel lingkungan CHROME bila letak Chromium berbeda dari /usr/bin/chromium. Playwright menjalankan langkah per frame, menguji akselerasi, kunjungan ke Pasar Triwindu, kamera, penampil 360°, pergantian kendaraan, kontrol sentuh kereta, perpindahan peran dan lima kamera kereta, serta menyimpan tangkapan layar untuk pemeriksaan visual. Tes ini tidak mengukur FPS.
 
 ## Progres koridor Slamet Riyadi
 

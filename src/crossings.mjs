@@ -34,7 +34,10 @@ export function makeCrossing(junction, mainAt, index, south = 8.1) {
       const hold =
         crossing.trainWaiting ||
         occupied ||
-        (Math.abs(along) < radius + 1.75 && side > -8 - radius && side < south + radius)
+        (radius !== null &&
+          Math.abs(along) < radius + 1.75 &&
+          side > -8 - radius &&
+          side < south + radius)
       if (elapsed >= 22 && hold) elapsed -= dt
       let done = true
       for (const p of walkers) {

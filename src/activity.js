@@ -1,3 +1,4 @@
+import { atPlatform } from './transit-sim.mjs'
 import * as T from 'three'
 
 // Tread, converse, serve or wait. All figures share two instanced geometries.
@@ -101,6 +102,7 @@ export function neighbourhood(scene, world) {
       const t = time * speed + (X === 155 || X === 162 || X === 181 || X === -734 ? 0 : id * 7)
       const travel = (t + 16) % 64
       const x0 = X + (speed ? (travel < 32 ? travel - 16 : 48 - travel) : 0)
+      if (!walker && S > 0 && atPlatform(x0)) continue
       const [x, z, a, b] = walker ? crossing.at(walker.d, walker.s) : mainAt(x0, S)
       if ((cx - x) ** 2 + (cz - z) ** 2 > 10000 || sphere.count > 2250) continue
       const turn = speed

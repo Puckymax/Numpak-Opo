@@ -177,6 +177,37 @@ try {
   await p.keyboard.press('r')
   await step()
   await shot('mobile')
+  await p.keyboard.press('n')
+  await click('[data-stop="2"]')
+  const ride = await p.locator('#ride').boundingBox()
+  await p.touchscreen.tap(ride.x + ride.width / 2, ride.y + ride.height / 2)
+  await step()
+  assert.match(await p.innerText('#duty'), /PENUMPANG/)
+  assert.equal(await p.innerText('#station'), 'Ngarsopuro')
+  assert.equal(await p.locator('#railControls .manual').first().isVisible(), false)
+  await shot('rail-mobile')
+  await p.keyboard.press('h')
+  await step()
+  assert.match(await p.innerText('#duty'), /MASINIS/)
+  const pads = await p.locator('#railControls').boundingBox()
+  assert(pads.x >= 0 && pads.x + pads.width <= 390)
+  assert(await p.locator('#railControls .manual').first().isVisible())
+  await shot('rail-pads')
+  await resize(1360, 790)
+  await step()
+  assert.match(await p.innerText('#railCamera'), /Kabin/)
+  await shot('rail-cab')
+  for (const [camera, name] of [
+    ['Gerbong', 'interior'],
+    ['Luar', 'station'],
+    ['Pintu', 'door'],
+    ['Jendela', 'window'],
+  ]) {
+    await p.keyboard.press('c')
+    await step()
+    assert.ok((await p.innerText('#railCamera')).includes(camera))
+    await shot('rail-' + name)
+  }
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

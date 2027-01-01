@@ -85,35 +85,151 @@ export function track(points) {
 
 export const coachPitch = 17,
   trainLength = 3 * coachPitch
-export function trainMotion(rail, crossings, initial) {
+
+// The stops are fictional, keyed to the east coordinate of the leading cab.
+// Use straight stretches with room for all three carriages between crossings.
+export const platforms = [
+  ['Sriwedari', -717],
+  ['Danar Hadi', -406],
+  ['Ngarsopuro', 153],
+  ['Pasar Pon', 274],
+  ['Gladag', 850],
+]
+export const atPlatform = (x) => platforms.some(([, end]) => x >= end - 58 && x <= end + 6)
+export function stationsOn(rail) {
+  return platforms.map(([name, x]) => {
+    let lo = 0,
+      hi = rail.length
+    for (let k = 0; k < 24; k++) {
+      const mid = (lo + hi) / 2
+      if (rail.at(mid)[0] < x) lo = mid
+      else hi = mid
+    }
+    return { name, x, s: hi }
+  })
+}
+
+export const exchangeTime = 8
+export function trainMotion(rail, crossings, initial, stations = []) {
   let front = initial,
-    speed = 9
+    speed = 9,
+    role = null,
+    dwell = 0,
+    closing = 0,
+    current = null,
+    traction = 0
+  let next = stations.find((p) => p.s > front)
   const gates = crossings.map((c) => {
     const [x, z] = c.at(0, 7)
     return { c, s: rail.project(x, z).s }
   })
+  function arrive(station) {
+    front = station.s
+    speed = traction = dwell = closing = 0
+    current = station
+    next = stations[stations.indexOf(current) + 1]
+  }
   return {
+    stations,
     get front() {
       return front
+    },
+    get speed() {
+      return speed
+    },
+    get role() {
+      return role
+    },
+    get current() {
+      return current
+    },
+    get next() {
+      return next
+    },
+    get remaining() {
+      return next ? next.s - front : 0
+    },
+    get dwell() {
+      return dwell
+    },
+    get door() {
+      return current ? Math.min(1, dwell, 1 - closing) : 0
+    },
+    get traction() {
+      return traction
+    },
+    get canLeave() {
+      return !!current && dwell >= 1 && !closing
+    },
+    get phase() {
+      if (!current) return 'Lintas'
+      if (closing) return 'Pintu menutup'
+      if (dwell < 1) return 'Pintu membuka'
+      if (dwell < 4.5) return 'Penumpang turun'
+      if (!next) return 'Stasiun akhir'
+      if (dwell < exchangeTime) return 'Penumpang naik'
+      return role === 'driver' ? 'Tahan Maju / W' : 'Siap berangkat'
+    },
+    board(index, mode) {
+      if (role || !stations[index + 1] || !stations[index] || !['driver', 'passenger'].includes(mode))
+        return false
+      role = mode
+      arrive(stations[index])
+      return true
+    },
+    switchRole() {
+      if (role) role = role === 'driver' ? 'passenger' : 'driver'
+    },
+    leave() {
+      if (!role || !this.canLeave) return false
+      role = null
+      return true
     },
     blocks(x, z, r) {
       const p = rail.project(x, z)
       return p.distance < r + 1.48 && p.s > front - trainLength - r && p.s < front + r
     },
-    advance(dt, x, z, r) {
-      const player = rail.project(x, z)
-      let room = Infinity
-      if (player.distance < r + 1.65 && player.s >= front) room = Math.max(0, player.s - front - r - 1)
+    advance(dt, x, z, r, control = 0) {
+      let room = next ? next.s - front : Infinity
+      if (!role) {
+        const player = rail.project(x, z)
+        if (player.distance < r + 1.65 && player.s >= front)
+          room = Math.min(room, Math.max(0, player.s - front - r - 1))
+      }
       for (const { c, s } of gates) {
         const gap = s - front
-        const near = gap < 43 && gap > -trainLength - 4
-        c.trainWaiting = near && !c.inProgress
+        const near = gap < Math.max(43, (speed * speed) / 5 + 6) && gap > -trainLength - 4
+        c.trainWaiting = near && !c.inProgress && (gap <= 4 || (!current && speed > 0 && gap < room + 4))
         if (near && c.inProgress && gap >= 0) room = Math.min(room, Math.max(0, gap - 4))
       }
-      speed = Math.min(9, speed + dt * 1.5, Math.sqrt(5 * room))
+      const manual = role === 'driver'
+      if (current) {
+        dwell += dt
+        // Closing takes a full second and cannot be interrupted by throttle.
+        if (
+          closing ||
+          (dwell >= exchangeTime && (next || !role) && (manual ? control > 0 : dwell >= 10))
+        ) {
+          closing += dt
+          if (closing >= 1) {
+            current = null
+            closing = dwell = 0
+          }
+        }
+        return
+      }
+      const limit = role ? 13.33 : 9
+      const acceleration = manual ? (control > 0 ? 1.55 : control < 0 ? control * 2.3 : -0.12) : 1.45
+      const safeSpeed = Math.sqrt(5 * room)
+      const before = speed
+      speed = Math.min(limit, safeSpeed, Math.max(0, speed + dt * acceleration))
+      traction = speed < before ? -1 : speed > before ? 1 : 0
       front += Math.min(room, speed * dt)
-      // The entire consist is off the map during the timetable gap.
-      if (front > rail.length + trainLength + 135) front = -35
+      if (next && next.s - front < 1e-5) arrive(next)
+      if (front > rail.length + trainLength + 135) {
+        front = -35
+        next = stations[0]
+      }
     },
   }
 }

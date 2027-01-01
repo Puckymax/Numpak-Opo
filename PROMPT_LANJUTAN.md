@@ -1,6 +1,6 @@
 # Prompt lanjutan Numpak Opo?
 
-> Baca seluruh prompt di bawah ini, lalu lanjutkan dari versi terbaru di cabang `main`. Commit [d39eda6](https://github.com/Puckymax/Numpak-Opo/commit/d39eda6) menandai kondisi game saat prompt ini ditulis.
+> Baca seluruh prompt di bawah ini, lalu lanjutkan dari versi terbaru di cabang `main`. Lihat [usulan pengembangan berikutnya](README.md#usulan-pengembangan-berikutnya) untuk tahapan setelah Batara Kresna.
 
 ```text
 Halo Codex! Aku ingin melanjutkan pengembangan project game
@@ -11,7 +11,6 @@ REPOSITORY GITHUB
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Commit terakhir yang diketahui: d39eda6
 Gunakan versi terbaru dari repository tersebut.
 
 Silakan pelajari seluruh struktur project, README, source code,
@@ -81,7 +80,7 @@ Fitur yang sudah tersedia:
 - Kontrol keyboard dan layar sentuh.
 - Versi HTML mandiri yang dapat dimainkan offline.
 
-Sembilan kendaraan yang sudah tersedia:
+Sepuluh kendaraan di garasi:
 1. Sport GT
 2. Motor Matic
 3. Motor Balap
@@ -91,6 +90,9 @@ Sembilan kendaraan yang sudah tersedia:
 7. Mobil Pemadam Kebakaran
 8. Mobil Tangki Air
 9. Motor Mberr
+10. Becak Solo
+
+Tekan N untuk naik Batara Kresna sebagai penumpang atau masinis.
 
 Sport GT menggunakan model glTF berlisensi.
 Kendaraan lainnya sebagian besar masih dibuat secara prosedural.
@@ -102,6 +104,10 @@ Struktur file penting:
 - src/motor.js
 - src/activity.js
 - src/corridor.js
+- src/transit-sim.mjs
+- src/transit.js
+- src/railway.js
+- transit.test.mjs
 - assets/solo.json
 - index.html
 - style.css
@@ -125,10 +131,11 @@ peningkatan berikut:
   knalpot, lampu, spion dan panel instrumen motor.
 - Animasi aktivitas masyarakat.
 - Penambahan simulasi bus kota.
-
-PENTING:
-Pengujian akhir pada versi terakhir belum selesai karena
-limit akun sebelumnya hampir habis.
+- Lampu penyeberangan, becak NPC, empat rute jemput antar,
+  pencahayaan dan detail dinding samping ruko.
+- Batara Kresna dengan dua peran, kabin dan interior, lima
+  perhentian simulasi satu arah, pintu geser dan penumpang NPC.
+  Pemain masih naik melalui menu dan belum bisa berjalan bebas.
 
 Mulailah dengan melakukan pemeriksaan dan pengujian ulang.
 
@@ -204,7 +211,7 @@ Tambahkan aktivitas masyarakat khas Indonesia secara bertahap:
 - Aktivitas parkir.
 - Kendaraan berhenti di lampu merah.
 - Lalu lintas yang saling menghindari.
-- Kereta wisata atau kereta yang melintasi Slamet Riyadi.
+- Perpindahan penumpang antara becak, kereta dan bus.
 - Suara lingkungan perkotaan.
 
 Pastikan NPC tidak berjalan menembus bangunan atau kendaraan.
@@ -252,7 +259,6 @@ Kendaraan tambahan yang direncanakan:
 - Motor bebek.
 - Motor trail.
 - Motor modifikasi.
-- Becak.
 - Delman.
 - Angkot.
 - Bus.

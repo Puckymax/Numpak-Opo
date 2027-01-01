@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { makeCrossing } from './src/crossings.mjs'
-import { service, track, trainMotion, trainLength, coachPitch } from './src/transit-sim.mjs'
+import { stationsOn, service, track, trainMotion, trainLength, coachPitch } from './src/transit-sim.mjs'
 
 const road = (x, s = 0) => [x, s, 1, 0]
 test('each stand needs a stopped becak and only awards one completed trip at its destination', () => {
@@ -82,4 +82,106 @@ test('walkers wait outside the track until the last carriage clears', () => {
   assert.equal(c.inProgress, false)
   run(train, 4, c)
   assert.equal(c.inProgress, true)
+})
+
+const stops = [
+  { name: 'Awal', s: 110 },
+  { name: 'Tengah', s: 255 },
+  { name: 'Akhir', s: 411 },
+]
+function railSeconds(t, seconds, control = 0) {
+  for (let i = 0; i < seconds * 100; i++) {
+    t.advance(0.01, 0, 0, 1, control)
+    if (t.door > 0) assert.equal(t.speed, 0)
+  }
+}
+test('cab interlock waits for exchange, closes, accelerates, coasts and brakes', () => {
+  const t = trainMotion(straight, [], 0, stops)
+  assert.ok(!t.board(2, 'driver'))
+  assert.ok(t.board(0, 'driver'))
+  assert.ok(!t.board(1, 'driver'))
+  railSeconds(t, 2, 1)
+  assert.equal(t.phase, 'Penumpang turun')
+  railSeconds(t, 4, 1)
+  assert.equal(t.phase, 'Penumpang naik')
+  railSeconds(t, 2.5, 1)
+  assert.ok(t.door > 0 && t.door < 1)
+  assert.equal(t.front, 110)
+  assert.ok(!t.leave())
+  railSeconds(t, 5, 1)
+  const powered = t.speed
+  assert.ok(powered > 5)
+  railSeconds(t, 1)
+  assert.ok(t.speed < powered && t.speed > 5)
+  assert.ok(!t.leave())
+  railSeconds(t, 2, -2)
+  assert.equal(t.speed, 0)
+  assert.equal(t.door, 0)
+  railSeconds(t, 20, 1)
+  assert.equal(t.current, stops[1])
+  assert.equal(t.front, 255)
+  assert.ok(t.leave())
+  assert.equal(t.role, null)
+})
+test('automatic ride serves each Solo platform and waits at the terminal', () => {
+  const rail = track(JSON.parse(readFileSync('assets/solo.json')).rails[0])
+  const stations = stationsOn(rail)
+  const t = trainMotion(rail, [], 0, stations)
+  t.board(0, 'passenger')
+  const seen = new Set()
+  for (let j = 0; j < 3500; j++) {
+    railSeconds(t, 0.1, -2)
+    if (t.current) seen.add(t.current.name)
+  }
+  assert.deepEqual([...seen], ['Sriwedari', 'Danar Hadi', 'Ngarsopuro', 'Pasar Pon', 'Gladag'])
+  assert.equal(t.phase, 'Stasiun akhir')
+  assert.equal(t.speed, 0)
+  assert.equal(t.door, 1)
+  assert.ok(t.leave())
+  railSeconds(t, 4)
+  assert.ok(t.front > stations.at(-1).s)
+})
+test('role change in motion preserves position and does not bypass a crossing', () => {
+  const c = makeCrossing(212, road, 0, 10.3)
+  const t = trainMotion(straight, [c], 0, stops)
+  t.board(0, 'passenger')
+  railSeconds(t, 14)
+  const start = t.front
+  t.switchRole()
+  assert.equal(t.role, 'driver')
+  assert.equal(t.front, start)
+  railSeconds(t, 17, 1)
+  assert.equal(t.front, 200)
+  assert.equal(t.speed, 0)
+  for (let i = 0; i < 1500; i++) c.update(0.01, [], 500, 500, 1)
+  t.switchRole()
+  railSeconds(t, 11)
+  assert.equal(t.current, stops[1])
+})
+
+test('every platform fits the full train along a straight section of track', () => {
+  const rail = track(JSON.parse(readFileSync('assets/solo.json')).rails[0])
+  let previous = 0
+  for (const { name, s } of stationsOn(rail)) {
+    assert.ok(s - previous > trainLength, name)
+    const [x, z] = rail.at(s)
+    const [u, v] = rail.at(s - trainLength)
+    assert.ok(Math.abs(Math.hypot(x - u, z - v) - trainLength) < 0.01, name)
+    previous = s
+  }
+})
+
+test('the driver can hold at the platform and hand over departure to autopilot', () => {
+  const t = trainMotion(straight, [], 0, stops)
+  t.board(0, 'driver')
+  railSeconds(t, 30)
+  assert.equal(t.current, stops[0])
+  assert.equal(t.door, 1)
+  t.switchRole()
+  railSeconds(t, 0.5)
+  assert.equal(t.phase, 'Pintu menutup')
+  assert.ok(!t.leave())
+  railSeconds(t, 2)
+  assert.equal(t.role, 'passenger')
+  assert.ok(t.speed > 0)
 })
