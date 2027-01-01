@@ -17,13 +17,14 @@ Titik simpan terbaru • Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 1fd3481 • Galeri lengkap berisi 10 gambar yang sudah diperiksa, lima potret dan lima lanskap. Tahap aktif tetap verifikasi setelah 2.5M.
 - bd149ac • Catatan kondisi permainan dalam unduhan hasil uji performa.
 - 0fe3c9e • Galeri parkir Sport GT di lima halte dengan tampilan potret.
 - e0e418d • PARKING_RUSH menguji 30 manuver di lima halte dengan kontrol sentuh, antrean dan penumpang bergerak.
 - 801d266 • Perlindungan jalur penumpang dan verifikasi ulang 60 manuver. Lihat PERLINDUNGAN PENUMPANG BST SETELAH 2.5M.
 - 406748f • Aturan tetap laporan akhir lintas akun di AGENTS.md dan bagian 10. Selalu sertakan pekerjaan yang selesai dan status roadmap.
 - 6564af2 • Uji PARKING awal dengan 60 pendekatan terisolasi.
-- 5238cf0 • Perlindungan area tunggu, bangku, tiang dan jalur pejalan kaki dari bodi kendaraan menyudut. Build dan 15 tes foot.test.mjs lulus. PARKING=1 node journey.mjs lulus 60 pendekatan di lima halte (Sport GT, damkar, truk tangki, maju dan mundur 18° dan 34°). Pengujian ini mengisolasi halte dari lalu lintas. Periksa juga dengan antrean dan cek visual NPC saat naik turun.
+- 5238cf0 • Perlindungan area tunggu, bangku, tiang dan jalur pejalan kaki dari bodi kendaraan menyudut. Build dan 15 tes foot.test.mjs lulus. PARKING=1 node journey.mjs lulus 60 pendekatan di lima halte (Sport GT, damkar, truk tangki, maju dan mundur 18° dan 34°). Pengujian ini mengisolasi halte dari lalu lintas. Tindak lanjut dengan antrean dan pemeriksaan visual sudah dilakukan, lihat PARKING_RUSH.
 - 0011a6c • Deteksi sudut kendaraan parkir di jalur pintu, kamera BST melewati atap kendaraan tinggi, prioritas menu Gladag dan perbaikan tombol turun setelah geser kamera.
 - f78debf • Uji sentuh di Pasar Pon saat satu atau dua pintu terhalang kendaraan yang parkir sejajar.
 - 309f515 • Cek jalur keluar BST sampai trotoar, prioritas tombol di pintu yang bebas, status saat bus tertahan dan titik aman untuk pintasan halte. Uji sentuh BLOCKED_DOORS dijelaskan di bagian 7.
@@ -464,6 +465,11 @@ PERLINDUNGAN PENUMPANG BST SETELAH 2.5M
 
 - Pemeriksaan visual potret • Lima gambar *-390-0.jpg di docs/verifikasi/parkir-padat diambil saat detik ke-3,9 dengan kamera uji di tepi jalan. Sport GT tidak mengenai bangku, tiang, warga di halte maupun penumpang yang sedang melintas.
 - Pemeriksaan visual lanskap • Lima gambar dari atas (*-780-6.jpg untuk damkar dan *-780-7.jpg untuk tangki) menunjukkan posisi parkir 34° terhadap bangku, tiang, warga dan BST. Kesepuluh gambar ditinjau langsung. Jalankan PARKING_RUSH=1 SHOTS=screenshots/parkir-padat node journey.mjs untuk mengulang. Gambar memperlihatkan satu saat, pemeriksaan jarak mencakup banyak sampel.
+
+PENGUJIAN ULANG KONTROL SENTUH SETELAH PERBAIKAN PARKIR
+
+- BLOCKED_DOORS=all node journey.mjs • 40 dari 40 skenario lulus. Delapan putaran kamera masing-masing 73 sudut menghasilkan 584 pemeriksaan. Tidak ada garis pandang terhalang kendaraan parkir dan kamera tidak masuk badan bus.
+- TEST_DPR=.5 OFFLINE=1 BUS_ONLY=1 SHOTS=screenshots/mobile-offline-current node smoke.mjs • Lulus di Chromium tanpa jaringan. Tujuh gambar diperiksa, termasuk menu rute, peralihan peran, pesan turun, hujan, kabin lanskap serta panduan becak dan kereta. Tes memakai isi HTML mandiri dalam browser, pembukaan berkas langsung di ponsel masih perlu diperiksa.
 
 CATATAN UJI PERFORMA LOKAL
 
