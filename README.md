@@ -2,7 +2,7 @@
 
 Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh gim lengkap Numpak Opo? untuk uji ponsel](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (15,36 MB, versi gim dari `5414b2c`). Simpan `Numpak-Opo.html` dan buka lewat browser yang mendukung JavaScript dan WebGL 2. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 3A](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (15,71 MB, versi gim dari `fb33896`). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -16,11 +16,15 @@ Buka **M → Stasiun Purwosari** untuk memulai di pelataran. Tekan **X** untuk t
 
 Perluasan barat terhubung ke Jl. Slamet Riyadi. Jalur kendaraan, akses pejalan kaki, peta, radar dan enam peron kereta memakai sistem koordinat yang sama. Uji perjalanan di Chromium dengan `PURWOSARI=1 SHOTS=screenshots/purwosari node journey.mjs` setelah build dan server aktif.
 
-![Purwosari dari pelataran stasiun di browser PC](docs/verifikasi/purwosari/purwosari-pc.jpg)
+![Purwosari dari pelataran stasiun di browser PC](docs/verifikasi/purwosari/ultra/stasiun.jpg)
+
+[Galeri Ultra di Chromium PC](docs/verifikasi/purwosari/ultra) · [Tampilan HTML offline](docs/verifikasi/purwosari/purwosari-pc.jpg)
 
 [Peta PC](docs/verifikasi/purwosari/peta-pc.jpg) · [Pilih rute](docs/verifikasi/purwosari/rute-pc.jpg) · [Peron](docs/verifikasi/purwosari/peron.jpg) · [Kabin masinis](docs/verifikasi/purwosari/masinis-pc.jpg) · [Berangkat](docs/verifikasi/purwosari/berangkat.jpg) · [Turun di Sriwedari](docs/verifikasi/purwosari/sriwedari.jpg)
 
 Di PC gunakan **N → Purwosari → Jadi masinis**, tahan **W** setelah pertukaran penumpang dan tekan **H** untuk menyerahkan kendali. Jarak ke Sriwedari sekitar 2,05 km dalam simulasi. Gedung dan pelataran merupakan interpretasi artistik. Panah panduan mengarahkan pejalan kaki dari depan stasiun melalui lorong tengah, lalu ke tangga terdekat.
+
+**Verifikasi 3A di Chromium.** Uji Ultra melintasi batas lama dengan Sport GT, memeriksa petunjuk jalan di stasiun dan mengikuti perjalanan Purwosari → Sriwedari. Uji HTML mandiri tanpa jaringan memeriksa klik peta, reset kendaraan, kabin dan perpindahan peran. Regresi web dan offline masing-masing lulus 65 tes dan menghasilkan 39 tangkapan layar. Uji pintu saat antrean padat mencakup empat ruas lama. Performa iPhone akan diukur terpisah.
 
 ## Resolusi HD dan Full HD
 
@@ -478,7 +482,7 @@ Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
     BLOCKED_DOORS=all SHOTS=screenshots/angle-all node journey.mjs
     CAMERAS=1 SHOTS=screenshots/kamera node journey.mjs
     EXCHANGE=1 SHOTS=screenshots/penumpang node journey.mjs
-    PURWOSARI=1 SHOTS=screenshots/purwosari node journey.mjs
+    PURWOSARI=1 QUALITY=ultra SHOTS=screenshots/purwosari node journey.mjs
     OFFLINE=1 PURWOSARI_ONLY=1 SHOTS=screenshots/stasiun-pc node smoke.mjs
     TRANSFER=1 node journey.mjs
     BUS_ONLY=1 OFFLINE=1 SHOTS=screenshots/mobile node smoke.mjs

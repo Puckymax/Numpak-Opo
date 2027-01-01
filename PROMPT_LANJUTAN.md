@@ -13,14 +13,15 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3A di bagian 7.
+Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari selesai di Chromium, berikutnya 3B Solo Kota. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3A di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- fb33896 • Gedung, pelataran, petunjuk berjalan kaki dan peta Purwosari. Sumber HTML offline Tahap 3A.
 - 29fc4f6 • Sambungan jalan barat, batas peta, Purwosari dan perjalanan Batara Kresna ke pusat Solo.
 - 1103461 • HTML offline dan laporan terakhir sebelum perluasan peta.
-- 5414b2c • Laporan kestabilan per detik, uji pergantian profil sentuh dan sumber HTML offline terbaru.
+- 5414b2c • Laporan kestabilan per detik, uji pergantian profil sentuh dan sumber HTML offline sebelum Tahap 3.
 - eced029 • Optimasi peta bayangan kendaraan, penggabungan bodi dan verifikasi Ultra pada dua ukuran render.
 - 81f8437 • Titik awal verifikasi profil Prioritaskan FPS.
 - 12d821d • Optimasi penumpang, angkutan dan pengukuran beban bayangan. 61 tes dan BUS_ONLY lulus.
@@ -531,12 +532,15 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 - M → Stasiun Purwosari membawa kendaraan ke pelataran. N → Purwosari untuk langsung naik atau jalan kaki di peron. Enam perhentian simulasi satu arah hingga Gladag. Indeks Ngarsopuro kini 3. Tahap berikutnya setelah area stasiun adalah Solo Kota.
 - Jalankan npm run build dan npm start. PURWOSARI=1 SHOTS=screenshots/purwosari node journey.mjs menguji perjalanan PC dari pelataran ke tangga timur, menunggu kereta, naik dan turun di Sriwedari. Lulus di Chromium. Struktur dan atribusi data baru ada di README.md dan extend.py. Jangan menyatakan geometri rel, bangunan atau posisi peron barat terverifikasi di lapangan.
 - Gedung dan pelataran Purwosari di src/purwosari.js memakai geometri statis per blok. Penunjuk Kereta mengarahkan pemain ke pintu masuk dan lorong di antara loket sebelum ke tangga. Tampilan dan lokasi peron adalah interpretasi gim. Peta M menandai cakupan jalan dan rel simulasi. Jalan layang dan perpanjangan lalu lintas NPC ke barat belum dibuat.
-- node --test *.test.mjs lulus 66 tes, OFFLINE=1 node audio.test.mjs lulus 47 MP3. Regenerasi extend.py menghasilkan data identik. OFFLINE=1 PURWOSARI_ONLY=1 SHOTS=screenshots/stasiun-pc node smoke.mjs lulus di Chromium PC untuk klik peta, batas area, reset, pintasan, kabin masinis dan ganti peran. Lihat docs/verifikasi/purwosari/. Regresi penuh web dan offline serta pembaruan HTML menjadi langkah berikutnya.
+- node --test *.test.mjs lulus 66 tes, OFFLINE=1 node audio.test.mjs lulus 47 MP3. Regenerasi extend.py menghasilkan data identik. OFFLINE=1 PURWOSARI_ONLY=1 SHOTS=screenshots/stasiun-pc node smoke.mjs lulus di Chromium PC untuk klik peta, batas area, reset, pintasan, kabin masinis dan ganti peran. Lihat docs/verifikasi/purwosari/. TRANSFER=1 node journey.mjs lulus, termasuk 5 halte BST, 12 tangga, 36 posisi pintu kereta dan perjalanan antarmoda ke Gladag.
+- PURWOSARI=1 QUALITY=ultra SHOTS=screenshots/purwosari node journey.mjs lulus di Chromium PC. Uji juga mengemudikan Sport GT melewati batas lama x = −1100, memeriksa petunjuk saat melewati loket dan mengikuti Batara Kresna di koridor barat hingga turun di Sriwedari. Gambar Ultra di docs/verifikasi/purwosari/ultra.
+- Regresi fb33896 lulus di Chromium. TEST_DPR=.45 npm test dan OFFLINE=1 TEST_DPR=.45 npm test masing-masing 65 tes dan 39 tangkapan layar. DOORS=1 node journey.mjs lulus 8 kombinasi pintu BST dan 24 pintu kereta pada empat ruas lama dalam antrean padat. Purwosari → Sriwedari diuji terpisah melalui PURWOSARI=1.
+- TITIK LANJUT • Tahap 3B disarankan menuju Stasiun Solo Kota. Validasi geometri jalur dan lokasi stasiun dengan data berlisensi sebelum menyebutnya akurat. Pertahankan akses Purwosari dan rute lama. Perbarui pengujian yang memakai indeks saat menambah stasiun. Pengukuran iPhone tetap ditunda atas arahan pemilik.
 
-UNDUHAN UJI PONSEL
+UNDUHAN HTML OFFLINE PC DAN PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 5414b2c (15.361.829 byte) dengan Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
-- Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari fb33896 (15.711.471 byte) dengan Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Riwayat versi sebelum Tahap 3 • Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
 OPTIMASI PONSEL

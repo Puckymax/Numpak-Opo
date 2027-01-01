@@ -242,6 +242,17 @@ try {
       }
       console.log(name)
     }
+    // The former western boundary must be passable in normal driving.
+    await p.evaluate(() => {
+      const [x,z,a,b] = journey.world.mainAt(-1145, -2.05)
+      journey.spawn(x,z,a,b)
+    })
+    await p.keyboard.down('w')
+    const crossing = await step(4.5)
+    await p.keyboard.up('w')
+    assert(crossing.x > -1100 && crossing.velocity > 0, JSON.stringify(crossing))
+    await p.evaluate(() => journey.resetAt())
+    await step(.2)
     await key('m')
     await shot('peta')
     await p.locator('#purwosari').click()
@@ -249,10 +260,15 @@ try {
     await shot('stasiun')
     await key('x')
     assert((await step(1)).walking)
+    await p.locator('[data-mode="rail"]').click()
+    await step(.1)
+    assert.match(await p.innerText('#bearing span'), /Masuk Purwosari/)
+    await p.evaluate(() => journey.walk([journey.state.x, -914]))
+    assert.match(await p.innerText('#bearing span'), /Lorong Purwosari/)
+    await p.evaluate(() => journey.walk([-2640, -945]))
+    assert.match(await p.innerText('#bearing span'), /Tangga Purwosari/)
     await p.evaluate(() => {
       const j = journey, platform = j.train.platforms[0]
-      j.walk([j.state.x, -910])
-      j.walk([-2640, -945])
       j.walk([-2610, -945])
       j.walk(platform.at(-3.5))
       j.walk(platform.at(j.firstDoor), false)
@@ -268,6 +284,10 @@ try {
     await step(13)
     await shot('berangkat')
     await key('e')
+    await step(65)
+    const west = await step(0)
+    assert(west.x < -1500 && west.x > -2050 && west.role === 'passenger')
+    await shot('koridor')
     const arrival = await p.evaluate(() => {
       for (let i = 0; i < 190 && !journey.foot.active; i++) journey.step(1)
       return journey.state
@@ -727,7 +747,7 @@ try {
       return failures
     })
     assert.deepEqual(access, [])
-    console.log('5 shelters, 10 stairways, 30 doors OK')
+    console.log('5 shelters, 12 stairways, 36 doors OK')
     const step = (t) => p.evaluate((t) => journey.step(t), t)
     const shot = async (name) => {
       console.log(name, await p.evaluate(() => document.querySelector('#interact span').textContent))
