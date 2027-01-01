@@ -1,3 +1,4 @@
+import { weather } from './weather'
 import { transitBus } from './bus'
 import {
   busService,
@@ -21,6 +22,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import * as T from 'three'
 import {
   createIcons,
+  CloudSun,
   BusFront,
   CarFront,
   TrainFront,
@@ -45,6 +47,7 @@ const asset = (file) => window.localAssets?.[file] || 'assets/' + file
 const icons = () =>
   createIcons({
     icons: {
+      CloudSun,
       BusFront,
       CarFront,
       TrainFront,
@@ -110,10 +113,6 @@ async function main() {
     c.fillRect(0, 157, 1024, 135)
   })
   env.mapping = T.EquirectangularReflectionMapping
-  scene.environment = env
-  scene.background = sky
-  scene.backgroundRotation.y = -0.4
-  scene.environmentIntensity = 0.92
   scene.fog = new T.FogExp2(0xd6e1e7, 0.00495)
   const hemi = new T.HemisphereLight(0xd7e9ff, 0xeacbaa, 1.48),
     sun = new T.DirectionalLight(0xffeccf, 3.05)
@@ -206,6 +205,15 @@ async function main() {
   }
   becakTraffic(scene, traffic, soft)
   const foot = explore(scene, world, train, traffic, trips, soft)
+  const climate = weather(renderer, scene, sky, env, sun, hemi, world.materials, soft || innerWidth < 800)
+  function chooseWeather(i) {
+    climate.choose(i)
+    const title = 'Cuaca • ' + climate.names[i] + ' (1–3)'
+    $('#weather').title = title
+    $('#weather').setAttribute('aria-label', title)
+    toast('Solo • ' + climate.names[i])
+  }
+  $('#weather').onclick = () => chooseWeather((climate.current + 1) % climate.names.length)
   const firstDoor = coachPitch / 2 + doorOffset
   let boardedDoor = firstDoor
   function park() {
@@ -865,6 +873,7 @@ async function main() {
           ['Spasi', 'Rem tangan'],
           ['X', 'Turun, masuk kendaraan atau naik di peron'],
           ['Shift', 'Tahan untuk lari • WASD berjalan'],
+          ['1 / 2 / 3', 'Cerah, pagi atau hujan • ikon cuaca'],
           ['Z', 'Saat berjalan • arah BST, becak, kereta atau nonaktif'],
           ['Y', 'Batik Solo Trans • penumpang atau pengemudi'],
           ['N', 'Batara Kresna • penumpang atau masinis'],
@@ -1230,6 +1239,7 @@ async function main() {
       return
     }
     keys[k] = 1
+    if (['1', '2', '3'].includes(k)) return chooseWeather(Number(k) - 1)
     if (k === 'z' && foot.active) {
       const next = choices.findIndex((button) => button.dataset.mode === foot.guide) + 1
       return selectGuide(choices[next]?.dataset.mode ?? null)
@@ -1373,12 +1383,16 @@ async function main() {
     foot.draw(cam, x, z, angle, (foot.taxi ? angle : heading) + az, el, zoom, velocity, clock)
     train.draw(cam, railView, az, el, zoom)
     coach.draw(bus, cam, busView, az, el, zoom)
+    climate.update(
+      clock,
+      bus.role ? busView !== 2 : line.role ? railView !== 2 : !foot.active && mode === 1,
+    )
     showStands(clock, cam)
     world.show(cam.position.x, cam.position.z)
     activity(clock, cam.position.x, cam.position.z)
     if (Math.hypot(sun.target.position.x - x, sun.target.position.z - z) > 14 || !sun.shadow.map) {
-      sun.position.set(x - 39, 76, z + 36)
       sun.target.position.set(x, 0, z)
+      sun.position.copy(sun.target.position).add(climate.direction)
       sun.shadow.needsUpdate = true
       sun.shadow.autoUpdate = !soft
     }

@@ -55,6 +55,14 @@ Angka ini menggambarkan dua sudut kamera di lingkungan pengujian. FPS, penggunaa
 
 Ulangi perjalanan dari Radya Pustaka sampai Gladag dengan `TRANSFER=1 SHOTS=screenshots/transfer node journey.mjs`. Uji ini mengatur antrean mobil di samping halte Ngarsopuro. Setelah memilih BST awal, pemain berjalan ke becak dan melanjutkan dengan kereta tanpa pintasan peta.
 
+**2.5G • Cuaca di Slamet Riyadi.** Ketuk ikon cuaca atau tekan **1** untuk cerah, **2** untuk cahaya pagi dari timur, atau **3** untuk hujan. Peralihan cuaca mempertahankan posisi dan perjalanan.
+
+![Cahaya pagi di Ngarsopuro](docs/pagi-25g.jpg)
+
+Langit HDR prosedural menggabungkan panorama JPEG yang sudah ada, matahari sintetis dan awan dengan 12 sampel volume. Game menghitung ulang langit dan peta pantulan saat pilihan cuaca berubah. Perangkat tanpa dukungan render float menggunakan rentang warna biasa. Cahaya pagi menggunakan peta bayangan untuk menghitung hamburan cahaya di udara. Dedaunan meneruskan sebagian cahaya dari belakang. Warna tampilan disesuaikan per suasana.
+
+Tekstur prosedural memberi variasi pada plester dan permukaan basah. Saat hujan, perhatikan genangan, riak dan butir air yang tertiup angin. Cuaca hanya memengaruhi tampilan. Jalankan `WEATHER=1 SHOTS=screenshots/cuaca node journey.mjs` untuk membandingkan ketiga suasana.
+
 ## Menjalankan prototipe
 
 Gunakan Node.js 22+, npm, Python 3 dan browser dengan WebGL 2.
@@ -216,6 +224,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | Spasi | Rem tangan |
 | X | Turun, masuk kendaraan, tunggu atau naik di halte dan peron |
 | Shift | Berlari saat berjalan kaki |
+| 1 / 2 / 3 | Cerah, pagi, hujan |
 | Z | Arah BST, becak, kereta, lalu nonaktif |
 | Y | Pilih halte dan peran Batik Solo Trans |
 | H | Beralih peran di bus atau kereta, atau nyalakan sirene damkar |

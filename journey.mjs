@@ -10,7 +10,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
   window.journey={
     world,foot,line,train,bus,busStops,waitingPoint,coachPitch,doorOffset,
-    traffic,cam,
+    traffic,cam,climate,scene,
     parkAcross(){
       spawn(...world.mainAt(210,-3.15))
       angle+=Math.PI/2
@@ -105,7 +105,21 @@ try {
     undefined,
     { polling: 200 },
   )
-  if (process.env.SURFACES) {
+  if (process.env.WEATHER) {
+    for (const [i, name] of ['cerah', 'pagi', 'hujan', 'kembali'].entries()) {
+      if (i === 1) await p.locator('#weather').tap()
+      else await p.keyboard.press(String((i % 3) + 1))
+      const frame = await p.evaluate(() => {
+        journey.step(0.24)
+        const stats = journey.render()
+        return { weather: journey.climate.current, hdr: journey.scene.background.type, ...stats }
+      })
+      console.log(name, frame)
+      assert.equal(frame.weather, i % 3)
+      if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
+      assert.deepEqual(errors, [])
+    }
+  } else if (process.env.SURFACES) {
     // Fixed eye-level positions make the same light and geometry reproducible.
     for (const [name, from, to] of [
       ['road', [165, -2.1, 0.92], [210, -2, 2.5]],

@@ -1,3 +1,4 @@
+import { grain } from './surfaces'
 import { displayWindows } from './etalase'
 // Keyed by rounded first vertex and facade edge in the bundled Solo footprints.
 // Named POIs without their own polygon are assigned to the closest shop bay.
@@ -60,6 +61,7 @@ export function corridor({ mat, texture, quad, bar, mainAt, tri, interiors }) {
         c.fillText(sub, 512, 173, 896)
       }),
     )
+  mat('plaster',grain(texture,true))
   const display = displayWindows({ mat, texture, quad, tri, interiors })
   function frame(pt) {
     const face = (x, u, y, v, z, c, m = 'flat', w = 1, h = 1) =>
@@ -89,7 +91,7 @@ export function corridor({ mat, texture, quad, bar, mainAt, tri, interiors }) {
     const mid = w / 2,
       base = Math.min(h * 0.73, historic ? 3.8 : 3.13)
     const count = Math.max(1, Math.round(w / 4))
-    face(0, w, 0, h, 0, historic ? cream : cafe ? 0xf1e5d5 : 0xe6e8ea)
+    face(0, w, 0, h, 0, historic ? cream : cafe ? 0xf1e5d5 : 0xe6e8ea, 'plaster', w/5,h/5)
     slab(0, w, 0.079, 0, 3.3, 0xaba599)
     if (museum) {
       for (const [a, b] of [

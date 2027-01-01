@@ -1002,6 +1002,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     })
   }
   return {
+    materials: mats,
     furniture,
     roads,
     lights,
