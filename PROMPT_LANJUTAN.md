@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. 3E Keraton Surakarta sedang dikerjakan. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3E di bagian 7.
+Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Berikutnya Pasar Gede. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3E di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- a278ce0 • Lingkungan Keraton, petunjuk jalan kaki dan galeri. Sumber gim HTML offline 3E.
 - 0547529 • Keraton, dua alun-alun, gerbang, pintasan peta dan pengujian kunjungan.
 - 3c679a2 • Peta dan jaringan jalan dari pusat kota ke Gading.
 - 5514b40 • Rilis HTML 3D, titik awal Keraton.
@@ -551,7 +552,9 @@ TAHAP 3E • KERATON SURAKARTA
 - Jaringan • Proxy masih menolak api.openstreetmap.org dengan HTTP 403. Gunakan GraphML yang ditautkan di README dan jalankan keraton.py setelah manahan.py. Kunci keraton menambah 496 ruas OSMnx pada x 0…1210 dan z 770…1800. Empat ruas Alun-Alun Selatan dan 2.053 bidang bangunan adalah simulasi. Build dan 77 tes lulus. Uji graf menghubungkan Gading, dua alun-alun, Gladag dan tiga stasiun. Gunakan palacePoint dan palaceLocal di src/map.mjs untuk menyesuaikan sumbu kawasan.
 - Model dan kunjungan • M → Alun-Alun Utara, Keraton Surakarta atau Alun-Alun Selatan. X untuk turun, R lalu X untuk kembali. Arsitektur Pagelaran, Kori Kamandungan Lor, Panggung Sangga Buwana dan Gapura Gading adalah interpretasi visual. Pelataran luar terbuka, bagian dalam tertutup. Gunakan KERATON=1 QUALITY=medium SHOTS=screenshots/keraton node journey.mjs dan OFFLINE=1 KERATON_ONLY=1 SHOTS=screenshots/keraton-off node smoke.mjs setelah build. 78 tes lulus, 1.697 titik ruas simulasi diperiksa, tiga pintasan dan perjalanan PC lulus. Kontrol sentuh potret dan lanskap lulus di Chromium. Regenerasi Manahan dan Keraton identik.
 - Lingkungan • Gerbang Gladag, pendopo di sisi selatan kompleks, delapan gerobak, enam bangku, 54 warga dan lima becak parkir. src/keraton-layout.mjs menyatukan koordinat simulasi. Becak penumpang tetap di koridor Slamet Riyadi. Jarak ke tengara ditampilkan saat berjalan tanpa panduan aktif. Jalur mobil dari Gladag sampai Gading tersambung setelah ruas yang terhalang disaring. Uji 2.322 posisi pada 18 jalur pejalan kaki, stan dan becak lulus. Perjalanan PC Purwosari, Solo Kota, Solo Balapan, Manahan serta TRANSFER lulus. Lihat docs/verifikasi/keraton.
-- Berikutnya • Selesaikan regresi web dan offline, cocokkan HTML dengan build sebelum menerbitkan.
+- Verifikasi akhir 3E • Build dan OFFLINE=1 node --test *.test.mjs lulus 78 tes, termasuk uji pemutaran 47 rekaman. Dengan TEST_DPR=.45, npm test dan OFFLINE=1 npm test masing-masing lulus 77 tes serta uji permainan dengan 39 gambar. Galeri docs/verifikasi/keraton memuat 19 gambar PC dan sembilan gambar HTML mandiri, termasuk emulasi sentuh 393 × 793 dan 793 × 393. Kontrol sentuh diuji dengan isi HTML lewat setContent dan jaringan dimatikan. Uji iPhone fisik, FPS aktual dan pembukaan langsung dari penyimpanan belum diverifikasi.
+- Regresi 3E • Uji HTML mandiri PURWOSARI_ONLY, SOLO_KOTA_ONLY, BALAPAN_ONLY dan MANAHAN_ONLY juga lulus. MOBILE_METRICS=1 TEST_DPR=.7 node journey.mjs lulus untuk tiga kamera pada profil ponsel. Uji ini memeriksa beban render di Chromium dan tidak mengukur FPS iPhone. Data semua kawasan sebelum 3E identik dengan 5514b40. Berkas HTML memuat peta dan 47 MP3 yang identik dengan sumber.
+- TITIK LANJUT TAHAP 3 • Pasar Gede. Sinkronkan main dan baca dokumentasi sebelum mengubah peta. Periksa tapak di peta pusat, sambungan ke Gladag dan Sangkrah serta akses sumber OSM. Pertahankan semua tes 3A–3E, BST, becak dan Batara Kresna.
 
 TAHAP 3D • MANAHAN
 
@@ -592,7 +595,7 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 UNDUHAN HTML OFFLINE PC DAN PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 533d1ff (16.737.978 byte) dengan Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari a278ce0 (16.978.345 byte) dengan Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - Riwayat versi sebelum Tahap 3 • Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
@@ -723,8 +726,8 @@ TAHAP 3 — PERLUASAN PETA (AKTIF)
 - Stasiun Solo Kota • 3B, prototipe selesai di Chromium PC.
 - Stasiun Solo Balapan • 3C, prototipe kunjungan dan HTML offline lulus uji Chromium.
 - Manahan • 3D, prototipe kunjungan Stadion Manahan dan HTML offline teruji di Chromium.
-- Keraton Surakarta • 3E aktif, sambungan jalan dan kunjungan teruji di Chromium.
-- Pasar Gede.
+- Keraton Surakarta • 3E, prototipe kunjungan dan HTML offline teruji di Chromium.
+- Pasar Gede • prioritas berikutnya.
 - The Heritage Palace.
 - Kawasan Kartasura.
 - Perluasan bertahap menuju Sukoharjo dan Wonogiri.

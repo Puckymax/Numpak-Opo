@@ -2,7 +2,7 @@
 
 Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 3D](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (16,74 MB, versi gim dari [`533d1ff`](https://github.com/Puckymax/Numpak-Opo/commit/533d1ff9c64c51a146f19244d35012be2c3216d8)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 3E](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (16,98 MB, versi gim dari [`a278ce0`](https://github.com/Puckymax/Numpak-Opo/commit/a278ce0bf7fbe382b7d8375338dc7918ceaae27f)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -29,6 +29,8 @@ Saat berjalan tanpa panduan transit, lihat jarak lurus ke tengara sekitar. Delap
 Peta diperluas sampai Jl. Veteran dan Gading. Dari Gladag, ikuti jalan ke Alun-Alun Utara. Gunakan jalan di sisi timur kompleks untuk menuju selatan. Sambungan jalan dari dua alun-alun ke tiga stasiun diuji pada graf tanpa memperhitungkan arah lalu lintas.
 
 Setelah `manahan.py`, jalankan `python keraton.py surakarta_drive.graphml` dengan Shapely 2 dan [ekstrak OSMnx Surakarta](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) oleh Gardasvara Mistortoify. Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Kunci `keraton` memuat 496 ruas dari ekstrak. Jalan keliling Alun-Alun Selatan dan tiga akses bernama `Alun-Alun Selatan` serta 2.053 bidang bangunan merupakan simulasi.
+
+**Status pengujian 3E** • Build dan 78 tes otomatis lulus, termasuk pemutaran 47 MP3. Uji permainan web dan HTML mandiri menghasilkan 39 gambar per versi di Chromium. Uji Keraton mencakup tiga tujuan, dua lintasan mobil, turun dan kembali ke mobil, kontrol sentuh potret serta lanskap. [Galeri](docs/verifikasi/keraton) berisi 19 gambar PC dan sembilan gambar HTML mandiri. Chromium memuat isi HTML tanpa jaringan melalui `setContent`. Pembukaan langsung dari berkas lokal dan performa di iPhone fisik belum diverifikasi. Prioritas Tahap 3 berikutnya adalah Pasar Gede.
 
 ## Tahap 3D • Manahan
 
