@@ -81,7 +81,7 @@ export function skyProbe(renderer, scene, sky, street, compact) {
         }
         if(reflectStreet) {
           vec3 city=texture2D(street,uv).rgb;
-          radiance=mix(city*(rain?.52:1.),radiance,smoothstep(.09,.38,d.y));
+          radiance=mix(city*(rain?.52:1.),radiance,smoothstep(rain?.025:.09,rain?.23:.38,d.y));
         }
         gl_FragColor=vec4(radiance,1.);
       }`,

@@ -227,6 +227,7 @@ export function bataraKresna(scene, points, crossings, soft) {
   }
   return {
     motion,
+    cabins: coaches.map(({ g }) => g),
     platforms,
     onTrack: (x, z, r) => rail.project(x, z).distance < 1.5 + r,
     position: () => rail.at(motion.front - coachPitch / 2),

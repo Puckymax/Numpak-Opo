@@ -123,6 +123,13 @@ async function run() {
     await step()
     assert.equal(await p.innerText('#alight'), 'Batal turun')
     await shot('bus-seat')
+    for (const label of ['Pagi', 'Hujan']) {
+      await tap('#weather')
+      await step()
+      assert((await p.getAttribute('#weather', 'aria-label')).includes(label))
+      assert.match(await p.innerText('#duty'), /PENUMPANG/)
+    }
+    await shot('rain-cabin')
     await resize(780, 390)
     await step()
     await tap('#alight')
@@ -143,6 +150,9 @@ async function run() {
     await step()
     assert.match(await p.innerText('#bearing span'), /Becak Ngarsopuro/)
     await shot('guide-landscape')
+    await tap('#weather')
+    await step()
+    assert.match(await p.getAttribute('#weather', 'aria-label'), /Cerah/)
     await resize(390, 780)
     await step()
     await tap('[data-mode="rail"]')

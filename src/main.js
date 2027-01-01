@@ -205,7 +205,17 @@ async function main() {
   }
   becakTraffic(scene, traffic, soft)
   const foot = explore(scene, world, train, traffic, trips, soft)
-  const climate = weather(renderer, scene, sky, env, sun, hemi, world.materials, soft || innerWidth < 800)
+  const climate = weather(
+    renderer,
+    scene,
+    sky,
+    env,
+    sun,
+    hemi,
+    world.materials,
+    soft || innerWidth < 800,
+    [coach.g, ...train.cabins],
+  )
   function chooseWeather(i) {
     climate.choose(i)
     const title = 'Cuaca • ' + climate.names[i] + ' (1–3)'

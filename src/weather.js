@@ -1,9 +1,21 @@
+import { tileSize, frameCount, period, rippleFrames } from './ripples.mjs'
 import * as T from 'three'
 import { skyProbe } from './sky'
 import { grain } from './surfaces'
 import { texture } from './world'
 
 const names = ['Cerah', 'Pagi', 'Hujan']
+
+function rippleMap() {
+  const map = new T.DataArrayTexture(rippleFrames(), tileSize, tileSize, frameCount)
+  map.format = T.RGFormat
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  map.generateMipmaps = true
+  map.magFilter = T.LinearFilter
+  map.minFilter = T.LinearMipmapLinearFilter
+  map.needsUpdate = true
+  return map
+}
 
 function rainfall(compact, time) {
   const positions = [],
@@ -23,10 +35,15 @@ function rainfall(compact, time) {
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { time, minRange: { value: 1 } },
+    uniforms: {
+      time,
+      minRange: { value: 1 },
+      cabins: { value: Array.from({ length: 4 }, () => new T.Vector4()) },
+    },
     vertexShader: `
       attribute float tip;
       uniform float time,minRange;
+      uniform vec4 cabins[4];
       varying float alpha;
       void main(){
         vec3 box=vec3(36.,14.,36.);
@@ -35,7 +52,14 @@ function rainfall(compact, time) {
         vec3 p=mod(position+velocity*time-cameraPosition+box*.5,box)-box*.5;
         float r=length(p);
         alpha=(.33-tip*.23)*smoothstep(minRange,minRange+1.,r)*(1.-smoothstep(10.,18.,r));
-        p+=cameraPosition+velocity*tip*.022;
+        p+=cameraPosition;
+        // The four oriented roofs follow the bus and the three rail coaches.
+        for(int i=0;i<4;i++){
+          vec4 roof=cabins[i];
+          vec2 local=mat2(roof.zw,-roof.w,roof.z)*(p.xz-roof.xy);
+          if(abs(local.x)<1.56 && abs(local.y)<(i==0?4.45:8.55) && p.y<4.4) alpha=0.;
+        }
+        p+=velocity*tip*.022;
         if(p.y<.08) alpha=0.;
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
       }`,
@@ -90,46 +114,55 @@ function lightShafts(material, strength, compact) {
   }
 }
 
-function wetSurface(material, pools, rain, time) {
+function wetSurface(material, pools, rain, time, ripples) {
   const previous = material.onBeforeCompile
   material.onBeforeCompile = (shader) => {
     previous(shader)
-    Object.assign(shader.uniforms, { pools: { value: pools }, rain, time })
+    Object.assign(shader.uniforms, { pools: { value: pools }, rain, time, ripples })
     shader.fragmentShader =
-      'uniform float rain,time; uniform sampler2D pools;\n' +
+      'uniform float rain,time; uniform sampler2D pools; uniform highp sampler2DArray ripples;\n' +
       shader.fragmentShader.replace(
         '#include <normal_fragment_maps>',
         `
         #include <normal_fragment_maps>
         if(rain>0.) {
           vec2 uv=vRoughnessMapUv;
-          float wet=smoothstep(.46,.68,texture2D(pools,uv).r);
+          float wet=smoothstep(.415,.615,texture2D(pools,uv).r);
           roughnessFactor=mix(roughnessFactor*.52,.085,wet);
           diffuseColor.rgb*=mix(.72,.44,wet);
-          // Small expanding rings break up the grazing reflection.
-          vec2 cell=uv*vec2(84.,42.);
-          float age=fract(time*1.9+texture2D(pools,floor(cell)*.038).r*16.);
-          vec2 offset=fract(cell)-.5;
-          float ring=1.-smoothstep(.01,.075,abs(length(offset)-age*.45));
-          normal.xz+=offset*ring*wet*(1.-age)*.45;
-          normal=normalize(normal);
+          // Both surfaces are horizontal. World-space normals keep the rings
+          // round across mirrored sidewalks, road seams and camera rotations.
+          vec3 positionWS=cameraPosition-transpose(mat3(viewMatrix))*vViewPosition;
+          vec2 tile=positionWS.xz/3.;
+          float frame=fract(time/${period})*${frameCount}.;
+          vec2 a=texture(ripples,vec3(tile,floor(frame))).rg;
+          vec2 b=texture(ripples,vec3(tile,mod(floor(frame)+1.,${frameCount}.))).rg;
+          vec2 n=(mix(a,b,fract(frame))*255.-128.)/127.;
+          n*=wet*.82*(1.-smoothstep(5.,18.,length(vViewPosition)));
+          normal=normalize(mat3(viewMatrix)*vec3(n.x,sqrt(max(0.,1.-dot(n,n))),n.y));
+          // Bright crests scatter a little of the overcast sky into the eye.
+          diffuseColor.rgb+=vec3(.36,.45,.55)*length(n);
         }`,
       )
   }
 }
 
-export function weather(renderer, scene, sky, street, sun, hemi, materials, compact) {
+export function weather(renderer, scene, sky, street, sun, hemi, materials, compact, cabins) {
   const bake = skyProbe(renderer, scene, sky, street, compact)
+  // Three uses scene.environmentIntensity for implicit envMaps. Bind the
+  // probe explicitly so each surface can have its own reflection intensity.
+  for (const key of ['shopGlass', 'avenueRoad', 'walk']) materials[key].envMap = scene.environment
   const rain = { value: 0 },
     haze = { value: 0 },
     time = { value: 0 }
   const pools = grain(texture)
   pools.colorSpace = T.NoColorSpace
+  const ripples = { value: null }
   const drops = rainfall(compact, time)
   scene.add(drops)
   for (const key of ['avenueRoad', 'walk', 'flat', 'plaster', 'shops', 'asphalt'])
     lightShafts(materials[key], haze, compact)
-  for (const key of ['avenueRoad', 'walk']) wetSurface(materials[key], pools, rain, time)
+  for (const key of ['avenueRoad', 'walk']) wetSurface(materials[key], pools, rain, time, ripples)
   for (const key of ['trees', 'canopy']) {
     materials[key].onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
@@ -161,6 +194,9 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
     scene.fog.color.set(dawn ? 0xffcc99 : wet ? 0xa9bed3 : 0xd6e1e7)
     scene.fog.density = dawn ? 0.007 : wet ? 0.012 : 0.00495
     scene.environmentIntensity = wet ? 0.88 : dawn ? 0.78 : 0.92
+    if (wet && !ripples.value) ripples.value = rippleMap()
+    for (const key of ['avenueRoad', 'walk'])
+      materials[key].envMapIntensity = wet ? 1.45 : scene.environmentIntensity
     rain.value = Number(wet)
     haze.value = dawn ? 0.0022 : 0
     drops.visible = wet
@@ -180,6 +216,16 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
       return current
     },
     update(clock, interior) {
+      if (!drops.visible) return
+      for (const [i, cabin] of cabins.entries()) {
+        const { position, rotation } = cabin
+        drops.material.uniforms.cabins.value[i].set(
+          position.x,
+          position.z,
+          Math.cos(rotation.y),
+          Math.sin(rotation.y),
+        )
+      }
       time.value = clock
       drops.material.uniforms.minRange.value = interior ? 3.5 : 1.2
     },

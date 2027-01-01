@@ -106,17 +106,47 @@ try {
     { polling: 200 },
   )
   if (process.env.WEATHER) {
+    const photo = async (name) => {
+      if (!screenshots) return
+      await p.waitForFunction(() => Number(document.querySelector('#notice').style.opacity) === 0)
+      await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
+    }
     for (const [i, name] of ['cerah', 'pagi', 'hujan', 'kembali'].entries()) {
+      if (process.env.RIPPLES && i!==2) continue
       if (i === 1) await p.locator('#weather').tap()
       else await p.keyboard.press(String((i % 3) + 1))
       const frame = await p.evaluate(() => {
         journey.step(0.24)
         const stats = journey.render()
-        return { weather: journey.climate.current, hdr: journey.scene.background.type, ...stats }
+        const rain = journey.scene.children.find((c) => c.isLineSegments && c.material.uniforms?.cabins)
+        const map = journey.world.materials.avenueRoad
+        return {
+          weather: journey.climate.current,
+          hdr: journey.scene.background.type,
+          rain: rain?.visible,
+          wet: map.envMapIntensity > 1,
+          ...stats,
+        }
       })
       console.log(name, frame)
       assert.equal(frame.weather, i % 3)
-      if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
+      assert.equal(frame.rain, i === 2)
+      assert.equal(frame.wet, i === 2)
+      await photo(name)
+      if (i === 2) {
+        for (const j of [0, 1]) {
+          await p.evaluate(() => {
+            const { world, cam } = journey
+            journey.step(0.12)
+            const [x, z] = world.mainAt(162, -3.3)
+            const [u, v] = world.mainAt(167, -3.3)
+            cam.position.set(x, 0.64, z)
+            cam.lookAt(u, -0.33, v)
+            journey.render()
+          })
+          await photo('riak-' + j)
+        }
+      }
       assert.deepEqual(errors, [])
     }
   } else if (process.env.SURFACES) {

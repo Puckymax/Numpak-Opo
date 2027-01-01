@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node --test crossings.test.mjs riders.test.mjs transit.test.mjs foot.test.mjs bus.test.mjs && node smoke.mjs",
+    "test": "node --test crossings.test.mjs riders.test.mjs transit.test.mjs foot.test.mjs bus.test.mjs ripples.test.mjs && node smoke.mjs",
     "build": "node build.mjs",
     "start": "python3 -m http.server 3000 -b 0.0.0.0 -d dist"
   },
