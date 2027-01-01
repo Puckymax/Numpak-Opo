@@ -1,86 +1,142 @@
 # Prompt lanjutan Numpak Opo?
 
-> Baca seluruh prompt di bawah ini, lalu lanjutkan dari versi terbaru di cabang `main`. Lihat [usulan pengembangan berikutnya](README.md#usulan-pengembangan-berikutnya) untuk tahapan setelah Batara Kresna.
+> Baca seluruh prompt ini dan lanjutkan dari versi terbaru cabang `main`. Commit [480362e](https://github.com/Puckymax/Numpak-Opo/commit/480362e0998ce6126ae94d6424db4f23bdda4217) adalah acuan progres game saat prompt ini ditulis. Mulai dari bagian 7 untuk daftar pengujian yang masih tertunda.
 
 ```text
-Halo Codex! Aku ingin melanjutkan pengembangan project game
-bernama "Numpak Opo?" yang sebelumnya dikerjakan bersama
-Codex di akun lain.
+Halo Codex! Aku ingin melanjutkan pengembangan game "Numpak Opo?" yang sebelumnya dikerjakan bersama Codex di akun lain. Pekerjaan terhenti karena limit penggunaan akun.
 
-REPOSITORY GITHUB
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. REPOSITORY DAN KONDISI TERAKHIR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Gunakan versi terbaru dari repository tersebut.
+Commit terakhir: 480362e
+Commit lengkap: 480362e0998ce6126ae94d6424db4f23bdda4217
 
-Silakan pelajari seluruh struktur project, README, source code,
-dan aset terlebih dahulu. Jangan membuat ulang project dari nol.
+Judul commit:
+Add walking, running, vehicle and platform transfers, becak rides and recorded vehicle sounds
+
+Silakan gunakan versi terbaru dari GitHub.
+
+Pelajari terlebih dahulu seluruh struktur project, README.md, PROMPT_LANJUTAN.md, source code dan aset.
+
+Perhatikan bahwa sebagian dokumentasi belum diperbarui sesuai commit terakhir. Jadikan source code terbaru sebagai acuan kondisi aktual.
+
+Jangan membuat ulang project dari nol.
 Pertahankan semua fitur yang sudah berfungsi.
+Jangan menimpa progres sebelumnya.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. VISI DAN KONSEP GAME
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. VISI DAN KONSEP GAME
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Numpak Opo? adalah game simulator berkendara open world berbasis
-browser yang menggunakan peta jalan nyata kota-kota di Indonesia.
+Numpak Opo? adalah game simulator kendaraan dan kehidupan perkotaan open world berbasis browser dengan peta jalan nyata Indonesia.
 
 Kota pertama adalah Solo (Surakarta), Jawa Tengah.
 
-Pemain bisa menjelajahi kota secara bebas menggunakan berbagai
-kendaraan, mulai dari kendaraan sehari-hari hingga alat berat
-dan kendaraan yang unik serta menghibur.
+Pemain dapat menjelajahi kota menggunakan berbagai kendaraan, berjalan kaki, berinteraksi dengan NPC, menaiki transportasi umum dan melakukan berbagai pekerjaan.
 
-Target jangka panjangnya adalah game yang:
-- Memiliki visual 3D realistis dan imersif.
-- Memiliki identitas serta suasana khas Indonesia.
-- Menggunakan geografi jalan berdasarkan peta nyata.
-- Mudah dimainkan melalui browser desktop maupun mobile.
-- Memiliki potensi viral secara global.
-- Memungkinkan pemain membuat konten lucu dan menarik untuk
-  TikTok, Instagram Reels, dan YouTube Shorts.
+Target jangka panjang:
+
+- Visual 3D realistis dan imersif.
+- Geografi berdasarkan peta nyata.
+- Suasana dan identitas khas Indonesia.
+- Kendaraan dengan karakteristik fisika berbeda.
+- Kota yang hidup dengan aktivitas masyarakat.
+- Bisa dimainkan melalui browser desktop dan mobile.
+- Performa ringan dan stabil.
+- Potensi viral secara global.
+- Bisa menghasilkan konten menarik untuk TikTok, Instagram Reels dan YouTube Shorts.
 
 Referensi konsep:
 https://insyntive.com/tbsimatupang/
 
-Referensi tingkat kemiripan lingkungan:
-Google Street View kota Solo, khususnya Jalan Slamet Riyadi.
+Referensi tingkat realisme lingkungan:
+Google Street View Kota Solo, khususnya Jalan Slamet Riyadi.
 
-Gunakan referensi tersebut sebagai acuan visual dan gunakan
-aset yang legal untuk didistribusikan dalam game.
+Gunakan sebagai referensi visual dan gunakan aset yang legal untuk didistribusikan dalam game.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-2. KONDISI PROJECT SAAT INI
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. TEKNOLOGI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Project menggunakan Three.js, JavaScript, WebGL 2, esbuild,
-Node.js dan data OpenStreetMap.
+Project menggunakan:
 
-Fitur yang sudah tersedia:
+- Three.js
+- JavaScript
+- WebGL 2
+- Node.js
+- esbuild
+- OpenStreetMap
+- Web Audio API
+- Playwright
 
-- Peta nyata sebagian wilayah pusat kota Solo.
+Game memiliki versi web dan HTML mandiri untuk dimainkan secara offline.
+
+File penting:
+
+- src/main.js
+- src/world.js
+- src/vehicles.js
+- src/motor.js
+- src/becak.js
+- src/riders.mjs
+- src/activity.js
+- src/corridor.js
+- src/citywalk.js
+- src/shopfronts.js
+- src/pavement.js
+- src/crossings.mjs
+- src/signals.js
+- src/transit.js
+- src/transit-sim.mjs
+- src/railway.js
+- src/avatar.js
+- src/explore.js
+- src/foot.mjs
+- src/sfx.mjs
+- assets/sfx/
+- assets/solo.json
+- assets/CREDITS.txt
+- index.html
+- style.css
+- build.mjs
+- smoke.mjs
+- foot.test.mjs
+- transit.test.mjs
+- README.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. FITUR YANG SUDAH TERSEDIA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+LINGKUNGAN KOTA
+
+- Peta nyata sebagian pusat Kota Solo.
 - Cakupan sekitar 2,31 × 1,65 km.
 - Sekitar 7.680 footprint bangunan.
-- Jalan, persimpangan, rel kereta, pepohonan dan trotoar.
-- Marka jalan dan papan petunjuk berbahasa Indonesia.
-- Pertokoan dengan tekstur dan fasad 3D.
+- Jalan Slamet Riyadi.
+- Jalan Diponegoro.
 - Pasar Triwindu.
-- Gerbang Taman Sriwedari.
+- Sriwedari.
 - Museum Radya Pustaka.
 - Museum Batik Danar Hadi.
-- Sejumlah pertokoan berdasarkan nama lokasi nyata.
-- Angkringan, halte, bangku dan motor parkir.
-- Pejalan kaki, pelari, pedagang dan pembeli.
-- Bus kota dengan simulasi berhenti di halte.
-- Lalu lintas kendaraan.
-- Minimap dan peta interaktif.
-- Garasi kendaraan.
-- Preview kendaraan 360 derajat.
-- Kamera kejar, pengemudi, sinematik dan bebas.
-- Speedometer dan suara mesin.
-- Kontrol keyboard dan layar sentuh.
-- Versi HTML mandiri yang dapat dimainkan offline.
+- Ngarsopuro.
+- Pasar Pon.
+- Gladag.
+- Pertokoan dengan tekstur dan fasad 3D.
+- Trotoar, paving dan jalur pemandu.
+- Pepohonan, taman dan marka jalan.
+- Lampu lalu lintas dan zebra cross.
+- Angkringan, halte dan motor parkir.
+- Pencahayaan serta bayangan matahari.
+- Rel kereta di sepanjang Slamet Riyadi.
 
-Sepuluh kendaraan di garasi:
+KENDARAAN YANG SUDAH TERSEDIA
+
 1. Sport GT
 2. Motor Matic
 3. Motor Balap
@@ -88,139 +144,356 @@ Sepuluh kendaraan di garasi:
 5. Skateboard
 6. Excavator
 7. Mobil Pemadam Kebakaran
-8. Mobil Tangki Air
+8. Truk Tangki Air
 9. Motor Mberr
 10. Becak Solo
-
-Tekan N untuk naik Batara Kresna sebagai penumpang atau masinis.
+11. Kereta Batara Kresna melalui menu terpisah
 
 Sport GT menggunakan model glTF berlisensi.
-Kendaraan lainnya sebagian besar masih dibuat secara prosedural.
+Sebagian besar kendaraan lainnya dibuat secara prosedural.
 
-Struktur file penting:
-- src/main.js
-- src/world.js
-- src/vehicles.js
-- src/motor.js
-- src/activity.js
-- src/corridor.js
-- src/transit-sim.mjs
-- src/transit.js
-- src/railway.js
-- transit.test.mjs
-- assets/solo.json
-- index.html
-- style.css
-- build.mjs
-- smoke.mjs
-- README.md
+FITUR KOTA DAN NPC
 
-Pelajari fungsi masing-masing file sebelum melakukan perubahan.
+- Mobil dan motor NPC.
+- Bus kota yang berhenti di halte.
+- Sembilan becak NPC.
+- Pejalan kaki dan pelari.
+- Pedagang dan pembeli.
+- NPC menyeberang mengikuti lampu lalu lintas.
+- Antrean kendaraan dan pengereman.
+- Simulasi jemput antar penumpang becak.
+- Empat rute pekerjaan becak.
+- Minimap dan peta interaktif.
+- Garasi kendaraan.
+- Preview kendaraan 360 derajat.
+- Kamera pengemudi, kejar, sinematik dan bebas.
+- Kontrol keyboard dan layar sentuh.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-3. STATUS PEKERJAAN TERAKHIR
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. KERETA BATARA KRESNA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Codex sebelumnya baru saja menyelesaikan dan menyimpan
-peningkatan berikut:
+Kereta sudah bisa dinaiki dan dikendarai.
 
-- Fasad bangunan dan pertokoan Jalan Slamet Riyadi.
-- Penambahan landmark bersejarah.
-- Perombakan tiga model sepeda motor.
-- Penambahan detail mesin, suspensi, rem cakram, fairing,
-  knalpot, lampu, spion dan panel instrumen motor.
-- Animasi aktivitas masyarakat.
-- Penambahan simulasi bus kota.
-- Lampu penyeberangan, becak NPC, empat rute jemput antar,
-  pencahayaan dan detail dinding samping ruko.
-- Batara Kresna dengan dua peran, kabin dan interior, lima
-  perhentian simulasi satu arah, pintu geser dan penumpang NPC.
-  Pemain masih naik melalui menu dan belum bisa berjalan bebas.
+Fitur yang tersedia:
 
-Mulailah dengan melakukan pemeriksaan dan pengujian ulang.
+- Tiga gerbong.
+- Interior dan kursi penumpang.
+- Rak bagasi.
+- Pegangan tangan.
+- Kabin masinis.
+- Panel instrumen kecepatan dan jarak.
+- Pintu geser otomatis.
+- Penumpang NPC naik dan turun.
+- Lima peron stasiun.
+- Mode penumpang otomatis.
+- Mode masinis manual.
+- Bantuan pengereman.
+- Interaksi dengan penyeberangan.
+- Kamera kabin, gerbong, luar, pintu dan jendela.
 
-Gunakan:
+Rute simulasi:
+
+Sriwedari
+→ Danar Hadi
+→ Ngarsopuro
+→ Pasar Pon
+→ Gladag
+
+Stasiun tersebut masih merupakan simulasi fiktif yang mengikuti cakupan peta saat ini.
+
+Rute sebenarnya menuju Wonogiri belum dikembangkan sepenuhnya.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. PEKERJAAN TERAKHIR YANG BARU DISIMPAN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TAHAP 1 — KARAKTER PEMAIN
+
+Commit terakhir sudah menambahkan:
+
+- Karakter pemain dengan jaket kuning, topi merah dan tas.
+- Animasi berjalan kaki.
+- Animasi berlari.
+- Gerakan tangan dan kaki.
+- Kamera orang pertama dan orang ketiga.
+- Masuk dan keluar kendaraan.
+- Kendaraan tetap berada di lokasi parkir.
+- Interaksi dengan kendaraan terdekat.
+- Menjadi penumpang becak NPC.
+- Duduk di bangku depan becak.
+- Perjalanan becak otomatis.
+- Turun dari becak.
+- Berjalan menuju peron.
+- Menaiki tangga peron.
+- Menunggu kedatangan kereta.
+- Naik melalui pintu kereta yang terbuka.
+- Turun langsung ke peron tujuan.
+- Kembali ke kendaraan yang diparkir.
+- Tombol interaksi dan kontrol sentuh.
+
+Kontrol utama:
+
+WASD = berjalan atau mengemudi
+Shift = berlari
+X = interaksi, masuk dan keluar kendaraan
+C = mengganti kamera
+G = garasi
+M = peta
+N = menu Batara Kresna
+B = melayani penumpang becak
+E = turun dari kereta
+H = sirene damkar atau berganti peran di kereta
+V = suara
+T = preview kendaraan
+R = kembali ke kendaraan atau reset
+Esc = jeda
+
+TAHAP AUDIO — SFX REKAMAN NYATA
+
+Commit terakhir juga menambahkan 32 file MP3 di assets/sfx/.
+
+Aku ingin menggunakan rekaman suara kendaraan nyata karena suara mesin sintetis sebelumnya terdengar tidak natural.
+
+Rekaman yang sudah ditemukan dan dimasukkan antara lain:
+
+- Lamborghini Murciélago SV V12 untuk Sport GT.
+- Yamaha R6 untuk Motor Balap.
+- Honda CR85 untuk Motor Mberr.
+- Rekaman motor satu silinder dan skuter.
+- Suara mesin dan perjalanan truk.
+- Sirene mobil pemadam kebakaran.
+- Suara mesin industri.
+- Suara mundur kendaraan berat.
+- Rantai, roda bebas dan ban sepeda.
+- Suara skateboard.
+- Suara perjalanan dan pintu kereta.
+- Langkah kaki di permukaan beton.
+
+Audio menggunakan Web Audio API, AudioBufferSourceNode, perubahan playback rate dan pencampuran rekaman berdasarkan kecepatan kendaraan.
+
+Sumber dan lisensi sudah dicatat di assets/CREDITS.txt.
+
+Beberapa kendaraan masih menggunakan rekaman pendekatan dari kendaraan atau mesin sejenis. Tingkatkan kesesuaiannya jika menemukan rekaman yang lebih tepat.
+
+PENTING:
+Utamakan rekaman asli kendaraan.
+Jangan kembali menggunakan oscillator atau suara mesin sintetis sebagai pengganti rekaman nyata.
+
+Untuk motor sport aku menginginkan karakter suara seperti Ducati, superbike atau MotoGP.
+Untuk mobil sport aku menginginkan suara seperti Lamborghini.
+Untuk damkar harus ada sirene yang bisa diaktifkan.
+Untuk excavator usahakan menggunakan rekaman diesel, hidrolik dan rantai roda excavator yang nyata.
+Untuk becak gunakan suara kayuhan, rantai, roda dan bel yang sesuai.
+
+Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. PRIORITAS PERTAMA — LANJUTKAN PEKERJAAN YANG BELUM SELESAI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Progres sebelumnya disimpan lebih awal karena limit akun hampir habis.
+
+Status pengujian terakhir:
+
+- Build berhasil.
+- 22 tes simulasi lulus.
+- Pengujian awal karakter di Chromium berhasil.
+- Perjalanan becak sebagai penumpang berhasil diuji.
+- Naik kereta dari peron Ngarsopuro dan turun di Pasar Pon berhasil diuji.
+- Pengujian browser penuh setelah integrasi audio terbaru BELUM selesai.
+- Pengujian kualitas audio akhir BELUM selesai.
+- Dokumentasi terbaru BELUM diperbarui sepenuhnya.
+
+Mulailah dengan menjalankan:
+
 npm ci
 npm run build
 npm start
+
+Kemudian jalankan pada terminal terpisah:
+
 npm test
 
-Lakukan juga pengujian versi offline jika memungkinkan.
+Uji juga versi offline:
 
-Periksa screenshot hasil rendering secara langsung untuk
-menilai kualitas visual. Jangan hanya mengandalkan keberhasilan
-build atau tidak adanya error pada console.
+OFFLINE=1 SHOTS=screenshots/offline npm test
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-4. PRIORITAS PENGEMBANGAN SELANJUTNYA
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Periksa seluruh error console, loading aset, rendering WebGL dan tangkapan layar secara langsung.
 
-PRIORITAS A — REALISME KOTA SOLO
+Lanjutkan pekerjaan berikut:
 
-Tingkatkan kualitas visual Jalan Slamet Riyadi agar semakin
-mendekati kondisi aslinya.
+A. PENGUJIAN DAN PENYEMPURNAAN AUDIO
 
-Fokus pada:
-- Bentuk dan proporsi bangunan nyata.
-- Fasad pertokoan berdasarkan referensi foto publik.
-- Papan nama toko dan lokasi usaha yang benar.
-- Arsitektur kolonial dan bangunan khas Solo.
-- Koridor pedestrian City Walk.
-- Rel kereta di sepanjang Slamet Riyadi.
-- Material aspal, paving, kaca, beton dan genteng.
-- Lampu jalan, kabel listrik, rambu dan lampu lalu lintas.
-- Pepohonan trembesi yang lebih natural.
-- Bayangan, pencahayaan dan atmosfer tropis realistis.
+- Pastikan semua 32 file audio bisa dimuat dan diputar.
+- Pastikan versi HTML offline menyertakan audio.
+- Uji suara setiap kendaraan satu per satu.
+- Periksa suara idle, akselerasi, deselerasi dan kecepatan tinggi.
+- Periksa perubahan RPM dan perpindahan gigi.
+- Pastikan loop terdengar halus.
+- Hilangkan suara patah, klik dan distorsi.
+- Seimbangkan volume seluruh kendaraan.
+- Pastikan suara berhenti dengan benar saat kendaraan ditinggalkan.
+- Pastikan tidak ada suara kendaraan sebelumnya yang tertinggal.
+- Uji sirene damkar dengan tombol H.
+- Uji suara langkah kaki.
+- Uji suara kereta dan pintu otomatis.
+- Cari rekaman berlisensi yang lebih sesuai jika diperlukan.
 
-Hindari penggunaan tekstur bangunan yang terlalu berulang.
-Bedakan lokasi yang terverifikasi dengan detail yang masih
-merupakan perkiraan artistik.
+B. PENYEMPURNAAN KARAKTER
 
-PRIORITAS B — REALISME KENDARAAN
+- Tingkatkan anatomi karakter.
+- Perbaiki proporsi tubuh.
+- Haluskan animasi berjalan dan berlari.
+- Tambahkan animasi idle yang natural.
+- Perbaiki gerakan tangan, kaki dan lutut.
+- Tambahkan animasi masuk dan keluar kendaraan secara bertahap.
+- Hindari perpindahan posisi yang terasa seperti teleport.
+- Perbaiki collision dengan kendaraan, bangunan, pohon, tiang, kursi dan NPC.
+- Pastikan karakter tidak menembus tanah atau peron.
+- Pastikan kendaraan yang diparkir tetap tersimpan dengan posisi benar.
+- Perbaiki kamera agar tidak menembus objek.
+- Uji kontrol mobile.
 
-Tingkatkan seluruh kendaraan agar memiliki kualitas visual
-yang mendekati kendaraan asli.
+C. PENYEMPURNAAN BECAK DAN KERETA
 
-Jika tersedia, gunakan model 3D GLB atau glTF berkualitas
-tinggi dengan lisensi yang sesuai untuk penggunaan game.
+- Pastikan pemain dapat mendekati becak secara langsung.
+- Pastikan posisi duduk pemain sesuai bangku becak.
+- Perbaiki animasi naik dan turun.
+- Pastikan becak tidak menembus lalu lintas.
+- Pastikan tangga dan seluruh pintu peron dapat diakses.
+- Pastikan pemain hanya bisa naik saat kereta berhenti dan pintu terbuka.
+- Pastikan pemain dapat turun langsung ke peron.
+- Tambahkan petunjuk interaksi yang jelas.
+- Pertahankan menu perjalanan cepat yang sudah ada.
 
-Fokus pada:
-- Proporsi kendaraan.
-- Material PBR.
-- Detail mesin dan rangka.
-- Ban, velg dan suspensi.
-- Interior dan dashboard.
-- Animasi roda dan kemudi.
-- Lampu rem dan lampu sein.
-- Animasi pengendara yang lebih natural.
-- Posisi tubuh ketika berbelok.
-- Suara mesin yang berbeda untuk setiap kendaraan.
-- Karakteristik handling dan fisika yang berbeda.
+Lakukan pengujian perjalanan lengkap:
 
-PRIORITAS C — KOTA YANG HIDUP
+Keluar dari mobil
+→ Berjalan kaki
+→ Berlari menuju pangkalan
+→ Naik becak sebagai penumpang
+→ Turun dari becak
+→ Berjalan menuju stasiun
+→ Menaiki tangga peron
+→ Menunggu kereta
+→ Masuk ke gerbong
+→ Menikmati perjalanan
+→ Turun di stasiun berikutnya
+→ Melanjutkan perjalanan dengan berjalan kaki.
 
-Tambahkan aktivitas masyarakat khas Indonesia secara bertahap:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. ROADMAP PENGEMBANGAN SELANJUTNYA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-- Pengendara motor dengan helm.
-- Pesepeda dan pejalan kaki.
-- Becak dan kendaraan tradisional.
+Setelah tahap karakter dan audio selesai serta stabil, berikut rencana pengembangan selanjutnya.
+
+TAHAP 2 — BATIK SOLO TRANS
+
+- Bus kota yang bisa dikendarai.
+- Mode penumpang.
+- Interior lengkap.
+- Kabin pengemudi.
+- Pintu otomatis.
+- Halte bus.
+- Penumpang naik turun.
+- Rute dan jadwal perjalanan.
+- Suara mesin bus nyata.
+- Pengereman angin dan suara pintu.
+- Perpindahan antarmoda dengan becak dan kereta.
+
+TAHAP 3 — PERLUASAN PETA
+
+- Stasiun Purwosari.
+- Stasiun Solo Kota.
+- Stasiun Solo Balapan.
+- Manahan.
+- Keraton Surakarta.
+- Pasar Gede.
+- The Heritage Palace.
+- Kawasan Kartasura.
+- Perluasan bertahap menuju Sukoharjo dan Wonogiri.
+- Jalur Batara Kresna yang sesuai geografi sebenarnya.
+
+TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI
+
+- Pengemudi becak.
+- Sopir bus.
+- Masinis.
 - Ojek online.
+- Kurir.
+- Pemadam kebakaran.
+- Operator alat berat.
+- Pengiriman barang.
+- Sistem uang dan tarif.
+- Misi harian.
+- Penyimpanan progres.
+- Pembelian kendaraan.
+
+TAHAP 5 — WAKTU, CUACA DAN PENCAHAYAAN
+
+- Siklus pagi, siang, sore dan malam.
+- Matahari dinamis.
+- Lampu jalan otomatis.
+- Lampu kendaraan.
+- Lampu toko dan bangunan.
+- Cuaca cerah, mendung dan hujan.
+- Jalanan basah.
+- Refleksi cahaya.
+- Suara lingkungan nyata.
+
+TAHAP 6 — REALISME KOTA DAN NPC
+
+- Peningkatan fasad bangunan.
+- Bangunan khas Solo yang lebih akurat.
+- Interior sejumlah toko.
+- Minimarket.
+- SPBU.
+- Warung makan.
 - Pedagang kaki lima.
-- Orang menyeberang di zebra cross.
-- Penumpang naik dan turun bus.
-- Aktivitas parkir.
-- Kendaraan berhenti di lampu merah.
-- Lalu lintas yang saling menghindari.
-- Perpindahan penumpang antara becak, kereta dan bus.
-- Suara lingkungan perkotaan.
+- Aktivitas warga.
+- Sistem lalu lintas yang lebih cerdas.
+- Persimpangan aktif.
+- Kendaraan dari jalan samping.
+- Variasi NPC dan pakaian khas Indonesia.
 
-Pastikan NPC tidak berjalan menembus bangunan atau kendaraan.
+TAHAP 7 — KENDARAAN TAMBAHAN
 
-PRIORITAS D — OPTIMASI
+- Motor bebek.
+- Motor trail.
+- Sepeda ontel.
+- Delman.
+- Angkot.
+- Bus antarkota.
+- Truk muatan.
+- Truk trailer.
+- Forklift.
+- Bulldozer.
+- Unic crane.
+- Crane 25 ton.
+- Traktor.
+- Kendaraan unik dan lucu lainnya.
 
-Pertahankan performa game meskipun visual semakin realistis.
+TAHAP 8 — FITUR LANJUTAN
 
-Gunakan teknik yang sesuai seperti:
+- Kustomisasi kendaraan.
+- Kustomisasi karakter.
+- Multiplayer online.
+- Mode foto.
+- Kamera drone.
+- Replay perjalanan.
+- Perekaman video sinematik.
+- Berbagi momen permainan.
+- Perluasan ke kota-kota lain di Indonesia.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. OPTIMASI PERFORMA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Pertahankan performa meskipun kualitas visual meningkat.
+
+Gunakan teknik yang sesuai:
+
 - Level of Detail (LOD).
 - InstancedMesh.
 - Frustum culling.
@@ -228,90 +501,64 @@ Gunakan teknik yang sesuai seperti:
 - Chunk loading.
 - Texture compression.
 - Optimasi draw calls.
+- Lazy loading audio dan model.
 - Pengaturan grafis Low, Medium, High dan Ultra.
 
-Target performa 60 FPS pada perangkat desktop yang memadai
-dan 30 FPS pada perangkat mobile yang memadai.
+Target jangka panjang:
 
-Ukur performanya jika lingkungan pengujian memungkinkan.
+- Desktop 60 FPS pada perangkat yang memadai.
+- Mobile 30 FPS pada perangkat yang memadai.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-5. ROADMAP JANGKA PANJANG
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Ukur performa jika lingkungan pengujian memungkinkan.
 
-Setelah kualitas lingkungan dan kendaraan sudah memadai,
-aku ingin mengembangkan fitur berikut:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+10. CARA KERJA YANG AKU INGINKAN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-- Perluasan peta ke seluruh Kota Solo.
-- Siklus siang dan malam.
-- Cuaca cerah, mendung dan hujan.
-- Jalanan basah dengan refleksi.
-- Sistem kustomisasi kendaraan.
-- Simulator pekerjaan dan misi.
-- Multiplayer online.
-- Mode foto dan perekaman sinematik.
-- Sistem berbagi momen unik.
-- Perluasan ke kota-kota lain di Indonesia.
+- Kerjakan secara bertahap dan mandiri.
+- Langsung lakukan implementasi setelah memeriksa repository.
+- Jangan hanya memberikan saran atau contoh kode.
+- Jangan menghapus fitur lama yang sudah berfungsi.
+- Pertahankan identitas visual Numpak Opo?.
+- Pertahankan kompatibilitas desktop dan mobile.
+- Pertahankan versi HTML offline.
+- Gunakan aset legal dan catat sumbernya.
+- Gunakan bahasa Indonesia dalam komunikasi dan antarmuka game.
+- Periksa screenshot hasil rendering secara langsung.
+- Lakukan pengujian sebelum menyatakan fitur selesai.
+- Perbarui README.md dan PROMPT_LANJUTAN.md sesuai progres aktual.
+- Buat catatan pekerjaan yang belum selesai agar mudah dilanjutkan di sesi berikutnya.
 
-Kendaraan tambahan yang direncanakan:
-- Sepeda ontel.
-- Skuter listrik.
-- Motor bebek.
-- Motor trail.
-- Motor modifikasi.
-- Delman.
-- Angkot.
-- Bus.
-- Truk muatan.
-- Unic crane.
-- Crane 25 ton.
-- Bulldozer.
-- Forklift.
-- Traktor.
-- Kendaraan unik khas Indonesia lainnya.
+SANGAT PENTING:
 
-Roadmap ini adalah rencana jangka panjang. Kerjakan secara
-bertahap berdasarkan prioritas dan kualitas hasil.
+Lakukan commit dan push ke GitHub secara berkala setiap satu bagian pekerjaan yang sudah stabil selesai.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-6. CARA KERJA YANG AKU INGINKAN
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Jangan menunggu seluruh roadmap selesai untuk menyimpan progres.
 
-- Gunakan bahasa Indonesia untuk berkomunikasi denganku.
-- Bertindak sebagai game developer, technical artist dan
-  3D environment artist yang berpengalaman.
-- Berikan rekomendasi berdasarkan kualitas dan kelayakan teknis.
-- Langsung implementasikan pekerjaan yang sudah jelas.
-- Jangan menghapus fitur yang sudah berfungsi.
-- Jangan mengganti seluruh teknologi project tanpa alasan kuat.
-- Jangan menggunakan aset tanpa memperhatikan lisensinya.
-- Gunakan pendekatan modular agar project mudah dikembangkan.
-- Selalu lakukan build dan pengujian setelah perubahan.
-- Tampilkan screenshot hasil implementasi yang sebenarnya.
-- Sediakan preview game yang bisa aku mainkan.
-- Perbarui README ketika ada perubahan penting.
-- Simpan progress secara berkala dengan git commit.
-- Push progress ke repository GitHub milikku jika akses tersedia.
-- Jelaskan secara jujur apabila ada fitur yang belum selesai.
-- Jangan mengklaim visual sudah fotorealistis apabila hasilnya
-  belum mencapai kualitas tersebut.
+Aku sering mengalami kehabisan limit Codex sehingga pekerjaan yang belum di-commit berisiko hilang.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-7. MULAI PEKERJAAN SEKARANG
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Pastikan setiap push berhasil dan verifikasi commit terbaru sudah tersedia di branch main GitHub.
 
-Silakan akses repository GitHub yang sudah aku berikan,
-pelajari kondisi project terbaru, jalankan game, lakukan
-pengujian yang sebelumnya belum selesai, dan periksa kualitas
-visual dari berbagai sudut kamera.
+Berikan laporan singkat mengenai:
 
-Setelah itu lanjutkan peningkatan realisme lingkungan Jalan
-Slamet Riyadi, kualitas model motor, dan aktivitas masyarakat.
+- Fitur yang selesai.
+- Hasil pengujian.
+- Screenshot terbaru jika tersedia.
+- Kendala yang masih ada.
+- Commit hash terbaru.
+- Prioritas pekerjaan berikutnya.
 
-Aku ingin setiap pembaruan memberikan peningkatan visual yang
-benar-benar terlihat ketika game dimainkan.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+11. MULAI PEKERJAAN SEKARANG
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Mari kita lanjutkan pengembangan Numpak Opo? menjadi game
-simulator berkendara khas Indonesia yang membanggakan dan
-berpotensi dikenal secara global.
+Silakan mulai dengan memeriksa commit 480362e atau versi main yang lebih baru.
+
+Prioritaskan penyelesaian dan pengujian karakter pemain serta sistem SFX rekaman nyata yang terakhir dikerjakan.
+
+Setelah keduanya stabil, commit dan push ke GitHub.
+
+Kemudian lanjutkan ke Tahap 2, yaitu menghadirkan Batik Solo Trans yang bisa dinaiki dan dikendarai, lengkap dengan interior, kabin pengemudi, halte, penumpang NPC dan suara bus nyata.
+
+Kerjakan dengan kualitas terbaik dan tetap perhatikan performa.
 ```
