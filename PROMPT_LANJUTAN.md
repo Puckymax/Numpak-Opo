@@ -18,6 +18,8 @@ Progres di main:
 - b891052 • Gerak karakter, transisi dan benturan di koridor.
 - f118851 • Batik Solo Trans dengan dua peran dan lima halte.
 - 50b5120 • Cegah konflik di halte dan sediakan opsi kembali saat bus terhalang.
+- cdfe8d3 dan 81435fc • Tes perjalanan antarmoda dan kontrol sentuh BST.
+- 16b94e7 • Panel instrumen BST, kamera luar dan papan nama jalan dua sisi.
 
 Silakan gunakan versi terbaru dari GitHub.
 
@@ -308,6 +310,8 @@ Progres terbaru:
 - Langkah, badan, lutut dan gerak idle diperbarui. Animasi masuk dan keluar kendaraan memakai transisi singkat. Indeks spasial untuk properti jalan digunakan oleh pemain dan kamera. Benturan dengan pejalan kaki terdekat juga diperiksa.
 - journey.mjs menguji keluar dari mobil, berjalan, lari ke pangkalan Ngarsopuro, naik becak, berjalan ke tangga Pasar Pon, menunggu kereta, naik, turun di Gladag, berjalan dan kembali ke mobil yang tetap di lokasi semula. Skenario BST memilih halte Ngarsopuro lewat menu, naik dari trotoar, beralih peran dan turun di Pasar Pon. Kedua skenario berhasil di Chromium. Perpindahan dari kereta ke halte BST memakai menu.
 - Uji HTML mandiri dengan jaringan dinonaktifkan pada emulasi sentuh 390 × 780 berhasil membuka menu, memilih Ngarsopuro, masuk sebagai pengemudi, beralih ke penumpang dan memesan turun. Screenshot di docs/bst-ponsel.jpg.
+- Pengujian browser panjang dilakukan bertahap. npm test web lulus pada versi awal sesi. Pada smoke offline, pengujian sampai becak berhasil termasuk sirene damkar. Pengujian akselerasi sepeda di City Walk menghasilkan kecepatan nol. Lokasi tes dipindah ke Pasar Triwindu agar terpisah dari lalu lintas. Pengulangan dari sepeda sampai lima kamera kereta lulus dengan FROM_BIKE=1 OFFLINE=1 node smoke.mjs. Uji bus dengan BUS_ONLY=1 SHOTS=screenshots/bst node journey.mjs juga lulus setelah revisi kabin. Periksa tangkapan layar di docs/.
+- Jalankan ulang npm test dan OFFLINE=1 npm test secara penuh dari awal pada build terbaru. Periksa kembali sepeda di City Walk saat ada kendaraan di depannya. Belum ada pengukuran pada perangkat fisik.
 - Tes perjalanan membuat bundle sementara dengan jam simulasi yang dapat dikendalikan. Build produksi tidak menyertakan pengendali tersebut. Tes ini tidak mengukur FPS perangkat pengguna.
 
 Perintah dari direktori project:
