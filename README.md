@@ -10,9 +10,11 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 **2.5A selesai.** Tajuk trembesi yang lebih rapat, bayangan, sambungan aspal, tepi trotoar dan papan nama dua aksara sudah tersedia.
 
-**2.5B tersimpan untuk pemeriksaan visual.** Etalase memakai sembilan ilustrasi interior orisinal di balik bingkai kaca. Gunakan **M** untuk memeriksa gerbang Sriwedari, Museum Radya Pustaka dan Danar Hadi. Model dan isi gerai merupakan interpretasi artistik berdasarkan data peta dan referensi publik.
+**2.5B selesai.** Etalase memakai sembilan ilustrasi interior orisinal di balik bingkai kaca. Gunakan **M** untuk memeriksa gerbang Sriwedari, Museum Radya Pustaka dan Danar Hadi. Model dan isi gerai merupakan interpretasi artistik berdasarkan data peta dan referensi publik.
 
-![Tampilan awal tahap 2.5A sebelum penyesuaian pohon dan etalase](docs/slamet-riyadi-25a.jpg)
+Delapan tampilan koridor diperiksa di web dan HTML offline. Di pelataran Radya Pustaka, batas untuk pejalan kaki dan kamera mengikuti sisi papan nama, undakan monumen dan kedua ruas pagar. Kedua celah di sisi papan bisa dilewati.
+
+![Gerbang Sriwedari dari jalan di depan peron](docs/sriwedari-25b.jpg)
 
 Setelah build dan server aktif, jalankan `AVENUE=1 SHOTS=screenshots/avenue node smoke.mjs` untuk memotret delapan tampilan. Tambahkan `OFFLINE=1` untuk HTML mandiri.
 

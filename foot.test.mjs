@@ -1,16 +1,9 @@
+import { neighbourhoodIndex, museumCourtyard } from './src/space.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { track, stationsOn, trainMotion, coachPitch } from './src/transit-sim.mjs'
-import {
-  stride,
-  walkSpeed,
-  runSpeed,
-  exitPoint,
-  clearance,
-  doorOffset,
-  platformAt,
-} from './src/foot.mjs'
+import { stride, walkSpeed, runSpeed, exitPoint, clearance, doorOffset, platformAt } from './src/foot.mjs'
 import { layers } from './src/sfx.mjs'
 
 const rail = track(JSON.parse(readFileSync('assets/solo.json')).rails[0])
@@ -116,11 +109,28 @@ test('all vehicles use packaged recordings and only the fire truck uses the sire
   for (const id of [3, 4, 9, 'foot']) assert.deepEqual(layers(id, 0, 0, false, false), [])
 })
 
-import { neighbourhoodIndex } from './src/space.mjs'
 test('street furniture blocks feet across cell boundaries but low props clear the camera', () => {
   const grid = neighbourhoodIndex()
   grid.circle(-16.2, 31.9, 0.23, 1.15)
   assert(grid.blocked(-15.89, 32.06, 0.29))
   assert(!grid.blocked(-15.89, 32.06, 0.29, 1.4))
   assert(!grid.blocked(-15.12, 32, 0.29))
+})
+
+test('Radya Pustaka blocks the plinth and fence while preserving both entrances', () => {
+  const yard = neighbourhoodIndex()
+  const at = (x, s, d = 0) => [0.8 * d - 0.6 * s, 0.6 * d + 0.8 * s, 0.8, 0.6]
+  museumCourtyard(yard, at)
+  const hit = (d, s, h = 0) => yard.blocked(...at(-595, s, d).slice(0, 2), h ? 0.105 : 0.29, h)
+  for (const sign of [1, -1]) {
+    for (let s = 13; s <= 22; s += 0.12) assert.equal(hit(sign * 5, s), false)
+    assert.ok(hit(sign * 30.9, 15.49))
+    assert.ok(hit(sign * 1.53, 21.63))
+    assert.ok(!hit(sign * 1.53, 21.63, 1.6))
+    assert.ok(!hit(sign * 1.96, 20.1))
+  }
+  assert.ok(hit(0, 16.07))
+  assert.ok(!hit(0, 16.07, 1.6))
+  assert.ok(hit(0, 15.42, 1.6))
+  assert.ok(!hit(0, 15.42, 2.4))
 })

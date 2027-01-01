@@ -1,6 +1,6 @@
 import { avenue } from './avenue'
 import { busStops } from './bus-sim.mjs'
-import { neighbourhoodIndex } from './space.mjs'
+import { neighbourhoodIndex, museumCourtyard } from './space.mjs'
 import { routes, atPlatform } from './transit-sim.mjs'
 import { shopfronts, sideWalls } from './shopfronts'
 import { pavement } from './pavement'
@@ -560,10 +560,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     for (let i = 0; i <= count; i++)
       furniture.circle(...along(x, z, a, b, ((2 * i) / count - 1) * half, 0), r, h)
   }
-  // Match the museum sign, pedestal and fence to their footprints on the forecourt.
-  row(-595, 15.2, 3.76, .49, 2.25)
-  row(-595, 20.1, 1, 1.27, 5.03)
-  for (const side of [-1,1]) row(-595 + side * 18, 15.2, 12, .27, 1.43)
+  museumCourtyard(furniture, mainAt)
   for (const [X, S, id] of stops) {
     row(X, S, 1.9, 0.24, 0.8)
     for (const d of [-3, 3])

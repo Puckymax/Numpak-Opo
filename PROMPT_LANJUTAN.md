@@ -18,7 +18,7 @@ Pengguna menyetujui tahap ini sebelum perluasan peta. Setiap laporan progres har
 
 Progres di main:
 - ef483fc • Tahap 2.5A selesai. Tajuk trembesi, bayangan, tekstur aspal, kerb, papan nama Latin dan Jawa serta kamera tengara. Build, 28 tes simulasi dan pengambilan delapan tampilan koridor lulus.
-- c1693dc • Tahap 2.5B tersimpan. Sembilan ilustrasi interior, kaca berlapis, detail Sriwedari, Radya Pustaka dan Danar Hadi, serta perubahan atap peron Sriwedari dan pembatasan lebar pohon dekat rambu. Build dan 28 tes simulasi lulus. Pemeriksaan visual akhir tertunda saat pengguna meminta simpan progres.
+- c1693dc • Titik simpan awal Tahap 2.5B. Sembilan ilustrasi interior, kaca berlapis, detail Sriwedari, Radya Pustaka dan Danar Hadi, serta perubahan atap peron Sriwedari dan pembatasan lebar pohon dekat rambu. Build dan 28 tes simulasi lulus. Pemeriksaan akhir sudah dilakukan setelah titik simpan ini, lihat bagian 8.
 - 7cb870e • Pengujian rekaman dan suara excavator Volvo EC55B.
 - b891052 • Gerak karakter, transisi dan benturan di koridor.
 - f118851 • Batik Solo Trans dengan dua peran dan lima halte.
@@ -313,7 +313,7 @@ Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 
 Progres terbaru:
 
-- Build web dan HTML mandiri berhasil. Tes simulasi mencakup 28 kasus.
+- Build web dan HTML mandiri berhasil. Tes simulasi mencakup 29 kasus sejak pemeriksaan pelataran Radya Pustaka.
 - Uji Web Audio di Chromium untuk web dan data di HTML mandiri mendekode dan memicu seluruh 35 MP3. Puncak sampel sekitar 0,45 dan sinyal akhir setelah mute nol. Ini belum menilai kualitas suara dengan telinga.
 - Langkah, badan, lutut dan gerak idle diperbarui. Animasi masuk dan keluar kendaraan memakai transisi singkat. Indeks spasial untuk properti jalan digunakan oleh pemain dan kamera. Benturan dengan pejalan kaki terdekat juga diperiksa.
 - journey.mjs menguji keluar dari mobil, berjalan, lari ke pangkalan Ngarsopuro, naik becak, berjalan ke tangga Pasar Pon, menunggu kereta, naik, turun di Gladag, berjalan dan kembali ke mobil yang tetap di lokasi semula. Skenario BST memilih halte Ngarsopuro lewat menu, naik dari trotoar, beralih peran dan turun di Pasar Pon. Kedua skenario berhasil di Chromium. Perpindahan dari kereta ke halte BST memakai menu.
@@ -440,7 +440,7 @@ Cakupan tahap ini:
 TAHAP 2.5 — REALISME VISUAL JALAN SLAMET RIYADI (AKTIF)
 
 - 2.5A selesai. Tampilan antara tersimpan di docs/slamet-riyadi-25a.jpg.
-- 2.5B lanjutkan pemeriksaan hasil render. Setelah build dan npm start, jalankan AVENUE=1 SHOTS=screenshots/avenue-b node smoke.mjs dan ulangi dengan OFFLINE=1 di folder terpisah. Periksa apakah tulisan di gerbang Sriwedari, papan arah Mangkunegaran dan Gladag serta etalase terlihat jelas. Periksa juga kamera di Pasar Pon dan City Walk. Tinjau kolisi di pelataran museum.
+- 2.5B selesai. AVENUE=1 lulus di web dan HTML tanpa jaringan. Delapan sudut per versi diperiksa, termasuk papan arah Mangkunegaran dan Gladag, tulisan gerbang Sriwedari, etalase, Pasar Pon, City Walk dan potret. Lihat docs/sriwedari-25b.jpg. Batas papan, alas patung dan pagar Radya Pustaka disesuaikan untuk pejalan kaki dan kamera. Tes geometri mencakup kedua celah masuk.
 - 2.5C belum dimulai. Tingkatkan model mobil dan sepeda motor lalu lintas serta detail warga tanpa mengurangi performa ponsel.
 - 2.5D belum dimulai. Uji regresi web, offline, perpindahan moda dan performa. Lanjutkan prioritas bagian 7 sebelum Tahap 3.
 - Gunakan foto publik sebagai referensi visual. Etalase adalah ilustrasi orisinal. Belum ada verifikasi satu per satu terhadap kondisi setiap toko di lapangan.
@@ -595,7 +595,7 @@ Berikan laporan singkat mengenai:
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru. Lanjutkan Tahap 2.5B di bagian 8 terlebih dahulu, lalu 2.5C dan 2.5D. Pertahankan pengujian bagian 7.
+Periksa main terbaru. Lanjutkan Tahap 2.5C di bagian 8, lalu 2.5D. Pertahankan pengujian bagian 7.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 
