@@ -13,10 +13,11 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses pintu BST saat terhalang kendaraan parkir sudah tersimpan. Pengujian terbaru mencakup parkir menyudut di kelima halte, kamera dekat kendaraan tinggi dan kontrol sentuh di terminal Gladag. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
+Titik simpan terbaru • Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses pintu BST saat terhalang kendaraan parkir sudah tersimpan. Verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat 10 gambar di docs/verifikasi/parkir-padat dan pengujian PARKING_RUSH di bagian 7. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- bd149ac • Catatan kondisi permainan dalam unduhan hasil uji performa.
 - 0fe3c9e • Galeri parkir Sport GT di lima halte dengan tampilan potret.
 - e0e418d • PARKING_RUSH menguji 30 manuver di lima halte dengan kontrol sentuh, antrean dan penumpang bergerak.
 - 801d266 • Perlindungan jalur penumpang dan verifikasi ulang 60 manuver. Lihat PERLINDUNGAN PENUMPANG BST SETELAH 2.5M.
@@ -461,7 +462,8 @@ PERLINDUNGAN PENUMPANG BST SETELAH 2.5M
 
 - PARKING_RUSH=1 node journey.mjs • 30 manuver dengan antrean di lima halte lulus dalam emulasi Chromium. Maju 18° potret, mundur 34° lanskap. Pedal dan tombol turun memakai sentuhan. Posisi awal dan antrean diatur tes. Lihat README.md untuk batas sampel. Dalam 1.728 sampel penumpang di sisi pintu, sisa jarak minimum sesudah memperhitungkan radius 40 cm adalah 1,55 m. Bangku atau tiang minimum 0,38 m dan bagian tubuh warga sekitar minimum 1,18 m.
 
-- Pemeriksaan visual potret • Lima gambar *-390-0.jpg di docs/verifikasi/parkir-padat diambil saat detik ke-3,9 dengan kamera uji di tepi jalan. Sport GT tidak mengenai bangku, tiang, warga di halte maupun penumpang yang sedang melintas. Lanjutkan tinjauan lanskap damkar dan truk tangki.
+- Pemeriksaan visual potret • Lima gambar *-390-0.jpg di docs/verifikasi/parkir-padat diambil saat detik ke-3,9 dengan kamera uji di tepi jalan. Sport GT tidak mengenai bangku, tiang, warga di halte maupun penumpang yang sedang melintas.
+- Pemeriksaan visual lanskap • Lima gambar dari atas (*-780-6.jpg untuk damkar dan *-780-7.jpg untuk tangki) menunjukkan posisi parkir 34° terhadap bangku, tiang, warga dan BST. Kesepuluh gambar ditinjau langsung. Jalankan PARKING_RUSH=1 SHOTS=screenshots/parkir-padat node journey.mjs untuk mengulang. Gambar memperlihatkan satu saat, pemeriksaan jarak mencakup banyak sampel.
 
 CATATAN UJI PERFORMA LOKAL
 
@@ -471,7 +473,7 @@ CATATAN UJI PERFORMA LOKAL
 Prioritas lanjutan sebelum Tahap 3
 
 1. Uji pada ponsel fisik melalui Jeda → Uji performa → Mulai uji 30 dtk. Buka Jeda → Hasil uji → Unduh hasil sebelum memuat ulang. Catat model ponsel dan browser. File unduhan kini menyertakan riwayat orientasi, resolusi render, moda, jalan atau halte, kamera, cuaca dan status suara saat detik aktif berubah. Perubahan singkat di antara sampel dapat terlewat. Gunakan kondisi yang sama saat membandingkan kualitas grafis. Heap JS hanya perkiraan memori JavaScript jika tersedia. Periksa juga kontrol sentuh dan pembukaan langsung HTML mandiri.
-2. Lanjutkan verifikasi visual di Sriwedari dan halte lainnya setelah 5238cf0. Periksa NPC saat pertukaran penumpang dan jaga agar kendaraan tidak menutup lintasan mereka. Uji BLOCKED_DOORS=all menempatkan kendaraan secara langsung dan beberapa model dapat bertumpang tindih, terutama di Sriwedari. Ulangi dengan parkir manual di perangkat fisik.
+2. Verifikasi potret dan lanskap lima halte dengan antrean selesai di Chromium. Untuk pemeriksaan lanjutan gunakan PARKING_RUSH dan bandingkan dengan parkir manual di ponsel, terutama Sriwedari. Uji BLOCKED_DOORS=all menempatkan kendaraan secara langsung dan beberapa model dapat bertumpang tindih, terutama di Sriwedari. Uji ini khusus memaksa kondisi pintu tertutup dan melewati pemeriksaan posisi berkendara.
 3. Uji dengar dengan headphone untuk semua kendaraan, idle, akselerasi, deselerasi, perpindahan gigi, volume, sambungan loop, klakson atau sirene, pintu, langkah dan pergantian moda. Pertahankan lisensi serta atribusi aset.
 4. Cari data rute dan rekaman asli armada BST berlisensi. Lanjutkan perluasan peta setelah stabil.
 
@@ -728,7 +730,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru dan bagian VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN. Ikuti prioritas verifikasi perangkat dan audio sebelum masuk Tahap 3. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru dan bagian VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Ikuti prioritas verifikasi perangkat dan audio sebelum masuk Tahap 3. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 
