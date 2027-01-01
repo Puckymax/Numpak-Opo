@@ -11,7 +11,7 @@ const browser = await chromium.launch({
 const errors = []
 async function run() {
   const p = await browser.newPage({
-    hasTouch: true,
+    hasTouch: !process.env.AVENUE,
     deviceScaleFactor: Number(process.env.TEST_DPR || 1),
     viewport: process.env.BUS_ONLY ? { width: 390, height: 780 } : { width: 1360, height: 790 },
   })
@@ -73,6 +73,28 @@ async function run() {
   )
   assert(await p.locator('#load').isHidden(), errors.join('\n'))
   console.log('WebGL ready')
+  if (process.env.AVENUE) {
+    // Use the same map shortcuts as a player so the sight lines are reproducible.
+    await shot('solo')
+    for (const [i, name] of [
+      [1, 'sriwedari'],
+      [5, 'radya'],
+      [6, 'danar'],
+      [7, 'pasar-pon'],
+      [9, 'city-walk'],
+      [8, 'crossing'],
+    ]) {
+      await p.keyboard.press('m')
+      await click('.row button:nth-child(' + i + ')')
+      await step()
+      await shot(name)
+    }
+    await resize(390, 780)
+    await step()
+    await shot('portrait')
+    assert.deepEqual(errors, [])
+    return
+  }
   const checkMobileBus = async () => {
     const tap = async (selector) => {
       const button = p.locator(selector)

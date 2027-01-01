@@ -1,3 +1,4 @@
+import { avenue } from './avenue'
 import { busStops } from './bus-sim.mjs'
 import { neighbourhoodIndex } from './space.mjs'
 import { routes, atPlatform } from './transit-sim.mjs'
@@ -190,6 +191,14 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       let [u, v] = along(x, z, a, b, d + f * l, s + t * w)
       return [u, y, v]
     }
+    if (m === 'avenueRoad') {
+      // Each OSM edge used to restart the wear pattern at zero.
+      const start = (x + d * a) / 32,
+        end = start + (l * a) / 32
+      tri(m, c, pt(0, 0.5), pt(1, 0.5), pt(1, -0.5), [start, 0, end, 0, end, 1])
+      tri(m, c, pt(1, -0.5), pt(0, -0.5), pt(0, 0.5), [end, 1, start, 1, start, 0])
+      return
+    }
     quad(
       m,
       c,
@@ -197,15 +206,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       pt(1, 0.5),
       pt(1, -0.5),
       pt(0, -0.5),
-      m === 'avenueRoad'
-        ? l / 28
-        : m === 'walk'
-          ? l / 12
-          : m === 'asphalt'
-            ? l / 9
-            : m === 'pavers'
-              ? l / 3
-              : 1,
+      m === 'walk' ? l / 12 : m === 'asphalt' ? l / 9 : m === 'pavers' ? l / 3 : 1,
       m === 'asphalt' ? w / 9 : m === 'pavers' ? w / 3 : 1,
     )
   }
@@ -231,12 +232,13 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       quad('flat', c, point(a, i), point(a, i + 1), point(b, i + 1), point(b, i))
   }
   const furniture = neighbourhoodIndex()
-  function tree(x, z, h, maxWidth = Infinity) {
+  function tree(x, z, h, maxWidth = Infinity, roadside = false) {
     // Intersect two different elevations at the centre of the trunk.
     const rot = rnd() * PI,
-      wide = Math.min(maxWidth, h * (0.54 + rnd() * 0.23))
+      wide = Math.min(maxWidth, h * ((roadside ? 0.636 : 0.54) + rnd() * 0.23))
     if (x > 222 && x < 270 && z > -111 && z < -78) return
     furniture.circle(x, z, Math.min(0.39, h * 0.027), h)
+    if (roadside) canopy(x, z, h, wide, rot)
     for (let i = 0; i < 2; i++) {
       const theta = rot + (i * PI) / 2,
         a = cos(theta),
@@ -249,7 +251,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
         z + b * r * 1.022,
         -0.137,
         h * (i ? 0.944 : 1),
-        i ? 0xcbd6c5 : 0xf1f6df,
+        i ? 0x9bac9f : roadside ? 0xc1d8b9 : 0xdceace,
         'trees',
       )
     }
@@ -306,6 +308,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     const r = main.find((r) => r.x + r.a * r.l >= x) || main.at(-1)
     return [...along(r.x, r.z, r.a, r.b, (x - r.x) / r.a, s), r.a, r.b]
   }
+  const { canopy, kerb } = avenue({ mat, texture, quad, strip, mainAt, foliage })
   for (const p of data.rails)
     edges(p, (x, z, a, b, l) => {
       for (let d = 0; d < l; d += 0.84) strip(x, z, a, b, d, 0, 0.16, 1.92, 0.033, 0x574d44)
@@ -478,7 +481,20 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       }),
     )
   }
-  board('avenue', 'JL. BRIGJEN SLAMET RIYADI', '#165548', '#f8f7ec', 'ꦗꦭꦤ꧀ꦱ꧀ꦭꦩꦼꦠ꧀ꦫꦶꦪꦢꦶ')
+  board('avenue', 'JL. BRIGJEN SLAMET RIYADI', '#11554b')
+  mat(
+    'aksara',
+    texture(768, 150, (c) => {
+      c.fillStyle = '#134e44'
+      c.fillRect(0, 0, 768, 150)
+      c.strokeStyle = c.fillStyle = '#fffde8'
+      c.lineWidth = 4
+      c.strokeRect(6, 6, 756, 138)
+      c.textAlign = 'center'
+      c.font = '64px Jawa'
+      c.fillText('ꦗꦭꦤ꧀ꦱ꧀ꦭꦩꦼꦠ꧀ꦫꦶꦪꦢꦶ', 384, 94, 700)
+    }),
+  )
   board('market', 'PASAR PON', '#155052')
   board('sri', 'SRIWEDARI', '#155052')
   board('glad', 'GLADAG', '#155052')
@@ -525,9 +541,10 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   for (let X of [-1000, -570, -320, -44, 160, 323, 450, 913]) {
     const { panel, tube } = place(X, -8.1)
     tube([0, 0, 0], [0, 3.84, 0], 0.062, 0x586263)
-    panel('avenue', -0.072, 3.04, 0, 3.14, 0.82)
-    // Reverse the horizontal UV direction on the far side of the post.
-    panel('avenue', 0.072, 3.04, 0, -3.14, 0.82)
+    for (const side of [-1, 1]) {
+      panel('avenue', side * 0.074, 3.32, 0, -side * 2.87, 0.49)
+      panel('aksara', side * 0.074, 2.8, 0, -side * 2.58, 0.48)
+    }
   }
   board('radya', 'RADYA PUSTAKA', '#155052')
   board('ngar', 'NGARSOPURO', '#155052')
@@ -717,11 +734,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
         if (X % 8 === -2 || X % 8 === 6) strip(x, z, a, b, 0, s, 3.7, 0.14, 0.034, 0xefede2, 'paint')
       for (let side of [-1, 1]) {
         if (side > 0 && atPlatform(X)) continue
-        for (let j = 0; j < 4; j++) {
-          const [u, v] = along(x, z, a, b, j * 1.05, side < 0 ? -7.34 : south - 0.52)
-          wall(u, v, u + a * 1.05, v + b * 1.05, 0, 0.24, j % 2 ? 0xf1eee6 : 0x29292a)
-          strip(u, v, a, b, 0, side * 0.23, 1.055, 0.46, 0.24, j % 2 ? 0xf1eee6 : 0x29292a)
-        }
+        kerb(X, side, south)
         if ((X + 1090) % 24 === 0)
           strip(x, z, a, b, 1.6, side * 7.119, 0.74, 0.346, 0.031, 0xffffff, 'drain')
         if (side < 0 && inShelter(X)) continue
@@ -748,8 +761,9 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
               inGap ? -3.48 : offset,
               side * (close(X, 21) ? 13.6 : side < 0 ? 9.12 : south + 0.85),
             ),
-            10 + rnd() * 5.7,
-            inGap ? 6.5 : close(X, 36) ? 7.25 : Infinity,
+            11.4 + rnd() * 6.8,
+            inGap ? 6.5 : close(X, 36) ? 8.4 : Infinity,
+            true,
           )
         }
       }
@@ -946,8 +960,18 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       geo.setAttribute('color', new T.Float32BufferAttribute(g.color, 3))
       geo.computeVertexNormals()
       const mesh = new T.Mesh(geo, mats[m])
-      mesh.castShadow = !['asphalt', 'avenueRoad', 'shopGlass', 'walk', 'drain', 'drips'].includes(m)
-      mesh.receiveShadow = m !== 'trees'
+      mesh.castShadow = ![
+        'asphalt',
+        'avenueRoad',
+        'shopGlass',
+        'walk',
+        'drain',
+        'drips',
+        'shade',
+        'canopy',
+        'kerb',
+      ].includes(m)
+      mesh.receiveShadow = !['trees', 'shade', 'canopy'].includes(m)
       group.add(mesh)
     }
     scene.add(group)

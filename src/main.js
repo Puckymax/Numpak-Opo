@@ -103,9 +103,9 @@ async function main() {
   scene.background = sky
   scene.backgroundRotation.y = -0.4
   scene.environmentIntensity = 0.92
-  scene.fog = new T.FogExp2(0xe0e3df, 0.0056)
-  const hemi = new T.HemisphereLight(0xcde5ff, 0xffd6ab, 1.72),
-    sun = new T.DirectionalLight(0xffe6bd, 2.64)
+  scene.fog = new T.FogExp2(0xd6e1e7, 0.00495)
+  const hemi = new T.HemisphereLight(0xd7e9ff, 0xeacbaa, 1.48),
+    sun = new T.DirectionalLight(0xffeccf, 3.05)
   scene.add(hemi, sun, sun.target)
   sun.castShadow = true
   sun.shadow.mapSize.set(soft ? 1536 : 2048, soft ? 1536 : 2048)
@@ -878,9 +878,10 @@ async function main() {
             zoom = 1.19
           } else if (i === 0 || i === 4 || i === 5) {
             resetAt(i === 0 ? -729 : i === 4 ? -595 : -394)
-            az = -PI / 2
-            el = 0.058
-            zoom = 1.14
+            // Move the chase camera clear of the rank directly behind the car.
+            az = -PI / 2 + 0.38
+            el = 0.165
+            zoom = 0.96
           } else if (i === 6) {
             resetAt(264)
             az = 0.85
@@ -1310,7 +1311,7 @@ async function main() {
     world.show(cam.position.x, cam.position.z)
     activity(clock, cam.position.x, cam.position.z)
     if (Math.hypot(sun.target.position.x - x, sun.target.position.z - z) > 14 || !sun.shadow.map) {
-      sun.position.set(x - 54, 69, z + 38)
+      sun.position.set(x - 39, 76, z + 36)
       sun.target.position.set(x, 0, z)
       sun.shadow.needsUpdate = true
       sun.shadow.autoUpdate = !soft
