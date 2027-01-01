@@ -16,7 +16,7 @@ test('real frame stalls count, suspended time does not', () => {
   run.suspend()
   run.frame(60000)
   assert.equal(run.frame(60620), 29)
-  assert.deepEqual(run.result(), { fps: 20, p95: 20, seconds: 1, frames: 20 })
+  assert.deepEqual(run.result(), { fps: 20, p95: 20, seconds: 1, frames: 20, perSecond: [20] })
 })
 
 test('stop after 30 active seconds and include the final frame in P95', () => {
@@ -40,4 +40,32 @@ test('HD and Full HD rotate independently of DPR and the automatic pixel cap', (
     assert.deepEqual(renderSize(393, 793, 3, 595000, mode), [h, w])
     assert.deepEqual(renderSize(793, 393, 1, 595000, mode), [w, h])
   }
+})
+
+test('regular 30, 45 and 60 FPS streams count each second exactly once', () => {
+  for (const fps of [30, 45, 60]) {
+    const run = frameSample()
+    for (let i = 0; i <= 30 * fps; i++) run.frame(800 + i * 1000 / fps)
+    assert.deepEqual(run.result().perSecond, Array(30).fill(fps))
+  }
+})
+
+test('stalls leave empty seconds and partial seconds do not lower the minimum', () => {
+  const run = frameSample()
+  run.frame(0)
+  run.frame(500)
+  assert.deepEqual(run.result().perSecond, [])
+  run.frame(1000)
+  run.frame(3400)
+  run.frame(4000)
+  run.frame(4010)
+  assert.deepEqual(run.result().perSecond, [2, 0, 0, 2])
+})
+
+test('an interval ending after the 30 second window stays in P95 but outside the buckets', () => {
+  const run = frameSample()
+  run.frame(0)
+  assert.equal(run.frame(30100), 0)
+  assert.equal(run.result().p95, 30100)
+  assert.deepEqual(run.result().perSecond, Array(30).fill(0))
 })

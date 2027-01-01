@@ -1,6 +1,10 @@
 // Measure intervals between animation callbacks, independently of simulation speed.
 export function frameSample() {
   const intervals = []
+  // Count completed intervals in (0, 1000], (1000, 2000], ... of active time.
+  // Leave empty seconds at zero during a stall. Ignore the partial last second.
+  const buckets = Array(30).fill(0)
+  const epsilon = 1e-6
   let previous,
     elapsed = 0
   return {
@@ -12,9 +16,11 @@ export function frameSample() {
         const dt = now - previous
         intervals.push(dt)
         elapsed += dt
+        const second = Math.max(0, Math.ceil((elapsed - epsilon) / 1000) - 1)
+        if (second < buckets.length) buckets[second]++
       }
       previous = now
-      return Math.max(0, Math.ceil((30000 - elapsed) / 1000))
+      return Math.max(0, Math.ceil((30000 - elapsed - epsilon) / 1000))
     },
     result() {
       if (!intervals.length) return null
@@ -24,12 +30,13 @@ export function frameSample() {
         p95: intervals[Math.ceil(intervals.length * 0.95) - 1],
         seconds: elapsed / 1000,
         frames: intervals.length,
+        perSecond: buckets.slice(0, Math.floor((elapsed + epsilon) / 1000)),
       }
     },
   }
 }
 
-export function performanceTest({ dialog, close, toast, graphics, canvas, context, assetsReady }) {
+export function performanceTest({ dialog, close, toast, graphics, resolutionMode, canvas, context, assetsReady }) {
   const find = (id) => document.getElementById(id)
   const pause = find('pause')
   let load, sample, report, countdown, sceneReady, firstDraw
@@ -46,7 +53,8 @@ export function performanceTest({ dialog, close, toast, graphics, canvas, contex
     changes.push(second + ' dtk • ' + value)
     previousContext = value
   }
-  let startSize
+  const target = resolutionMode === '1080p' ? 30 : resolutionMode === 'auto' ? 45 : null
+  let startSize, perSecond
   function finish() {
     const stats = sample.result()
     sample = null
@@ -65,6 +73,14 @@ export function performanceTest({ dialog, close, toast, graphics, canvas, contex
       ['Resolusi render', startSize === endSize ? endSize : startSize + ' → ' + endSize],
       ['Grafis', graphics],
     ]
+    perSecond = stats.perSecond
+    if (perSecond.length) {
+      report.push(['FPS minimum (1 dtk)', Math.min(...perSecond)])
+      if (target) {
+        const below = perSecond.filter((fps) => fps < target).length
+        report.push(['Di bawah ' + target + ' FPS', below + ' dari ' + perSecond.length + ' dtk'])
+      }
+    }
     toast('Uji selesai • ' + report[0][1] + ' FPS • Hasil di menu Jeda')
   }
   function open() {
@@ -94,6 +110,7 @@ export function performanceTest({ dialog, close, toast, graphics, canvas, contex
         const file = document.createElement('a')
         const lines = report.map(([name, value]) => name + ' • ' + value)
         const seconds = (ms) => (ms / 1000).toFixed(2) + ' dtk'
+        if (perSecond.length) lines.push('FPS per detik aktif penuh • ' + perSecond.join(', '))
         lines.push('', 'Tahapan muat awal', 'Navigasi hingga aset siap • ' + seconds(assetsReady),
           'Penyiapan adegan • ' + seconds(sceneReady - assetsReady),
           'Frame pertama • ' + seconds(firstDraw - sceneReady))

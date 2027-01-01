@@ -17,6 +17,7 @@ Titik simpan terbaru • SEBELUM TAHAP 3 • Pengurangan beban bayangan setelah 
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- eced029 • Optimasi peta bayangan kendaraan, penggabungan bodi dan verifikasi Ultra pada dua ukuran render.
 - 81f8437 • Titik awal verifikasi profil Prioritaskan FPS.
 - 12d821d • Optimasi penumpang, angkutan dan pengukuran beban bayangan. 61 tes dan BUS_ONLY lulus.
 - f6f2bd4 • Versi Full HD sebelum optimasi angkutan dan efek ponsel.
@@ -527,8 +528,10 @@ UNDUHAN UJI PONSEL
 
 OPTIMASI PONSEL
 
-- TITIK LANJUT LINTAS AKUN • Selesaikan GRAPHICS_ONLY=1 dan PERF_ONLY=1 dengan node smoke.mjs di web dan OFFLINE=1, lalu regresi penuh. Perbarui docs/Numpak-Opo.html setelah lulus. Uji fisik iPhone 14 Pro tetap perlu dilakukan sebelum Tahap 3.
+- TITIK LANJUT LINTAS AKUN • Selesaikan GRAPHICS_ONLY=1 versi OFFLINE=1 dan regresi penuh web dan offline. Perbarui docs/Numpak-Opo.html setelah lulus. Uji fisik iPhone 14 Pro tetap perlu dilakukan sebelum Tahap 3.
 - Sejak 81f8437, uji Ultra Prioritaskan FPS di Chromium memakai bentuk bayangan ringan pada Sport GT, becak NPC dan gerbong, penggabungan bagian bodi Sport GT dan penyaringan pejalan kaki di luar pandangan. Panggilan render Sport GT 1082 → 731, jendela 856 → 502, luar 805 → 439. Setelah npm run build dan npm start, jalankan MOBILE_METRICS=1 TEST_DPR=3 RESOLUTION=1080p SHOTS=screenshots/fps-full node journey.mjs dan ulangi tanpa RESOLUTION dengan SHOTS berbeda. WebGL 1080 × 1920 dan 628 × 1268 pada viewport 393 × 793. Enam gambar ada di docs/verifikasi/fps/ponsel-fhd dan ponsel-auto. Gunakan PROFILE=quality untuk detail penuh. Penghitungan SwiftShader dengan bayangan dinamis paksa tidak mengukur FPS iPhone.
+- Pengujian setelah eced029 • node --test *.test.mjs lulus 64 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di web dan OFFLINE=1. GRAPHICS_ONLY=1 TEST_DPR=2 node smoke.mjs lulus di web termasuk mematikan dan mengaktifkan kembali Prioritaskan FPS.
+- Uji performa mencatat FPS minimum per detik aktif penuh dan jumlah detik di bawah 30 FPS untuk Full HD atau 45 FPS untuk Otomatis. Nilai per detik tersedia di berkas unduhan. Detik tanpa frame bernilai nol. Abaikan detik yang tidak lengkap untuk minimum. Periksa juga FPS rata-rata dan P95. Uji waktu sintetis termasuk 30, 45, 60 FPS, jeda dan frame macet ada di performance.test.mjs.
 - Sasaran sebelum Tahap 3 adalah 30 FPS stabil pada Full HD dan 45–60 FPS pada Otomatis. Dua pengujian fisik awal memakai moda, resolusi dan kamera berbeda. Jangan menyimpulkan perubahan FPS dari perbandingan tersebut. Ulangi pengukuran dengan skenario yang sama. Laporan asli tetap privat.
 - Optimasi angkutan. MOBILE_METRICS=1 PROFILE=quality node journey.mjs memeriksa Sport GT, jendela dan luar Batara Kresna di Ngarsopuro termasuk bayangan dinamis. Panggilan render turun dari 1298 ke 1082, 1101 ke 856 dan 1085 ke 805. Enam gambar sebelum dan sesudah ditinjau di docs/verifikasi/fps, 61 tes lulus. Perincian di README.md.
 - Pilihan Resolusi terpisah dari Grafis di menu Jeda. Otomatis mempertahankan batas lama. Parameter resolution=720p dan resolution=1080p memaksa ukuran WebGL tetap dan mengikuti rotasi. Gunakan ?quality=medium&resolution=1080p untuk uji Full HD pertama. Bandingkan dengan Sedang Otomatis pada rute yang sama. Rincian waktu muat ada di berkas hasil.

@@ -64,6 +64,14 @@ Untuk memeriksa peta kecil, jalankan `RADAR_ONLY=1 node smoke.mjs` setelah build
 
 Buka **Jeda → Uji performa → Mulai uji 30 dtk**. Mainkan rute yang ingin diukur. Angka pada ikon jeda menunjukkan sisa waktu. Menu, studio kendaraan dan tab tersembunyi menghentikan penghitung sementara. Buka **Jeda → Hasil uji → Unduh hasil** untuk menyimpan laporan teks sebelum memuat ulang. Tombol **Akhiri uji** menyelesaikan pengukuran lebih awal.
 
+**Cara membandingkan di iPhone 14 Pro**
+
+1. Di Jeda pilih **Ultra**, centang **Prioritaskan FPS**, pilih **Full HD** lalu tekan **Terapkan & mulai ulang**. Gunakan orientasi yang sama selama kedua pengujian.
+2. Jalankan uji 30 detik. Sebagai pembanding awal, gunakan Sport GT di posisi awal Jl. Slamet Riyadi, kamera Kejar, cerah, suara mati. Unduh hasil sebelum memuat ulang. Ulangi dengan resolusi **Otomatis**. Lakukan pasangan uji terpisah saat berkendara di rute yang sama untuk menilai beban saat bergerak.
+3. Bandingkan FPS rata-rata, minimum per detik dan waktu antarframe P95. Catat browser, suhu perangkat dan mode daya rendah. Hindari membandingkan hasil saat orientasi, kondisi lalu lintas atau kamera berbeda.
+
+Laporan menghitung jumlah interval frame yang berakhir pada setiap detik aktif penuh. Detik tanpa frame dihitung nol, sedangkan detik terakhir yang belum lengkap dilewati untuk perhitungan minimum. Menu menunjukkan berapa detik yang berada di bawah **30 FPS** pada Full HD atau **45 FPS** pada Otomatis. Berkas teks memuat semua nilai per detik secara berurutan. Sasaran Otomatis 45–60 FPS memakai 45 sebagai batas bawah. Nilai di atas 60 tetap dilaporkan. Angka ini menggambarkan jadwal frame browser dan bisa terpengaruh oleh pengaturan perangkat.
+
 Berkas hasil membagi waktu muat menjadi tiga bagian. Bagian pertama mencakup navigasi hingga aset utama siap, termasuk unduhan dan dekode. Bagian kedua mencakup penyiapan adegan. Bagian terakhir mencakup pembaruan awal dan pemanggilan render pertama, tanpa menunggu GPU selesai menggambar.
 
 Laporan menampilkan waktu sejak awal navigasi hingga pemanggilan render pertama selesai, FPS rata-rata, waktu antarframe persentil ke-95, durasi aktif, jumlah interval, resolusi render dan kualitas grafis. Perkiraan heap JavaScript akhir hanya tersedia di sebagian browser dan tidak mencakup seluruh memori perangkat atau GPU. Hasil tetap lokal. Bandingkan rute, kamera, cuaca dan orientasi yang sama di tiap perangkat.

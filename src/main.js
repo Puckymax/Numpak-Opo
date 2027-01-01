@@ -672,7 +672,7 @@ async function main() {
     return [vehicle, route, camera, climate.names[climate.current], sound ? 'Suara aktif' : 'Suara mati']
   }
   const benchmark = performanceTest({
-    dialog, close, toast, canvas: game, context: testContext, assetsReady,
+    dialog, close, toast, canvas: game, context: testContext, assetsReady, resolutionMode: resolution,
     graphics: graphicsLabel + ' · ' + (resolution === 'auto' ? 'Otomatis' : resolution) +
       (quality.mobile ? ' · Prioritas FPS' : ' · Detail penuh'),
   })
