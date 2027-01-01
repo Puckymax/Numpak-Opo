@@ -13,7 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
+Titik simpan terbaru • Tahap 2.5, realisme Jalan Slamet Riyadi.
+Pengguna menyetujui tahap ini sebelum perluasan peta. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
+
 Progres di main:
+- ef483fc • Tahap 2.5A selesai. Tajuk trembesi, bayangan, tekstur aspal, kerb, papan nama Latin dan Jawa serta kamera tengara. Build, 28 tes simulasi dan pengambilan delapan tampilan koridor lulus.
+- c1693dc • Tahap 2.5B tersimpan. Sembilan ilustrasi interior, kaca berlapis, detail Sriwedari, Radya Pustaka dan Danar Hadi, serta perubahan atap peron Sriwedari dan pembatasan lebar pohon dekat rambu. Build dan 28 tes simulasi lulus. Pemeriksaan visual akhir tertunda saat pengguna meminta simpan progres.
 - 7cb870e • Pengujian rekaman dan suara excavator Volvo EC55B.
 - b891052 • Gerak karakter, transisi dan benturan di koridor.
 - f118851 • Batik Solo Trans dengan dua peran dan lima halte.
@@ -88,6 +93,9 @@ File penting:
 - src/riders.mjs
 - src/activity.js
 - src/corridor.js
+- src/avenue.js
+- src/etalase.js
+- assets/etalase.webp
 - src/citywalk.js
 - src/shopfronts.js
 - src/pavement.js
@@ -429,6 +437,14 @@ Cakupan tahap ini:
 - Pengereman angin dan suara pintu.
 - Perpindahan antarmoda dengan becak dan kereta.
 
+TAHAP 2.5 — REALISME VISUAL JALAN SLAMET RIYADI (AKTIF)
+
+- 2.5A selesai. Tampilan antara tersimpan di docs/slamet-riyadi-25a.jpg.
+- 2.5B lanjutkan pemeriksaan hasil render. Setelah build dan npm start, jalankan AVENUE=1 SHOTS=screenshots/avenue-b node smoke.mjs dan ulangi dengan OFFLINE=1 di folder terpisah. Periksa apakah tulisan di gerbang Sriwedari, papan arah Mangkunegaran dan Gladag serta etalase terlihat jelas. Periksa juga kamera di Pasar Pon dan City Walk. Tinjau kolisi di pelataran museum.
+- 2.5C belum dimulai. Tingkatkan model mobil dan sepeda motor lalu lintas serta detail warga tanpa mengurangi performa ponsel.
+- 2.5D belum dimulai. Uji regresi web, offline, perpindahan moda dan performa. Lanjutkan prioritas bagian 7 sebelum Tahap 3.
+- Gunakan foto publik sebagai referensi visual. Etalase adalah ilustrasi orisinal. Belum ada verifikasi satu per satu terhadap kondisi setiap toko di lapangan.
+
 TAHAP 3 — PERLUASAN PETA
 
 - Stasiun Purwosari.
@@ -579,7 +595,7 @@ Berikan laporan singkat mengenai:
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru lalu jalankan perintah pada bagian 7. Lanjutkan dari daftar prioritas di bagian tersebut.
+Periksa main terbaru. Lanjutkan Tahap 2.5B di bagian 8 terlebih dahulu, lalu 2.5C dan 2.5D. Pertahankan pengujian bagian 7.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 
