@@ -61,6 +61,58 @@ export function grow({ x, z, h, wide, rot }, limb, leaves) {
   }
 }
 
+// A spray of paired leaflets, painted once. Empty space between the fans is
+// transparent all the way through the shadow pass. No opaque backing plane.
+function leafSpray(texture) {
+  const random = stream(386)
+  const map = texture(512, 384, (c) => {
+    const fans = []
+    for (let i = 0; i < 48; i++) {
+      const a = tau * random(),
+        radius = Math.sqrt(random())
+      const x = 256 + 193 * radius * Math.cos(a)
+      const y = 189 + 120 * radius * Math.sin(a) + (22 * Math.abs(x - 256)) / 193
+      fans.push({ x, y, light: random() })
+    }
+    fans.sort((a, b) => b.y - a.y)
+    for (const { x, y, light } of fans) {
+      c.strokeStyle = '#494123'
+      c.lineWidth = 1.6
+      c.beginPath()
+      c.moveTo(256, 200)
+      c.quadraticCurveTo((x + 256) * 0.5, 212, x, y)
+      c.stroke()
+      for (let j = 0; j < 8; j++) {
+        const angle = tau * random(),
+          len = 21 + random() * 33
+        const a = Math.cos(angle),
+          b = Math.sin(angle)
+        const tone = 17 + light * 10 + (1 - y / 384) * 10 + random() * 7
+        for (let k = 0; k < 7; k++) {
+          const d = (len * (k + 1)) / 7
+          for (const side of [-1, 1]) {
+            c.fillStyle =
+              'hsl(' + (73 + random() * 24) + ', ' + (38 + random() * 27) + '%, ' + (tone + k * 1.2) + '%)'
+            c.beginPath()
+            c.ellipse(
+              x + a * d - side * b * 4,
+              y + b * d + side * a * 4,
+              5 + random() * 5,
+              2 + random() * 2,
+              angle + side * 0.87,
+              0,
+              tau,
+            )
+            c.fill()
+          }
+        }
+      }
+    }
+  })
+  map.anisotropy = 4
+  return map
+}
+
 function bark(texture) {
   const random = stream(907)
   return texture(
@@ -167,6 +219,13 @@ class Batch {
 }
 
 export function grove(scene, trees, mats, texture) {
+  // Three copies map and alphaTest to MeshDepthMaterial for shadow casters.
+  mats.canopy = new T.MeshLambertMaterial({
+    map: leafSpray(texture),
+    side: T.DoubleSide,
+    vertexColors: true,
+    alphaTest: 0.5,
+  })
   const wood = new T.MeshLambertMaterial({ map: bark(texture), vertexColors: true, side: T.DoubleSide })
   const sections = new Map()
   for (const t of trees) {
@@ -181,7 +240,7 @@ export function grove(scene, trees, mats, texture) {
       far = new Batch()
     for (const t of list) {
       grow(t, stems.limb.bind(stems), (tip, angle, w, h, tone) => {
-        const tint = new T.Color().setScalar(0.56 + 0.4 * tone)
+        const tint = new T.Color().setScalar(0.34 + 0.43 * tone)
         for (const tilt of [0.34, 1.13]) {
           const across = new T.Vector3(Math.cos(angle), 0, Math.sin(angle))
           const up = new T.Vector3(-across.z * Math.cos(tilt), Math.sin(tilt), across.x * Math.cos(tilt))

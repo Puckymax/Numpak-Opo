@@ -1,6 +1,6 @@
 // Shared surface details for the roughly 2 km stretch of Slamet Riyadi.
 // Keep this stream separate from the generator that places shops and pedestrians.
-export function avenue({ mat, texture, quad, strip, mainAt, foliage }) {
+export function avenue({ mat, texture, quad, strip, mainAt }) {
   let state = 417
   const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
   // A broad, slightly mottled penumbra under the tree line. The shadow camera
@@ -33,18 +33,7 @@ export function avenue({ mat, texture, quad, strip, mainAt, foliage }) {
     }
   })
   mat('shade', shade, { transparent: true, depthWrite: false, opacity: 0.53 })
-  // A different underside to break the silhouette of the two crossing tree planes.
-  const crown = texture(768, 384, (c) => {
-    c.drawImage(foliage.image, 0, 0, foliage.image.width, foliage.image.height * 0.71, 0, 0, 768, 384)
-    c.globalCompositeOperation = 'destination-in'
-    const g = c.createLinearGradient(0, 225, 0, 384)
-    g.addColorStop(0, '#000')
-    g.addColorStop(1, '#0000')
-    c.fillStyle = g
-    c.fillRect(0, 0, 768, 384)
-  })
-  mat('canopy', crown, { alphaTest: 0.48 })
-  function canopy(x, z, h, r, rot) {
+  function shadeTree(x, z, r, rot) {
     const a = Math.cos(rot),
       b = Math.sin(rot)
     strip(x + r * 0.24, z - r * 0.22, a, b, -r * 1.29, 0, 2.58 * r, 2.13 * r, 0.057, 0xffffff, 'shade')
@@ -81,5 +70,5 @@ export function avenue({ mat, texture, quad, strip, mainAt, foliage }) {
     for (const d of [0, 4])
       quad('kerb', 0x76746e, p(d, 0, 0.004), p(d, 0.425, 0.004), p(d, 0.425, 0.207), p(d, 0, 0.172))
   }
-  return { canopy, kerb }
+  return { shadeTree, kerb }
 }

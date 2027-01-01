@@ -124,6 +124,7 @@ async function main() {
   sun.shadow.bias = -0.00021
   sun.shadow.normalBias = 0.027
   const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
+  for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = gl.getContextAttributes().antialias
   const activity = neighbourhood(scene, world)
   const vehicles = fleet.map((_, i) => vehicle(i, undefined, false, gt.scene))
   const trips = service(world.mainAt)

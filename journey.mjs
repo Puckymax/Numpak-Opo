@@ -134,6 +134,26 @@ try {
         }
       }
     }
+    // Inspect branch silhouettes in motion and the shadow at the southern kerb.
+    for (const [name,start,side,height,end,offset,y] of [
+      ['bayangan',-722,2,3.6,-710,8,0],
+      ['dekat',-721,-5.1,1.65,-711,-10,7],
+      ['geser',-720.8,-5.1,1.65,-711,-10,7],
+    ]) {
+      await p.evaluate(([start,side,height,end,offset,y])=>{
+        const {cam,world,climate} = journey
+        climate.choose(0)
+        journey.step()
+        const [x,z]=world.mainAt(start,side)
+        const [u,v]=world.mainAt(end,offset)
+        cam.position.set(x,height,z)
+        cam.lookAt(u,y,v)
+        world.show(x,z)
+        journey.render()
+      },[start,side,height,end,offset,y])
+      if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
+      assert.deepEqual(errors,[])
+    }
   } else if (process.env.WEATHER) {
     const photo = async (name) => {
       if (!screenshots) return

@@ -118,7 +118,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   mat('flat')
   shops.anisotropy = 6
   mat('shops', shops)
-  mat('trees', foliage, { alphaTest: 0.48 })
+  mat('trees', foliage, { alphaTest: 0.5 })
   mat(
     'pavers',
     texture(
@@ -244,7 +244,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     furniture.circle(x, z, Math.min(0.39, h * 0.027), h)
     if (roadside) {
       roadsideTrees.push({ x, z, h, wide, rot })
-      canopy(x, z, h, wide, rot)
+      shadeTree(x, z, wide, rot)
       return
     }
     for (let i = 0; i < 2; i++) {
@@ -316,7 +316,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     const r = main.find((r) => r.x + r.a * r.l >= x) || main.at(-1)
     return [...along(r.x, r.z, r.a, r.b, (x - r.x) / r.a, s), r.a, r.b]
   }
-  const { canopy, kerb } = avenue({ mat, texture, quad, strip, mainAt, foliage })
+  const { shadeTree, kerb } = avenue({ mat, texture, quad, strip, mainAt })
   for (const p of data.rails)
     edges(p, (x, z, a, b, l) => {
       for (let d = 0; d < l; d += 0.84) strip(x, z, a, b, d, 0, 0.16, 1.92, 0.033, 0x574d44)
@@ -979,10 +979,9 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
         'drain',
         'drips',
         'shade',
-        'canopy',
         'kerb',
       ].includes(m)
-      mesh.receiveShadow = !['trees', 'shade', 'canopy'].includes(m)
+      mesh.receiveShadow = !['trees', 'shade'].includes(m)
       group.add(mesh)
     }
     scene.add(group)
