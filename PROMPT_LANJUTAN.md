@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 7e91765 • Jaringan jalan, batas kota, tapak dan uji akses Manahan.
 - 808eba8 • Rilis HTML 3C Solo Balapan, titik awal Manahan.
 - fd4f77e • Panduan dari pelataran ke peron 1 dan kontrol peta lanskap. Sumber gim HTML offline 3C.
 - 1d786bf • Perbaikan lintasan NPC, batas loket dan uji geometri pejalan kaki di Balapan.
@@ -543,7 +544,8 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 TAHAP 3D • MANAHAN
 
 - Kunci manahan di assets/solo.json diperoleh lewat manahan.py dan sumber GraphML Purwosari. 613 ruas dari ekstrak OSMnx, tiga ruas simulasi kompleks dan 2.909 tapak simulasi. Batas x −2830…−980 dan z −2160…−1110 ditambah celah di antara tiga kawasan lama. Jalan layang belum dimodelkan. Uji graf mencapai Purwosari dan Solo Balapan dari pelataran. Build, 75 tes dan uji mobil melintasi kedua batas lama lulus. Ulangi perjalanan PC dengan MANAHAN=1 SHOTS=screenshots/manahan node journey.mjs setelah build dan npm start.
-- TITIK LANJUT 3D • Model stadion dan lingkungan. Gunakan stadiumPoint di src/map.mjs, pusat lapangan (−1525, −1584), sisi positif z menuju Adi Sucipto. Pertahankan tiga akses, tambahkan pintasan peta dan uji perjalanan kaki serta sentuh. HTML di docs masih 3C.
+- Stadion Manahan • M → Stadion Manahan, X untuk turun, gerbang A lalu ke tengah lapangan lewat sisi gawang, R → X untuk kembali. Stadion adalah interpretasi di sekitar pusat (−1525, −1584), sisi positif z menuju Adi Sucipto. Fasad kawung, atap dan tribun visual, gerbang A hanya untuk pejalan kaki. Uji perjalanan PC dan kontrol sentuh potret/lanskap lulus di Chromium. Untuk uji HTML pakai OFFLINE=1 MANAHAN_ONLY=1 SHOTS=screenshots/m-off node smoke.mjs.
+- TITIK LANJUT 3D • Lengkapi pelataran, vegetasi, parkir, warga dan fasilitas olahraga sekitar. Periksa papan nama di layar potret. Uji ulang tiga stasiun dan perpindahan moda. HTML di docs masih 3C.
 
 TAHAP 3C • SOLO BALAPAN
 

@@ -236,11 +236,12 @@ test('Sangkrah has street access from the old seam and a through track between t
   }
 })
 
-test('touching a station marker, access road or label always lands on the station side', async () => {
+test('touching a landmark marker, access road or label always lands on the station side', async () => {
   const { stationShortcut, overview, mapPoint } = await import('./src/map.mjs')
   for (const [x, z, expected] of [
     [156, -1421, 'balapan'], [155, -1300, 'balapan'], [1815, 604, 'soloKota'], [1793, 634, 'soloKota'], [1760, 733, 'soloKota'],
     [-2640, -898, 'purwosari'], [-2640, -953, 'purwosari'], [-2620, -1025, 'purwosari'],
+    [-1525, -1584, 'manahan'], [-1680, -1560, 'manahan'], [-1600, -1584, 'manahan'],
     [1855, 626, null], [850, 225, null],
   ]) {
     for (const width of [270, 320, 560, 680]) {

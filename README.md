@@ -12,7 +12,9 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3D • Manahan
 
-Peta kini tersambung dari Purwosari melalui Jl. Samratulangi dan dari Solo Balapan melalui Jl. Mayor Jenderal MT. Haryono. Jl. Adi Sucipto dan Jl. Menteri Supeno mengapit kompleks olahraga. Model stadion masih dalam pengembangan. Unduhan HTML di atas masih versi 3C.
+Peta kini tersambung dari Purwosari melalui Jl. Samratulangi dan dari Solo Balapan melalui Jl. Mayor Jenderal MT. Haryono. Jl. Adi Sucipto dan Jl. Menteri Supeno mengapit kompleks olahraga. Gunakan **M → Stadion Manahan** atau ketuk oval hijau di peta. Tekan **X** untuk turun, ikuti garis kuning melewati gerbang A dan lintasan, lalu lewati sisi gawang untuk mencapai lapangan. **R → X** mengembalikan pemain ke kendaraan. Di layar sentuh, buka peta dan pilih **Kendaraan saya**, lalu ketuk **Masuk**.
+
+Stadion dibuat sebagai interpretasi visual dengan fasad kawung, atap terbuka, tribun, lintasan delapan lajur, lapangan dan dua gawang. Pengunjung bisa berjalan ke lapangan melalui lorong selatan. Tribun hanya untuk tampilan. Unduhan HTML di atas masih versi 3C.
 
 Setelah `balapan.py`, jalankan `python manahan.py surakarta_drive.graphml` dengan Shapely 2 dan [ekstrak OSMnx Surakarta yang sama dengan Purwosari](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) oleh Gardasvara Mistortoify. Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Bagian `manahan` menambah 613 ruas jalan permukaan. Jalan lingkar stadion, dua akses dan 2.909 tapak bangunan dibuat untuk simulasi. Jalan layang belum dimodelkan.
 

@@ -121,6 +121,37 @@ async function run() {
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
+  if (process.env.MANAHAN_ONLY) {
+    await p.keyboard.press('m')
+    const box = await p.locator('#bigmap').boundingBox()
+    await p.mouse.click(box.x + box.width * mapX(-1525), box.y + box.height * mapY(-1584))
+    await step()
+    assert.equal(await p.innerText('#road'), 'Stadion Manahan')
+    await shot('offline')
+    for (const [w, h, label] of [[393, 793, 'potret'], [793, 393, 'lanskap']]) {
+      await resize(w, h)
+      await tap('#map')
+      await p.locator('#manahan').scrollIntoViewIfNeeded()
+      await shot('peta-' + label)
+      await tap('#manahan')
+      await step()
+      assert.equal(await p.innerText('#road'), 'Stadion Manahan')
+      await shot(label)
+      await tap('#interact')
+      for (let i = 0; i < 8; i++) await step()
+      assert(await p.locator('body.onFoot').count())
+      await tap('#map')
+      await p.locator('#returnCar').scrollIntoViewIfNeeded()
+      await tap('#returnCar')
+      await step()
+      assert.match(await p.innerText('#interact'), /Masuk Sport GT/)
+      await tap('#interact')
+      for (let i = 0; i < 8; i++) await step()
+      assert.equal(await p.locator('body.onFoot').count(), 0)
+    }
+    assert.deepEqual(errors, [])
+    return
+  }
   if (process.env.BALAPAN_ONLY) {
     await p.keyboard.press('m')
     await shot('peta')

@@ -13,7 +13,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
 
   window.journey={
-    balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
+    stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     activity,traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     approachShelter(stop,i,deg){
@@ -256,6 +256,55 @@ try {
     }
     await p.keyboard.press('m')
     await shot('peta')
+    await p.locator('#manahan').click()
+    await step(.25)
+    assert.equal(await p.innerText('#road'), 'Stadion Manahan')
+    await shot('stadion')
+    const gate = await p.evaluate(() => {
+      const { stadiumPoint: at, clipsShelter, world, fleet } = journey
+      for (let i = 0; i < fleet.length; i++) {
+        if (!clipsShelter(...at(0, 123), 0, i) || clipsShelter(...at(0, 154), 0, i)) return false
+      }
+      return world.blocked(...at(0, -101), .29) && world.blocked(...at(1, 123), .29)
+    })
+    assert(gate)
+    await p.keyboard.press('x')
+    assert((await step(1)).walking)
+    const walk = (x, z) => p.evaluate(([x,z]) => journey.walk(journey.stadiumPoint(x,z)), [x,z])
+    await walk(3, 146)
+    await walk(0, 134)
+    await shot('gerbang')
+    await walk(0, 101)
+    await shot('lorong')
+    await walk(0, 76)
+    await shot('lintasan')
+    await walk(10, 61)
+    await walk(10, 25)
+    await walk(0, 0)
+    await shot('lapangan')
+    await p.keyboard.press('r')
+    assert.equal((await step(.2)).action, 'enter')
+    await p.keyboard.press('x')
+    assert(!(await step(1)).walking)
+    if (screenshots) await p.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
+    for (const [name,eye,target] of [
+      ['fasad', [-42, 6, 160], [8, 9, 100]],
+      ['tribun', [-24, 2, -16], [50, 9, 22]],
+      ['udara', [-39, 88, 62], [0, 0, 5]],
+      ['gawang', [14, 1.7, 48], [0, 3, 53]],
+    ]) {
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) continue
+      await p.evaluate(([eye, target]) => {
+        const {cam, world, stadiumPoint} = journey
+        const pt = ([x,y,z]) => { const [u,v] = stadiumPoint(x,z); return [u,y,v] }
+        const [x,y,z] = pt(eye)
+        cam.position.set(x,y,z)
+        cam.lookAt(...pt(target))
+        world.show(x,z)
+        journey.activity(journey.state.clock, x, z, cam)
+      }, [eye,target])
+      await shot(name)
+    }
     assert.deepEqual(errors, [])
   } else if (process.env.BALAPAN) {
     const step = (dt) => p.evaluate((t) => journey.step(t), dt)

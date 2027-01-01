@@ -18,10 +18,12 @@ export function mapPoint(x, y) {
   return [overview.x + (x - 0.5) * overview.width, overview.z + (y - 0.5) * overview.height]
 }
 
-// Station footprints span several streets. A pointer rounded to a CSS pixel
+// Landmark footprints span several streets. A pointer rounded to a CSS pixel
 // can miss the short access road, especially in portrait. Select the forecourt
-// for clicks on a station label, its marker or the actual approach.
+// for clicks on a landmark label or marker.
 export function stationShortcut(x, z) {
+  if (inStadium(x, z) || (x >= -1710 && x <= -1430 && z >= -1610 && z <= -1540))
+    return 'manahan'
   if (Math.hypot(x - 1804, z - 620) <= 35 || (x >= 1660 && x <= 1920 && z >= 710 && z <= 765))
     return 'soloKota'
   if (Math.hypot(x + 2640, z + 925) <= 40 || (x >= -2760 && x <= -2480 && z >= -1052 && z <= -997))
@@ -70,4 +72,15 @@ export const stadiumAxis = [Math.cos(.557), Math.sin(.557)]
 export function stadiumPoint(x, z) {
   const [u, v] = stadiumAxis
   return [-1525 + u * x - v * z, -1584 + v * x + u * z]
+}
+
+export function stadiumLocal(x, z) {
+  const [u, v] = stadiumAxis
+  const dx = x + 1525, dz = z + 1584
+  return [u * dx + v * dz, u * dz - v * dx]
+}
+
+export function inStadium(x, z) {
+  const [along, across] = stadiumLocal(x, z)
+  return Math.abs(along) < 110 && Math.abs(across) < 146
 }

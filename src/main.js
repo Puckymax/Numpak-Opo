@@ -1,4 +1,4 @@
-import { atBalapan, onBalapanApron, balapanAxis, balapanPoint, footprint, inCity, mapPoint, overview, stationPoint, stationShortcut } from './map.mjs'
+import { atBalapan, onBalapanApron, balapanAxis, balapanPoint, footprint, inCity, inStadium, stadiumAxis, stadiumPoint, stadiumLocal, mapPoint, overview, stationPoint, stationShortcut } from './map.mjs'
 import { vehicleShadows } from './mobile-shadows'
 import { renderSize } from './resolution.mjs'
 import { performanceTest } from './performance.mjs'
@@ -355,6 +355,12 @@ async function main() {
   // reach of the excavator arm separately from the tracks.
   function clipsShelter(u, v, yaw, i = id, swivel = vehicles[i].parts.base?.rotation.y) {
     const [, , , half, width] = fleet[i]
+    // Gate A is pedestrian only. Stop even the narrowest vehicle before
+    // the bollards, using its front overhang rather than just its centre.
+    if (u < -1200 && v < -1200) {
+      const [along, across] = stadiumLocal(u, v)
+      if (Math.abs(along) < 8 + width && Math.abs(across - 116) < 7.2 + half) return true
+    }
     if (i !== 5) return world.shelterBlocked(u, v, yaw, half, width + 0.17)
     const arm = yaw + swivel
     return world.shelterBlocked(u, v, yaw, 2.2, 1.55) ||
@@ -515,6 +521,23 @@ async function main() {
     c.beginPath()
     for (let p of data.parks) trace(c, p)
     c.fill()
+    c.save()
+    c.translate(...stadiumPoint(0, 0))
+    c.rotate(Math.atan2(stadiumAxis[1], stadiumAxis[0]))
+    c.beginPath()
+    c.ellipse(0, 0, 85, 120, 0, 0, 2 * PI)
+    c.fillStyle = '#4b8a64'
+    c.fill()
+    c.lineWidth = full ? 12 : 4
+    c.strokeStyle = '#fdbe83'
+    c.stroke()
+    if (!full) {
+      c.strokeStyle = '#c4edce'
+      c.lineWidth = 1.3
+      c.strokeRect(-34, -52.5, 68, 105)
+      c.strokeRect(-34, 0, 68, .2)
+    }
+    c.restore()
     for (let w of [0, 7, 10]) {
       c.lineWidth = full ? [3, 6, 10][[0, 7, 10].indexOf(w)] : w === 10 ? 11 : w === 7 ? 7 : 3.2
       c.strokeStyle = w === 0 ? '#495762' : w === 7 ? '#75818b' : '#abb5ba'
@@ -1097,7 +1120,7 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="2550" height="1610"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="2550" height="1610"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
     $('#purwosari').onclick = () => {
       spawn(-2640, -898, 0, -1)
@@ -1116,6 +1139,13 @@ async function main() {
       spawn(...balapanPoint(0, 21), b, -a)
       el = 0.055
       zoom = 1.35
+      close()
+    }
+    $('#manahan').onclick = () => {
+      const [a, b] = stadiumAxis
+      spawn(...stadiumPoint(0, 154), b, -a)
+      el = .045
+      zoom = 1.4
       close()
     }
     if (atBalapan(x, z)) $('#platform').textContent = 'Peron Solo Balapan'
@@ -2011,6 +2041,7 @@ async function main() {
         : line.role
           ? 'Lintas Solo • Solo Kota'
           : Math.hypot(x - 156, z + 1421) < 32 ? 'Stasiun Solo Balapan'
+          : inStadium(x, z) ? 'Stadion Manahan'
           : location.n || 'Jalan lokal • Solo')
       mapDraw(ctx, false)
       prevMap = now

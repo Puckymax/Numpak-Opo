@@ -1,3 +1,4 @@
+import { manahan } from './manahan'
 import { balapan } from './balapan'
 import { soloKota } from './solo-kota'
 import { purwosari } from './purwosari'
@@ -1090,6 +1091,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   }
   balapan(data.north, { quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture,
     parked: parkBike, edges, fill, along })
+  manahan({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked: parkBike })
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []
