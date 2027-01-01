@@ -1,5 +1,6 @@
 import { FrontSide } from 'three'
-import { balapanPoint as at, balapanAxis, balapanLocal } from './map.mjs'
+import { platformSpans, seatRows } from './balapan-layout.mjs'
+import { balapanPoint as at, balapanAxis } from './map.mjs'
 import { stationKit } from './station-kit'
 
 const ivory = 0xf9f4e5,
@@ -137,9 +138,10 @@ export function balapan(north, kit) {
       block(3.85 * s, 1, z, 0.16, 2, 2.5, 0x785439)
       block(3.75 * s, 1.12, z, 0.09, 1.72, 2.31, glass)
       block(3.51 * s, 1.08, z, 0.67, 0.13, 2.74, steel)
+      obstacle(3.51 * s, z, 0.67, 2.74, 1.21)
       for (const j of [-1, 1]) block(3.68 * s, 1.1, z + j * 0.58, 0.08, 1.78, 0.07, silver)
     }
-  for (const x of [-18, -8, 8, 18]) {
+  for (const x of seatRows) {
       for (const s of [-1, 1]) block(x + s * 1.45, 0, -36.1, .09, .5, .69, steel)
       block(x, 0.46, -36.1, 3.45, 0.12, 0.63, silver)
       block(x, 0.53, -36.36, 3.45, 0.52, 0.09, steel)
@@ -196,6 +198,7 @@ export function balapan(north, kit) {
   for (const s of [-1, 1]) {
     for (let z = -2; z >= -23; z -= 4) {
       block(3.91 * s, 0, z, 0.28, 4.97, 0.4, silver)
+      obstacle(3.91 * s, z, 0.28, 0.4, 4.97)
       block(3.35 * s, 4.86, z, 0.32, 0.12, 2.6, 0xfff4bf)
       block(3.96 * s, 0.2, z, 0.12, 0.68, 4, 0x8b7562)
     }
@@ -242,24 +245,7 @@ export function balapan(north, kit) {
   }
   for (let i = -5; i <= 5; i++) ground(i * 0.6, 10, 0.33, 3.2, 0.034, ivory)
   railway()
-  // Match the OSM platform ends while setting the edges back from rail centres.
-  // Some source polygons overlap the tracks, especially the airport island.
-  const clearances = {
-    1: [-25.1, 2.6],
-    '1;2': [-29.86, 0.95],
-    '2;3': [-36, 4.65],
-    '3;4': [-42.92, 1.55],
-    4: [-49.85, 5.5],
-    5: [-71.85, 3.2],
-    '5;6': [-77.8, 2.05],
-    '6;7': [-82.9, 1.55],
-    '7;8': [-90.3, 6.6],
-  }
-  for (const [ref, outline] of north.platforms) {
-    const xs = outline.map(([u, v]) => balapanLocal(u, v)[0])
-    const start = Math.min(...xs),
-      end = Math.max(...xs)
-    const [z, d] = clearances[ref]
+  for (const { start, end, z, depth: d } of platformSpans(north)) {
     for (let x = start; x < end; x += 48) {
       const w = Math.min(end - x, 48)
       ground(x + w / 2, z, w, d, 0.051, 0xe3e1d9, 'pavers')

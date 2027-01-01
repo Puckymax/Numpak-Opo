@@ -1,3 +1,4 @@
+import { seatRows, walkingLanes } from './balapan-layout.mjs'
 import { balapanPoint, balapanAxis } from './map.mjs'
 import { atPlatform } from './transit-sim.mjs'
 import * as T from 'three'
@@ -51,26 +52,25 @@ export function neighbourhood(scene, world) {
     }
   }
   // Add station passengers last so the avenue keeps the same IDs, gait and clothing.
-  const station = (x, z, job, yaw, speed) => {
+  const station = (x, z, job, yaw, speed = 0) => {
     add(x, z, job, yaw, speed)
     people.at(-1).balapan = true
   }
-  for (const x of [-18, -8, 8, 18]) {
+  for (const x of seatRows) {
     station(x - .64, -36, 'sit', Math.PI / 2)
     station(x + .64, -36, 'phone', Math.PI / 2)
   }
-  for (const x of [-54, -13, 31, 70]) {
-    station(x, -34.85, 'walk', 0, 1.13)
-    station(x + 3, -37.42, 'walk', 0, 1.28)
-    station(x, -49, 'walk', 0, 1.17)
-  }
+  for (const { centres, z, speed } of walkingLanes)
+    for (const x of centres) station(x, z, 'walk', 0, speed)
+  // Leave an unobstructed strip along platform 1 and the central exit.
+  for (const x of [-15, -9, 7, 10]) station(x, -24.36, 'talk', -Math.PI / 2)
   for (const x of [-16, -8, 8]) {
     station(x, 3.1, 'talk', 0)
     station(x + 1.1, 3.1, 'talk', Math.PI)
   }
   for (const side of [-1, 1]) {
-    station(side * 2.9, -6, 'talk', side < 0 ? Math.PI : 0)
-    station(side * 2.9, -11, 'talk', side < 0 ? Math.PI : 0)
+    station(side * 2.7, -6, 'talk', side < 0 ? Math.PI : 0)
+    station(side * 2.7, -11, 'talk', side < 0 ? Math.PI : 0)
     station(side * 3, 5.4, 'talk', side < 0 ? 0 : Math.PI)
   }
   const fabric = [
@@ -159,10 +159,13 @@ export function neighbourhood(scene, world) {
       const phase = walker ? walker.s * 4.86 : t * (run ? 3.91 : 4.86),
         swing = moving ? Math.sin(phase) : 0
       const idle = Math.sin(time * 3 + id)
-      base.makeRotationY(-theta).scale(scale.setScalar(size)).setPosition(x, 0.035, z)
+      // The station paving is above the ballast. Keep shoes and contact
+      // shadows above it, including the raised markings at the edge.
+      const floor = balapan && S <= -23.8 ? 0.06 : 0.035
+      base.makeRotationY(-theta).scale(scale.setScalar(size)).setPosition(x, floor, z)
       m.makeRotationX(-Math.PI / 2)
         .scale(scale.set(0.38, 0.215, 1))
-        .setPosition(x + 0.09, 0.042, z + 0.07)
+        .setPosition(x + 0.09, floor + 0.007, z + 0.07)
       shadows.setMatrixAt(shadows.count++, m)
       const skin = [0xc48660, 0x9d5e3f, 0xd1a076, 0xb77551][id % 4],
         hair = [0x231d1b, 0x2e211a, 0x191819, 0x403329][id % 4]

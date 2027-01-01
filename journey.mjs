@@ -1,3 +1,4 @@
+import { seatRows, walkingLanes } from './src/balapan-layout.mjs'
 import { parkingRush } from './parking-rush.mjs'
 import { blockedDoors } from './blocked-doors.mjs'
 import { rush, shelters, doors } from './rush.mjs'
@@ -13,7 +14,7 @@ const control = `
 
   window.journey={
     balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
-    traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
+    activity,traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     approachShelter(stop,i,deg){
       select(i)
@@ -260,7 +261,36 @@ try {
     await shot('masuk')
     await walk(0,-10)
     await shot('aula')
-    await walk(0,-25.6)
+    await walk(0, -25.6)
+    const checks = await p.evaluate(({ lanes, seats }) => {
+      const { foot, world, balapanPoint: at } = journey
+      const clear = (x, z, radius) => {
+        const [u, v] = at(x, z)
+        return !world.furniture.blocked(u, v, radius) && !world.blocked(u, v, radius)
+      }
+      // Sweep both directions, including the extremes of every passenger path.
+      let samples = 0
+      for (const { z, centres } of lanes)
+        for (const centre of centres)
+          for (let i = -64; i <= 64; i++) {
+            if (!clear(centre + i / 4, z, 0.42)) throw Error('Passenger path blocked ' + [centre + i / 4, z])
+            samples++
+          }
+      for (const x of seats) {
+        if (clear(x, -36.1, 0.29)) throw Error('Missing bench ' + x)
+        for (const side of [-1, 1])
+          if (!world.nearPeople(...at(x + side * 0.64, -36), 0.05)) throw Error('Empty bench ' + x)
+      }
+      for (const x of [-15, -9, 7, 10])
+        if (!world.nearPeople(...at(x, -24.36), 0.05)) throw Error('Missing passenger ' + x)
+      for (const x of [-3.51, 3.51])
+        if (clear(x, -20, 0.29)) throw Error('Missing counter ' + x)
+      for (let x = -155; x <= 96; x += 0.25)
+        if (!foot.free(...at(x, -25.6))) throw Error('Blocked platform 1 at ' + x)
+      return samples
+    }, { lanes: walkingLanes, seats: seatRows })
+    assert.equal(checks, 1548)
+    console.log('Balapan •', checks, 'walking samples, benches, counters and full platform 1 clear')
     await walk(13,-25.6)
     await shot('peron')
     await walk(0,-25.6)
@@ -268,6 +298,7 @@ try {
     for (const [name,eye,target] of [
       ['pelataran',[-22,4,24],[0,4,1]],
       ['emplasemen',[122,32,-11],[0,0,-55]],
+      ['penumpang', [14, 1.85, -33.4], [8, 1.28, -36]],
       ['komuter',[56,2,-35],[43,2,-41]],
       ['jpo',[159,17,-147],[81,7,-66]],
       ['monumen',[20,3,28],[33,2,21]],
@@ -280,6 +311,7 @@ try {
         cam.position.set(x,y,z)
         cam.lookAt(...pt(target))
         world.show(x,z)
+        journey.activity(journey.state.clock, x, z, cam)
       },[eye,target])
       await shot(name)
     }

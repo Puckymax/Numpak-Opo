@@ -312,3 +312,16 @@ test('Balapan entrance matches the portico and the visit point is on the first p
   assert(!atBalapan(-2640, -898))
   assert(!atBalapan(1804, 620))
 })
+
+test('Balapan walkers stay on the paved islands through both turns and avoid the next patrol', async () => {
+  const { platformSpans, walkingLanes } = await import('./src/balapan-layout.mjs')
+  const spans = platformSpans(JSON.parse(readFileSync('assets/solo.json')).north)
+  for (const { ref, centres, z } of walkingLanes) {
+    const platform = spans.find((p) => p.ref === ref)
+    assert(Math.abs(z - platform.z) + 0.65 < platform.depth / 2)
+    for (const [i, x] of centres.entries()) {
+      assert(x - 16.65 > platform.start && x + 16.65 < platform.end, ref + ' at ' + x)
+      if (i) assert(x - centres[i - 1] > 33.3)
+    }
+  }
+})
