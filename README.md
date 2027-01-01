@@ -386,6 +386,8 @@ Uji `PARKING_RUSH=1` mengatur posisi awal kendaraan di depan BST, tujuh motor da
 
 Sesudah parkir, pengujian memeriksa jarak terhadap bangku dan empat tiang, bagian tubuh warga di dekat kendaraan serta penumpang BST hingga detik ke-7,99. Sampel diambil setiap 0,1 detik. Jarak minimum terhadap batas kendaraan termasuk ruang spion, dibulatkan ke bawah, adalah 38 cm untuk bangku atau tiang, 118 cm untuk warga dan 155 cm untuk penumpang di luar pintu. Pemeriksaan penumpang memakai radius 40 cm. Hasil ini berlaku untuk posisi uji tersebut. Di Sriwedari penumpang hanya naik dan di Gladag hanya turun.
 
+Lihat hasil potret dari kamera uji di tepi jalan pada detik ke-3,9 di [Sriwedari](docs/verifikasi/parkir-padat/sri-390-0.jpg), [Radya Pustaka](docs/verifikasi/parkir-padat/radya-390-0.jpg), [Ngarsopuro](docs/verifikasi/parkir-padat/ngar-390-0.jpg), [Pasar Pon](docs/verifikasi/parkir-padat/market-390-0.jpg) dan [Gladag](docs/verifikasi/parkir-padat/glad-390-0.jpg).
+
 `BLOCKED_DOORS=all` menjalankan empat skenario per halte pada masing-masing orientasi. Sport GT diparkir 18° terhadap trotoar. Truk tangki pada layar potret dan damkar pada layar lanskap diparkir 8° hingga menutup kedua pintu. Pengujian mengatur posisi kendaraan dan menggeser truk untuk membuka satu pintu. Kendaraan uji bisa bertumpang tindih dengan properti halte atau warga.
 
 - Di [Sriwedari](docs/verifikasi/bst-menyudut/sri-naik-390.jpg), uji dimulai dari trotoar. Periksa akses melalui pintu bebas, pengalihan petunjuk saat kedua pintu tertutup dan penolakan pemanggilan bus ketika mobil diparkir 34° hingga masuk ke lajur BST.

@@ -17,6 +17,7 @@ Titik simpan terbaru • Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- e0e418d • PARKING_RUSH menguji 30 manuver di lima halte dengan kontrol sentuh, antrean dan penumpang bergerak.
 - 801d266 • Perlindungan jalur penumpang dan verifikasi ulang 60 manuver. Lihat PERLINDUNGAN PENUMPANG BST SETELAH 2.5M.
 - 406748f • Aturan tetap laporan akhir lintas akun di AGENTS.md dan bagian 10. Selalu sertakan pekerjaan yang selesai dan status roadmap.
 - 6564af2 • Uji PARKING awal dengan 60 pendekatan terisolasi.
@@ -458,6 +459,8 @@ PERLINDUNGAN PENUMPANG BST SETELAH 2.5M
 - Build lulus. Seluruh 60 pendekatan lulus setelah perubahan, begitu juga 58 pemeriksaan node --test *.test.mjs termasuk audio web. OFFLINE=1 node audio.test.mjs lulus untuk 35 MP3. Uji dengar masih diperlukan.
 
 - PARKING_RUSH=1 node journey.mjs • 30 manuver dengan antrean di lima halte lulus dalam emulasi Chromium. Maju 18° potret, mundur 34° lanskap. Pedal dan tombol turun memakai sentuhan. Posisi awal dan antrean diatur tes. Lihat README.md untuk batas sampel. Dalam 1.728 sampel penumpang di sisi pintu, sisa jarak minimum sesudah memperhitungkan radius 40 cm adalah 1,55 m. Bangku atau tiang minimum 0,38 m dan bagian tubuh warga sekitar minimum 1,18 m.
+
+- Pemeriksaan visual potret • Lima gambar *-390-0.jpg di docs/verifikasi/parkir-padat diambil saat detik ke-3,9 dengan kamera uji di tepi jalan. Sport GT tidak mengenai bangku, tiang, warga di halte maupun penumpang yang sedang melintas. Lanjutkan tinjauan lanskap damkar dan truk tangki.
 
 Prioritas lanjutan sebelum Tahap 3
 
