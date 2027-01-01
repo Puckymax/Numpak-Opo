@@ -175,7 +175,11 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
     )
   }
   for (const key of ['trees', 'canopy']) {
-    materials[key].onBeforeCompile = (shader) => {
+    const material = materials[key]
+    const previous = material.onBeforeCompile.bind(material)
+    material.customProgramCacheKey = () => key
+    material.onBeforeCompile = (shader) => {
+      previous(shader)
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
@@ -227,6 +231,7 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
       return current
     },
     update(clock, interior) {
+      materials.canopy.userData.wind.value.set(clock, drops.visible ? .14 : .078)
       if (!drops.visible) return
       for (const [i, cabin] of cabins.entries()) {
         const { position, rotation } = cabin

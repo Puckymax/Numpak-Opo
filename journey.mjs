@@ -165,6 +165,22 @@ try {
       if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
       assert.deepEqual(errors, [])
     }
+    // With a fixed camera, only the canopy should move between these frames.
+    const wind = await p.evaluate(() => {
+      const { world, climate, state } = journey
+      const breeze = world.materials.canopy.userData.wind.value
+      const before = breeze.x
+      climate.update(state.clock + 1.2, false)
+      journey.render()
+      return [breeze.x - before, breeze.y]
+    })
+    assert(Math.abs(wind[0] - 1.2) < 1e-5 && wind[1] > 0)
+    if (screenshots) {
+      const file = screenshots + '/angin.jpg'
+      await p.screenshot({ path: file, quality: 95 })
+      assert(!readFileSync(file).equals(readFileSync(screenshots + '/geser.jpg')))
+    }
+    assert.deepEqual(errors, [])
   } else if (process.env.WEATHER) {
     const photo = async (name) => {
       if (!screenshots) return

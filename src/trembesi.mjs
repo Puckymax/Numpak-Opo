@@ -11,16 +11,31 @@ export function grow({ x, z, h, wide, rot }, limb, leaves) {
   const rnd = stream(Math.imul(Math.round(x * 100), 73856093) ^ Math.imul(Math.round(z * 100), 19349663))
   const base = new T.Vector3(x, 0, z)
   const r = Math.min(0.39, h * 0.027)
-  const fork = base.clone().setY(Math.max(3.65, h * (0.26 + 0.038 * rnd())))
+  const fork = base.clone().setY(Math.max(3.8, h * (0.23 + 0.045 * rnd())))
+  const lean = rot + rnd() * tau
+  const shift = Math.min(0.56, wide * 0.055) * (0.4 + 0.6 * rnd())
+  fork.x += Math.cos(lean) * shift
+  fork.z += Math.sin(lean) * shift
   const knee = base.clone().setY(0.68)
   limb(base.clone().setY(-0.08), knee, r, 0.8 * r, 11)
-  limb(knee, fork, 0.8 * r, 0.64 * r, 11)
+  const shoulder = base.clone().setY(2.8)
+  limb(knee, shoulder, 0.8 * r, 0.71 * r, 11)
+  limb(shoulder, fork, 0.71 * r, 0.64 * r, 11)
+  const spread = 0.91 + 0.09 * rnd()
+  const crownHeight = 0.81 + 0.15 * rnd()
 
   // Open lateral fans and a few taller leaders fill the umbrella's centre.
   function branch(p, angle, reach, rise, radius, depth) {
+    if (depth === 3) rise = Math.max(rise, 5.5 - p.y)
     const tip = p.clone().add(new T.Vector3(Math.cos(angle) * reach, rise, Math.sin(angle) * reach))
+    // Preserve space for the final leaf spray and its wind displacement.
+    const radiusXZ = Math.hypot(tip.x - x, tip.z - z)
+    if (radiusXZ > wide * 0.83) {
+      tip.x = x + ((tip.x - x) * wide * 0.83) / radiusXZ
+      tip.z = z + ((tip.z - z) * wide * 0.83) / radiusXZ
+    }
     if (depth < 2) {
-      const bend = reach * (rnd() - 0.5) * 0.45
+      const bend = reach * (rnd() - 0.5) * 0.42
       const elbow = p.clone().lerp(tip, 0.48)
       elbow.x -= Math.sin(angle) * bend
       elbow.z += Math.cos(angle) * bend
@@ -29,19 +44,19 @@ export function grow({ x, z, h, wide, rot }, limb, leaves) {
       limb(elbow, tip, radius * 0.82, radius * 0.67, depth ? 5 : 7)
     } else limb(p, tip, radius, radius * 0.67, depth === 2 ? 4 : 3)
     if (depth === 3) {
-      const space = wide - Math.hypot(tip.x - x, tip.z - z)
-      const width = Math.min(space * 0.8, wide * (0.19 + 0.055 * rnd()))
-      const height = Math.min(space * 0.6, h - tip.y, h * (0.105 + 0.049 * rnd()))
+      const space = wide - 0.16 - Math.hypot(tip.x - x, tip.z - z)
+      const width = Math.min(space * 0.8, wide * (0.24 + 0.07 * rnd()))
+      const height = Math.min(space * 0.6, h - tip.y, h * (0.082 + 0.042 * rnd()))
       leaves(tip, angle, width, height, rnd())
       return
     }
     for (const side of [-1, 1]) {
-      const bend = side * (0.24 + 0.69 * rnd())
+      const bend = side * (0.28 + 0.76 * rnd())
       branch(
         tip,
         angle + bend,
-        reach * (0.63 + 0.1 * rnd()),
-        rise * (0.58 + 0.16 * rnd()),
+        reach * (0.6 + 0.16 * rnd()),
+        rise * (0.52 + 0.23 * rnd()),
         radius * 0.59,
         depth + 1,
       )
@@ -50,12 +65,13 @@ export function grow({ x, z, h, wide, rot }, limb, leaves) {
   for (let i = 0; i < 8; i++) {
     const leader = i >= 6
     const angle = rot + (leader ? i * Math.PI + 1 : (i * tau) / 6) + 0.4 * rnd()
+    const origin = fork.clone().lerp(shoulder, leader ? 0 : 0.56 * rnd())
     branch(
-      fork.clone().setY(fork.y - (leader ? 0 : 0.75 * rnd())),
+      origin,
       angle,
-      wide * (leader ? 0.115 : 0.255 + 0.035 * rnd()),
-      (h - fork.y) * (leader ? 0.32 : 0.18 + 0.105 * rnd()),
-      r * (0.33 + 0.12 * rnd()),
+      wide * spread * (leader ? 0.14 + 0.06 * rnd() : 0.29 + 0.064 * rnd()),
+      (h - origin.y) * (leader ? 0.303 * crownHeight : 0.19 + 0.085 * rnd()),
+      r * (0.33 + 0.2 * rnd()),
       0,
     )
   }
@@ -178,6 +194,7 @@ class Batch {
     for (let i = 0; i <= n; i++) {
       const angle = (tau * i) / n
       const dir = a.clone().multiplyScalar(Math.cos(angle)).addScaledVector(b, Math.sin(angle))
+      if (n === 11) dir.multiplyScalar(0.94 + 0.06 * Math.sin(5 * angle + p.x))
       const color = new T.Color().setScalar(0.78 + 0.19 * Math.cos(5 * angle))
       this.vertex(
         p
@@ -218,6 +235,26 @@ class Batch {
   }
 }
 
+// The same world-space gust bends the colour and depth meshes. The trunk
+// stays fixed, and the shader uses simulation time so pausing stops the wind.
+function sway(material, wind) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.breeze = wind
+    shader.vertexShader =
+      'uniform vec2 breeze;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+        #include <begin_vertex>
+        float phase=dot(position.xz,vec2(.23,.13))-breeze.x*1.55;
+        float gust=.62*sin(phase)+.25*sin(phase*2.31+position.y)+.13*sin(phase*4.73);
+        float bend=smoothstep(3.1,11.,position.y)*breeze.y;
+        transformed+=vec3(gust,.21*sin(phase*3.1),gust*.38)*bend;
+      `,
+      )
+  }
+}
+
 export function grove(scene, trees, mats, texture) {
   // Three copies map and alphaTest to MeshDepthMaterial for shadow casters.
   mats.canopy = new T.MeshLambertMaterial({
@@ -227,6 +264,11 @@ export function grove(scene, trees, mats, texture) {
     alphaTest: 0.5,
   })
   const wood = new T.MeshLambertMaterial({ map: bark(texture), vertexColors: true, side: T.DoubleSide })
+  const wind = new T.Uniform(new T.Vector2())
+  mats.canopy.userData.wind = wind
+  const woodDepth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })
+  const leafDepth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })
+  for (const m of [mats.canopy, wood, woodDepth, leafDepth]) sway(m, wind)
   const sections = new Map()
   for (const t of trees) {
     const block = Math.floor(t.x / 40)
@@ -239,9 +281,19 @@ export function grove(scene, trees, mats, texture) {
       crowns = new Batch(),
       far = new Batch()
     for (const t of list) {
+      const detail = stream(Math.round(t.x * 113) ^ Math.round(t.z * 223))
+      const pigment = new T.Color().setHSL(0.19 + 0.077 * detail(), 0.21 + 0.14 * detail(), 0.72)
+      const root = new T.Vector3(t.x, 0.32, t.z)
+      for (let i = 0; i < 6; i++) {
+        const a = (i * tau) / 6 + detail() * 0.56
+        const end = root
+          .clone()
+          .add(new T.Vector3(Math.cos(a), 0, Math.sin(a)).multiplyScalar(0.47 + 0.25 * detail()))
+        stems.limb(root, end.setY(-0.035), 0.145, 0.048, 5)
+      }
       grow(t, stems.limb.bind(stems), (tip, angle, w, h, tone) => {
-        const tint = new T.Color().setScalar(0.34 + 0.43 * tone)
-        for (const tilt of [0.34, 1.13]) {
+        const tint = pigment.clone().multiplyScalar(0.52 + 0.67 * tone + (0.27 * tip.y) / t.h)
+        for (const tilt of [0.14 + 0.48 * detail(), 0.82 + 0.68 * detail()]) {
           const across = new T.Vector3(Math.cos(angle), 0, Math.sin(angle))
           const up = new T.Vector3(-across.z * Math.cos(tilt), Math.sin(tilt), across.x * Math.cos(tilt))
           crowns.plane(tip, across.multiplyScalar(w), up.multiplyScalar(h), tint)
@@ -260,6 +312,8 @@ export function grove(scene, trees, mats, texture) {
     const trunk = stems.mesh(wood, true),
       crown = crowns.mesh(mats.canopy),
       distant = far.mesh(mats.trees)
+    trunk.customDepthMaterial = woodDepth
+    crown.customDepthMaterial = leafDepth
     scene.add(trunk, crown, distant)
     groups.push({
       x: block * 40 + 20,

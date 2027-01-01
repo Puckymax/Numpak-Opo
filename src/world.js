@@ -244,6 +244,32 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     furniture.circle(x, z, Math.min(0.39, h * 0.027), h)
     if (roadside) {
       roadsideTrees.push({ x, z, h, wide, rot })
+      // Low grass and fallen leaves use existing city batches, no extra draws.
+      for (let i = 0; i < 18; i++) {
+        const a = i * 2.4 + rot,
+          d = 0.32 + 0.15 * sin(x + i * 43)
+        const u = x + cos(a) * d,
+          v = z + sin(a) * d
+        tri(
+          'flat',
+          [0x54682c, 0x83943b, 0x425f36][i % 3],
+          [u, 0.012, v],
+          [u - 0.063 * sin(a), 0.013, v + 0.063 * cos(a)],
+          [u + 0.13 * cos(a), 0.16 + 0.095 * cos(i * x), v + 0.13 * sin(a)],
+        )
+        const l = 0.56 + 0.54 * (1 + sin(z + 23 * i))
+        const j = x + cos(a) * l,
+          k = z + sin(a) * l
+        const point = (f, b, y) => [j + cos(a) * f - sin(a) * b, y, k + sin(a) * f + cos(a) * b]
+        quad(
+          'flat',
+          [0x996334, 0xb2863b, 0x79602a][i % 3],
+          point(-0.07, 0, 0.014),
+          point(0, 0.032, 0.018),
+          point(0.062, 0, 0.026),
+          point(0, -0.032, 0.013),
+        )
+      }
       shadeTree(x, z, wide, rot)
       return
     }
@@ -711,23 +737,28 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
         [q, r] = along(x, z, a, b, 3, i * 0.38)
       wall(u, v, q, r, 0.01, 0.46, 0x847f73)
       wall(u, v, q, r, 0.41, 0.1, 0xb7b1a5)
-      wall(u, v, q, r, 0.51, 0.26, 0x477737)
     }
     for (let d of [0, 3]) {
       let [u, v] = along(x, z, a, b, d, 0.38),
         [q, r] = along(x, z, a, b, d, -0.38)
       wall(u, v, q, r, 0.01, 0.5, 0xaaa699)
-      wall(u, v, q, r, 0.51, 0.26, 0x406c33)
     }
-    strip(x, z, a, b, 0, 0, 3, 0.76, 0.77, 0x527430)
-    for (let i = 0; i < 7; i++) {
-      const [u, v] = along(x, z, a, b, i * 0.42 + 0.12, 0.19 * cos(i * 3))
-      bar(
-        [u, 0.636, v],
-        [u + a * 0.254, 0.74 + 0.07 * sin(i * 31), v + b * 0.254],
-        0.258,
-        [0x627f26, 0x456e24, 0x567c23][i % 3],
-      )
+    strip(x, z, a, b, 0, 0, 3, 0.76, 0.51, 0x483d2a)
+    for (let i = 0; i < 9; i++) {
+      const [u, v] = along(x, z, a, b, 0.16 + i * 0.333, 0.15 * cos(i * 3))
+      for (let j = 0; j < 7; j++) {
+        const t = j * 2.4 + i,
+          height = 0.22 + 0.15 * sin(X + i + j * 5)
+        const tip = (d, w, h) => [u + d * cos(t) - w * sin(t), h, v + d * sin(t) + w * cos(t)]
+        quad(
+          'flat',
+          [0x486f28, 0x769131, 0x35532d, 0x738c45][j % 4],
+          tip(0, 0, 0.5),
+          tip(0.13, -0.063, 0.56 + height * 0.62),
+          tip(0.25, 0, 0.54 + height),
+          tip(0.13, 0.064, 0.56 + height * 0.62),
+        )
+      }
     }
   }
   for (const center of [-729, -595, -394]) {
