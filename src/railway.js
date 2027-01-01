@@ -1,12 +1,15 @@
 import * as T from 'three'
-import { modelling } from './vehicles'
-import { batch } from './motor'
+import { batchTransit as batch, passengerShape, modelling } from './vehicles'
 import { texture } from './world'
 import { doorOffset } from './foot.mjs'
 import { exchangePose } from './exchange.mjs'
 import { trainLength } from './transit-sim.mjs'
 
-const { put, box, rod, egg, label } = modelling
+const { put, rod, egg, label } = modelling
+// The small seat cushions and fittings have bevels only a few cm wide.
+function box(p, c, x, y, z, w, h, d, r) {
+  return modelling.box(p, c, x, y, z, w, h, d, r, r && r < 0.07 ? 1 : 2)
+}
 const iron = 0x253746,
   ivory = 0xeee7cf,
   brass = 0xfeb43a,
@@ -152,6 +155,7 @@ export function instrumentPanel(g) {
   for (let k = 0; k < 5; k++) box(dash, ivory, 0.506 + k * 0.096, 0.127, 0.275, 0.046, 0.061, 0.077)
   box(g, iron, -0.518, 1.544, -6.94, 0.58, 0.179, 0.506, 0.08)
   box(g, iron, -0.518, 1.98, -6.747, 0.6, 0.904, 0.153, 0.075)
+  batch(dash)
   let last = ''
   return (motion) => {
     lever.rotation.x = -motion.traction * 0.47
@@ -196,13 +200,13 @@ export function commuter(parent, colour, seated) {
     jeans = 0x283344
   const hip = seated ? 0.57 : 0.89
   const torso = group(body, 0, hip, 0)
-  egg(torso, colour, 0, 0.238, 0, 0.202, 0.325, 0.14)
+  passengerShape(torso, colour, 0, 0.238, 0, 0.202, 0.325, 0.14)
   rod(torso, skin, [0, 0.424, 0], [0, 0.585, -0.008], 0.078)
-  egg(torso, skin, 0, 0.647, -0.014, 0.125, 0.154, 0.131)
-  egg(torso, hair, 0, 0.73, 0, 0.133, 0.108, 0.152)
-  egg(torso, hair, 0, 0.65, 0.078, 0.127, 0.134, 0.091)
+  passengerShape(torso, skin, 0, 0.647, -0.014, 0.125, 0.154, 0.131)
+  passengerShape(torso, hair, 0, 0.73, 0, 0.133, 0.108, 0.152)
+  passengerShape(torso, hair, 0, 0.65, 0.078, 0.127, 0.134, 0.091)
   rod(torso, 0x803e31, [-0.025, 0.577, -0.13], [0.025, 0.577, -0.13], 0.008)
-  for (const s of sides) egg(torso, hair, s * 0.05, 0.658, -0.135, 0.014, 0.012, 0.008)
+  for (const s of sides) passengerShape(torso, hair, s * 0.05, 0.658, -0.135, 0.014, 0.012, 0.008)
   rod(torso, 0x60422e, [-0.148, 0.476, -0.059], [0.133, 0.076, -0.135], 0.018)
   box(torso, 0xbb8547, 0.135, 0.116, -0.144, 0.157, 0.137, 0.06, 0.021)
   batch(torso)
@@ -211,12 +215,12 @@ export function commuter(parent, colour, seated) {
     rod(shoulder, colour, [0, 0, 0], [s * 0.064, -0.29, -0.035], 0.068)
     const elbow = group(shoulder, s * 0.064, -0.29, -0.035)
     rod(elbow, skin, [0, 0, 0], [-s * 0.035, -0.27, -0.088], 0.043)
-    egg(elbow, skin, -s * 0.035, -0.27, -0.088, 0.052, 0.066, 0.053)
+    passengerShape(elbow, skin, -s * 0.035, -0.27, -0.088, 0.052, 0.066, 0.053)
     const leg = group(body, s * 0.105, hip, 0)
     rod(leg, jeans, [0, 0, 0], [0, -0.394, 0], 0.088)
     const knee = group(leg, 0, -0.394, 0)
     rod(knee, jeans, [0, 0, 0], [0, -0.41, 0], 0.066)
-    egg(knee, iron, 0, -0.433, -0.052, 0.078, 0.063, 0.137)
+    passengerShape(knee, iron, 0, -0.433, -0.052, 0.078, 0.063, 0.137)
     return { leg, knee, shoulder, elbow, s }
   })
   function walk(phase, sit = Number(seated), moving = 1) {

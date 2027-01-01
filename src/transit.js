@@ -1,8 +1,7 @@
 import { platformAt } from './foot.mjs'
 import { carriage, cabFront, instrumentPanel, stationBuildings, passengers } from './railway'
 import * as T from 'three'
-import { modelling, vehicle } from './vehicles'
-import { batch } from './motor'
+import { batchTransit as batch, modelling, vehicle } from './vehicles'
 import { coachPitch, track, trainMotion, stationsOn } from './transit-sim.mjs'
 
 const { put, box, egg, rod, label, blob } = modelling

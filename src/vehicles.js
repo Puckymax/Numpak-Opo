@@ -2,7 +2,7 @@ import { board, bicycle } from './cycles'
 import { truck, excavator, fittings } from './coachwork'
 import { becak } from './becak'
 import { pedals, poseRider } from './riders.mjs'
-import { motor } from './motor'
+import { batch, motor } from './motor'
 import { trafficDetail } from './traffic'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -26,10 +26,16 @@ const rubber = 0x13151a,
   glass = 0x192934,
   amber = 0xffaa04
 const shared = new Map()
+const paintFinish = { roughness: 0.46, metalness: 0.18 }
+const vertexPaint = new T.MeshStandardMaterial({ ...paintFinish, vertexColors: true })
+export const batchTransit = (group) => batch(group, shared, vertexPaint)
 function mat(c) {
   if (c.isMaterial) return c
-  if (!shared.has(c))
-    shared.set(c, new T.MeshStandardMaterial({ color: c, roughness: 0.46, metalness: 0.18 }))
+  if (!shared.has(c)) {
+    const material = new T.MeshStandardMaterial({ color: c, ...paintFinish })
+    material.userData.tint = c
+    shared.set(c, material)
+  }
   return shared.get(c)
 }
 const windowMat = new T.MeshStandardMaterial({ color: glass, metalness: 0.58, roughness: 0.19 })
@@ -57,10 +63,10 @@ function part(p, g, c, x, y, z) {
   o.receiveShadow = true
   return o
 }
-function box(p, c, x, y, z, w, h, d, r = 0) {
-  let key = [w, h, d, r].join()
+function box(p, c, x, y, z, w, h, d, r = 0, segments = 2) {
+  let key = [w, h, d, r, segments].join()
   if (!geometry.has(key))
-    geometry.set(key, r ? new RoundedBoxGeometry(w, h, d, 2, r) : new T.BoxGeometry(w, h, d))
+    geometry.set(key, r ? new RoundedBoxGeometry(w, h, d, segments, r) : new T.BoxGeometry(w, h, d))
   return part(p, geometry.get(key), c, x, y, z)
 }
 function rod(p, c, a, b, r, n = 12) {
@@ -72,8 +78,10 @@ function rod(p, c, a, b, r, n = 12) {
   o.quaternion.setFromUnitVectors(new V(0, 1, 0), dir.normalize())
   return o
 }
-function egg(p, c, x, y, z, w, h, d) {
-  let o = part(p, new T.SphereGeometry(1, 24, 16), c, x, y, z)
+const commuterHead = new T.SphereGeometry(1, 14, 10)
+const commuterDetail = new T.SphereGeometry(1, 10, 7)
+function egg(p, c, x, y, z, w, h, d, shape = new T.SphereGeometry(1, 24, 16)) {
+  let o = part(p, shape, c, x, y, z)
   o.scale.set(w, h, d)
   return o
 }
@@ -489,4 +497,7 @@ export function cityBus() {
   return { g, brake: brakeBus }
 }
 
+export function passengerShape(p, c, x, y, z, w, h, d) {
+  return egg(p, c, x, y, z, w, h, d, Math.max(w, h, d) >= 0.1 ? commuterHead : commuterDetail)
+}
 export const modelling = { put, box, egg, rod, label, blob, windowMat }

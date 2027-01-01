@@ -104,6 +104,28 @@ const control = `
       view(0);hud(performance.now()+clock*1000)
       return this.state
     },
+    workload(view){
+      if(view!==null) motionView(view)
+      this.step(.12)
+      // WebGLRenderer normally resets counters AFTER rendering shadows.
+      renderer.info.reset()
+      renderer.info.autoReset=false
+      const shadow=renderer.shadowMap.render
+      let depth
+      renderer.shadowMap.render=function(...args){
+        shadow.apply(this,args)
+        const {calls,triangles}=renderer.info.render
+        depth ??= {calls,triangles}
+      }
+      try {
+        pipeline.draw()
+        const {calls,triangles}=renderer.info.render
+        return {calls,triangles,depth,width:game.width,height:game.height,graphicsLabel}
+      } finally {
+        renderer.info.autoReset=true
+        renderer.shadowMap.render=shadow
+      }
+    },
     render(){
       pipeline.draw()
       const {calls,triangles}=renderer.info.render
@@ -127,7 +149,12 @@ const control = `
   window.journey.step(.016)
   $('#load').hidden=true
 `
-const source = readFileSync('src/main.js', 'utf8').replace('  animate(performance.now())', control)
+let source = readFileSync('src/main.js', 'utf8').replace('  animate(performance.now())', control)
+// Exercise mobile dynamic shadows on SwiftShader for workload counts only.
+if (process.env.MOBILE_METRICS) {
+  assert(source.includes('const soft = dbg'))
+  source = source.replace('const soft = dbg', 'const soft = false && dbg')
+}
 const bundle = await build({
   stdin: { contents: source, resolveDir: process.cwd() + '/src' },
   bundle: true,
@@ -139,7 +166,7 @@ const browser = await chromium.launch({
 })
 try {
   const p = await browser.newPage({
-    viewport: process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
+    viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
     hasTouch: true,
   })
   const errors = []
@@ -162,6 +189,11 @@ try {
     r.fulfill({ contentType: 'text/javascript', body: bundle.outputFiles[0].text }),
   )
   const params = new URLSearchParams()
+  if (process.env.MOBILE_METRICS) {
+    params.set('quality', 'ultra')
+    params.set('performance', process.env.PROFILE || 'mobile')
+    if (process.env.RESOLUTION) params.set('resolution', process.env.RESOLUTION)
+  }
   if (process.env.SHADOWS) params.set('shadows', process.env.SHADOWS)
   if (process.env.QUALITY) params.set('quality', process.env.QUALITY)
   await p.goto('http://localhost:3000/?' + params)
@@ -170,7 +202,21 @@ try {
     undefined,
     { polling: 200 },
   )
-  if (process.env.PARKING_RUSH) {
+  if (process.env.MOBILE_METRICS) {
+    for (const [name, view] of [['mobil', null], ['jendela', 4], ['luar', 2]]) {
+      if(view === 4) {
+        await p.keyboard.press('n')
+        await p.locator('[data-stop="2"]').click()
+        await p.locator('#ride').click()
+      }
+      const stats=await p.evaluate(v=>journey.workload(v),view)
+      console.log(name,JSON.stringify(stats))
+      assert(stats.depth.calls>0 && stats.calls>stats.depth.calls)
+      if(process.env.RESOLUTION==='1080p') assert.deepEqual([stats.width,stats.height],[1080,1920])
+      if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
+    }
+    assert.deepEqual(errors, [])
+  } else if (process.env.PARKING_RUSH) {
     await parkingRush(p, screenshots)
     assert.deepEqual(errors, [])
   } else if (process.env.PARKING) {

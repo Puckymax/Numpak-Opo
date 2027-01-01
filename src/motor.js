@@ -80,13 +80,21 @@ function pinstripe(paint, step, race) {
 }
 const led = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe5fbff, emissiveIntensity: 1.35 })
 // Batch the rigid fittings by finish. Keep hubs, instrumentation and steering independent.
-export function batch(parent) {
+export function batch(parent, palette, vertexPaint) {
   const byMaterial = new Map()
   for (const mesh of parent.children.slice()) {
     if (!mesh.isMesh || mesh.material.transparent) continue
-    const m = mesh.material
+    // Transit paint differs only in base colour. Preserve it in linear RGB
+    // while keeping moving parts, signs, glass and emissive materials separate.
+    const paint = mesh.material
+    const m = palette && palette.get(paint.userData.tint) === paint ? vertexPaint : paint
     if (!byMaterial.has(m)) byMaterial.set(m, [])
     const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
+    if (m !== paint) {
+      const colours = new Float32Array(geo.attributes.position.count * 3)
+      for (let i = 0; i < colours.length; i += 3) paint.color.toArray(colours, i)
+      geo.setAttribute('color', new T.BufferAttribute(colours, 3))
+    }
     mesh.updateMatrix()
     byMaterial.get(m).push(geo.applyMatrix4(mesh.matrix))
     parent.remove(mesh)

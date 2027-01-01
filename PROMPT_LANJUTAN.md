@@ -17,6 +17,7 @@ Titik simpan terbaru • Optimasi ponsel dan Full HD selesai di Chromium. Uji ul
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- f6f2bd4 • Versi Full HD sebelum optimasi angkutan dan efek ponsel.
 - 4416eb5 • Latar peta kecil, optimasi SSAO dan sumber unduhan Full HD.
 - e0861c0 • HD dan Full HD, orientasi otomatis untuk kedua resolusi serta rincian muat awal.
 - 0084674 • Kompresi WebP, pemuatan aset dan pengurangan kerja per frame di ponsel.
@@ -524,6 +525,8 @@ UNDUHAN UJI PONSEL
 
 OPTIMASI PONSEL
 
+- Sasaran sebelum Tahap 3 adalah 30 FPS stabil pada Full HD dan 45–60 FPS pada Otomatis. Dua pengujian fisik awal memakai moda, resolusi dan kamera berbeda. Jangan menyimpulkan perubahan FPS dari perbandingan tersebut. Ulangi pengukuran dengan skenario yang sama. Laporan asli tetap privat.
+- Optimasi angkutan. MOBILE_METRICS=1 PROFILE=quality node journey.mjs memeriksa Sport GT, jendela dan luar Batara Kresna di Ngarsopuro termasuk bayangan dinamis. Panggilan render turun dari 1298 ke 1082, 1101 ke 856 dan 1085 ke 805. Enam gambar sebelum dan sesudah ditinjau di docs/verifikasi/fps, 61 tes lulus. Perincian di README.md.
 - Pilihan Resolusi terpisah dari Grafis di menu Jeda. Otomatis mempertahankan batas lama. Parameter resolution=720p dan resolution=1080p memaksa ukuran WebGL tetap dan mengikuti rotasi. Gunakan ?quality=medium&resolution=1080p untuk uji Full HD pertama. Bandingkan dengan Sedang Otomatis pada rute yang sama. Rincian waktu muat ada di berkas hasil.
 - GRAPHICS_ONLY=1 node smoke.mjs dan versi OFFLINE=1 TEST_DPR=2 lulus di Chromium. Uji memeriksa drawingBufferWidth dan drawingBufferHeight WebGL untuk potret 1080 × 1920 dan lanskap 1920 × 1080. Empat tangkapan layar versi offline di docs/verifikasi/ponsel. Regresi web 60 tes dan 39 gambar lulus.
 - Laporan awal 30 detik di ponsel fisik diterima sebelum optimasi. Simpan laporan pengguna dan tautan pratinjau pribadi di luar repositori publik.

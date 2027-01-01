@@ -1839,20 +1839,19 @@ async function main() {
     if (bus.role) {
       const manual = bus.role === 'driver'
       document.body.classList.toggle('manualRail', manual)
-      $('#duty').textContent = 'BST 01   /   ' + (manual ? 'PENGEMUDI' : 'PENUMPANG')
-      $('#station').textContent =
-        bus.current?.name ??
-        '→ ' + bus.next.name + ' · ' + Math.ceil(stopCenter(bus.next) - bus.car.X) + ' m'
-      $('#boarding').textContent = stopRequested && bus.ready
+      writeText('#duty', 'BST 01   /   ' + (manual ? 'PENGEMUDI' : 'PENUMPANG'))
+      writeText('#station', bus.current?.name ??
+        '→ ' + bus.next.name + ' · ' + Math.ceil(stopCenter(bus.next) - bus.car.X) + ' m')
+      writeText('#boarding', stopRequested && bus.ready
         ? 'Jalur turun terhalang · Menunggu'
         : bus.current
           ? bus.phase + (bus.next ? ' · ' + bus.next.name : '')
           : manual
             ? 'W maju · S rem · Spasi darurat'
-            : 'Perjalanan otomatis'
+            : 'Perjalanan otomatis')
       $('#railProgress').value = bus.progress
-      $('#switchDuty').textContent = manual ? 'Jadi penumpang' : 'Jadi pengemudi'
-      $('#alight').textContent = stopRequested ? 'Batal turun' : bus.ready ? 'Turun' : 'Pesan turun'
+      writeText('#switchDuty', manual ? 'Jadi penumpang' : 'Jadi pengemudi')
+      writeText('#alight', stopRequested ? 'Batal turun' : bus.ready ? 'Turun' : 'Pesan turun')
     } else if (!line.role) {
       const action = foot.active ? foot.action(x, z) : null
       const cab = foot.taxi
@@ -1894,17 +1893,16 @@ async function main() {
     if (line.role) {
       const manual = line.role === 'driver'
       document.body.classList.toggle('manualRail', manual)
-      $('#duty').textContent = 'BATARA KRESNA   /   ' + (manual ? 'MASINIS' : 'PENUMPANG')
-      $('#station').textContent =
-        line.current?.name ?? '→ ' + line.next.name + '  ·  ' + Math.ceil(line.remaining) + ' m'
-      $('#boarding').textContent = line.current
+      writeText('#duty', 'BATARA KRESNA   /   ' + (manual ? 'MASINIS' : 'PENUMPANG'))
+      writeText('#station', line.current?.name ?? '→ ' + line.next.name + '  ·  ' + Math.ceil(line.remaining) + ' m')
+      writeText('#boarding', line.current
         ? line.phase + (line.next ? '  ·  Lanjut ke ' + line.next.name : '')
         : manual
           ? 'W maju  ·  S rem  ·  Spasi darurat'
-          : 'Perjalanan otomatis'
+          : 'Perjalanan otomatis')
       $('#railProgress').value = (line.front - origin.s) / (line.stations.at(-1).s - origin.s)
-      $('#switchDuty').textContent = manual ? 'Jadi penumpang' : 'Jadi masinis'
-      $('#alight').textContent = requestedStop ? 'Batal turun' : line.current ? 'Turun' : 'Pesan turun'
+      writeText('#switchDuty', manual ? 'Jadi penumpang' : 'Jadi masinis')
+      writeText('#alight', requestedStop ? 'Batal turun' : line.current ? 'Turun' : 'Pesan turun')
     }
     const gear = bus.role || line.role
       ? (bus.role ? bus.speed : line.speed) ? 'D' : 'N'

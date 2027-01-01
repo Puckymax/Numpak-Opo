@@ -28,6 +28,16 @@ Untuk mencoba Full HD di ponsel, mulai dari `?quality=medium&resolution=1080p`. 
 
 ## Optimasi ponsel sebelum Tahap 3
 
+**Beban kendaraan dan bayangan.** Model penumpang memakai geometri bersama yang lebih sederhana. Bagian berwarna dengan bahan yang sama pada kereta, peron dan BST digabung dengan menyimpan warna di titik geometri. Kaca, papan tujuan, animasi penumpang dan gerak pintu tetap terpisah. Panel perjalanan hanya mengganti teks yang berubah.
+
+| Tampilan Ultra | Panggilan render sebelum → sesudah | Segitiga sebelum → sesudah |
+| --- | ---: | ---: |
+| Sport GT | 1.298 → 1.082 | 1.295.856 → 1.062.084 |
+| Jendela Batara Kresna | 1.101 → 856 | 1.245.879 → 975.171 |
+| Luar Batara Kresna | 1.085 → 805 | 1.148.367 → 861.471 |
+
+`MOBILE_METRICS=1 PROFILE=quality node journey.mjs` mengukur satu gambar per kamera di Chromium, 393 × 793 DPR 1, termasuk peta bayangan dinamis dan komposisi akhir. Kode uji memaksa jalur bayangan perangkat keras di SwiftShader. Jangan bandingkan dengan `METRICS` yang melewatkan bayangan. Bandingkan [versi awal](docs/verifikasi/fps/awal) dan [setelah optimasi angkutan](docs/verifikasi/fps/angkutan). FPS harus diukur di ponsel.
+
 Tekstur ruko dan trembesi menggunakan WebP kualitas 90 pada dimensi asli. Kanal alfa daun tetap identik. Sumber PNG tetap tersedia di `assets/`. Versi web mulai memuat peta, Sport GT dan kedua tekstur saat browser membaca halaman. HTML mandiri tetap menanam aset di dalam berkas.
 
 Pada satu pengukuran Chromium lokal dengan Sport GT, Ultra dan layar 393 × 793 (DPR 1), jumlah `decodedBodySize` dari Resource Timing saat adegan siap turun dari 14,48 MB ke 9,58 MB. Ini ukuran sumber daya yang dimuat, bukan ukuran memori GPU. Bandingkan [sebelum](docs/verifikasi/ponsel/awal.jpg) dan [sesudah](docs/verifikasi/ponsel/ringan.jpg).

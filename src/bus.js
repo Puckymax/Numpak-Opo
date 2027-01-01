@@ -1,6 +1,5 @@
 import * as T from 'three'
-import { batch } from './motor'
-import { modelling } from './vehicles'
+import { batchTransit as batch, modelling } from './vehicles'
 import { commuter, bake, exchangeActors } from './railway'
 import { busStops, busDoors } from './bus-sim.mjs'
 import { texture } from './world'
