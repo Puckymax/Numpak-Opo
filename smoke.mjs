@@ -1,4 +1,7 @@
 // Test each input on a controlled animation frame so software WebGL can run in CI.
+import { overview } from './src/map.mjs'
+const mapX = x => .5 + (x - overview.x) / overview.width
+const mapY = z => .5 + (z - overview.z) / overview.height
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync } from 'node:fs'
@@ -122,7 +125,7 @@ async function run() {
     await p.keyboard.press('m')
     await shot('peta')
     const bounds = await p.locator('#bigmap').boundingBox()
-    await p.mouse.click(bounds.x + bounds.width * (1815 + 2910) / 5100, bounds.y + bounds.height * (604 + 1195) / 2150)
+    await p.mouse.click(bounds.x + bounds.width * mapX(1815), bounds.y + bounds.height * mapY(604))
     await step()
     assert.equal(await p.innerText('#road'), 'Stasiun Solo Kota')
     await p.keyboard.press('m')
@@ -156,7 +159,7 @@ async function run() {
     const pick = (x, z) => p.mouse.click(bounds.x + bounds.width * x, bounds.y + bounds.height * z)
     await pick(.08, .8)
     assert.match(await p.textContent('#content p'), /Di luar area/)
-    await pick(270 / 5100, 297 / 2150)
+    await pick(mapX(-2640), mapY(-898))
     await step()
     assert.equal(await p.innerText('#road'), 'Stasiun Purwosari')
     await p.keyboard.press('m')

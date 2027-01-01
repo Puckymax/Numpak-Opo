@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- eaa4b36 • Peta OSM Balapan dan tes konektivitas.
 - c3a86f6 • Rilis HTML 3B Solo Kota, titik awal Tahap 3C.
 - 54ba173 • Marka tepi paving dan uji geometri, sumber gim HTML offline 3B.
 - ba3ef69 • Klik peta memilih akses stasiun, gambar terbaru dari pelataran.
@@ -537,7 +538,7 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 TAHAP 3C • SOLO BALAPAN
 
 - Data utara tersedia di assets/solo.json, kunci north. Batas x −980…1090, z −1960…−880. Ekstraksi via balapan.py setelah sangkrah.py, lihat README. Ada 615 ruas jalan, 3.428 bangunan sekitar, 123 ruas rel aktif menurut tag railway=rail, 9 poligon peron dan jejak JPO Tirtonadi. Pertahankan pemisahan dari data.rails milik Batara Kresna.
-- Dua tes konektivitas lulus untuk akses dari Jl. S. Parman ke pelataran dan tiga arah jalur rel. Berikutnya tampilkan kawasan dan model, uji di Chromium dan terbitkan HTML.
+- Dua tes konektivitas lulus untuk akses dari Jl. S. Parman ke pelataran dan tiga arah jalur rel. M → Stasiun Solo Balapan untuk ke pelataran. Tekan X dan berjalan lewat pintu tengah. Gedung awal, tajuk, kanopi, parkir dan rel sudah tampil. Build, 71 tes dan BALAPAN=1 node journey.mjs lulus di Chromium PC, termasuk menyeberangi batas lama di Jl. S. Parman lalu menguji pintasan, turun dan berjalan pulang pergi melalui aula. Lanjutkan peron, JPO, detail kawasan, pengujian ulang dan rilis HTML.
 
 TAHAP 3B • SOLO KOTA, SANGKRAH
 

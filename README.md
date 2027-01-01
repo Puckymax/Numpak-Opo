@@ -12,6 +12,8 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3C • Solo Balapan
 
+**M → Stasiun Solo Balapan** membuka pelataran di selatan stasiun. Tekan **X** untuk turun, lewati zebra cross dan ikuti garis kuning melewati aula ke sisi rel. **N** tetap khusus Batara Kresna. Untuk uji jalan dari perbatasan lama dan akses aula, jalankan `BALAPAN=1 SHOTS=screenshots/balapan node journey.mjs` setelah build dengan server aktif.
+
 Peta utara memakai [ekstrak OpenStreetMap](https://api.openstreetmap.org/api/0.6/map?bbox=110.811,-7.5622,110.830,-7.5522) © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Setelah `sangkrah.py`, jalankan `python balapan.py balapan.osm` dengan Shapely 2 dan XML dari tautan tersebut. Data `north` memisahkan jalur Balapan dari lintas Batara Kresna. Batas ekstrak memotong jalur barat, timur dan utara. Panjang seluruh ruas rel di dalamnya sekitar 16,98 km termasuk sepur simpan, wesel dan depo.
 
 ## Tahap 3B • Solo Kota, Sangkrah

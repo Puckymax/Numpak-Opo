@@ -6,10 +6,11 @@ export function inCity(x, z, margin = 5) {
   const join = Math.abs(x + 1100) <= margin && z >= -880 + margin && z <= -210 - margin
   const east = x >= 1210 + margin && x <= 2110 - margin && z >= 230 + margin && z <= 870 - margin
   const sangkrah = Math.abs(x - 1210) <= margin && z >= 230 + margin && z <= 770 - margin
-  return centre || west || join || east || sangkrah
+  const north = x >= -980 + margin && x <= 1090 - margin && z >= -1960 + margin && z <= -880 + margin
+  return centre || west || join || east || sangkrah || north
 }
 
-export const overview = { x: -360, z: -120, width: 5100, height: 2150 }
+export const overview = { x: -360, z: -550, width: 5100, height: 3020 }
 export function mapPoint(x, y) {
   return [overview.x + (x - 0.5) * overview.width, overview.z + (y - 0.5) * overview.height]
 }
@@ -22,6 +23,8 @@ export function stationShortcut(x, z) {
     return 'soloKota'
   if (Math.hypot(x + 2640, z + 925) <= 40 || (x >= -2760 && x <= -2480 && z >= -1052 && z <= -997))
     return 'purwosari'
+  if (Math.hypot(x - 156, z + 1421) <= 47 || (x >= -15 && x <= 360 && z >= -1355 && z <= -1282))
+    return 'balapan'
   return null
 }
 
@@ -36,3 +39,11 @@ export const stationPoint = (x, z) => [baseX - a * x + b * z, baseZ - b * x - a 
 
 export const stationApronEdge = 8.2
 export const stationAxis = [a, b]
+
+// Solo Balapan. Origin at the portico, +x parallel to the tracks, +z toward Monginsidi.
+const slope = Math.atan2(-51.4, 246.3)
+export const balapanAxis = [Math.cos(slope), Math.sin(slope)]
+export function balapanPoint(x, z) {
+  const [u, v] = balapanAxis
+  return [155.8 + u*x - v*z, -1420.8 + v*x + u*z]
+}

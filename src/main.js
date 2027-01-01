@@ -1,4 +1,4 @@
-import { inCity, mapPoint, overview, stationPoint, stationShortcut } from './map.mjs'
+import { balapanAxis, balapanPoint, inCity, mapPoint, overview, stationPoint, stationShortcut } from './map.mjs'
 import { vehicleShadows } from './mobile-shadows'
 import { renderSize } from './resolution.mjs'
 import { performanceTest } from './performance.mjs'
@@ -136,7 +136,7 @@ async function main() {
   sun.shadow.normalBias = 0.027
   const shadowMode = sunlight(renderer, sun, quality.shadow, quality.mobile)
   const pipeline = lighting(renderer, scene, cam, quality)
-  data.roads.push(...data.west.roads, ...data.east.roads)
+  data.roads.push(...data.west.roads, ...data.east.roads, ...data.north.roads)
   const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
   const multisample = pipeline.effects ? pipeline.samples > 0 : gl.getContextAttributes().antialias
   for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = multisample
@@ -524,6 +524,11 @@ async function main() {
       }
       c.stroke()
     }
+    c.strokeStyle = '#8cc9df'
+    c.lineWidth = full ? 2.5 : 1.4
+    c.beginPath()
+    for (const path of data.north.rails) trace(c, path)
+    c.stroke()
     c.strokeStyle = full ? '#f5c794' : '#101c24'
     c.lineWidth = full ? 6 : 2
     c.setLineDash(full ? [14, 9] : [4, 5])
@@ -547,6 +552,7 @@ async function main() {
       c.fillRect(-2830, -1110, 1730, 900)
       c.fillRect(-1100, -880, 2310, 1650)
       c.fillRect(1210, 230, 900, 640)
+      c.fillRect(-980, -1960, 2070, 1080)
       streets(c, true)
       // The lower left is outside the playable area.
       c.fillStyle = '#ffcc28'
@@ -578,6 +584,8 @@ async function main() {
       c.strokeStyle = '#151d25'
       c.fillStyle = 'white'
       for (let [name, a, b] of [
+        ['Solo Balapan', -8, -1300],
+        ['Gilingan', 275, -1720],
         ['Purwosari', -2760, -1005],
         ['Jl. Slamet Riyadi', -2070, -765],
         ['Jl. KH. Agus Salim', -2650, -530],
@@ -604,6 +612,7 @@ async function main() {
       c.lineWidth = 3
       c.stroke()
     }
+    dot(balapanPoint(0, 0), '#ffedd3', full ? 16 : 4)
     for (const platform of train.platforms) dot(platform.center, '#ffedd3', full ? 15 : 4)
     for (const stop of busStops) dot(waitingPoint(stop), '#f29843', full ? 10 : 4)
     if (foot.parked) dot([foot.parked.x, foot.parked.z], '#66aaff', full ? 14 : 7)
@@ -1089,7 +1098,7 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="2550" height="1075"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button></div><p>Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="2550" height="1510"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
     $('#purwosari').onclick = () => {
       spawn(-2640, -898, 0, -1)
@@ -1100,6 +1109,13 @@ async function main() {
     $('#soloKota').onclick = () => {
       spawn(...stationPoint(1, 36), -0.589, 0.808)
       el = 0.056
+      zoom = 1.35
+      close()
+    }
+    $('#balapan').onclick = () => {
+      const [a, b] = balapanAxis
+      spawn(...balapanPoint(0, 21), b, -a)
+      el = 0.055
       zoom = 1.35
       close()
     }
@@ -1985,6 +2001,7 @@ async function main() {
         ? 'BST 01 • Gladag'
         : line.role
           ? 'Lintas Solo • Solo Kota'
+          : Math.hypot(x - 156, z + 1421) < 32 ? 'Stasiun Solo Balapan'
           : location.n || 'Jalan lokal • Solo')
       mapDraw(ctx, false)
       prevMap = now

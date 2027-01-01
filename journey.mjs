@@ -12,7 +12,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
 
   window.journey={
-    stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
+    balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     approachShelter(stop,i,deg){
@@ -168,8 +168,8 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA,
-    deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA ? Number(process.env.TEST_DPR || 1) : 1,
+    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN,
+    deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
   p.on('pageerror', (e) => {
@@ -232,6 +232,39 @@ try {
       }
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
+    assert.deepEqual(errors, [])
+  } else if (process.env.BALAPAN) {
+    const step = (dt) => p.evaluate((t) => journey.step(t), dt)
+    const key = k => p.keyboard.press(k)
+    const shot = async (name) => {
+      console.log(name)
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) return
+      await p.evaluate(() => journey.render())
+      await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 93 })
+    }
+    await p.evaluate(() => journey.spawn(455.7, -866, -.013, -1))
+    await p.keyboard.down('w')
+    const north = await step(2)
+    await p.keyboard.up('w')
+    assert(north.z < -880 && north.velocity > 0, JSON.stringify(north))
+    await key('m')
+    await p.locator('#balapan').click()
+    assert(Math.abs((await step(.2)).x - 160.1) < 1)
+    await shot('stasiun')
+    await key('x')
+    assert((await step(1)).walking)
+    const walk = (x,z) => p.evaluate(([x,z]) => journey.walk(journey.balapanPoint(x,z)), [x,z])
+    await walk(3,16)
+    await walk(0,15)
+    await walk(0,13)
+    await shot('masuk')
+    await walk(0,-10)
+    await shot('aula')
+    await walk(0,-25.6)
+    await walk(8,-25.6)
+    await shot('peron')
+    await walk(0,-25.6)
+    await walk(0,12)
     assert.deepEqual(errors, [])
   } else if (process.env.SOLO_KOTA) {
     const step = (dt) => p.evaluate((t) => journey.step(t), dt)

@@ -210,7 +210,7 @@ test('the full map projection and playable footprint agree on both sides of the 
     assert(Math.hypot(x - u, z - v) < 1e-6)
     assert(inCity(u, v))
   }
-  for (const [x, z] of [[-2000, 0], [-700, -980], [-2900, -500], [-1101, -880], [1210, 229], [1210, 790], [2111, 640]])
+  for (const [x, z] of [[-2000, 0], [-1050, -980], [-2900, -500], [-1101, -880], [1210, 229], [1210, 790], [2111, 640]])
     assert(!inCity(x, z))
 })
 
@@ -239,7 +239,7 @@ test('Sangkrah has street access from the old seam and a through track between t
 test('touching a station marker, access road or label always lands on the station side', async () => {
   const { stationShortcut, overview, mapPoint } = await import('./src/map.mjs')
   for (const [x, z, expected] of [
-    [1815, 604, 'soloKota'], [1793, 634, 'soloKota'], [1760, 733, 'soloKota'],
+    [156, -1421, 'balapan'], [155, -1300, 'balapan'], [1815, 604, 'soloKota'], [1793, 634, 'soloKota'], [1760, 733, 'soloKota'],
     [-2640, -898, 'purwosari'], [-2640, -953, 'purwosari'], [-2620, -1025, 'purwosari'],
     [1855, 626, null], [850, 225, null],
   ]) {

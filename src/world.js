@@ -1,3 +1,4 @@
+import { balapan } from './balapan'
 import { soloKota } from './solo-kota'
 import { purwosari } from './purwosari'
 import { flutter } from './atmosphere'
@@ -315,7 +316,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     }
   }
   for (let x = -1320; x < 1340; x += 100)
-    for (let z = -1100; z < 1160; z += 100)
+    for (let z = x < -1020 ? -1100 : -2200; z < 1160; z += 100)
       strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
 
   for (let x = -3020; x < -1320; x += 100)
@@ -334,7 +335,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     edges(p, (x, z, a, b, l) => {
       const seg = { n, w, x, z, a, b, l }
       roads.push(seg)
-      if (w >= 7 && x >= -1100 && x + a * l >= -1100 && Math.min(x, x + a * l) < 1210) major.push(seg)
+      if (w >= 7 && Math.max(z, z + b * l) > -880 && x >= -1100 && x + a * l >= -1100 && Math.min(x, x + a * l) < 1210) major.push(seg)
       const sr = n === 'Jl. Slamet Riyadi' && x < 960
       if (sr) main.push(seg)
       let y = 0.001 * w
@@ -541,7 +542,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     }
   }
   // Eastern OSM outlines include concave houses, unlike the generated western rectangles.
-  for (const [h, , p] of data.east.buildings) {
+  for (const [h, , p] of [...data.east.buildings, ...data.north.buildings]) {
     const xs = p.map(([x]) => x), zs = p.map(([, z]) => z)
     colliders.push({ p, x: Math.min(...xs), u: Math.max(...xs), z: Math.min(...zs), v: Math.max(...zs) })
     const tint = pick([0xfffbee, 0xffe0bd, 0xedf2de, 0xefefe9])
@@ -1087,6 +1088,8 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     if (X % 40 === -8) pole(...mainAt(X, -8), -1)
     if (X % 40 === -16) flag(...mainAt(X, -8))
   }
+  balapan(data.north, { quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture,
+    parked: parkBike, edges, fill, along })
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []
