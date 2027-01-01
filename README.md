@@ -379,7 +379,7 @@ Kedelapan skenario lulus, termasuk menahan dan melepas tombol jalan sesudah turu
 
 ### Parkir menyudut di lima halte
 
-Saat berkendara, kendaraan berhenti sebelum bodinya memasuki area tunggu halte. Uji `PARKING=1` menjalankan 60 pendekatan maju dan mundur pada sudut 18° dan 34° dengan Sport GT, damkar dan truk tangki. Pengujian mengosongkan lalu lintas untuk memeriksa batas halte dan memastikan pemain bisa turun.
+Saat berkendara, kendaraan berhenti sebelum bodinya memasuki area tunggu halte atau jalur penumpang di kedua pintu. Batas mengikuti arah bus, termasuk langkah terakhir penumpang pintu tengah sejauh 38 cm ke belakang. Lajur bus tetap bisa dilalui kendaraan yang sejajar dengan jalan. Uji `PARKING=1` menjalankan 60 pendekatan maju dan mundur pada sudut 18° dan 34° dengan Sport GT, damkar dan truk tangki. Pengujian mengosongkan lalu lintas untuk memeriksa batas halte dan memastikan pemain bisa turun.
 
 `BLOCKED_DOORS=all` menjalankan empat skenario per halte pada masing-masing orientasi. Sport GT diparkir 18° terhadap trotoar. Truk tangki pada layar potret dan damkar pada layar lanskap diparkir 8° hingga menutup kedua pintu. Pengujian mengatur posisi kendaraan dan menggeser truk untuk membuka satu pintu. Kendaraan uji bisa bertumpang tindih dengan properti halte atau warga.
 

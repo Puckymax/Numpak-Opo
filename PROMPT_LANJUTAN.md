@@ -17,6 +17,8 @@ Titik simpan terbaru • Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 406748f • Aturan tetap laporan akhir lintas akun di AGENTS.md dan bagian 10. Selalu sertakan pekerjaan yang selesai dan status roadmap.
+- 6564af2 • Uji PARKING awal dengan 60 pendekatan terisolasi.
 - 5238cf0 • Perlindungan area tunggu, bangku, tiang dan jalur pejalan kaki dari bodi kendaraan menyudut. Build dan 15 tes foot.test.mjs lulus. PARKING=1 node journey.mjs lulus 60 pendekatan di lima halte (Sport GT, damkar, truk tangki, maju dan mundur 18° dan 34°). Pengujian ini mengisolasi halte dari lalu lintas. Periksa juga dengan antrean dan cek visual NPC saat naik turun.
 - 0011a6c • Deteksi sudut kendaraan parkir di jalur pintu, kamera BST melewati atap kendaraan tinggi, prioritas menu Gladag dan perbaikan tombol turun setelah geser kamera.
 - f78debf • Uji sentuh di Pasar Pon saat satu atau dua pintu terhalang kendaraan yang parkir sejajar.
@@ -447,6 +449,12 @@ PARKIR MENYUDUT DAN KAMERA BST DI LIMA HALTE
 - Radya Pustaka, Ngarsopuro, Pasar Pon dan Gladag • Uji turun saat satu pintu terhalang Sport GT atau kedua pintu terhalang truk tangki atau damkar pada sudut 8°. Periksa HUD, tunggu 12 detik, geser kamera, batalkan, pesan ulang dan buka satu jalur agar pemain turun otomatis. Setelah pembatalan di Gladag, bus tetap berhenti dengan pintu terbuka. Setelah turun, pemain dapat memilih rute baru.
 - Kamera luar • 73 pemeriksaan per halte kedatangan dan orientasi (0° sampai 360° setiap 5°). Di Gladag pada layar potret, truk tangki semula menghalangi 27 dari 73 sudut. Sesudah perbaikan, tidak ada penghalang kendaraan parkir atau kamera di dalam badan BST pada seluruh 584 pemeriksaan.
 - Build, npm test dan OFFLINE=1 npm test dengan TEST_DPR=.45 lulus, masing-masing 55 tes dan 39 gambar. Pengujian ulang BLOCKED_DOORS=1, CAMERAS, DOORS, TRANSFER dan BUS_ONLY offline juga lulus.
+
+PERLINDUNGAN PENUMPANG BST SETELAH 2.5M
+
+- Batas parkir mengikuti orientasi pintu BST saat menepi, termasuk langkah terakhir sepanjang 38 cm ke belakang di luar atap halte. Tes foot.test.mjs mengambil sampel posisi penumpang dari animasi setiap 50 ms dan memeriksa lajur untuk damkar.
+- PARKING=1 node journey.mjs • Titik awal dimundurkan 2 m karena bagian depan truk pada 34° sudah terlalu dekat dengan batas baru. Tes menolak posisi awal yang bertumpang tindih.
+- Build lulus. Seluruh 60 pendekatan lulus setelah perubahan, begitu juga 58 pemeriksaan node --test *.test.mjs termasuk audio web. OFFLINE=1 node audio.test.mjs lulus untuk 35 MP3. Uji dengar masih diperlukan.
 
 Prioritas lanjutan sebelum Tahap 3
 

@@ -18,9 +18,11 @@ const control = `
       const [u,v,a,b]=world.mainAt(stop.X,-8.95)
       const yaw=Math.atan2(-a,-b)+deg*Math.PI/180
       const dir=Math.sign(deg)
-      const d=(8.95-3.4)/Math.abs(Math.sin(deg*Math.PI/180))
+      // Give long overhangs room to start clear of the middle-door path.
+      const d=(8.95-3.4)/Math.abs(Math.sin(deg*Math.PI/180))+2
       spawn(u+dir*sin(yaw)*d,v+dir*cos(yaw)*d,-sin(yaw),-cos(yaw))
       const start=[x,z]
+      if(clipsShelter(x,z,yaw))throw Error("Invalid start "+[stop.name,i,deg])
       keys=dir>0?{w:1}:{s:1}
       this.step(6)
       keys={}

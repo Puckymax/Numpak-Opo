@@ -1,3 +1,5 @@
+import { busDoors, busLane, stopCenter } from './bus-sim.mjs'
+
 // Local spatial buckets keep collision tests independent of the whole map.
 // Objects on cell boundaries are filed in both cells.
 export function neighbourhoodIndex(size = 16) {
@@ -75,7 +77,7 @@ export function museumCourtyard(index, mainAt) {
 // path behind it clear, even when the crowd is culled or between walkers.
 // Use the same frame as the shelter mesh. Compare on both pairs of axes
 // so a bumper or mirror cannot clip a post when the centre is still clear.
-export function shelterParking(stops, mainAt, furniture) {
+export function shelterParking(stops, mainAt, furniture, serviceStops = []) {
   const areas = stops.map(([X, S]) => {
     const [x, z, a, b] = mainAt(X, S)
     const fixtures = new Set()
@@ -83,29 +85,39 @@ export function shelterParking(stops, mainAt, furniture) {
     furniture.hits(x, z, 9, (c) => {
       if (c.r && Math.hypot(c.cx - x, c.cz - z) <= 9) fixtures.add(c)
     })
-    return { x, z, a, b, side: Math.sign(S), fixtures: [...fixtures] }
+    const zones = [[0, 0, 3.5, 1.45]]
+    if (S < 0) zones.push([0, 1.59, 9, 0.78]) // walkers at S = -10.54
+    return { x, z, a, b, side: Math.sign(S), fixtures: [...fixtures], zones }
   })
+  // Use the bus frame, not the shelter frame. The middle door is beyond
+  // the canopy and the passenger takes a final 38 cm step towards the rear.
+  for (const stop of serviceStops) {
+    const [x, z, a, b] = mainAt(stopCenter(stop), busLane)
+    const zones = busDoors.map((door, i) => {
+      const back = i === 1 ? 0.38 : 0
+      // Leave 1.55 m on either side of the lane centre for through traffic.
+      return [-door - back / 2, 2.65, 0.55 + back / 2, 1.1]
+    })
+    areas.push({ x, z, a, b, side: -1, fixtures: [], zones })
+  }
   return (x, z, angle, half, width) => {
     for (const p of areas) {
       if (Math.abs(x - p.x) > 20 || Math.abs(z - p.z) > 20) continue
       const dx = x - p.x, dz = z - p.z
-      const d = dx * p.a + dz * p.b
+      const alongStreet = dx * p.a + dz * p.b
       const n = (dz * p.a - dx * p.b) * p.side
       const s = Math.sin(angle), c = Math.cos(angle)
       const u = s * p.a + c * p.b
       const v = (c * p.a - s * p.b) * p.side
       const a = Math.abs(u), b = Math.abs(v)
-      function overlaps(length, centre, depth) {
+      for (const [offset, centre, length, depth] of p.zones) {
+        const d = alongStreet - offset
         const t = n - centre
-        return Math.abs(d) < length + a * half + b * width &&
+        if (Math.abs(d) < length + a * half + b * width &&
           Math.abs(t) < depth + b * half + a * width &&
           Math.abs(d * u + t * v) < half + a * length + b * depth &&
-          Math.abs(t * u - d * v) < width + b * length + a * depth
+          Math.abs(t * u - d * v) < width + b * length + a * depth) return true
       }
-      // Canopy, four posts, bench, seated feet and standing passengers.
-      if (overlaps(3.5, 0, 1.45)) return true
-      // The north sidewalk carries walkers at S = -10.54.
-      if (p.side < 0 && overlaps(9, 1.59, 0.78)) return true
       for (const f of p.fixtures) {
         const dx = f.cx - x, dz = f.cz - z
         const along = Math.max(0, Math.abs(dx * s + dz * c) - half)

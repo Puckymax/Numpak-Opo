@@ -1074,7 +1074,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     materials: mats,
     roadsideTrees,
     furniture,
-    shelterBlocked: shelterParking(stops, mainAt, furniture),
+    shelterBlocked: shelterParking(stops, mainAt, furniture, busStops),
     roads,
     lights,
     mainAt,

@@ -1,3 +1,5 @@
+import { exchangePose } from './src/exchange.mjs'
+import { busLane, stopCenter } from './src/bus-sim.mjs'
 import { transferGuide, landing, busLanding, doorClear, shelterPoint } from './src/transfer.mjs'
 import { neighbourhoodIndex, museumCourtyard, shelterParking } from './src/space.mjs'
 import test from 'node:test'
@@ -286,6 +288,29 @@ test('shelter guard keeps angled corners, mirrors and rear overhang outside the 
       assert(!car(8,-6.5,0))
       assert(!car(5.9,-5.6,-45))
       assert(car(5.6,-5.6,45))
+    }
+  }
+})
+
+test('BST parking leaves both animated paths clear, including the last step beyond the canopy', () => {
+  const stop = { X: 0 }
+  for (const turn of [0, 0.3, -0.3]) {
+    const a = Math.cos(turn), b = Math.sin(turn)
+    const street = (X, S) => [X - S * b, X * b / a + S * a, a, b]
+    const blocked = shelterParking([[0, -8.95]], street, neighbourhoodIndex(), [stop])
+    const [x, z] = street(stopCenter(stop), busLane)
+    const yaw = Math.atan2(-a, -b)
+    // The widest truck, including mirrors, can still pass parallel to the kerb.
+    assert(!blocked(x, z, yaw, 4.1, 1.48))
+    for (let tick = 0; tick <= 160; tick++) {
+      for (const actor of [0, 1]) {
+        const pose = exchangePose('bus', 1, actor, true, tick / 20, false)
+        if (pose.x > -1.55) continue
+        const u = x - a * pose.z - b * pose.x
+        const v = z - b * pose.z + a * pose.x
+        for (const angle of [-34, -18, 18, 34])
+          assert(blocked(u, v, yaw + (angle * Math.PI) / 180, 0.02, 0.02))
+      }
     }
   }
 })
