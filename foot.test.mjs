@@ -1,5 +1,5 @@
 import { transferGuide, landing, busLanding, doorClear, shelterPoint } from './src/transfer.mjs'
-import { neighbourhoodIndex, museumCourtyard } from './src/space.mjs'
+import { neighbourhoodIndex, museumCourtyard, shelterParking } from './src/space.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -264,5 +264,28 @@ test('parking at either angle clips the whole crossing, including a grazing corn
     }
     assert.equal(doorClear(point, vehicle), false)
     assert.equal(doorClear(point, { ...vehicle, x: vehicle.x + sign * 0.02 }), true)
+  }
+})
+
+test('shelter guard keeps angled corners, mirrors and rear overhang outside the waiting area', () => {
+  for (const turn of [0, 0.38, -0.49, Math.PI / 2]) {
+    const a = Math.cos(turn), b = Math.sin(turn)
+    const street = (d, n) => [d * a - b * n, d * b + a * n, a, b]
+    const furniture = neighbourhoodIndex()
+    furniture.circle(...street(7,-8).slice(0,2), 0.1)
+    const blocked = shelterParking([[0,-8.95]], street, furniture)
+    for (const direction of [0, Math.PI]) {
+      const car = (d, n, deg) => blocked(...street(d,n).slice(0,2), -Math.PI/2 - turn + direction + deg*Math.PI/180, 2.63, 1.19)
+      assert(!car(0,-6,0))
+      assert(car(0,-6,18))
+      assert(car(0,-6,-18))
+      assert(car(0,-8.95,34))
+      assert(!car(0,-4.84,34))
+      assert(car(-6.5,-10.54,0))
+      assert(car(8,-6.7,0))
+      assert(!car(8,-6.5,0))
+      assert(!car(5.9,-5.6,-45))
+      assert(car(5.6,-5.6,45))
+    }
   }
 })

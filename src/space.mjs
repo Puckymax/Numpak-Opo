@@ -70,3 +70,49 @@ export function museumCourtyard(index, mainAt) {
   ])
     block(20.1, 0, r, r, height)
 }
+
+// Shelters are walkable, but vehicles must leave the waiting area and the
+// path behind it clear, even when the crowd is culled or between walkers.
+// Use the same frame as the shelter mesh. Compare on both pairs of axes
+// so a bumper or mirror cannot clip a post when the centre is still clear.
+export function shelterParking(stops, mainAt, furniture) {
+  const areas = stops.map(([X, S]) => {
+    const [x, z, a, b] = mainAt(X, S)
+    const fixtures = new Set()
+    // Nearby planters, lamp posts and trees can flank the middle door.
+    furniture.hits(x, z, 9, (c) => {
+      if (c.r && Math.hypot(c.cx - x, c.cz - z) <= 9) fixtures.add(c)
+    })
+    return { x, z, a, b, side: Math.sign(S), fixtures: [...fixtures] }
+  })
+  return (x, z, angle, half, width) => {
+    for (const p of areas) {
+      if (Math.abs(x - p.x) > 20 || Math.abs(z - p.z) > 20) continue
+      const dx = x - p.x, dz = z - p.z
+      const d = dx * p.a + dz * p.b
+      const n = (dz * p.a - dx * p.b) * p.side
+      const s = Math.sin(angle), c = Math.cos(angle)
+      const u = s * p.a + c * p.b
+      const v = (c * p.a - s * p.b) * p.side
+      const a = Math.abs(u), b = Math.abs(v)
+      function overlaps(length, centre, depth) {
+        const t = n - centre
+        return Math.abs(d) < length + a * half + b * width &&
+          Math.abs(t) < depth + b * half + a * width &&
+          Math.abs(d * u + t * v) < half + a * length + b * depth &&
+          Math.abs(t * u - d * v) < width + b * length + a * depth
+      }
+      // Canopy, four posts, bench, seated feet and standing passengers.
+      if (overlaps(3.5, 0, 1.45)) return true
+      // The north sidewalk carries walkers at S = -10.54.
+      if (p.side < 0 && overlaps(9, 1.59, 0.78)) return true
+      for (const f of p.fixtures) {
+        const dx = f.cx - x, dz = f.cz - z
+        const along = Math.max(0, Math.abs(dx * s + dz * c) - half)
+        const across = Math.max(0, Math.abs(dx * c - dz * s) - width)
+        if (along * along + across * across < (f.r + 0.06) ** 2) return true
+      }
+    }
+    return false
+  }
+}

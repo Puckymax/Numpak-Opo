@@ -2,7 +2,7 @@ import { flutter } from './atmosphere'
 import { grove } from './trembesi.mjs'
 import { avenue } from './avenue'
 import { busStops } from './bus-sim.mjs'
-import { neighbourhoodIndex, museumCourtyard } from './space.mjs'
+import { neighbourhoodIndex, museumCourtyard, shelterParking } from './space.mjs'
 import { routes, atPlatform } from './transit-sim.mjs'
 import { shopfronts, sideWalls } from './shopfronts'
 import { pavement } from './pavement'
@@ -1074,6 +1074,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     materials: mats,
     roadsideTrees,
     furniture,
+    shelterBlocked: shelterParking(stops, mainAt, furniture),
     roads,
     lights,
     mainAt,

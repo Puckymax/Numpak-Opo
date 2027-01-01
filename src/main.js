@@ -342,6 +342,15 @@ async function main() {
     if (id === 9) toast(trips.act(x, z, velocity, clock))
   }
   $('#fare').onclick = serve
+  // Include mirrors beyond the nominal traffic width. Reserve the full
+  // reach of the excavator arm separately from the tracks.
+  function clipsShelter(u, v, yaw, i = id, swivel = vehicles[i].parts.base?.rotation.y) {
+    const [, , , half, width] = fleet[i]
+    if (i !== 5) return world.shelterBlocked(u, v, yaw, half, width + 0.17)
+    const arm = yaw + swivel
+    return world.shelterBlocked(u, v, yaw, 2.2, 1.55) ||
+      world.shelterBlocked(u - sin(arm) * 2.4, v - cos(arm) * 2.4, arm, 4.4, 1.6)
+  }
   function resetAt(X = 148) {
     const [u, v, a, b] = world.mainAt(X, -2.05)
     spawn(u, v, a, b)
@@ -1005,7 +1014,7 @@ async function main() {
         $('#content p').textContent = 'Kereta sedang melintas. Pilih jalan lain.'
         return
       }
-      if (world.blocked(r.u, r.v, fleet[id][4])) {
+      if (world.blocked(r.u, r.v, fleet[id][4]) || clipsShelter(r.u, r.v, Math.atan2(-r.a, -r.b))) {
         $('#content p').textContent = 'Ruas terlalu sempit. Pilih jalan lain.'
         return
       }
@@ -1050,11 +1059,14 @@ async function main() {
       const r = nearest(x, z, world.roads)
       if (
         world.blocked(r.u, r.v, fleet[i][4]) ||
+        clipsShelter(r.u, r.v, Math.atan2(-r.a, -r.b), i) ||
         line.blocks(r.u, r.v, fleet[i][4]) ||
         foot.platform(r.u, r.v).sample(r.u, r.v).height
       )
         resetAt()
       else spawn(r.u, r.v, r.a, r.b)
+    } else if (clipsShelter(x, z, angle, i)) {
+      return toast('Beri jarak dari halte sebelum mengganti kendaraan')
     }
     select(i)
   }
@@ -1269,6 +1281,7 @@ async function main() {
     if (
       train.motion.blocks(r.u, r.v, fleet[id][4]) ||
       world.blocked(r.u, r.v, fleet[id][4]) ||
+      clipsShelter(r.u, r.v, Math.atan2(-r.a, -r.b)) ||
       r.u < -1082 ||
       r.u > 1191 ||
       r.v < -862 ||
@@ -1559,11 +1572,15 @@ async function main() {
     else
       velocity = clamp(velocity + dt * gas * (brake ? 13 : acc), -Math.min(max / 4, 18) / 3.6, max / 3.6)
     let speed = Math.abs(velocity)
+    const priorAngle = angle
     angle +=
       turn * dt * (id === 5 ? 1.05 : clamp((velocity / base) * (0.55 / (1 + speed * 0.07)), -1.4, 1.4))
     const u = x - sin(angle) * dt * velocity,
       v = z - cos(angle) * dt * velocity
-    if (u < -1095 || u > 1206 || v < -875 || v > 766) {
+    if ((speed || angle !== priorAngle) && clipsShelter(u, v, angle)) {
+      angle = priorAngle
+      velocity = 0
+    } else if (u < -1095 || u > 1206 || v < -875 || v > 766) {
       velocity = 0
       toast('Batas peta • M untuk pindah lokasi')
     } else if (
@@ -1623,7 +1640,8 @@ async function main() {
     }
     if (id === 5) {
       const { base, boom, stick } = player.parts
-      base.rotation.y += dt * input('q', 'e')
+      const swivel = base.rotation.y + dt * input('q', 'e')
+      if (swivel !== base.rotation.y && !clipsShelter(x, z, angle, id, swivel)) base.rotation.y = swivel
       if (mode !== 3) boom.rotation.x = clamp(boom.rotation.x + input('j', 'k') * dt * 0.64, -0.282, 0.66)
       stick.rotation.x = boom.rotation.x * -0.28
     }
