@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Berikutnya Pasar Gede. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3E di bagian 7.
+Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. 3F Pasar Gede sedang dikerjakan. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3F di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 4949ef8 • Rilis HTML 3E dan titik awal Pasar Gede.
 - a278ce0 • Lingkungan Keraton, petunjuk jalan kaki dan galeri. Sumber gim HTML offline 3E.
 - 0547529 • Keraton, dua alun-alun, gerbang, pintasan peta dan pengujian kunjungan.
 - 3c679a2 • Peta dan jaringan jalan dari pusat kota ke Gading.
@@ -547,6 +548,11 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 - npm run build lalu node gallery/check.mjs • Lulus di Chromium tanpa jaringan dengan isi HTML lewat setContent. Semua 24 gambar dan 25 rekaman diuji. Lebar layar 320, 390, 780 dan 1280 piksel diperiksa. Empat gambar hasil uji ditinjau di docs/verifikasi/galeri.jpg, banding.jpg, banding-ponsel.jpg dan kereta-ponsel.jpg. Setelah perubahan galeri, perbarui juga unduhan dari dist/Galeri-Armada.html seperti di README.
 - Regresi gim • 58 tes dan 39 gambar per versi web dan offline, BUS_ONLY offline lulus. Uji ulang node --test *.test.mjs lulus 59 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. Uji perangkat fisik dan pendengaran masih terbuka.
 
+TAHAP 3F • PASAR GEDE HARDJONAGORO
+
+- Jaringan • API OSM masih ditolak proxy dengan HTTP 403. Gunakan pasar_gede.py setelah keraton.py dengan GraphML Surakarta di README. Kunci pasarGede meliputi x 1210…2110 dan z −880…230. Ada 283 ruas OSMnx dan 1.739 tapak simulasi. Sisakan dua blok pasar di sekitar bundaran Urip Sumoharjo. Build dan 79 tes lulus, termasuk koneksi dari bundaran ke Gladag, Solo Kota dan Gading. Titik pasar sekitar (1302, −95) divalidasi terhadap data peta pasar Surakarta.
+- Berikutnya • Fasad dan atap berdasarkan foto, Tugu Jam, ruang dalam, warga, pintasan peta, perjalanan dan HTML mandiri.
+
 TAHAP 3E • KERATON SURAKARTA
 
 - Jaringan • Proxy masih menolak api.openstreetmap.org dengan HTTP 403. Gunakan GraphML yang ditautkan di README dan jalankan keraton.py setelah manahan.py. Kunci keraton menambah 496 ruas OSMnx pada x 0…1210 dan z 770…1800. Empat ruas Alun-Alun Selatan dan 2.053 bidang bangunan adalah simulasi. Build dan 77 tes lulus. Uji graf menghubungkan Gading, dua alun-alun, Gladag dan tiga stasiun. Gunakan palacePoint dan palaceLocal di src/map.mjs untuk menyesuaikan sumbu kawasan.
@@ -554,7 +560,7 @@ TAHAP 3E • KERATON SURAKARTA
 - Lingkungan • Gerbang Gladag, pendopo di sisi selatan kompleks, delapan gerobak, enam bangku, 54 warga dan lima becak parkir. src/keraton-layout.mjs menyatukan koordinat simulasi. Becak penumpang tetap di koridor Slamet Riyadi. Jarak ke tengara ditampilkan saat berjalan tanpa panduan aktif. Jalur mobil dari Gladag sampai Gading tersambung setelah ruas yang terhalang disaring. Uji 2.322 posisi pada 18 jalur pejalan kaki, stan dan becak lulus. Perjalanan PC Purwosari, Solo Kota, Solo Balapan, Manahan serta TRANSFER lulus. Lihat docs/verifikasi/keraton.
 - Verifikasi akhir 3E • Build dan OFFLINE=1 node --test *.test.mjs lulus 78 tes, termasuk uji pemutaran 47 rekaman. Dengan TEST_DPR=.45, npm test dan OFFLINE=1 npm test masing-masing lulus 77 tes serta uji permainan dengan 39 gambar. Galeri docs/verifikasi/keraton memuat 19 gambar PC dan sembilan gambar HTML mandiri, termasuk emulasi sentuh 393 × 793 dan 793 × 393. Kontrol sentuh diuji dengan isi HTML lewat setContent dan jaringan dimatikan. Uji iPhone fisik, FPS aktual dan pembukaan langsung dari penyimpanan belum diverifikasi.
 - Regresi 3E • Uji HTML mandiri PURWOSARI_ONLY, SOLO_KOTA_ONLY, BALAPAN_ONLY dan MANAHAN_ONLY juga lulus. MOBILE_METRICS=1 TEST_DPR=.7 node journey.mjs lulus untuk tiga kamera pada profil ponsel. Uji ini memeriksa beban render di Chromium dan tidak mengukur FPS iPhone. Data semua kawasan sebelum 3E identik dengan 5514b40. Berkas HTML memuat peta dan 47 MP3 yang identik dengan sumber.
-- TITIK LANJUT TAHAP 3 • Pasar Gede. Sinkronkan main dan baca dokumentasi sebelum mengubah peta. Periksa tapak di peta pusat, sambungan ke Gladag dan Sangkrah serta akses sumber OSM. Pertahankan semua tes 3A–3E, BST, becak dan Batara Kresna.
+- Catatan akhir 3E • Pasar Gede. Sinkronkan main dan baca dokumentasi sebelum mengubah peta. Periksa tapak di peta pusat, sambungan ke Gladag dan Sangkrah serta akses sumber OSM. Pertahankan semua tes 3A–3E, BST, becak dan Batara Kresna.
 
 TAHAP 3D • MANAHAN
 
@@ -727,7 +733,7 @@ TAHAP 3 — PERLUASAN PETA (AKTIF)
 - Stasiun Solo Balapan • 3C, prototipe kunjungan dan HTML offline lulus uji Chromium.
 - Manahan • 3D, prototipe kunjungan Stadion Manahan dan HTML offline teruji di Chromium.
 - Keraton Surakarta • 3E, prototipe kunjungan dan HTML offline teruji di Chromium.
-- Pasar Gede • prioritas berikutnya.
+- Pasar Gede • 3F aktif, jaringan teruji.
 - The Heritage Palace.
 - Kawasan Kartasura.
 - Perluasan bertahap menuju Sukoharjo dan Wonogiri.

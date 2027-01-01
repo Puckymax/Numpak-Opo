@@ -3,10 +3,9 @@
 export const footprint = [
   [-2830, -2160, -980, -210], // Manahan and Purwosari
   [-2830, -1960, 1090, -210], // across to Balapan
-  [-2830, -880, 1210, -210],
-  [-1100, -880, 1210, 770],
-  [-1100, 230, 2110, 770],
-  [0, 230, 2110, 870],
+  [-2830, -880, 2110, -210],
+  [-1100, -880, 2110, 770], // Sudiroprajan, including the join to Sangkrah
+  [0, -880, 2110, 870],
   [0, 230, 1210, 1800], // Keraton and Gading
 ]
 export function inCity(x, z, margin = 5) {

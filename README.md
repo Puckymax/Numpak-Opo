@@ -10,6 +10,12 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 3F • Pasar Gede Hardjonagoro
+
+Dari Gladag, ikuti Jl. Jenderal Sudirman hingga simpang Balai Kota, lalu belok ke timur menuju bundaran Tugu Jam. Jl. Jendral Urip Sumoharjo dan Jl. R.E. Martadinata mengapit blok pasar. Dari Jl. R.E. Martadinata kamu bisa menuju Sangkrah lewat Jl. Kapten Mulyadi.
+
+**Sumber dan batas akurasi** • Setelah `keraton.py`, jalankan `python pasar_gede.py surakarta_drive.graphml` dengan Shapely 2 dan [GraphML OSMnx Surakarta](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml). Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Kunci `pasarGede` di `assets/solo.json` memuat 283 ruas jalan dan 1.739 bidang bangunan simulasi. Posisi pasar dicocokkan dengan [titik Pasar Gede dalam peta pasar Surakarta](https://github.com/OctaviaCesa/Persebaran-Pasar-Kota-Surakarta/blob/40ad16ee09d06820e59b71528580fa1789cb16d8/qgis2web_2024_03_16-11_59_25_422490/data/KotaSurakarta_2.js) sekitar 7,56914° LS dan 110,83180° BT. Sumber titik ini tidak memuat batas dinding bangunan.
+
 ## Tahap 3E • Keraton Surakarta Hadiningrat
 
 ![Menara Panggung Sangga Buwana di balik Kori Kamandungan Lor](docs/verifikasi/keraton/menara.jpg)
@@ -30,7 +36,7 @@ Peta diperluas sampai Jl. Veteran dan Gading. Dari Gladag, ikuti jalan ke Alun-A
 
 Setelah `manahan.py`, jalankan `python keraton.py surakarta_drive.graphml` dengan Shapely 2 dan [ekstrak OSMnx Surakarta](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) oleh Gardasvara Mistortoify. Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Kunci `keraton` memuat 496 ruas dari ekstrak. Jalan keliling Alun-Alun Selatan dan tiga akses bernama `Alun-Alun Selatan` serta 2.053 bidang bangunan merupakan simulasi.
 
-**Status pengujian 3E** • Build dan 78 tes otomatis lulus, termasuk pemutaran 47 MP3. Uji permainan web dan HTML mandiri menghasilkan 39 gambar per versi di Chromium. Uji Keraton mencakup tiga tujuan, dua lintasan mobil, turun dan kembali ke mobil, kontrol sentuh potret serta lanskap. [Galeri](docs/verifikasi/keraton) berisi 19 gambar PC dan sembilan gambar HTML mandiri. Chromium memuat isi HTML tanpa jaringan melalui `setContent`. Pembukaan langsung dari berkas lokal dan performa di iPhone fisik belum diverifikasi. Prioritas Tahap 3 berikutnya adalah Pasar Gede.
+**Status pengujian 3E** • Build dan 78 tes otomatis lulus, termasuk pemutaran 47 MP3. Uji permainan web dan HTML mandiri menghasilkan 39 gambar per versi di Chromium. Uji Keraton mencakup tiga tujuan, dua lintasan mobil, turun dan kembali ke mobil, kontrol sentuh potret serta lanskap. [Galeri](docs/verifikasi/keraton) berisi 19 gambar PC dan sembilan gambar HTML mandiri. Chromium memuat isi HTML tanpa jaringan melalui `setContent`. Pembukaan langsung dari berkas lokal dan performa di iPhone fisik belum diverifikasi.
 
 ## Tahap 3D • Manahan
 

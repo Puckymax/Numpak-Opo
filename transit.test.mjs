@@ -210,7 +210,7 @@ test('the full map projection and playable footprint agree on both sides of the 
     assert(Math.hypot(x - u, z - v) < 1e-6)
     assert(inCity(u, v))
   }
-  for (const [x, z] of [[-2000, 0], [-965, -2010], [-2900, -500], [-1101, -200], [1210, 229], [1210, 890], [2111, 640]])
+  for (const [x, z] of [[-2000, 0], [-965, -2010], [-2900, -500], [-1101, -200], [1210, -881], [1210, 890], [2111, 640]])
     assert(!inCity(x, z))
 })
 
@@ -400,5 +400,23 @@ test('palace labels and arrival points select the same destination at small map 
         assert.equal(stationShortcut(...mapPoint(u,v)), id)
       }
     }
+  }
+})
+
+test('Pasar Gede joins Gladag to Sangkrah around the market and across both old edges', async () => {
+  const { inCity, overview } = await import('./src/map.mjs')
+  const city = JSON.parse(readFileSync('assets/solo.json'))
+  const { pasarGede, east, keraton } = city
+  const circle = [1251, -68]
+  const paths = pasarGede.roads.map(r => r[2])
+  const local = connectedPoints(paths, circle)
+  for (const p of [[1210,-68.9], [1210,-62.5], [1291.7,-146.5], [1228.4,-84.3],
+    [1323,-29], [1362.9,-126.9], [1440.2,230]]) assert(local.has(String(p)), String(p))
+  const all = connectedPoints([city, pasarGede, east, keraton].flatMap(d => d.roads.map(r => r[2])), circle)
+  for (const p of [[1052.1,285.4], [1812.7,606.6], [642.3,1511.4]]) assert(all.has(String(p)), String(p))
+  for (const [x,z] of paths.flat()) {
+    assert(inCity(x,z,0))
+    assert(Math.abs(x - overview.x) < overview.width / 2 && Math.abs(z - overview.z) < overview.height / 2)
+    if (x === 1210 || z === 230) assert(inCity(x,z,18))
   }
 })

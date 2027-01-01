@@ -328,7 +328,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     for (let z = -2400; z < 100; z += 100)
       strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
   for (let x = 1380; x < 2380; x += 100)
-    for (let z = 0; z < 1160; z += 100)
+    for (let z = -1200; z < 1160; z += 100)
       strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
 
   for (let x = -320; x <= 1580; x += 100)
@@ -570,6 +570,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   }
   shopsOnLots(data.manahan.buildings)
   shopsOnLots(data.keraton.buildings)
+  shopsOnLots(data.pasarGede.buildings)
   seed = centreSeed
   const junctions = [-985, -665, -540, -296, -16, 212, 353, 482, 960]
   const close = (x, r) => junctions.some((j) => Math.abs(j - x) < r)
