@@ -965,7 +965,7 @@ body:not(.manualRail) #railControls .manual {
   flex-wrap: wrap;
   margin-top: 10px;
 }
-.shortcuts button {
+.shortcuts button:not(.yellow) {
   font: 16px C;
   padding: 0 12px;
   color: #86ecda;

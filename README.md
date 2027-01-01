@@ -10,6 +10,12 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 3A • Purwosari
+
+Buka **M → Stasiun Purwosari** untuk memulai di pelataran. Tekan **X** untuk turun, ikuti petunjuk **Kereta** ke tangga, lalu tekan **X** di dekat pintu untuk menunggu dan naik. Untuk langsung berangkat, gunakan **N → Purwosari**. Tekan **E** selama perjalanan untuk turun di Sriwedari.
+
+Perluasan barat terhubung ke Jl. Slamet Riyadi. Jalur kendaraan, akses pejalan kaki, peta, radar dan enam peron kereta memakai sistem koordinat yang sama. Uji perjalanan di Chromium dengan `PURWOSARI=1 SHOTS=screenshots/purwosari node journey.mjs` setelah build dan server aktif.
+
 ## Resolusi HD dan Full HD
 
 Saat menjelajah bebas, buka **Jeda → Resolusi**, pilih ukuran lalu tekan **Terapkan & mulai ulang**. Pilihan grafis dan resolusi terpisah. Pilihan berlaku di URL saat ini dan permainan dimulai lagi dari awal.
@@ -26,7 +32,7 @@ Untuk mencoba Full HD di ponsel, mulai dari `?quality=medium&resolution=1080p`. 
 
 [Menu resolusi](docs/verifikasi/ponsel/grafis-potret.jpg) · [Potret](docs/verifikasi/ponsel/full-hd-potret.jpg) · [Lanskap 1920 × 1080](docs/verifikasi/ponsel/full-hd-lanskap.jpg) · [Kokpit saat hujan](docs/verifikasi/ponsel/kokpit-lanskap.jpg)
 
-## Optimasi ponsel sebelum Tahap 3
+## Optimasi ponsel
 
 **Profil ponsel dalam pengujian.** Pilihan **Jeda → Prioritaskan FPS** aktif secara bawaan untuk layar sentuh dengan sisi pendek hingga 900 piksel CSS. Parameter `performance=mobile` mengaktifkannya dan `performance=quality` memulihkan detail penuh. Pada Ultra, profil ini memakai bayangan 1536 piksel, PCSS 5 + 8 sampel, SSAO dan bloom 8 sampel serta perataan tepi saat komposisi gambar. Resolusi Full HD tetap 1920 × 1080 atau 1080 × 1920. Sasaran 30 FPS stabil di Full HD dan 45–60 FPS di Otomatis masih perlu diuji pada perangkat fisik. [Ultra Full HD di HTML offline](docs/verifikasi/fps/offline/ultra-lanskap.jpg) · [Menu profil Ultra](docs/verifikasi/fps/offline/prioritas-fps.jpg) · [Kokpit saat hujan](docs/verifikasi/fps/offline/kokpit-lanskap.jpg)
 
@@ -291,9 +297,9 @@ Gerakan pedal sepeda dan becak mengikuti jarak tempuh. Lutut menekuk mengikuti p
 
 Tekan **N** atau ketuk ikon kereta di bagian atas. Pilih stasiun awal, lalu **Naik sebagai penumpang** untuk perjalanan otomatis atau **Jadi masinis** untuk mengendalikan kereta. Coba **Ngarsopuro → Pasar Pon** untuk perjalanan pendek. Naik kereta membatalkan perjalanan becak aktif.
 
-**Sriwedari → Danar Hadi → Ngarsopuro → Pasar Pon → Gladag**
+**Purwosari → Sriwedari → Danar Hadi → Ngarsopuro → Pasar Pon → Gladag**
 
-Kelima stasiun ini adalah perhentian fiktif di sepanjang rel Jl. Slamet Riyadi. Rute permainan satu arah dan berakhir di Gladag. Peta baru mencakup sebagian lintasan Solo–Wonogiri. Nama stasiun, model kereta dan waktu perjalanan merupakan interpretasi untuk gim.
+Purwosari terinspirasi stasiun nyata. Lima perhentian berikutnya fiktif. Rute permainan satu arah dan berakhir di Gladag. Peta baru mencakup sebagian lintasan Solo–Wonogiri. Nama stasiun, model kereta dan waktu perjalanan merupakan interpretasi untuk gim.
 
 ![Panel instrumen dan pandangan ke Slamet Riyadi dari kabin masinis](docs/batara-kabin.jpg)
 
@@ -322,7 +328,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
-3. **Perluasan jalur kereta.** Verifikasi geometri rel dan letak stasiun Purwosari–Solo Kota, tambahkan perjalanan balik, lalu perluas bertahap menuju Wonogiri. Ukur performa di ponsel sebelum memperbesar peta.
+3. **Perluasan jalur kereta.** Verifikasi geometri rel dan letak stasiun Purwosari–Solo Kota, tambahkan perjalanan balik, lalu perluas bertahap menuju Wonogiri. Uji PC menjadi prioritas. Pengukuran iPhone dijadwalkan terpisah.
 4. **Misi dan progres tersimpan.** Beri pemain pilihan pekerjaan antarmoda, tarif, penilaian ketepatan waktu dan penyimpanan lokal. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
 
 ## Pertokoan dan trotoar
@@ -397,6 +403,8 @@ Kamera pengemudi Sport GT berada di dalam model kabin. Setir dan layar kecepatan
 
 [Data jalan, bangunan, taman dan rel © OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Data turunan di [assets/solo.json](assets/solo.json) tersedia berdasarkan [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Format koordinat lokal [timur, selatan] dalam meter, titik acuan 110.82 BT dan 7.57 LS. Cakupan bagian tengah Surakarta. Buat ulang dengan Python 3 dan Shapely 2 dari [ekstrak OSM](https://api.openstreetmap.org/api/0.6/map?bbox=110.81,-7.577,110.831,-7.562) yang disimpan sebagai solo.osm menggunakan `python extract.py solo.osm`. Hasil mengikuti pembaruan OSM.
 
+Untuk perluasan barat, unduh [surakarta_drive.graphml](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) dari ekstrak OSMnx oleh Gardasvara Mistortoify, 5 Februari 2026. Jalankan `python extend.py surakarta_drive.graphml` setelah `extract.py` atau langsung pada peta yang disertakan. Data jalan © OpenStreetMap contributors, ODbL 1.0. Area barat memakai 563 ruas jalan permukaan dari ekstrak serta satu akses pelataran simulasi. Jalan layang tidak dimodelkan. Geometri rel tambahan, letak peron, bangunan dan 2.836 bidang bangunan prosedural adalah perkiraan untuk permainan.
+
 Bentuk dan posisi mengikuti data yang tersedia. Lebar jalan, sebagian besar tinggi, tampilan toko, vegetasi, rambu, arus lalu lintas dan detail lingkungan adalah interpretasi untuk gim. Medan datar. Tidak untuk navigasi.
 
 Foto di [galeri Jalan Slamet Riyadi](https://id.wikipedia.org/wiki/Jalan_Slamet_Riyadi_(Surakarta)#Galeri) menjadi acuan visual untuk pohon, marka dan rambu. Enam belas tekstur etalase, pepohonan, halte, bangku dan gerobak menggambarkan suasana setempat. Detail ini belum diverifikasi per alamat. Permainan tidak memakai panorama Google Street View.
@@ -469,7 +477,7 @@ Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
 
 Uji [antrean di lima halte](docs/pohon/halte) menempatkan bus, tujuh motor dan delapan mobil di dua lajur. Mobil pemain diparkir melintang selama 18 detik. Dalam simulasi ini jarak minimum satu lajur selama hambatan adalah 1,10 m. Semua kendaraan melewati titik parkir dalam 35 detik setelah penghalang dipindahkan. Kamera uji menghadap papan halte dari belakang antrean.
 
-Tes perjalanan menggunakan server lokal dan jam simulasi terkontrol dalam bundle sementara. Pemeriksaan akses menjalankan fungsi gerak pejalan kaki di sekitar lima titik tunggu BST dan melintasi sepuluh tangga serta 30 posisi pintu pada lima peron. Uji `DOORS` menempatkan 16 kendaraan di dua lajur saat naik dan saat mendekati tujuan. Pemain berjalan ke pintu, naik dengan **X**, memesan turun dengan **E**, lalu berjalan lagi setelah tiba. Seluruh 32 kombinasi lulus di Chromium, mencakup dua pintu BST dan enam pintu Batara Kresna pada masing-masing empat ruas antarpemberhentian. [Lihat pintu terakhir di Ngarsopuro](docs/verifikasi/kereta-akhir.jpg).
+Tes perjalanan menggunakan server lokal dan jam simulasi terkontrol dalam bundle sementara. Pemeriksaan akses menjalankan fungsi gerak pejalan kaki di sekitar lima titik tunggu BST dan melintasi dua belas tangga serta 36 posisi pintu pada enam peron. Uji `DOORS` menempatkan 16 kendaraan di dua lajur saat naik dan saat mendekati tujuan. Pemain berjalan ke pintu, naik dengan **X**, memesan turun dengan **E**, lalu berjalan lagi setelah tiba. Seluruh 32 kombinasi lulus di Chromium, mencakup dua pintu BST dan enam pintu Batara Kresna pada masing-masing empat ruas antarpemberhentian. [Lihat pintu terakhir di Ngarsopuro](docs/verifikasi/kereta-akhir.jpg).
 
 Uji `BLOCKED_DOORS=1` menjalankan empat skenario Ngarsopuro → Pasar Pon di Chromium pada 390 × 780 dan 780 × 390. Antrean berisi BST, tujuh motor dan delapan mobil. Pengujian menempatkan Sport GT atau truk tangki di tepi halte tanpa menghalangi lajur bus. Posisi kendaraan dan pembukaan kembali jalur diatur oleh pengujian. Pemain memakai kontrol sentuh.
 

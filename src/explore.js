@@ -1,3 +1,4 @@
+import { inCity } from './map.mjs'
 import { Box3 } from 'three'
 import { cameraReach, followDistance } from './camera.mjs'
 import { traveller } from './avatar'
@@ -110,7 +111,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
     avatar.g.visible = arrow.visible = false
   }
   function free(x, z, height = 0) {
-    if (x < -1095 || x > 1206 || z < -875 || z > 766) return false
+    if (!inCity(x, z)) return false
     const p = platform(x, z).sample(x, z)
     if (Math.abs(p.height - height) > 0.205 || p.furniture) return false
     if (p.deck || p.steps) return p.side > 1.88 && p.side < 4.95

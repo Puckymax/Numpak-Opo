@@ -167,7 +167,7 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: true,
+    hasTouch: !process.env.PURWOSARI,
     deviceScaleFactor: process.env.MOBILE_METRICS ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
@@ -207,7 +207,7 @@ try {
     for (const [name, view] of [['mobil', null], ['jendela', 4], ['luar', 2]]) {
       if(view === 4) {
         await p.keyboard.press('n')
-        await p.locator('[data-stop="2"]').click()
+        await p.locator('[data-stop="3"]').click()
         await p.locator('#ride').click()
       }
       const stats=await p.evaluate(v=>journey.workload(v),view)
@@ -231,6 +231,50 @@ try {
       }
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
+    assert.deepEqual(errors, [])
+  } else if (process.env.PURWOSARI) {
+    const key = (k) => p.keyboard.press(k)
+    const step = (dt) => p.evaluate((t) => journey.step(t), dt)
+    const shot = async (name) => {
+      if (screenshots) {
+        await p.evaluate(() => journey.render())
+        await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
+      }
+      console.log(name)
+    }
+    await key('m')
+    await shot('peta')
+    await p.locator('#purwosari').click()
+    assert.equal((await step(.25)).x, -2640)
+    await shot('stasiun')
+    await key('x')
+    assert((await step(1)).walking)
+    await p.evaluate(() => {
+      const j = journey, platform = j.train.platforms[0]
+      j.walk([j.state.x, -910])
+      j.walk([-2640, -945])
+      j.walk([-2610, -945])
+      j.walk(platform.at(-3.5))
+      j.walk(platform.at(j.firstDoor), false)
+    })
+    assert.equal((await step(.1)).action, 'wait')
+    await key('x')
+    for (let i = 0; i < 15 && (await step(1)).action !== 'train'; i++) {}
+    assert.equal((await step(0)).action, 'train')
+    await shot('peron')
+    await key('x')
+    assert.equal((await step(1)).role, 'passenger')
+    await key('c')
+    await step(13)
+    await shot('berangkat')
+    await key('e')
+    const arrival = await p.evaluate(() => {
+      for (let i = 0; i < 190 && !journey.foot.active; i++) journey.step(1)
+      return journey.state
+    })
+    assert.equal(arrival.station, 'Sriwedari')
+    assert(arrival.walking && arrival.deck)
+    await shot('sriwedari')
     assert.deepEqual(errors, [])
   } else if (process.env.PARKING_RUSH) {
     await parkingRush(p, screenshots)
@@ -334,7 +378,7 @@ try {
           journey.rideBus()
         } else {
           journey.bus.returnToStop()
-          journey.line.board(2, 'passenger')
+          journey.line.board(3, 'passenger')
           journey.rideTrain(journey.firstDoor)
         }
       }, mode)
@@ -748,14 +792,14 @@ try {
       await walk(266, -8.46)
       await walk(266, 1)
       await walk(277, 1)
-      await p.evaluate(() => journey.walk(journey.train.platforms[3].at(-3.6, 2.72)))
-      await p.evaluate(() => journey.walk(journey.train.platforms[3].at(-1.9, 2.72), false))
+      await p.evaluate(() => journey.walk(journey.train.platforms[4].at(-3.6, 2.72)))
+      await p.evaluate(() => journey.walk(journey.train.platforms[4].at(-1.9, 2.72), false))
       assert.match(await p.innerText('#footTitle'), /Tangga/)
-      await p.evaluate(() => journey.walk(journey.train.platforms[3].at(2.52, 2.72), false))
+      await p.evaluate(() => journey.walk(journey.train.platforms[4].at(2.52, 2.72), false))
       assert((await step(0)).deck)
       if (transfer) {
         await p.evaluate(() =>
-          journey.walk(journey.train.platforms[3].at(journey.coachPitch / 2 + journey.doorOffset), false),
+          journey.walk(journey.train.platforms[4].at(journey.coachPitch / 2 + journey.doorOffset), false),
         )
         assert.match(await bearing(), /Pintu Pasar Pon.*Tiba/)
       }
@@ -773,14 +817,14 @@ try {
       assert.equal(arrival.station, 'Gladag')
       if (transfer) {
         const back = await p.evaluate(
-          () => journey.train.platforms[4].sample(journey.state.x, journey.state.z).back,
+          () => journey.train.platforms[5].sample(journey.state.x, journey.state.z).back,
         )
         assert(
           Math.abs(back - (await p.evaluate(() => journey.coachPitch / 2 + journey.doorOffset))) < 0.01,
         )
         assert.equal(await p.locator('#bearing').isVisible(), false)
         console.log('Radya Pustaka → Ngarsopuro → Pasar Pon → Gladag OK')
-      } else await p.evaluate(() => journey.walk(journey.train.platforms[4].at(4, 2.72), false))
+      } else await p.evaluate(() => journey.walk(journey.train.platforms[5].at(4, 2.72), false))
       await shot('arrival')
       await key('r')
       await step(0.1)
@@ -828,8 +872,8 @@ try {
     await walk(277.7, -7.1)
     assert.match(await bearing(), /Tangga Pasar Pon/)
     await walk(277.7, 1)
-    await p.evaluate(() => journey.walk(journey.train.platforms[3].at(-3.6, 2.72)))
-    assert((await p.evaluate(() => journey.walk(journey.train.platforms[3].at(2.52, 2.72), false))).deck)
+    await p.evaluate(() => journey.walk(journey.train.platforms[4].at(-3.6, 2.72)))
+    assert((await p.evaluate(() => journey.walk(journey.train.platforms[4].at(2.52, 2.72), false))).deck)
     await shot('bst-platform')
     console.log('BST to rank and platform OK')
     const { stopped, travel } = await p.evaluate(() => journey.cycleInQueue())

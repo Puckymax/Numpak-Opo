@@ -129,11 +129,11 @@ test('automatic ride serves each Solo platform and waits at the terminal', () =>
   const t = trainMotion(rail, [], 0, stations)
   t.board(0, 'passenger')
   const seen = new Set()
-  for (let j = 0; j < 3500; j++) {
+  for (let j = 0; j < 5000; j++) {
     railSeconds(t, 0.1, -2)
     if (t.current) seen.add(t.current.name)
   }
-  assert.deepEqual([...seen], ['Sriwedari', 'Danar Hadi', 'Ngarsopuro', 'Pasar Pon', 'Gladag'])
+  assert.deepEqual([...seen], ['Purwosari', 'Sriwedari', 'Danar Hadi', 'Ngarsopuro', 'Pasar Pon', 'Gladag'])
   assert.equal(t.phase, 'Stasiun akhir')
   assert.equal(t.speed, 0)
   assert.equal(t.door, 1)
@@ -184,4 +184,32 @@ test('the driver can hold at the platform and hand over departure to autopilot',
   railSeconds(t, 2)
   assert.equal(t.role, 'passenger')
   assert.ok(t.speed > 0)
+})
+
+test('Purwosari surface streets connect to the original avenue at the western seam', () => {
+  const { west, roads, rails } = JSON.parse(readFileSync('assets/solo.json'))
+  const connections = new Map()
+  for (const [, , points] of [...west.roads, ...roads]) {
+    for (const p of [points[0], points.at(-1)]) {
+      if (!connections.has(String(p))) connections.set(String(p), new Set())
+      for (const q of points) connections.get(String(p)).add(String(q))
+    }
+  }
+  const reached = new Set(['-2605.1,-844.7'])
+  for (const p of reached) for (const q of connections.get(p) ?? []) reached.add(q)
+  assert(reached.has('-2640,-898') || reached.has('-2670,-898'))
+  assert(reached.has('-1100,-383.4'))
+  assert(reached.has('-985.1,-348.8'))
+  assert(rails[0].every(([x], i, p) => i === 0 || p[i - 1][0] < x))
+})
+
+test('the full map projection and playable footprint agree on both sides of the join', async () => {
+  const { inCity, overview, mapPoint } = await import('./src/map.mjs')
+  for (const [x, z] of [[-2640, -898], [-1105, -385], [-1100, -383.4], [-1095, -380], [148, 0], [850, 300]]) {
+    const [u, v] = mapPoint(.5 + (x - overview.x) / overview.width, .5 + (z - overview.z) / overview.height)
+    assert(Math.hypot(x - u, z - v) < 1e-6)
+    assert(inCity(u, v))
+  }
+  for (const [x, z] of [[-2000, 0], [-700, -980], [-2900, -500], [-1101, -880]])
+    assert(!inCity(x, z))
 })

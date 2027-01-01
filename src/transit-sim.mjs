@@ -90,6 +90,7 @@ export const coachPitch = 17,
 // The stops are fictional, keyed to the east coordinate of the leading cab.
 // Use straight stretches with room for all three carriages between crossings.
 export const platforms = [
+  ['Purwosari', -2614.5],
   ['Sriwedari', -717],
   ['Danar Hadi', -406],
   ['Ngarsopuro', 153],

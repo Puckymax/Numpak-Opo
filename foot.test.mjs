@@ -71,25 +71,25 @@ test('both staircases connect street to deck and all six door positions are acce
 test('waiting, boarding and leaving follow actual stops without restarting the train or exchange', () => {
   const t = trainMotion(rail, [], 0, stops)
   const advance = (n) => {
-    for (let i = 0; i < n; i++) t.advance(0.01, 0, 300, 0.29, 0, stops[2])
+    for (let i = 0; i < n; i++) t.advance(0.01, 0, 300, 0.29, 0, stops[3])
   }
   assert.ok(!t.waitAt(stops.at(-1)))
-  assert.ok(t.waitAt(stops[2]))
-  assert.ok(!t.boardAt(stops[2]))
+  assert.ok(t.waitAt(stops[3]))
+  assert.ok(!t.boardAt(stops[3]))
   for (let i = 0; i < 1200 && !t.current; i++) advance(1)
-  assert.ok(!t.boardAt(stops[2]))
+  assert.ok(!t.boardAt(stops[3]))
   advance(1250)
   const when = t.dwell
   assert.equal(t.door, 1)
-  assert.ok(!t.boardAt(stops[3]))
-  assert.ok(t.boardAt(stops[2]))
+  assert.ok(!t.boardAt(stops[4]))
+  assert.ok(t.boardAt(stops[3]))
   assert.equal(t.dwell, when)
-  assert.equal(t.front, stops[2].s)
+  assert.equal(t.front, stops[3].s)
   assert.ok(!t.waitAt(stops[0]))
   advance(450)
   assert.ok(!t.leave())
   advance(1600)
-  assert.equal(t.current, stops[3])
+  assert.equal(t.current, stops[4])
   assert.ok(t.leave())
 })
 test('all vehicles use packaged recordings and only the fire truck uses the siren', () => {

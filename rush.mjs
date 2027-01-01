@@ -269,7 +269,7 @@ export async function doors(page, screenshots) {
       const action = await page.evaluate(
         ([i, door]) => {
           const { train, line, coachPitch, doorOffset } = journey
-          const p = train.platforms[i]
+          const p = train.platforms[i + 1]
           const back = (Math.floor(door / 2) + 0.5) * coachPitch + (door % 2 ? 1 : -1) * doorOffset
           queueAt(p.station.x - back)
           journey.toFoot(...p.at(back - 0.65), p.heading)
@@ -293,7 +293,7 @@ export async function doors(page, screenshots) {
       const ok = await page.evaluate(
         ([i, door]) => {
           const { train, line, coachPitch, doorOffset, foot } = journey
-          const p = train.platforms[i + 1]
+          const p = train.platforms[i + 2]
           const back = (Math.floor(door / 2) + 0.5) * coachPitch + (door % 2 ? 1 : -1) * doorOffset
           for (let k = 0; k < 75 && line.remaining > 28 && !line.current; k++) journey.step(2)
           queueAt(p.station.x - back)

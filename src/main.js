@@ -1,3 +1,4 @@
+import { inCity, mapPoint, overview } from './map.mjs'
 import { vehicleShadows } from './mobile-shadows'
 import { renderSize } from './resolution.mjs'
 import { performanceTest } from './performance.mjs'
@@ -135,6 +136,7 @@ async function main() {
   sun.shadow.normalBias = 0.027
   const shadowMode = sunlight(renderer, sun, quality.shadow, quality.mobile)
   const pipeline = lighting(renderer, scene, cam, quality)
+  data.roads.push(...data.west.roads)
   const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
   const multisample = pipeline.effects ? pipeline.samples > 0 : gl.getContextAttributes().antialias
   for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = multisample
@@ -540,7 +542,7 @@ async function main() {
   let centerX = Infinity, centerZ = Infinity
   function mapDraw(c, full) {
     if (full) {
-      mapFrame(c, c.canvas.width / 2390, 54, -50)
+      mapFrame(c, c.canvas.width / overview.width, overview.x, overview.z)
       streets(c, true)
     } else {
       const scale = 1.46
@@ -558,11 +560,14 @@ async function main() {
       mapFrame(c, scale, x, z, false)
     }
     if (full) {
-      c.font = 'bold 33px Arial'
+      c.font = 'bold 44px Arial'
       c.lineWidth = 8
       c.strokeStyle = '#151d25'
       c.fillStyle = 'white'
       for (let [name, a, b] of [
+        ['Purwosari', -2760, -1005],
+        ['Jl. Slamet Riyadi', -2070, -765],
+        ['Jl. KH. Agus Salim', -2650, -530],
         ['Sriwedari', -985, -214],
         ['Mangkunegaran', 219, -380],
         ['Ngarsopuro', 55, -65],
@@ -570,7 +575,7 @@ async function main() {
         ['Gladag', 895, 355],
         ['Singosaren', 0, 400],
         ['Monumen Pers', -389, -621],
-        ['Jl. Slamet Riyadi', -514, -36],
+
       ]) {
         c.strokeText(name, a, b)
         c.fillText(name, a, b)
@@ -585,7 +590,7 @@ async function main() {
       c.lineWidth = 3
       c.stroke()
     }
-    for (const station of line.stations) dot(world.mainAt(station.x - 24, 9), '#ffedd3', full ? 9 : 4)
+    for (const platform of train.platforms) dot(platform.center, '#ffedd3', full ? 15 : 4)
     for (const stop of busStops) dot(waitingPoint(stop), '#f29843', full ? 10 : 4)
     if (foot.parked) dot([foot.parked.x, foot.parked.z], '#66aaff', full ? 14 : 7)
     if (foot.active || foot.taxi)
@@ -888,8 +893,8 @@ async function main() {
     dialog(
       'Batara Kresna',
       `
-      <div class="railIntro">LINTAS KOTA &nbsp; / &nbsp; SOLO &nbsp; → &nbsp; GLADAG</div>
-      <p>Pilih stasiun awal untuk langsung naik. Lima perhentian simulasi mengikuti rel di Jl. Slamet Riyadi.</p>
+      <div class="railIntro">LINTAS KOTA &nbsp; / &nbsp; PURWOSARI &nbsp; → &nbsp; GLADAG</div>
+      <p>Pilih stasiun awal untuk langsung naik. Dari Purwosari, kereta melewati lima perhentian simulasi di Jl. Slamet Riyadi.</p>
       <div class="route">${line.stations.map((p, i) => (i === starts.length ? '<span>Gladag</span>' : '<button data-stop="' + i + '" aria-pressed="' + (p === nearest) + '">' + p.name + '</button>')).join('')}</div>
       <button id="visitPlatform">Jalan kaki di peron</button>
       <div class="roles">
@@ -1067,8 +1072,14 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="2100" height="1025"></canvas><p>Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
+    $('#purwosari').onclick = () => {
+      spawn(-2640, -898, 0, -1)
+      el = 0.083
+      zoom = 1.32
+      close()
+    }
     $('#platform').onclick = () => {
       const index = train.platforms.indexOf(foot.platform(x, z))
       close()
@@ -1090,12 +1101,17 @@ async function main() {
     const cv = $('#bigmap')
     mapDraw(cv.getContext('2d'), true)
     cv.onclick = (e) => {
-      const rect = cv.getBoundingClientRect(),
-        r = nearest(
-          ((e.clientX - rect.left - rect.width / 2) * 2390) / rect.width + 54,
-          ((e.clientY - rect.top - rect.height / 2) * 2390) / rect.width - 50,
-          world.roads,
-        )
+      const rect = cv.getBoundingClientRect()
+      const [u, v] = mapPoint((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height)
+      if (!inCity(u, v, 0)) {
+        $('#content p').textContent = 'Di luar area permainan. Pilih ruas jalan pada peta.'
+        return
+      }
+      const r = nearest(u, v, world.roads)
+      if (!inCity(r.u, r.v) || foot.platform(r.u, r.v).sample(r.u, r.v).height) {
+        $('#content p').textContent = 'Pilih jalan di dalam batas peta dan di luar peron.'
+        return
+      }
       if (train.motion.blocks(r.u, r.v, fleet[id][4])) {
         $('#content p').textContent = 'Kereta sedang melintas. Pilih jalan lain.'
         return
@@ -1383,10 +1399,7 @@ async function main() {
       train.motion.blocks(r.u, r.v, fleet[id][4]) ||
       world.blocked(r.u, r.v, fleet[id][4]) ||
       clipsShelter(r.u, r.v, Math.atan2(-r.a, -r.b)) ||
-      r.u < -1082 ||
-      r.u > 1191 ||
-      r.v < -862 ||
-      r.v > 751
+      !inCity(r.u, r.v, 18)
     )
       resetAt()
     else spawn(r.u, r.v, r.a, r.b)
@@ -1691,7 +1704,7 @@ async function main() {
     if ((speed || angle !== priorAngle) && clipsShelter(u, v, angle)) {
       angle = priorAngle
       velocity = 0
-    } else if (u < -1095 || u > 1206 || v < -875 || v > 766) {
+    } else if (!inCity(u, v)) {
       velocity = 0
       toast('Batas peta • M untuk pindah lokasi')
     } else if (

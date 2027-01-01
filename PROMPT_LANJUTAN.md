@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Tahap 2.5M selesai di Chromium. Optimasi sebelum Tahap 3 berlanjut dari 81f8437. Profil Prioritaskan FPS, menu, laporan dan dua ukuran render sudah diuji di Chromium. Baca OPTIMASI PONSEL bagian 7. Langkah berikutnya adalah uji fisik iPhone 14 Pro dengan Ultra pada Full HD dan Otomatis. Hasil FPS fisik dan uji dengar belum tersedia. Tahap 3 belum dimulai.
+Titik simpan terbaru • TAHAP 3 AKTIF. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3A di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 1103461 • HTML offline dan laporan terakhir sebelum perluasan peta.
 - 5414b2c • Laporan kestabilan per detik, uji pergantian profil sentuh dan sumber HTML offline terbaru.
 - eced029 • Optimasi peta bayangan kendaraan, penggabungan bodi dan verifikasi Ultra pada dua ukuran render.
 - 81f8437 • Titik awal verifikasi profil Prioritaskan FPS.
@@ -260,7 +261,7 @@ Fitur yang tersedia:
 - Panel instrumen kecepatan dan jarak.
 - Pintu geser otomatis.
 - Penumpang NPC naik dan turun.
-- Lima peron stasiun.
+- Enam peron stasiun.
 - Mode penumpang otomatis.
 - Mode masinis manual.
 - Bantuan pengereman.
@@ -269,13 +270,14 @@ Fitur yang tersedia:
 
 Rute simulasi:
 
-Sriwedari
+Purwosari
+→ Sriwedari
 → Danar Hadi
 → Ngarsopuro
 → Pasar Pon
 → Gladag
 
-Stasiun tersebut masih merupakan simulasi fiktif yang mengikuti cakupan peta saat ini.
+Purwosari terinspirasi stasiun nyata. Lima perhentian lain fiktif.
 
 Rute sebenarnya menuju Wonogiri belum dikembangkan sepenuhnya.
 
@@ -523,6 +525,12 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 - npm run build lalu node gallery/check.mjs • Lulus di Chromium tanpa jaringan dengan isi HTML lewat setContent. Semua 24 gambar dan 25 rekaman diuji. Lebar layar 320, 390, 780 dan 1280 piksel diperiksa. Empat gambar hasil uji ditinjau di docs/verifikasi/galeri.jpg, banding.jpg, banding-ponsel.jpg dan kereta-ponsel.jpg. Setelah perubahan galeri, perbarui juga unduhan dari dist/Galeri-Armada.html seperti di README.
 - Regresi gim • 58 tes dan 39 gambar per versi web dan offline, BUS_ONLY offline lulus. Uji ulang node --test *.test.mjs lulus 59 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. Uji perangkat fisik dan pendengaran masih terbuka.
 
+TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
+
+- M → Stasiun Purwosari membawa kendaraan ke pelataran. N → Purwosari untuk langsung naik atau jalan kaki di peron. Enam perhentian simulasi satu arah hingga Gladag. Indeks Ngarsopuro kini 3. Tahap berikutnya setelah area stasiun adalah Solo Kota.
+- Jalankan npm run build dan npm start. PURWOSARI=1 SHOTS=screenshots/purwosari node journey.mjs menguji perjalanan PC dari pelataran ke tangga timur, menunggu kereta, naik dan turun di Sriwedari. Lulus di Chromium. Struktur dan atribusi data baru ada di README.md dan extend.py. Jangan menyatakan geometri rel, bangunan atau posisi peron barat terverifikasi di lapangan.
+- Pekerjaan aktif berikutnya adalah gedung dan pelataran stasiun, lalu uji regresi web dan offline. Unduhan publik masih sumber 5414b2c.
+
 UNDUHAN UJI PONSEL
 
 - Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 5414b2c (15.361.829 byte) dengan Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
@@ -531,12 +539,12 @@ UNDUHAN UJI PONSEL
 
 OPTIMASI PONSEL
 
-- TITIK LANJUT LINTAS AKUN • Uji pada iPhone 14 Pro sebelum Tahap 3. Ambil dua laporan privat 30 detik dengan Ultra dan Prioritaskan FPS aktif. Ubah hanya resolusi antara Full HD dan Otomatis. Gunakan Sport GT, kamera Kejar, cerah, orientasi dan status suara yang sama. Mulai di Jl. Slamet Riyadi, bandingkan saat diam, lalu saat berkendara pada rute yang sama. Unduh masing-masing hasil sebelum memuat ulang. Jika ada penurunan, periksa riwayat kondisi dan P95 sebelum memilih optimasi berikutnya.
+- DITUNDA OLEH PEMILIK • Uji pada iPhone 14 Pro ketika perangkat tersedia. Ambil dua laporan privat 30 detik dengan Ultra dan Prioritaskan FPS aktif. Ubah hanya resolusi antara Full HD dan Otomatis. Gunakan Sport GT, kamera Kejar, cerah, orientasi dan status suara yang sama. Mulai di Jl. Slamet Riyadi, bandingkan saat diam, lalu saat berkendara pada rute yang sama. Unduh masing-masing hasil sebelum memuat ulang. Jika ada penurunan, periksa riwayat kondisi dan P95 sebelum memilih optimasi berikutnya.
 - Sejak 81f8437, uji Ultra Prioritaskan FPS di Chromium memakai bentuk bayangan ringan pada Sport GT, becak NPC dan gerbong, penggabungan bagian bodi Sport GT dan penyaringan pejalan kaki di luar pandangan. Panggilan render Sport GT 1082 → 731, jendela 856 → 502, luar 805 → 439. Setelah npm run build dan npm start, jalankan MOBILE_METRICS=1 TEST_DPR=3 RESOLUTION=1080p SHOTS=screenshots/fps-full node journey.mjs dan ulangi tanpa RESOLUTION dengan SHOTS berbeda. WebGL 1080 × 1920 dan 628 × 1268 pada viewport 393 × 793. Enam gambar ada di docs/verifikasi/fps/ponsel-fhd dan ponsel-auto. Gunakan PROFILE=quality untuk detail penuh. Penghitungan SwiftShader dengan bayangan dinamis paksa tidak mengukur FPS iPhone.
 - Regresi sumber 5414b2c • TEST_DPR=.45 npm test dan OFFLINE=1 TEST_DPR=.45 npm test lulus, masing-masing 63 tes dan 39 gambar. Tinjau juga gambar menu dan kokpit di docs/verifikasi/fps/offline.
 - Pengujian setelah eced029 • node --test *.test.mjs lulus 64 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di web dan OFFLINE=1. GRAPHICS_ONLY=1 TEST_DPR=2 node smoke.mjs lulus di web dan OFFLINE=1 termasuk mematikan dan mengaktifkan kembali Prioritaskan FPS.
 - Uji performa mencatat FPS minimum per detik aktif penuh dan jumlah detik di bawah 30 FPS untuk Full HD atau 45 FPS untuk Otomatis. Nilai per detik tersedia di berkas unduhan. Detik tanpa frame bernilai nol. Abaikan detik yang tidak lengkap untuk minimum. Periksa juga FPS rata-rata dan P95. Uji waktu sintetis termasuk 30, 45, 60 FPS, jeda dan frame macet ada di performance.test.mjs.
-- Sasaran sebelum Tahap 3 adalah 30 FPS stabil pada Full HD dan 45–60 FPS pada Otomatis. Dua pengujian fisik awal memakai moda, resolusi dan kamera berbeda. Jangan menyimpulkan perubahan FPS dari perbandingan tersebut. Ulangi pengukuran dengan skenario yang sama. Laporan asli tetap privat.
+- Sasaran profil ponsel adalah 30 FPS stabil pada Full HD dan 45–60 FPS pada Otomatis. Dua pengujian fisik awal memakai moda, resolusi dan kamera berbeda. Jangan menyimpulkan perubahan FPS dari perbandingan tersebut. Ulangi pengukuran dengan skenario yang sama. Laporan asli tetap privat.
 - Optimasi angkutan. MOBILE_METRICS=1 PROFILE=quality node journey.mjs memeriksa Sport GT, jendela dan luar Batara Kresna di Ngarsopuro termasuk bayangan dinamis. Panggilan render turun dari 1298 ke 1082, 1101 ke 856 dan 1085 ke 805. Enam gambar sebelum dan sesudah ditinjau di docs/verifikasi/fps, 61 tes lulus. Perincian di README.md.
 - Pilihan Resolusi terpisah dari Grafis di menu Jeda. Otomatis mempertahankan batas lama. Parameter resolution=720p dan resolution=1080p memaksa ukuran WebGL tetap dan mengikuti rotasi. Gunakan ?quality=medium&resolution=1080p untuk uji Full HD pertama. Bandingkan dengan Sedang Otomatis pada rute yang sama. Rincian waktu muat ada di berkas hasil.
 - GRAPHICS_ONLY=1 node smoke.mjs dan versi OFFLINE=1 TEST_DPR=2 lulus di Chromium. Uji memeriksa drawingBufferWidth dan drawingBufferHeight WebGL untuk potret 1080 × 1920 dan lanskap 1920 × 1080. Empat tangkapan layar versi offline di docs/verifikasi/ponsel. Regresi web 60 tes dan 39 gambar lulus.
@@ -546,7 +554,7 @@ OPTIMASI PONSEL
 - Latar peta kecil disimpan dengan margin 128 piksel. RADAR_ONLY=1 node smoke.mjs memeriksa bahwa penanda diperbarui tanpa menggambar ulang jalan saat diam, latar berubah setelah pindah ke Sriwedari lalu digunakan lagi. Rendering SSAO di atas 55 meter melewati empat pembacaan kedalaman untuk normal. Tampilan Ultra dan peta sudah diperiksa di Chromium.
 - Ulangi perjalanan yang sama dengan orientasi, grafis, kamera, cuaca dan suara yang sama sebelum menyimpulkan perubahan FPS. Bedakan hasil pertama kali memuat gim dan saat aset sudah tersimpan di browser.
 
-Prioritas lanjutan sebelum Tahap 3
+Pemeriksaan lanjutan perangkat dan audio yang masih terbuka
 
 1. Uji ulang pada ponsel fisik melalui Jeda → Uji performa → Mulai uji 30 dtk. Buka Jeda → Hasil uji → Unduh hasil sebelum memuat ulang. Catat model ponsel dan browser. File unduhan kini menyertakan riwayat orientasi, resolusi render, moda, jalan atau halte, kamera, cuaca dan status suara saat detik aktif berubah. Perubahan singkat di antara sampel dapat terlewat. Gunakan kondisi yang sama saat membandingkan kualitas grafis. Heap JS hanya perkiraan memori JavaScript jika tersedia. Periksa juga kontrol sentuh dan pembukaan langsung Numpak-Opo.html serta Galeri-Armada.html dari penyimpanan ponsel.
 2. Verifikasi potret dan lanskap lima halte dengan antrean selesai di Chromium. Untuk pemeriksaan lanjutan gunakan PARKING_RUSH dan bandingkan dengan parkir manual di ponsel, terutama Sriwedari. Uji BLOCKED_DOORS=all menempatkan kendaraan secara langsung dan beberapa model dapat bertumpang tindih, terutama di Sriwedari. Uji ini khusus memaksa kondisi pintu tertutup dan melewati pemeriksaan posisi berkendara.
@@ -644,13 +652,13 @@ TAHAP 2.5 — REALISME VISUAL JALAN SLAMET RIYADI (AKTIF)
 - 2.5A selesai. Tampilan antara tersimpan di docs/slamet-riyadi-25a.jpg.
 - 2.5B selesai. AVENUE=1 lulus di web dan HTML tanpa jaringan. Delapan sudut per versi diperiksa, termasuk papan arah Mangkunegaran dan Gladag, tulisan gerbang Sriwedari, etalase, Pasar Pon, City Walk dan potret. Lihat docs/sriwedari-25b.jpg. Batas papan, alas patung dan pagar Radya Pustaka disesuaikan untuk pejalan kaki dan kamera. Tes geometri mencakup kedua celah masuk.
 - 2.5C selesai. Mobil dan motor NPC memakai tiga tingkat detail dan geometri bersama dengan lampu rem independen. Detail wajah dan pakaian warga hanya tampil dari dekat. Lihat docs/lalu-lintas-25c.jpg. METRICS=1 node journey.mjs memakai Chromium 390 × 780. Panggilan render turun dari 587 ke 559 di Ngarsopuro dan dari 538 ke 519 di Zebra Cross. Lihat README untuk batas pengukuran.
-- 2.5D selesai untuk pengujian Chromium web, offline, perpindahan moda, audio dan beban render. Jalankan METRICS=1 node journey.mjs untuk mengulang pengukuran. Hasil ini belum membuktikan target FPS pada perangkat fisik. Lanjutkan prioritas bagian 7 sebelum Tahap 3.
+- 2.5D selesai untuk pengujian Chromium web, offline, perpindahan moda, audio dan beban render. Jalankan METRICS=1 node journey.mjs untuk mengulang pengukuran. Hasil ini belum membuktikan target FPS pada perangkat fisik. Lihat prioritas terbaru di bagian 7.
 - 2.5E dan 2.5F mencakup antrean padat, material jalan dan etalase serta panduan antarmoda.
 - 2.5G • Cuaca, riak, trembesi prosedural, percabangan fraktal, alpha masking dan PCSS selesai di Chromium. Lihat batas pengujian di bagian 7.
 - 2.5H–2.5M • Detail vegetasi, permukaan, toko, pencahayaan, kendaraan, warga dan cuaca selesai untuk pengujian Chromium. Lihat bagian 7 dan docs/visual/.
 - Gunakan foto publik sebagai referensi visual. Etalase adalah ilustrasi orisinal. Belum ada verifikasi satu per satu terhadap kondisi setiap toko di lapangan.
 
-TAHAP 3 — PERLUASAN PETA
+TAHAP 3 — PERLUASAN PETA (AKTIF)
 
 - Stasiun Purwosari.
 - Stasiun Solo Kota.
@@ -806,7 +814,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru dan bagian VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Ikuti prioritas verifikasi perangkat dan audio sebelum masuk Tahap 3. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru dan bagian VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Lanjutkan Tahap 3 sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 
