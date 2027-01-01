@@ -356,6 +356,7 @@ Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
     DOORS=1 SHOTS=screenshots/doors node journey.mjs
     BLOCKED_DOORS=1 SHOTS=screenshots/parking node journey.mjs
     PARKING=1 node journey.mjs
+    PARKING_RUSH=1 SHOTS=screenshots/parkir-padat node journey.mjs
     BLOCKED_DOORS=all SHOTS=screenshots/angle-all node journey.mjs
     CAMERAS=1 SHOTS=screenshots/kamera node journey.mjs
     EXCHANGE=1 SHOTS=screenshots/penumpang node journey.mjs
@@ -380,6 +381,10 @@ Kedelapan skenario lulus, termasuk menahan dan melepas tombol jalan sesudah turu
 ### Parkir menyudut di lima halte
 
 Saat berkendara, kendaraan berhenti sebelum bodinya memasuki area tunggu halte atau jalur penumpang di kedua pintu. Batas mengikuti arah bus, termasuk langkah terakhir penumpang pintu tengah sejauh 38 cm ke belakang. Lajur bus tetap bisa dilalui kendaraan yang sejajar dengan jalan. Uji `PARKING=1` menjalankan 60 pendekatan maju dan mundur pada sudut 18° dan 34° dengan Sport GT, damkar dan truk tangki. Pengujian mengosongkan lalu lintas untuk memeriksa batas halte dan memastikan pemain bisa turun.
+
+Uji `PARKING_RUSH=1` mengatur posisi awal kendaraan di depan BST, tujuh motor dan delapan mobil. Di tiap halte, Sport GT, damkar dan truk tangki bergerak sekitar dua meter dengan pedal sentuh sampai berhenti di batas halte. Pengemudi kemudian turun lewat tombol interaksi. Semua 30 kasus lulus di Chromium dengan gerak maju 18° pada 390 × 780 dan mundur 34° pada 780 × 390.
+
+Sesudah parkir, pengujian memeriksa jarak terhadap bangku dan empat tiang, bagian tubuh warga di dekat kendaraan serta penumpang BST hingga detik ke-7,99. Sampel diambil setiap 0,1 detik. Jarak minimum terhadap batas kendaraan termasuk ruang spion, dibulatkan ke bawah, adalah 38 cm untuk bangku atau tiang, 118 cm untuk warga dan 155 cm untuk penumpang di luar pintu. Pemeriksaan penumpang memakai radius 40 cm. Hasil ini berlaku untuk posisi uji tersebut. Di Sriwedari penumpang hanya naik dan di Gladag hanya turun.
 
 `BLOCKED_DOORS=all` menjalankan empat skenario per halte pada masing-masing orientasi. Sport GT diparkir 18° terhadap trotoar. Truk tangki pada layar potret dan damkar pada layar lanskap diparkir 8° hingga menutup kedua pintu. Pengujian mengatur posisi kendaraan dan menggeser truk untuk membuka satu pintu. Kendaraan uji bisa bertumpang tindih dengan properti halte atau warga.
 

@@ -1,3 +1,4 @@
+import { parkingRush } from './parking-rush.mjs'
 import { blockedDoors } from './blocked-doors.mjs'
 import { rush, shelters, doors } from './rush.mjs'
 // Exercise the actual simulation with a deterministic clock. Only tests inject
@@ -11,7 +12,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
   window.journey={
     world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
-    traffic,cam,climate,scene,mist,
+    traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     approachShelter(stop,i,deg){
       select(i)
@@ -169,7 +170,10 @@ try {
     undefined,
     { polling: 200 },
   )
-  if (process.env.PARKING) {
+  if (process.env.PARKING_RUSH) {
+    await parkingRush(p, screenshots)
+    assert.deepEqual(errors, [])
+  } else if (process.env.PARKING) {
     const results = await p.evaluate(() => {
       // Isolate the shelter from unrelated traffic. Use the regular driving and exit controls.
       journey.traffic.length = 0

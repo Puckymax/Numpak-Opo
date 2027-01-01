@@ -17,6 +17,7 @@ Titik simpan terbaru • Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 801d266 • Perlindungan jalur penumpang dan verifikasi ulang 60 manuver. Lihat PERLINDUNGAN PENUMPANG BST SETELAH 2.5M.
 - 406748f • Aturan tetap laporan akhir lintas akun di AGENTS.md dan bagian 10. Selalu sertakan pekerjaan yang selesai dan status roadmap.
 - 6564af2 • Uji PARKING awal dengan 60 pendekatan terisolasi.
 - 5238cf0 • Perlindungan area tunggu, bangku, tiang dan jalur pejalan kaki dari bodi kendaraan menyudut. Build dan 15 tes foot.test.mjs lulus. PARKING=1 node journey.mjs lulus 60 pendekatan di lima halte (Sport GT, damkar, truk tangki, maju dan mundur 18° dan 34°). Pengujian ini mengisolasi halte dari lalu lintas. Periksa juga dengan antrean dan cek visual NPC saat naik turun.
@@ -455,6 +456,8 @@ PERLINDUNGAN PENUMPANG BST SETELAH 2.5M
 - Batas parkir mengikuti orientasi pintu BST saat menepi, termasuk langkah terakhir sepanjang 38 cm ke belakang di luar atap halte. Tes foot.test.mjs mengambil sampel posisi penumpang dari animasi setiap 50 ms dan memeriksa lajur untuk damkar.
 - PARKING=1 node journey.mjs • Titik awal dimundurkan 2 m karena bagian depan truk pada 34° sudah terlalu dekat dengan batas baru. Tes menolak posisi awal yang bertumpang tindih.
 - Build lulus. Seluruh 60 pendekatan lulus setelah perubahan, begitu juga 58 pemeriksaan node --test *.test.mjs termasuk audio web. OFFLINE=1 node audio.test.mjs lulus untuk 35 MP3. Uji dengar masih diperlukan.
+
+- PARKING_RUSH=1 node journey.mjs • 30 manuver dengan antrean di lima halte lulus dalam emulasi Chromium. Maju 18° potret, mundur 34° lanskap. Pedal dan tombol turun memakai sentuhan. Posisi awal dan antrean diatur tes. Lihat README.md untuk batas sampel. Dalam 1.728 sampel penumpang di sisi pintu, sisa jarak minimum sesudah memperhitungkan radius 40 cm adalah 1,55 m. Bangku atau tiang minimum 0,38 m dan bagian tubuh warga sekitar minimum 1,18 m.
 
 Prioritas lanjutan sebelum Tahap 3
 
