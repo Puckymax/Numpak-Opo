@@ -17,6 +17,7 @@ Titik simpan terbaru • Optimasi ponsel berlangsung setelah uji fisik pertama p
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 0084674 • Kompresi WebP, pemuatan aset dan pengurangan kerja per frame di ponsel.
 - 8a98eeb • Versi unduhan awal sebelum optimasi ponsel.
 - 975d130 • Galeri armada offline dan versi sumber untuk unduhan gim lengkap di docs/Numpak-Opo.html.
 - 83ffe0a • Klakson 12 moda diuji di web dan offline. Bilah tombol dirapikan pada layar kecil.
@@ -521,6 +522,8 @@ UNDUHAN UJI PONSEL
 
 OPTIMASI PONSEL
 
+- Pilihan Resolusi terpisah dari Grafis di menu Jeda. Otomatis mempertahankan batas lama. Parameter resolution=720p dan resolution=1080p memaksa ukuran WebGL tetap dan mengikuti rotasi. Gunakan ?quality=medium&resolution=1080p untuk uji Full HD pertama. Bandingkan dengan Sedang Otomatis pada rute yang sama. Rincian waktu muat ada di berkas hasil.
+- GRAPHICS_ONLY=1 node smoke.mjs dan versi OFFLINE=1 TEST_DPR=2 lulus di Chromium. Uji memeriksa drawingBufferWidth dan drawingBufferHeight WebGL untuk potret 1080 × 1920 dan lanskap 1920 × 1080. Empat tangkapan layar versi offline di docs/verifikasi/ponsel. Regresi web 60 tes dan 39 gambar lulus.
 - Laporan awal 30 detik di ponsel fisik diterima sebelum optimasi. Simpan laporan pengguna dan tautan pratinjau pribadi di luar repositori publik.
 - Kompresi WebP untuk ruko dan trembesi dari 6.192.417 ke 1.287.976 byte. Muat awal aset penting dimajukan untuk web. Optimasi pencarian ruas, matriks statis, indikator dan tekstur panel. Di Chromium lokal 393 × 793 DPR 1 Ultra, satu langkah Sport GT saat berhenti menghasilkan 0 perubahan DOM dibanding 61 sebelumnya (MutationObserver). Bukti visual di docs/verifikasi/ponsel. Lulus 59 tes termasuk audio dan PERF_ONLY=1 OFFLINE=1 TEST_DPR=.5 node smoke.mjs.
 - Ulangi perjalanan yang sama dengan orientasi, grafis, kamera, cuaca dan suara yang sama sebelum menyimpulkan perubahan FPS. Bedakan hasil pertama kali memuat gim dan saat aset sudah tersimpan di browser.

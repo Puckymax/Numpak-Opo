@@ -1120,21 +1120,38 @@ body:not(.manualRail) #railControls .manual {
   border-radius: 14px;
   text-align: center;
 }
+.displayOptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr));
+  gap: 12px;
+}
 .graphics label {
-  font: 20px R;
+  text-align: left;
+  font: 17px R;
+}
+.graphics #renderHint {
+  color: var(--y);
+  margin: 12px 0;
+}
+.graphics #applyQuality {
+  width: 100%;
+}
+.graphics #currentQuality {
+  margin-top: 12px;
+  line-height: 1.4;
 }
 .graphics small {
   display: block;
   color: #c1ceda;
   margin-top: 6px;
 }
-.graphics .row {
-  margin: 14px 0 10px;
-}
 .graphics select {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
   background: #16212a;
   color: white;
-  font: inherit;
+  font: 16px B;
   border: 1px solid #ffffff52;
   border-radius: 10px;
   padding: 10px;

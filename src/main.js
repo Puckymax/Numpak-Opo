@@ -1,3 +1,4 @@
+import { renderSize } from './resolution.mjs'
 import { performanceTest } from './performance.mjs'
 import { vehicleCamera } from './camera.mjs'
 import { roadMist } from './atmosphere'
@@ -83,6 +84,8 @@ async function main() {
     dbg = gl.getExtension('WEBGL_debug_renderer_info')
   const soft = dbg && /SwiftShader|llvmpipe|software/i.test(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))
   const quality = graphics(soft)
+  const requestedSize = new URLSearchParams(window.location.search).get('resolution')
+  const resolution = ['720p', '1080p'].includes(requestedSize) ? requestedSize : 'auto'
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(55, 1, 0.05, 460),
     loader = new T.TextureLoader()
@@ -95,6 +98,7 @@ async function main() {
     loader.loadAsync(asset('etalase.webp')),
     document.fonts.load('32px Jawa'),
   ])
+  const assetsReady = performance.now()
   interiors.colorSpace = shops.colorSpace = foliage.colorSpace = T.SRGBColorSpace
   sky.colorSpace = asphalt.colorSpace = T.SRGBColorSpace
   sky.mapping = T.EquirectangularReflectionMapping
@@ -423,13 +427,17 @@ async function main() {
     }
     cam.updateProjectionMatrix()
   }
+  function sizeFor(mode) {
+    return renderSize(innerWidth, innerHeight, devicePixelRatio, quality.pixels, mode)
+  }
   function resize() {
+    if (!innerWidth || !innerHeight) return
+    // Project for the CSS viewport even when its aspect differs from the buffer.
     cam.aspect = innerWidth / innerHeight
     frameCamera()
-    renderer.setPixelRatio(
-      Math.min(devicePixelRatio, 1.6, Math.sqrt(quality.pixels / (innerWidth * innerHeight))),
-    )
-    renderer.setSize(innerWidth, innerHeight, false)
+    const [width, height] = sizeFor(resolution)
+    if (game.width !== width || game.height !== height) renderer.setDrawingBufferSize(width, height, 1)
+    if ($('#resolution')) updateGraphics()
   }
   window.onresize = resize
   resize()
@@ -634,7 +642,8 @@ async function main() {
     return [vehicle, route, camera, climate.names[climate.current], sound ? 'Suara aktif' : 'Suara mati']
   }
   const benchmark = performanceTest({
-    dialog, close, toast, graphics: graphicsLabel, canvas: game, context: testContext,
+    dialog, close, toast, canvas: game, context: testContext, assetsReady,
+    graphics: graphicsLabel + (resolution === 'auto' ? '' : ' · ' + resolution),
   })
   $('#close').onclick = close
   modal.oncancel = (e) => {
@@ -933,32 +942,45 @@ async function main() {
     const { clientX, clientY } = event.changedTouches[0]
     if (document.elementFromPoint(clientX, clientY) === alightButton) alight()
   }, { passive: false })
+  const currentQuality = qualities.includes(quality.requested) ? quality.requested : 'auto'
+  function updateGraphics() {
+    const mode = $('#resolution').value
+    const dimensions = mode === 'auto' ? 'Mengikuti layar' : sizeFor(mode).join(' × ')
+    $('#renderHint').textContent = dimensions + (mode === '1080p' ? ' • Beban GPU lebih tinggi' : '')
+    $('#currentQuality').textContent = 'Aktif • ' + graphicsLabel + ' • ' + game.width + ' × ' + game.height
+    $('#applyQuality').disabled =
+      $('#quality').value === currentQuality && mode === resolution &&
+      !new URLSearchParams(window.location.search).has('shadows')
+  }
   function pause() {
     if (bus.role) return busMenu()
     if (line.role) return trainMenu()
     dialog(
       'Jeda',
       '<div class="row"><button class="yellow" id="resume">Lanjut main</button><button id="how">Kontrol</button><button id="reset">Kembali ke awal</button><button id="performance"></button></div>' +
-        '<section class="graphics"><label for="quality">Kualitas grafis</label><small id="currentQuality"></small>' +
-        '<div class="row"><select id="quality"><option value="auto">Otomatis</option></select>' +
-        '<button id="applyQuality">Terapkan &amp; mulai ulang</button></div>' +
-        '<small>Perubahan memuat ulang permainan dari awal.</small></section><p>Solo • Eksplorasi bebas</p><p>Jalan dan bentuk dasar bangunan mengikuti OpenStreetMap. Detail kota, rambu dan lalu lintas merupakan simulasi.</p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors • ODbL</a> · <a id="mapData" download="solo.json">Unduh data peta</a>',
+        '<section class="graphics"><div class="displayOptions">' +
+        '<label for="quality">Grafis<select id="quality"><option value="auto">Otomatis</option></select></label>' +
+        '<label for="resolution">Resolusi<select id="resolution" aria-describedby="renderHint">' +
+        '<option value="auto">Otomatis</option><option value="720p">HD 720p</option>' +
+        '<option value="1080p">Full HD 1080p</option></select></label></div>' +
+        '<small id="renderHint" aria-live="polite"></small>' +
+        '<button class="yellow" id="applyQuality">Terapkan &amp; mulai ulang</button>' +
+        '<small id="currentQuality"></small></section><p>Solo • Eksplorasi bebas</p><p>Jalan dan bentuk dasar bangunan mengikuti OpenStreetMap. Detail kota, rambu dan lalu lintas merupakan simulasi.</p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors • ODbL</a> · <a id="mapData" download="solo.json">Unduh data peta</a>',
     )
     const picker = $('#quality')
     for (const [i, key] of qualities.entries()) picker.add(new Option(titles[i], key))
-    const current = qualities.includes(quality.requested) ? quality.requested : 'auto'
-    picker.value = current
-    $('#currentQuality').textContent = graphicsLabel
-    picker.onchange = () => {
-      $('#applyQuality').disabled =
-        picker.value === current && !new URLSearchParams(window.location.search).has('shadows')
-    }
-    picker.onchange()
+    const sizes = $('#resolution')
+    picker.value = currentQuality
+    sizes.value = resolution
+    sizes.onchange = picker.onchange = updateGraphics
+    updateGraphics()
     $('#applyQuality').onclick = () => {
       const url = new URL(window.location.href)
       url.searchParams.delete('shadows')
       if (picker.value === 'auto') url.searchParams.delete('quality')
       else url.searchParams.set('quality', picker.value)
+      if (sizes.value === 'auto') url.searchParams.delete('resolution')
+      else url.searchParams.set('resolution', sizes.value)
       window.location.assign(url.href)
     }
     $('#mapData').href = asset('solo.json')
@@ -1936,6 +1958,7 @@ async function main() {
     }
     requestAnimationFrame(animate)
   }
+  benchmark.ready()
   animate(performance.now())
 }
 main().catch((e) => {

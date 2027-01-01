@@ -148,6 +148,8 @@ async function run() {
     for (const label of ['FPS rata-rata', 'P95', 'Heap JS akhir', 'Muat awal', 'Grafis']) {
       assert(report.includes(label))
     }
+    for (const phase of ['Navigasi hingga aset siap', 'Penyiapan adegan', 'Frame pertama'])
+      assert.match(report, new RegExp(phase + ' • [0-9]+[.][0-9]{2} dtk'))
     assert.match(report, /0 dtk • Potret .*Sport GT .*Kejar • Cerah/)
     assert.match(report, /30 dtk • Lanskap .*Sport GT .*Pengemudi • Pagi/)
     assert.equal(report.split(' dtk • Potret').length, 2)
@@ -284,20 +286,35 @@ async function run() {
   }
   if (process.env.GRAPHICS_ONLY) {
     await tap('#pause')
-    await p.evaluate(() => {
-      const picker = document.querySelector('#quality')
-      picker.value = 'medium'
-      picker.dispatchEvent(new Event('change'))
+    const buffer = () => p.evaluate(() => {
+      const canvas = document.querySelector('#game')
+      const gl = canvas.getContext('webgl2')
+      return [gl.drawingBufferWidth, gl.drawingBufferHeight]
     })
+    assert(await p.isDisabled('#applyQuality'))
+    await p.selectOption('#resolution', '720p')
+    assert.match(await p.textContent('#renderHint'), /720 × 1280/)
+    assert(await p.isEnabled('#applyQuality'))
+    await p.selectOption('#resolution', '1080p')
+    assert.match(await p.textContent('#renderHint'), /1080 × 1920/)
+    await p.selectOption('#quality', 'medium')
     await shot('grafis-potret')
     await Promise.all([p.waitForEvent('load'), tap('#applyQuality')])
     await p.waitForFunction(() => document.querySelector('#load')?.hidden, undefined, { polling: 200 })
     assert.equal(new URL(p.url()).searchParams.get('quality'), 'medium')
+    assert.equal(new URL(p.url()).searchParams.get('resolution'), '1080p')
+    assert.deepEqual(await buffer(), [1080, 1920])
+    await shot('full-hd-potret')
     await tap('#pause')
-    assert.match(await p.innerText('#currentQuality'), /Sedang.*PCF/)
+    assert.match(await p.innerText('#currentQuality'), /Sedang.*PCF.*1080 × 1920/)
+    assert(await p.isDisabled('#applyQuality'))
+    await p.setViewportSize({ width: 960, height: 540 })
+    await p.waitForFunction(() => document.querySelector('#game').width === 1920, undefined, { polling: 100 })
+    assert.deepEqual(await buffer(), [1920, 1080])
+    assert.match(await p.textContent('#renderHint'), /1920 × 1080/)
     await tap('#resume')
-    await resize(780, 390)
     await step()
+    await shot('full-hd-lanskap')
     await tap('#weather')
     await tap('#weather')
     await tap('#cam')

@@ -29,10 +29,10 @@ export function frameSample() {
   }
 }
 
-export function performanceTest({ dialog, close, toast, graphics, canvas, context }) {
+export function performanceTest({ dialog, close, toast, graphics, canvas, context, assetsReady }) {
   const find = (id) => document.getElementById(id)
   const pause = find('pause')
-  let load, sample, report, countdown
+  let load, sample, report, countdown, sceneReady, firstDraw
   function resolution() {
     return canvas.width + ' × ' + canvas.height
   }
@@ -93,6 +93,10 @@ export function performanceTest({ dialog, close, toast, graphics, canvas, contex
       find('saveTest').onclick = () => {
         const file = document.createElement('a')
         const lines = report.map(([name, value]) => name + ' • ' + value)
+        const seconds = (ms) => (ms / 1000).toFixed(2) + ' dtk'
+        lines.push('', 'Tahapan muat awal', 'Navigasi hingga aset siap • ' + seconds(assetsReady),
+          'Penyiapan adegan • ' + seconds(sceneReady - assetsReady),
+          'Frame pertama • ' + seconds(firstDraw - sceneReady))
         lines.push('', 'Kondisi selama uji (waktu aktif)', 'Waktu • Orientasi • Render • Moda • Lokasi • Kamera • Cuaca • Audio', ...changes)
         file.href = URL.createObjectURL(
           new Blob(['Numpak Opo? • Solo\n' + lines.join('\n')], { type: 'text/plain;charset=utf-8' }),
@@ -103,6 +107,9 @@ export function performanceTest({ dialog, close, toast, graphics, canvas, contex
       }
   }
   return {
+    ready() {
+      sceneReady = performance.now()
+    },
     menu(button) {
       button.textContent = sample ? 'Akhiri uji' : report ? 'Hasil uji' : 'Uji performa'
       button.onclick = () => {
@@ -114,7 +121,8 @@ export function performanceTest({ dialog, close, toast, graphics, canvas, contex
       sample?.suspend()
     },
     frame(now) {
-      load ??= (performance.now() / 1000).toFixed(2) + ' dtk'
+      firstDraw ??= performance.now()
+      load ??= (firstDraw / 1000).toFixed(2) + ' dtk'
       if (!sample || document.hidden) return
       const left = sample.frame(now)
       if (left !== countdown) record(30 - left)

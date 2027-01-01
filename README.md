@@ -10,6 +10,22 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Resolusi HD dan Full HD
+
+Saat menjelajah bebas, buka **Jeda → Resolusi**, pilih ukuran lalu tekan **Terapkan & mulai ulang**. Pilihan grafis dan resolusi terpisah. Pilihan berlaku di URL saat ini dan permainan dimulai lagi dari awal.
+
+| Pilihan | Lanskap | Potret | Parameter URL |
+| --- | --- | --- | --- |
+| Otomatis | Mengikuti layar dan batas grafis | Mengikuti layar dan batas grafis | Tanpa parameter resolusi |
+| HD 720p | 1280 × 720 | 720 × 1280 | `?resolution=720p` |
+| Full HD 1080p | 1920 × 1080 | 1080 × 1920 | `?resolution=1080p` |
+
+Ukuran tetap menentukan jumlah piksel yang digambar WebGL dan mengesampingkan batas otomatis. Kamera mengikuti rasio layar agar bentuk kendaraan tetap proporsional. Browser menyesuaikan gambar ke area yang tersedia. Teks dan tombol sentuh mengikuti ukuran layar. Resolusi screenshot browser dapat berbeda dari resolusi render.
+
+Untuk mencoba Full HD di ponsel, mulai dari `?quality=medium&resolution=1080p`. Full HD memproses 2,25 kali jumlah piksel HD. Jika gerak tersendat, pilih Otomatis atau HD. Simpan hasil uji sebelum mengganti pengaturan.
+
+[Menu resolusi](docs/verifikasi/ponsel/grafis-potret.jpg) · [Potret](docs/verifikasi/ponsel/full-hd-potret.jpg) · [Lanskap 1920 × 1080](docs/verifikasi/ponsel/full-hd-lanskap.jpg) · [Kokpit saat hujan](docs/verifikasi/ponsel/kokpit-lanskap.jpg)
+
 ## Optimasi ponsel sebelum Tahap 3
 
 Tekstur ruko dan trembesi menggunakan WebP kualitas 90 pada dimensi asli. Kanal alfa daun tetap identik. Sumber PNG tetap tersedia di `assets/`. Versi web mulai memuat peta, Sport GT dan kedua tekstur saat browser membaca halaman. HTML mandiri tetap menanam aset di dalam berkas.
@@ -21,6 +37,8 @@ Spidometer memperbarui bagian yang berubah. Gim juga menghindari penghitungan ul
 ## Uji performa di perangkat
 
 Buka **Jeda → Uji performa → Mulai uji 30 dtk**. Mainkan rute yang ingin diukur. Angka pada ikon jeda menunjukkan sisa waktu. Menu, studio kendaraan dan tab tersembunyi menghentikan penghitung sementara. Buka **Jeda → Hasil uji → Unduh hasil** untuk menyimpan laporan teks sebelum memuat ulang. Tombol **Akhiri uji** menyelesaikan pengukuran lebih awal.
+
+Berkas hasil membagi waktu muat menjadi tiga bagian. Bagian pertama mencakup navigasi hingga aset utama siap, termasuk unduhan dan dekode. Bagian kedua mencakup penyiapan adegan. Bagian terakhir mencakup pembaruan awal dan pemanggilan render pertama, tanpa menunggu GPU selesai menggambar.
 
 Laporan menampilkan waktu sejak awal navigasi hingga pemanggilan render pertama selesai, FPS rata-rata, waktu antarframe persentil ke-95, durasi aktif, jumlah interval, resolusi render dan kualitas grafis. Perkiraan heap JavaScript akhir hanya tersedia di sebagian browser dan tidak mencakup seluruh memori perangkat atau GPU. Hasil tetap lokal. Bandingkan rute, kamera, cuaca dan orientasi yang sama di tiap perangkat.
 
@@ -136,7 +154,7 @@ Angka ini tidak mengukur biaya shader PCSS, FPS atau memori ponsel. Periksa juga
 
 ![Wiper Sport GT saat melintasi Ngarsopuro](docs/visual/wiper.jpg)
 
-**Mengatur grafis.** Saat eksplorasi bebas, buka [Jeda](docs/visual/grafis.jpg), pilih **Kualitas grafis**, lalu **Terapkan & mulai ulang**. Permainan dimulai lagi dari awal. Pilihan berlaku di URL tersebut. Mode Otomatis memilih Rendah pada renderer perangkat lunak yang terdeteksi, Sedang pada jendela dengan lebar di bawah 800 piksel dan Tinggi untuk perangkat lainnya. Pilihan `?shadows=` tetap bisa digunakan untuk menguji bayangan secara terpisah.
+**Mengatur grafis.** Saat eksplorasi bebas, buka [Jeda](docs/verifikasi/ponsel/grafis-potret.jpg), pilih **Grafis** dan **Resolusi**, lalu **Terapkan & mulai ulang**. Permainan dimulai lagi dari awal. Pilihan berlaku di URL tersebut. Mode Otomatis memilih Rendah pada renderer perangkat lunak yang terdeteksi, Sedang pada jendela dengan lebar di bawah 800 piksel dan Tinggi untuk perangkat lainnya. Pilihan `?shadows=` tetap bisa digunakan untuk menguji bayangan secara terpisah.
 
 | Kualitas | Parameter URL | Bayangan | Batas piksel gambar | Sampel SSAO dan bloom |
 | --- | --- | --- | ---: | ---: |
