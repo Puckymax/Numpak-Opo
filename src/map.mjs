@@ -13,3 +13,14 @@ export const overview = { x: -360, z: -120, width: 5100, height: 2150 }
 export function mapPoint(x, y) {
   return [overview.x + (x - 0.5) * overview.width, overview.z + (y - 0.5) * overview.height]
 }
+
+// Station footprints span several streets. A pointer rounded to a CSS pixel
+// can miss the short access road, especially in portrait. Select the forecourt
+// for clicks on a station label, its marker or the actual approach.
+export function stationShortcut(x, z) {
+  if (Math.hypot(x - 1804, z - 620) <= 35 || (x >= 1660 && x <= 1920 && z >= 710 && z <= 765))
+    return 'soloKota'
+  if (Math.hypot(x + 2640, z + 925) <= 40 || (x >= -2760 && x <= -2480 && z >= -1052 && z <= -997))
+    return 'purwosari'
+  return null
+}

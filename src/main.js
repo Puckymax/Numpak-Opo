@@ -1,5 +1,5 @@
 import { stationPoint } from './solo-kota'
-import { inCity, mapPoint, overview } from './map.mjs'
+import { inCity, mapPoint, overview, stationShortcut } from './map.mjs'
 import { vehicleShadows } from './mobile-shadows'
 import { renderSize } from './resolution.mjs'
 import { performanceTest } from './performance.mjs'
@@ -1131,6 +1131,8 @@ async function main() {
         $('#content p').textContent = 'Di luar area permainan. Pilih ruas jalan pada peta.'
         return
       }
+      const shortcut = stationShortcut(u, v)
+      if (shortcut) return $('#' + shortcut).click()
       const r = nearest(u, v, world.roads)
       if (!inCity(r.u, r.v) || foot.platform(r.u, r.v).sample(r.u, r.v).height) {
         $('#content p').textContent = 'Pilih jalan di dalam batas peta dan di luar peron.'

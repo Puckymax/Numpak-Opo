@@ -12,7 +12,9 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3B • Solo Kota, Sangkrah
 
-**M → Stasiun Solo Kota** membuka akses dari sisi jalan. **N → Gladag → Naik sebagai penumpang** menempuh 1,07 km terakhir. Pilih **Jadi masinis** untuk mengemudi. Batara Kresna menempuh 4,76 km dari Purwosari di dalam simulasi. Solo Kota menjadi tujuan akhir kereta. Terminal BST tetap Gladag.
+![Solo Kota dari pelataran, tampilan PC](docs/verifikasi/solo-kota/stasiun.jpg)
+
+**M → Stasiun Solo Kota** membuka akses dari sisi jalan. Menekan nama atau penanda stasiun di peta juga membawa pemain ke pelataran Solo Kota atau Purwosari. **N → Gladag → Naik sebagai penumpang** menempuh 1,07 km terakhir. Pilih **Jadi masinis** untuk mengemudi. Batara Kresna menempuh 4,76 km dari Purwosari di dalam simulasi. Solo Kota menjadi tujuan akhir kereta. Terminal BST tetap Gladag.
 
 **N → Solo Kota → Jalan kaki di peron** membuka peron akhir. Untuk melihat loket dari jalan, pilih **M → Stasiun Solo Kota**, turun dengan **X** dan berjalan melalui pintu tengah. Keluar ke sisi rel, ikuti tepi kuning-hitam sampai ujung peron, lalu gunakan tangga. Tunggu kereta lewat sebelum menyeberang.
 

@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari selesai di Chromium, 3B Solo Kota sedang dikerjakan. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3A di bagian 7.
+Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari selesai di Chromium, 3B Solo Kota sedang dikerjakan. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3B di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- ab6fa6a • Model gedung, peron Solo Kota, menu terminal dan uji perjalanan dari Gladag.
 - d60c1ed • Tujuh perhentian, jalan dan rel ke Solo Kota. Build dan 67 tes lulus.
 - b3f6ae5 • HTML dan bukti perjalanan 3A Purwosari–Sriwedari.
 - fb33896 • Gedung, pelataran, petunjuk berjalan kaki dan peta Purwosari. Sumber HTML offline Tahap 3A.
@@ -195,8 +196,8 @@ File penting:
 LINGKUNGAN KOTA
 
 - Peta nyata sebagian pusat Kota Solo.
-- Cakupan pusat 2,31 × 1,65 km ditambah koridor barat 1,73 × 0,90 km.
-- Sekitar 7.680 footprint bangunan.
+- Cakupan pusat 2,31 × 1,65 km ditambah koridor barat 1,73 × 0,90 km dan timur 0,90 × 0,64 km.
+- Pusat 7.680 tapak bangunan, barat 2.836 bidang bangunan simulasi dan timur 1.347 tapak di sekitar Solo Kota.
 - Jalan Slamet Riyadi.
 - Jalan Diponegoro.
 - Pasar Triwindu.
@@ -535,11 +536,12 @@ TAHAP 3B • SOLO KOTA, SANGKRAH
 - Sambungan timur selesai untuk sumber gim. M → Stasiun Solo Kota atau N → Gladag untuk perjalanan terakhir. Tujuh perhentian simulasi, enam asal, Solo Kota terminal kereta. BST tetap berakhir di Gladag. Indeks lama dipertahankan. Uji transit memeriksa konektivitas jalan dari batas lama x = 1210, posisi ketiga jalur, semua peron dan perjalanan otomatis. Rujukan data dan regenerasi sangkrah.py ada di README.
 - Gedung Solo Kota di src/solo-kota.js menggunakan sumbu lokal sejajar rel, dua sayap dengan lorong terbuka, ventilasi, papan nama, loket, palem dan parkir. Kanopi baja serta papan jalur 2 di src/railway.js. Lihat foto acuan di README. Peron akhir bisa dikunjungi lewat N → Solo Kota → Jalan kaki di peron. Keberangkatan paling timur dari Gladag.
 - SOLO_KOTA=1 QUALITY=medium SHOTS=screenshots/sk-pass node journey.mjs lulus di Chromium PC. Pemain meninggalkan mobil di pelataran, melewati loket dan tangga, berangkat dari Gladag sebagai masinis, berganti peran, turun di Solo Kota dan berjalan kembali ke jalan. Setelah peninjauan, pohon yang menutup tampak depan dihilangkan, genteng dan batu diperinci, serta arah tulisan papan dalam lorong dibedakan.
+- Peta PC • Klik dekat pintu awalnya memilih jalan lokal di sisi stasiun. stationShortcut di src/map.mjs mengarahkan label, tanda dan akses pendek ke tombol stasiun. Uji otomatis pada empat ukuran peta lulus. Tampak depan terbaru ada di docs/verifikasi/solo-kota/stasiun.jpg. Pemeriksaan mobil dari x 1186 menyeberangi batas x 1210 lulus.
 - Uji ulang versi akhir, simpan gambar dan terbitkan HTML setelah verifikasi. HTML yang tersimpan masih 3A.
 
 TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
-- M → Stasiun Purwosari membawa kendaraan ke pelataran. N → Purwosari untuk langsung naik atau jalan kaki di peron. Enam perhentian simulasi satu arah hingga Gladag. Indeks Ngarsopuro kini 3. Tahap berikutnya setelah area stasiun adalah Solo Kota.
+- M → Stasiun Purwosari membawa kendaraan ke pelataran. N → Purwosari untuk langsung naik atau jalan kaki di peron. Tahap 3A memiliki enam perhentian hingga Gladag. Sejak 3B kereta berlanjut ke Solo Kota. Indeks Ngarsopuro tetap 3.
 - Jalankan npm run build dan npm start. PURWOSARI=1 SHOTS=screenshots/purwosari node journey.mjs menguji perjalanan PC dari pelataran ke tangga timur, menunggu kereta, naik dan turun di Sriwedari. Lulus di Chromium. Struktur dan atribusi data baru ada di README.md dan extend.py. Jangan menyatakan geometri rel, bangunan atau posisi peron barat terverifikasi di lapangan.
 - Gedung dan pelataran Purwosari di src/purwosari.js memakai geometri statis per blok. Penunjuk Kereta mengarahkan pemain ke pintu masuk dan lorong di antara loket sebelum ke tangga. Tampilan dan lokasi peron adalah interpretasi gim. Peta M menandai cakupan jalan dan rel simulasi. Jalan layang dan perpanjangan lalu lintas NPC ke barat belum dibuat.
 - node --test *.test.mjs lulus 66 tes, OFFLINE=1 node audio.test.mjs lulus 47 MP3. Regenerasi extend.py menghasilkan data identik. OFFLINE=1 PURWOSARI_ONLY=1 SHOTS=screenshots/stasiun-pc node smoke.mjs lulus di Chromium PC untuk klik peta, batas area, reset, pintasan, kabin masinis dan ganti peran. Lihat docs/verifikasi/purwosari/. TRANSFER=1 node journey.mjs lulus, termasuk 5 halte BST, 12 tangga, 36 posisi pintu kereta dan perjalanan antarmoda ke Gladag.

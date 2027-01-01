@@ -235,3 +235,19 @@ test('Sangkrah has street access from the old seam and a through track between t
     assert(south.project(...point).distance > 6.2)
   }
 })
+
+test('touching a station marker, access road or label always lands on the station side', async () => {
+  const { stationShortcut, overview, mapPoint } = await import('./src/map.mjs')
+  for (const [x, z, expected] of [
+    [1815, 604, 'soloKota'], [1793, 634, 'soloKota'], [1760, 733, 'soloKota'],
+    [-2640, -898, 'purwosari'], [-2640, -953, 'purwosari'], [-2620, -1025, 'purwosari'],
+    [1855, 626, null], [850, 225, null],
+  ]) {
+    for (const width of [270, 320, 560, 680]) {
+      const height = width * overview.height / overview.width
+      const u = Math.round((.5 + (x - overview.x) / overview.width) * width) / width
+      const v = Math.round((.5 + (z - overview.z) / overview.height) * height) / height
+      assert.equal(stationShortcut(...mapPoint(u, v)), expected)
+    }
+  }
+})
