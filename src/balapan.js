@@ -211,7 +211,10 @@ export function balapan(north, kit) {
   }
   for (const x of [-1.85, 1.85])
     for (const z of [-15, -16.12, -24.8, 1.9]) beam([x, 3.8, z], [x, 4.95, z], 0.025, slate)
-  for (const x of [-1.95, 1.95]) ground(x, -12, 0.2, 38, 0.039, yellow)
+  // End the hall markings at the first platform, before the ballast.
+  const entrance = 7, platformEdge = -23.8
+  for (const x of [-1.95, 1.95])
+    ground(x, (entrance + platformEdge) / 2, 0.2, entrance - platformEdge, 0.039, yellow)
   face(0, 3.05, -15, 4.7, 0.88, 0xffffff, 'sloGate')
   face(0, 3.12, -24.8, 4, 0.72, 0xffffff, 'sloSign')
   face(0, 3.05, -16.12, -4.7, 0.88, 0xffffff, 'sloExit')

@@ -314,3 +314,22 @@ test('BST parking leaves both animated paths clear, including the last step beyo
     }
   }
 })
+
+test('Balapan bearings lead to a visit without adding a departure or changing other modes', async () => {
+  const { balapanPoint } = await import('./src/map.mjs')
+  const guide = transferGuide({
+    platforms: stops.map((s) => platformAt(rail, s)),
+    stops: [],
+    ranks: [],
+  })
+  for (const [z, goal] of [[21, 9], [7, -3], [-7, -15], [-17, -25.6]]) {
+    const [x, y] = balapanPoint(1.8, z)
+    const dest = guide('rail', x, y, 0, {})
+    assert.deepEqual(dest.at, balapanPoint(0, goal))
+    assert(!dest.reached)
+    assert.equal(guide('bus', x, y, 0, {}), null)
+  }
+  for (const x of [-154, 1, 95])
+    assert(guide('rail', ...balapanPoint(x, -25.6), 0, {}).reached)
+  assert.match(guide('rail', ...balapanPoint(0, 60), 0, {}).name, /^Tangga /)
+})

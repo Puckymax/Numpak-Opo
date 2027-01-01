@@ -1124,7 +1124,6 @@ async function main() {
       if (atBalapan(x, z)) {
         close()
         onFoot(...balapanPoint(1, -25.6), Math.atan2(-balapanAxis[0], -balapanAxis[1]))
-        toast('Solo Balapan • Kunjungan peron')
         return
       }
       const index = train.platforms.indexOf(foot.platform(x, z))
@@ -1955,11 +1954,13 @@ async function main() {
                 : 'Jalan kaki'
         $('#footHint').textContent = cab
           ? Math.ceil(cab.point.Y - cab.X) + ' m • Diantar pengayuh'
-          : foot.guide
-            ? 'Jarak lurus • Cek jalan dan rel'
-            : p.deck
-              ? 'X naik / tunggu • C kamera'
-              : 'WASD jalan • Shift lari • C kamera'
+          : balapanVisit && foot.guide === 'rail'
+            ? 'Kunjungan • Komuter statis'
+            : foot.guide
+              ? 'Jarak lurus • Cek jalan dan rel'
+              : p.deck
+                ? 'X naik / tunggu • C kamera'
+                : 'WASD jalan • Shift lari • C kamera'
       }
     }
     if (line.role) {

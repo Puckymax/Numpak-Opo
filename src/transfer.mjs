@@ -1,5 +1,18 @@
+import { balapanLocal, balapanPoint, onBalapanApron } from './map.mjs'
 import { clearance, footRadius, parkingEntry } from './foot.mjs'
 import { busLane, curb, doorRange } from './bus-sim.mjs'
+
+// Guide the central walk to platform 1. Keep this visit separate from
+// Batara Kresna, whose nearest boarding stairs are across town.
+function balapanVisit(x, z) {
+  if (onBalapanApron(x, z)) return [[x, z], 'Peron 1 Balapan', true]
+  const [along, across] = balapanLocal(x, z)
+  if (Math.abs(along) > 4 || across <= -23.8 || across > 25) return null
+  if (across > 10) return [balapanPoint(0, 9), 'Masuk Balapan']
+  if (across > -2) return [balapanPoint(0, -3), 'Aula Balapan']
+  if (across > -14) return [balapanPoint(0, -15), 'Gerbang peron']
+  return [balapanPoint(0, -25.6), 'Peron 1 Balapan']
+}
 
 // Bearings point to a boarding location. They are not a route or a crossing signal.
 export function transferGuide({ stops, waitingPoints, berthFree, ranks, mainAt, platforms }) {
@@ -20,6 +33,7 @@ export function transferGuide({ stops, waitingPoints, berthFree, ranks, mainAt, 
         reached = ready
       }
     }
+    const visit = mode === 'rail' && balapanVisit(x, z)
     if (mode === 'bus') {
       for (const stop of departures) {
         if (!berthFree(stop)) continue
@@ -30,6 +44,8 @@ export function transferGuide({ stops, waitingPoints, berthFree, ranks, mainAt, 
       for (const cab of ranks) {
         if (!cab.returnIn) consider(mainAt(cab.X, cab.offset - 1.3), 'Becak ' + cab.point.name)
       }
+    } else if (visit) {
+      consider(...visit)
     } else {
       for (const platform of origins) {
         const p = platform.sample(x, z)

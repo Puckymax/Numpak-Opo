@@ -1043,7 +1043,28 @@ body:not(.manualRail) #railControls .manual {
   }
 }
 @media (max-height: 490px) {
-  .onFoot #left,
+  /* Keep the map and return-to-car shortcut available during short landscape walks. */
+  .onFoot #left {
+    left: 15px;
+    bottom: 68px;
+    transform: none;
+  }
+  .onFoot #map {
+    display: flex;
+    justify-content: center;
+    width: 99px;
+    height: 42px;
+    border-radius: 12px;
+  }
+  .onFoot #street {
+    padding: 0;
+    background: transparent;
+  }
+  .onFoot #street::after {
+    content: 'Peta';
+  }
+  .onFoot #map :is(#radar, #north, .expand, #road),
+  .onFoot #left a,
   .byCab #left {
     display: none;
   }

@@ -12,11 +12,20 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3C • Solo Balapan
 
-**M → Stasiun Solo Balapan** membuka pelataran di selatan stasiun. Tekan **X** untuk turun, lewati zebra cross dan ikuti garis kuning melewati aula ke sisi rel. **N** tetap khusus Batara Kresna. Untuk uji jalan dari perbatasan lama dan akses aula, jalankan `BALAPAN=1 SHOTS=screenshots/balapan node journey.mjs` setelah build dengan server aktif.
+**M → Stasiun Solo Balapan** membuka pelataran di selatan stasiun. Tekan **X** untuk turun. Pilih **Kereta** di panel pejalan kaki dan ikuti panah dari zebra cross melalui pintu tengah, aula, lalu gerbang peron. Garis kuning berakhir di peron 1. Panduan ini berlaku di jalur tengah gedung. **N** tetap khusus Batara Kresna.
 
-**Status 3C dalam pengembangan.** Di area stasiun, **M → Peron Solo Balapan** membuka kunjungan jalan kaki. Model mencakup atap tajuk, sembilan bidang peron, kanopi, jembatan ke arah Tirtonadi, Pasar Ayu, monumen lokomotif dan warga. Rangkaian komuter delapan kereta masih statis. Jembatan baru berupa eksterior. Unduhan HTML di atas masih versi 3B. Untuk mencoba kode 3C jalankan `npm run build` dan `npm start`.
+Di area stasiun, **M → Peron Solo Balapan** membuka kunjungan jalan kaki. Tekan **R** untuk kembali ke dekat kendaraan dan **X** untuk masuk. Di layar sentuh, ketuk peta kecil atau tombol **Peta** di atas **Lari** pada layar lanskap pendek, lalu pilih **Kendaraan saya**.
+
+**Status 3C dalam pengembangan.** Model mencakup atap tajuk, sembilan bidang peron, kanopi, jembatan ke arah Tirtonadi, Pasar Ayu, monumen lokomotif dan warga. Rangkaian komuter delapan kereta masih statis. Jembatan baru berupa eksterior. Unduhan HTML di atas masih versi 3B. Untuk mencoba kode 3C jalankan `npm run build` dan `npm start`.
 
 Penumpang menunggu di sisi dinding peron 1 dan duduk di empat bangku peron 2–3. Dua belas NPC berjalan bolak-balik di peron 2–3 dan 4. Uji `BALAPAN=1` memeriksa 1.548 posisi terhadap bangku, tiang, bangunan dan komuter, serta jalur pejalan kaki sepanjang 251 meter di peron 1.
+
+Ulangi pemeriksaan setelah `npm run build` dan `npm start`. Tes pertama mengemudi dari Jl. S. Parman melewati batas lama, lalu memakai peta untuk menguji akses pejalan kaki di stasiun. Tes kedua membaca HTML mandiri tanpa jaringan, mengetuk pintasan peron dan kembali ke mobil dalam kedua orientasi.
+
+```sh
+BALAPAN=1 QUALITY=medium SHOTS=screenshots/balapan node journey.mjs
+OFFLINE=1 TEST_DPR=.6 BALAPAN_ONLY=1 SHOTS=screenshots/bl-off node smoke.mjs
+```
 
 Referensi visual berupa [fasad tahun 2025](https://commons.wikimedia.org/wiki/File:Stasiun_Solo_Balapan_2025.jpg), [jembatan](https://commons.wikimedia.org/wiki/File:Skybridge_Solo_Balapan_2019.jpg), [peron](https://commons.wikimedia.org/wiki/File:Stasiun_Solo_Balapan_Dalam.jpg) dan [monumen](https://commons.wikimedia.org/wiki/File:Stasiun_Solo-Balapan.jpg). Semua model dibuat dengan kode. Proporsi, nomor jalur, posisi monumen, bentang atap dan lebar peron merupakan pendekatan visual.
 
@@ -485,7 +494,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | B | Jemput atau antar penumpang saat becak berhenti |
 | T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari sepuluh kendaraan |
-| M | Peta, pilih ruas atau salah satu dari sembilan titik mulai |
+| M | Peta, pilih ruas, stasiun atau salah satu dari sembilan titik mulai |
 | C | Kamera kejar, pengemudi, sinematik dan bebas |
 | Seret dan gulir | Putar kamera dan atur jarak |
 | I J K L dan U O | Bergerak dan mengatur tinggi kamera bebas |
@@ -500,7 +509,7 @@ Perangkat sentuh memiliki tombol kemudi dan pedal. Disarankan memakai browser de
 
 ## Batas prototipe
 
-Area pusat berukuran sekitar 2,31 × 1,65 km, ditambah koridor barat 1,73 × 0,90 km dan timur 0,90 × 0,64 km. Belum mencakup seluruh Solo. Tabrakan, gerak kendaraan, interior selain Sport GT dan lalu lintas masih sederhana. Model selain Sport GT dibangun secara prosedural. Kendaraan NPC di jalan masih beroperasi di koridor lama Slamet Riyadi. Sebagian properti jalan belum memiliki deteksi benturan. Excavator dapat memutar kabin dan mengangkat lengan, belum memindahkan tanah. Crane, Unic crane dan buldoser belum tersedia.
+Area pusat berukuran sekitar 2,31 × 1,65 km, ditambah koridor barat 1,73 × 0,90 km, timur 0,90 × 0,64 km dan utara 2,07 × 1,08 km. Belum mencakup seluruh Solo. Tabrakan, gerak kendaraan, interior selain Sport GT dan lalu lintas masih sederhana. Model selain Sport GT dibangun secara prosedural. Kendaraan NPC di jalan masih beroperasi di koridor lama Slamet Riyadi. Sebagian properti jalan belum memiliki deteksi benturan. Excavator dapat memutar kabin dan mengangkat lengan, belum memindahkan tanah. Crane, Unic crane dan buldoser belum tersedia.
 
 ## Pengujian
 
