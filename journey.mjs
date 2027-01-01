@@ -13,16 +13,43 @@ const control = `
     world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     traffic,cam,climate,scene,mist,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
-    parkAtDoor(stop,door){
-      // Use the player's Sport GT or tanker, parked parallel to the kerb.
-      // Leave the bus lane free. Only the path to the pavement is blocked.
+    parkAtDoor(stop,door,degrees=0,heavy=7){
+      // Recess angled parking enough to keep the bus lane free.
       const points=waitingPoints(busStops[stop])
       const both=door===2
       const [u,v,a,b]=points[both?0:door]
       const offset=both?-2.05:0
-      const side=both?-.1:.25
-      select(both?7:0)
+      const side=degrees?-.6:both?-.1:.25
+      select(both?heavy:0)
       spawn(u+a*offset-b*side,v+b*offset+a*side,a,b)
+      angle+=degrees*Math.PI/180
+    },
+    sweepBus(){
+      const saved=az, checks=[]
+      const p=foot.parked
+      const bounds=new T.Box3().setFromObject(p.model,true)
+      const solid=new T.Box3(new T.Vector3(-p.width,0,-p.half),new T.Vector3(p.width,bounds.max.y,p.half))
+      const origin=new T.Vector3(x,1.55,z)
+      const relative=(pos)=>p.model.worldToLocal(pos.clone())
+      const start=relative(origin)
+      for(let i=0;i<=72;i++){
+        az=i*Math.PI/36
+        this.step(.02)
+        const end=relative(cam.position)
+        const dir=end.clone().sub(start)
+        const ray=new T.Ray(start,dir.clone().normalize())
+        const hit=ray.intersectBox(solid,new T.Vector3())
+        const local=bus.car.g.worldToLocal(cam.position.clone())
+        checks.push({
+          blocked:!!hit && hit.distanceTo(start)<=dir.length(),
+          inside:Math.abs(local.x)<1.24 && Math.abs(local.z)<4.1 && local.y<3.23,
+          lifted:cam.position.y>4.3,
+        })
+      }
+      az=saved
+      this.step(.4)
+      return {roof:bounds.max.y,blocked:checks.filter(c=>c.blocked).length,
+        inside:checks.filter(c=>c.inside).length,lifted:checks.filter(c=>c.lifted).length}
     },
     parkAcross(X=210){
       spawn(...world.mainAt(X,-3.15))
@@ -122,7 +149,7 @@ try {
     { polling: 200 },
   )
   if (process.env.BLOCKED_DOORS) {
-    await blockedDoors(p, screenshots)
+    await blockedDoors(p, screenshots, process.env.BLOCKED_DOORS === 'all')
     assert.deepEqual(errors, [])
   } else if (process.env.CAMERAS) {
     await p.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
