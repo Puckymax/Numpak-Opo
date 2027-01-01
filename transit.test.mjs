@@ -210,7 +210,7 @@ test('the full map projection and playable footprint agree on both sides of the 
     assert(Math.hypot(x - u, z - v) < 1e-6)
     assert(inCity(u, v))
   }
-  for (const [x, z] of [[-2000, 0], [-1050, -980], [-2900, -500], [-1101, -880], [1210, 229], [1210, 790], [2111, 640]])
+  for (const [x, z] of [[-2000, 0], [-965, -2010], [-2900, -500], [-1101, -200], [1210, 229], [1210, 790], [2111, 640]])
     assert(!inCity(x, z))
 })
 
@@ -324,4 +324,25 @@ test('Balapan walkers stay on the paved islands through both turns and avoid the
       if (i) assert(x - centres[i - 1] > 33.3)
     }
   }
+})
+
+test('Manahan connects the stadium loop to both stations and opens the old map seams', async () => {
+  const { inCity, stadiumPoint, overview } = await import('./src/map.mjs')
+  const city = JSON.parse(readFileSync('assets/solo.json'))
+  const { manahan, north, west } = city
+  const gate = stadiumPoint(0, 154).map(v => +v.toFixed(1))
+  const paths = manahan.roads.map(r => r[2])
+  const local = connectedPoints(paths, gate)
+  for (const p of [[-1581.7, -1407.5], [-1497.3, -1764.1], [-980, -1549.3], [-1883.1, -1110]])
+    assert(local.has(String(p)), String(p))
+  const connected = connectedPoints([city, west, north, manahan].flatMap(d => d.roads.map(r => r[2])), gate)
+  assert(connected.has('-2605.1,-844.7'))
+  assert(connected.has('164.8,-1413.5'))
+  for (const [x, z] of paths.flat()) {
+    assert(inCity(x, z, 0), String([x, z]))
+    assert(Math.abs(x - overview.x) < overview.width / 2 && Math.abs(z - overview.z) < overview.height / 2)
+  }
+  for (const [x, z] of [[-1050, -980], [-1101, -880], [-980, -1549.3], [-1883.1, -1110], [-1100, -1110]])
+    assert(inCity(x, z, 18))
+  for (const [x, z] of [[-1525, -2159], [-979, -1970], [-2830, -1500]]) assert(!inCity(x, z))
 })

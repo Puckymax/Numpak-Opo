@@ -169,7 +169,7 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN,
+    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN,
     deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
@@ -233,6 +233,29 @@ try {
       }
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
+    assert.deepEqual(errors, [])
+  } else if (process.env.MANAHAN) {
+    const step = dt => p.evaluate(t => journey.step(t), dt)
+    const shot = async name => {
+      console.log(name)
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) return
+      await p.evaluate(() => journey.render())
+      await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 94 })
+    }
+    // Drive over each former boundary without using the map.
+    for (const [name, start, crossed] of [
+      ['samratulangi', [-1896, -1107.7, .984, -.177], state => state.z < -1110],
+      ['haryono', [-970, -1559.4, -.705, .709], state => state.x < -980],
+    ]) {
+      await p.evaluate(start => journey.spawn(...start), start)
+      await p.keyboard.down('w')
+      const state = await step(2.4)
+      await p.keyboard.up('w')
+      assert(crossed(state) && state.velocity > 0, JSON.stringify(state))
+      await shot(name)
+    }
+    await p.keyboard.press('m')
+    await shot('peta')
     assert.deepEqual(errors, [])
   } else if (process.env.BALAPAN) {
     const step = (dt) => p.evaluate((t) => journey.step(t), dt)

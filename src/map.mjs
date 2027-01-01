@@ -1,16 +1,19 @@
-// Metres east and south of 110.82 E, 7.57 S. Use the narrower shared
-// boundary for a margin around each seam so cars can cross without clipping.
+// Metres east and south of 110.82 E, 7.57 S. Overlapping rectangles keep
+// collision margins on the outside edge, never across an internal seam.
+export const footprint = [
+  [-2830, -2160, -980, -210], // Manahan and Purwosari
+  [-2830, -1960, 1090, -210], // across to Balapan
+  [-2830, -880, 1210, -210],
+  [-1100, -880, 1210, 770],
+  [-1100, 230, 2110, 770],
+  [1210, 230, 2110, 870],
+]
 export function inCity(x, z, margin = 5) {
-  const centre = x >= -1100 + margin && x <= 1210 - margin && z >= -880 + margin && z <= 770 - margin
-  const west = x >= -2830 + margin && x <= -1100 - margin && z >= -1110 + margin && z <= -210 - margin
-  const join = Math.abs(x + 1100) <= margin && z >= -880 + margin && z <= -210 - margin
-  const east = x >= 1210 + margin && x <= 2110 - margin && z >= 230 + margin && z <= 870 - margin
-  const sangkrah = Math.abs(x - 1210) <= margin && z >= 230 + margin && z <= 770 - margin
-  const north = x >= -980 + margin && x <= 1090 - margin && z >= -1960 + margin && z <= -880 + margin
-  return centre || west || join || east || sangkrah || north
+  return footprint.some(([left, top, right, bottom]) =>
+    x >= left + margin && x <= right - margin && z >= top + margin && z <= bottom - margin)
 }
 
-export const overview = { x: -360, z: -550, width: 5100, height: 3020 }
+export const overview = { x: -360, z: -650, width: 5100, height: 3220 }
 export function mapPoint(x, y) {
   return [overview.x + (x - 0.5) * overview.width, overview.z + (y - 0.5) * overview.height]
 }
@@ -59,4 +62,12 @@ export function atBalapan(x, z) {
 export function onBalapanApron(x, z) {
   const [along, across] = balapanLocal(x, z)
   return along >= -155 && along <= 96 && across >= -26.4 && across <= -23.8
+}
+
+
+// Manahan. The pitch and the two access roads share the frame in manahan.py.
+export const stadiumAxis = [Math.cos(.557), Math.sin(.557)]
+export function stadiumPoint(x, z) {
+  const [u, v] = stadiumAxis
+  return [-1525 + u * x - v * z, -1584 + v * x + u * z]
 }

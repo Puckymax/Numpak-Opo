@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prioritas berikutnya Manahan. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3C di bagian 7.
+Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Tahap 3D Manahan sedang dikerjakan. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3D di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 808eba8 • Rilis HTML 3C Solo Balapan, titik awal Manahan.
 - fd4f77e • Panduan dari pelataran ke peron 1 dan kontrol peta lanskap. Sumber gim HTML offline 3C.
 - 1d786bf • Perbaikan lintasan NPC, batas loket dan uji geometri pejalan kaki di Balapan.
 - d075328 • Peron, komuter statis, JPO, monumen, warga dan pintasan kunjungan Solo Balapan.
@@ -539,6 +540,11 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 - npm run build lalu node gallery/check.mjs • Lulus di Chromium tanpa jaringan dengan isi HTML lewat setContent. Semua 24 gambar dan 25 rekaman diuji. Lebar layar 320, 390, 780 dan 1280 piksel diperiksa. Empat gambar hasil uji ditinjau di docs/verifikasi/galeri.jpg, banding.jpg, banding-ponsel.jpg dan kereta-ponsel.jpg. Setelah perubahan galeri, perbarui juga unduhan dari dist/Galeri-Armada.html seperti di README.
 - Regresi gim • 58 tes dan 39 gambar per versi web dan offline, BUS_ONLY offline lulus. Uji ulang node --test *.test.mjs lulus 59 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. Uji perangkat fisik dan pendengaran masih terbuka.
 
+TAHAP 3D • MANAHAN
+
+- Kunci manahan di assets/solo.json diperoleh lewat manahan.py dan sumber GraphML Purwosari. 613 ruas dari ekstrak OSMnx, tiga ruas simulasi kompleks dan 2.909 tapak simulasi. Batas x −2830…−980 dan z −2160…−1110 ditambah celah di antara tiga kawasan lama. Jalan layang belum dimodelkan. Uji graf mencapai Purwosari dan Solo Balapan dari pelataran. Build, 75 tes dan uji mobil melintasi kedua batas lama lulus. Ulangi perjalanan PC dengan MANAHAN=1 SHOTS=screenshots/manahan node journey.mjs setelah build dan npm start.
+- TITIK LANJUT 3D • Model stadion dan lingkungan. Gunakan stadiumPoint di src/map.mjs, pusat lapangan (−1525, −1584), sisi positif z menuju Adi Sucipto. Pertahankan tiga akses, tambahkan pintasan peta dan uji perjalanan kaki serta sentuh. HTML di docs masih 3C.
+
 TAHAP 3C • SOLO BALAPAN
 
 - Data utara tersedia di assets/solo.json, kunci north. Batas x −980…1090, z −1960…−880. Ekstraksi via balapan.py setelah sangkrah.py, lihat README. Ada 615 ruas jalan, 3.428 bangunan sekitar, 123 ruas rel aktif menurut tag railway=rail, 9 poligon peron dan jejak JPO Tirtonadi. Pertahankan pemisahan dari data.rails milik Batara Kresna.
@@ -546,7 +552,7 @@ TAHAP 3C • SOLO BALAPAN
 - Pemeriksaan setelah d075328 • Balapan dibangun ulang, 72 tes awal dan kunjungan offline lulus. Lintasan barat peron 4 melewati ujung peron sampai 8,28 m, sudah dipindahkan. Empat NPC menunggu di peron 1, bayangan kaki disesuaikan dengan paving dan loket serta tiang aula memiliki batas. Build dan 73 tes offline lulus. BALAPAN=1 QUALITY=medium lulus dengan 1.548 posisi lintasan NPC dan jalur 251 m di peron 1. Sepuluh gambar PC diperiksa termasuk kolom, bangku dan sisi belakang stasiun.
 - Panduan 3C • Kereta pada panel jalan kaki menandai pintu, aula, gerbang dan peron 1 di jalur tengah. M → Peron Solo Balapan di area stasiun, R → X untuk masuk kembali ke kendaraan. Peta tetap tersedia di atas Lari dalam mode lanskap pendek. N tetap khusus tujuh pemberhentian Batara Kresna. Uji PC, emulasi sentuh offline dua orientasi, PURWOSARI=1, SOLO_KOTA=1 dan TRANSFER=1 lulus. Garis panduan aula yang menyeberangi rel sudah dipangkas sampai tepi peron. Build dan 74 tes termasuk audio lulus.
 - Verifikasi akhir 3C • Sumber gim fd4f77e. Jalankan npm run build dan OFFLINE=1 node --test *.test.mjs, lalu npm start dan BALAPAN=1 QUALITY=medium SHOTS=screenshots/balapan node journey.mjs. Uji isi HTML tanpa jaringan dengan OFFLINE=1 TEST_DPR=.6 BALAPAN_ONLY=1 SHOTS=screenshots/bl-off node smoke.mjs. Lihat 11 gambar PC dan 5 gambar uji HTML di docs/verifikasi/balapan. Lima gambar HTML memakai TEST_DPR=1 pada pengujian ulang isi docs/Numpak-Opo.html. Pemeriksaan akhir mencakup sentuhan potret dan lanskap, kembali ke kendaraan, akses kedua stasiun lama dan perpindahan moda. npm test dan OFFLINE=1 npm test dengan TEST_DPR=.45 lulus, masing-masing 39 tangkapan layar. Chromium cloud memblokir file:// sehingga pengujian memuat isi HTML dengan setContent. Belum diuji langsung di iPhone.
-- TITIK LANJUT TAHAP 3 • Berikutnya Manahan sesuai arahan pemilik. Periksa sumber geografi, cakupan dan sambungan jalan sebelum memperluas peta. Pertahankan uji perjalanan ketiga stasiun dan TRANSFER=1 node journey.mjs. Di Balapan, JPO ke Tirtonadi baru berupa eksterior, komuter statis dan rel terpisah dari tujuh perhentian Batara Kresna. Model stasiun masih berupa pendekatan visual.
+- Catatan akhir 3C • Berikutnya Manahan sesuai arahan pemilik. Periksa sumber geografi, cakupan dan sambungan jalan sebelum memperluas peta. Pertahankan uji perjalanan ketiga stasiun dan TRANSFER=1 node journey.mjs. Di Balapan, JPO ke Tirtonadi baru berupa eksterior, komuter statis dan rel terpisah dari tujuh perhentian Batara Kresna. Model stasiun masih berupa pendekatan visual.
 
 TAHAP 3B • SOLO KOTA, SANGKRAH
 
@@ -700,7 +706,7 @@ TAHAP 3 — PERLUASAN PETA (AKTIF)
 - Stasiun Purwosari • 3A, prototipe dapat dimainkan dari peta dan menu kereta.
 - Stasiun Solo Kota • 3B, prototipe selesai di Chromium PC.
 - Stasiun Solo Balapan • 3C, prototipe kunjungan dan HTML offline lulus uji Chromium.
-- Manahan • prioritas berikutnya.
+- Manahan • 3D aktif.
 - Keraton Surakarta.
 - Pasar Gede.
 - The Heritage Palace.
@@ -851,7 +857,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TAHAP 3C dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Lanjutkan Tahap 3 sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TAHAP 3D dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Lanjutkan Tahap 3 sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 

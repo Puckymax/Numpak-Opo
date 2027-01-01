@@ -316,16 +316,12 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     }
   }
   for (let x = -1320; x < 1340; x += 100)
-    for (let z = x < -1020 ? -1100 : -2200; z < 1160; z += 100)
+    for (let z = -2400; z < 1160; z += 100)
       strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
 
   for (let x = -3020; x < -1320; x += 100)
-    for (let z = -1300; z < 100; z += 100)
+    for (let z = -2400; z < 100; z += 100)
       strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
-  for (let x = -1320; x < -1020; x += 100)
-    for (let z = -1300; z < -1100; z += 100)
-      strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
-
   for (let x = 1380; x < 2380; x += 100)
     for (let z = 0; z < 1160; z += 100)
       strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
@@ -525,22 +521,25 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   // New lots use the same textures but avoid generating detailed shop interiors
   // for every side street. Do not advance the centre's seeded decoration stream.
   const centreSeed = seed
-  for (const [h, , p] of data.west.buildings) {
-    const xs = p.map(([x]) => x), zs = p.map(([, z]) => z)
-    colliders.push({ p, x: Math.min(...xs), u: Math.max(...xs), z: Math.min(...zs), v: Math.max(...zs) })
-    const tint = pick([0xfffbee, 0xffe0bd, 0xe7eee7, 0xe9e2d7])
-    const tile = 'b' + pick([0, 1, 2, 3, 4, 5])
-    const roof = pick([0xb85831, 0x8c4229, 0xbb714a, 0x78605a])
-    const peak = [(xs[0] + xs[2]) / 2, h + 1.75, (zs[0] + zs[2]) / 2]
-    for (let i = 0; i < 4; i++) {
-      const [x, z] = p[i], [u, v] = p[(i + 1) % 4]
-      const top = [x, h, z], end = [u, h, v]
-      tri('roof', roof, top, end, peak, [0, 0, 3, 0, 1.5, 2])
-      const base = i === 0 ? Math.min(h, 5) : 0
-      if (base) bay(pick([0, 1, 2, 3, 4, 6, 7]), [x, 0, z], [u, 0, v], [u, base, v], [x, base, z])
-      if (base < h) wall(x, z, u, v, base, h - base, tint, tile, 2, Math.ceil((h - base) / 4))
+  function shopsOnLots(lots) {
+    for (const [h, , p] of lots) {
+      const xs = p.map(([x]) => x), zs = p.map(([, z]) => z)
+      colliders.push({ p, x: Math.min(...xs), u: Math.max(...xs), z: Math.min(...zs), v: Math.max(...zs) })
+      const tint = pick([0xfffbee, 0xffe0bd, 0xe7eee7, 0xe9e2d7])
+      const tile = 'b' + pick([0, 1, 2, 3, 4, 5])
+      const roof = pick([0xb85831, 0x8c4229, 0xbb714a, 0x78605a])
+      const peak = [(xs[0] + xs[2]) / 2, h + 1.75, (zs[0] + zs[2]) / 2]
+      for (let i = 0; i < 4; i++) {
+        const [x, z] = p[i], [u, v] = p[(i + 1) % 4]
+        const top = [x, h, z], end = [u, h, v]
+        tri('roof', roof, top, end, peak, [0, 0, 3, 0, 1.5, 2])
+        const base = i === 0 ? Math.min(h, 5) : 0
+        if (base) bay(pick([0, 1, 2, 3, 4, 6, 7]), [x, 0, z], [u, 0, v], [u, base, v], [x, base, z])
+        if (base < h) wall(x, z, u, v, base, h - base, tint, tile, 2, Math.ceil((h - base) / 4))
+      }
     }
   }
+  shopsOnLots(data.west.buildings)
   // Eastern OSM outlines include concave houses, unlike the generated western rectangles.
   for (const [h, , p] of [...data.east.buildings, ...data.north.buildings]) {
     const xs = p.map(([x]) => x), zs = p.map(([, z]) => z)
@@ -551,6 +550,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     edges([...p, p[0]], (x, z, a, b, l) =>
       wall(x, z, x + a * l, z + b * l, 0, h, tint, tile, Math.max(1, Math.round(l / 6)), Math.ceil(h / 4)))
   }
+  shopsOnLots(data.manahan.buildings)
   seed = centreSeed
   const junctions = [-985, -665, -540, -296, -16, 212, 353, 482, 960]
   const close = (x, r) => junctions.some((j) => Math.abs(j - x) < r)

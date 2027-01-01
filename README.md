@@ -10,6 +10,12 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 3D • Manahan
+
+Peta kini tersambung dari Purwosari melalui Jl. Samratulangi dan dari Solo Balapan melalui Jl. Mayor Jenderal MT. Haryono. Jl. Adi Sucipto dan Jl. Menteri Supeno mengapit kompleks olahraga. Model stadion masih dalam pengembangan. Unduhan HTML di atas masih versi 3C.
+
+Setelah `balapan.py`, jalankan `python manahan.py surakarta_drive.graphml` dengan Shapely 2 dan [ekstrak OSMnx Surakarta yang sama dengan Purwosari](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) oleh Gardasvara Mistortoify. Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Bagian `manahan` menambah 613 ruas jalan permukaan. Jalan lingkar stadion, dua akses dan 2.909 tapak bangunan dibuat untuk simulasi. Jalan layang belum dimodelkan.
+
 ## Tahap 3C • Solo Balapan
 
 ![Stasiun Solo Balapan dari pelataran selatan, tampilan PC](docs/verifikasi/balapan/stasiun.jpg)

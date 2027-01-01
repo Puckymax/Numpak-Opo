@@ -1,4 +1,4 @@
-import { atBalapan, onBalapanApron, balapanAxis, balapanPoint, inCity, mapPoint, overview, stationPoint, stationShortcut } from './map.mjs'
+import { atBalapan, onBalapanApron, balapanAxis, balapanPoint, footprint, inCity, mapPoint, overview, stationPoint, stationShortcut } from './map.mjs'
 import { vehicleShadows } from './mobile-shadows'
 import { renderSize } from './resolution.mjs'
 import { performanceTest } from './performance.mjs'
@@ -136,7 +136,7 @@ async function main() {
   sun.shadow.normalBias = 0.027
   const shadowMode = sunlight(renderer, sun, quality.shadow, quality.mobile)
   const pipeline = lighting(renderer, scene, cam, quality)
-  data.roads.push(...data.west.roads, ...data.east.roads, ...data.north.roads)
+  data.roads.push(...data.west.roads, ...data.east.roads, ...data.north.roads, ...data.manahan.roads)
   const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
   const multisample = pipeline.effects ? pipeline.samples > 0 : gl.getContextAttributes().antialias
   for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = multisample
@@ -549,10 +549,7 @@ async function main() {
     if (full) {
       mapFrame(c, c.canvas.width / overview.width, overview.x, overview.z)
       c.fillStyle = '#23323e'
-      c.fillRect(-2830, -1110, 1730, 900)
-      c.fillRect(-1100, -880, 2310, 1650)
-      c.fillRect(1210, 230, 900, 640)
-      c.fillRect(-980, -1960, 2070, 1080)
+      for (const [x, z, right, bottom] of footprint) c.fillRect(x, z, right - x, bottom - z)
       streets(c, true)
       // The lower left is outside the playable area.
       c.fillStyle = '#ffcc28'
@@ -584,6 +581,8 @@ async function main() {
       c.strokeStyle = '#151d25'
       c.fillStyle = 'white'
       for (let [name, a, b] of [
+        ['Manahan', -1700, -1550],
+        ['Jl. Adi Sucipto', -2380, -1580],
         ['Solo Balapan', -8, -1300],
         ['Gilingan', 275, -1720],
         ['Purwosari', -2760, -1005],
@@ -1098,7 +1097,7 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="2550" height="1510"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="2550" height="1610"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
     $('#purwosari').onclick = () => {
       spawn(-2640, -898, 0, -1)
