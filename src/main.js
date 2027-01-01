@@ -1215,7 +1215,8 @@ async function main() {
     pasarButton.onclick = () => {
       const [a,b] = pasarAxis
       spawn(...pasarPoint(...pasarArrival), b, -a)
-      el = .032
+      // Raise the portrait view above the island, keeping the roof in frame.
+      el = cam.aspect < 1 ? .226 : .032
       zoom = cam.aspect < 1 ? 2.65 : 1.76
       close()
     }

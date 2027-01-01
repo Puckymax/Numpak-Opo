@@ -274,17 +274,18 @@ export function pasarGede(kit) {
       band('flat', 0xf6ebdb, 9.11, 0.15, 0.027)
       if (j % 6 < 3) band('flat', 0xf3e9bf, 14.83, 0.11, 0.026)
       for (const r of [4.22, 6.96]) {
-        const color = [0x778c35, 0x52722f, 0x6c8129][j % 3]
-        tri('flat', color, rim(j, r - 0.52, 0.19), rim(j + 1, r - 0.52, 0.19), rim(j + 0.5, r, 0.61))
-        tri('flat', color, rim(j, r + 0.52, 0.19), rim(j + 1, r + 0.52, 0.19), rim(j + 0.5, r, 0.61))
-        quad(
-          'flat',
-          color,
-          rim(j, r - 0.52, 0.19),
-          rim(j + 0.5, r, 0.61),
-          rim(j, r + 0.52, 0.19),
-          rim(j - 0.5, r, 0.61),
-        )
+        // Low clipped hedges with a continuous top on the traffic island.
+        const crown = (i, side) => rim(i, r + side * 0.33, 0.56 + 0.035 * Math.sin(i * 2.7))
+        for (const s of [-1, 1])
+          quad(
+            'flat',
+            0x587632,
+            rim(j, r + s * 0.49, 0.19),
+            rim(j + 1, r + s * 0.49, 0.19),
+            crown(j + 1, s),
+            crown(j, s),
+          )
+        quad('flat', 0x839637, crown(j, -1), crown(j + 1, -1), crown(j + 1, 1), crown(j, 1))
       }
     }
     // Inscribed island leaves the full mapped ring clear.

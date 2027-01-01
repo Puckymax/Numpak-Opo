@@ -26,6 +26,8 @@ Dari Gladag, ikuti Jl. Jenderal Sudirman hingga simpang Balai Kota, lalu belok k
 
 Fasad mengacu pada [foto tampak depan](https://github.com/OctaviaCesa/Persebaran-Pasar-Kota-Surakarta/blob/40ad16ee09d06820e59b71528580fa1789cb16d8/qgis2web_2024_03_16-11_59_25_422490/images/C__Users_octav_Downloads_Pasar%20Gede%20Hardjonagoro.jpg) dan [foto dari samping](https://github.com/mibnusofyan/explore-solo/blob/54544333ddb612da1eab1ff05e69b53c4adcaf1c/frontend/public/images/pasar-gede-1.jpg). Perhatikan sembilan jendela lengkung, ventilasi bundar, pita merah dan atap bersusun. Model dibuat dengan geometri dan tekstur prosedural. Bentuk blok barat, dimensi bangunan, lorong dan Tugu Jam merupakan interpretasi visual. Jarum jam dekoratif menunjukkan pukul 10.10.
 
+**Uji kunjungan 3F** • Di Chromium PC, Sport GT melintasi dua sambungan jalan dan pemain bisa menjelajahi gedung utama lalu kembali ke mobil. Pemeriksaan benturan menguji 209 titik per kendaraan di bundaran dan 647 titik di tiga lorong. Kamera [potret](docs/verifikasi/pasar-gede/potret.jpg) lebih tinggi agar taman bundaran tidak menghalangi pandangan. Lihat juga [lanskap](docs/verifikasi/pasar-gede/lanskap.jpg). Kedua orientasi lulus uji sentuh pada HTML mandiri di Chromium tanpa jaringan. Pengujian fisik iPhone masih tertunda.
+
 ## Tahap 3E • Keraton Surakarta Hadiningrat
 
 ![Menara Panggung Sangga Buwana di balik Kori Kamandungan Lor](docs/verifikasi/keraton/menara.jpg)

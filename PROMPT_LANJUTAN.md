@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 2b76a0e • Pelataran, blok barat, aktivitas pasar, los dan galeri 3F.
 - 6bb7b1c • Fasad, Tugu Jam, peta dan uji perjalanan ke pasar.
 - c313d6e • Jaringan Pasar Gede dan sambungan Sangkrah.
 - 4949ef8 • Rilis HTML 3E dan titik awal Pasar Gede.
@@ -555,7 +556,8 @@ TAHAP 3F • PASAR GEDE HARDJONAGORO
 - Jaringan • API OSM masih ditolak proxy dengan HTTP 403. Gunakan pasar_gede.py setelah keraton.py dengan GraphML Surakarta di README. Kunci pasarGede meliputi x 1210…2110 dan z −880…230. Ada 283 ruas OSMnx dan 1.739 tapak simulasi. Sisakan dua blok pasar di sekitar bundaran Urip Sumoharjo. Build dan 79 tes lulus, termasuk koneksi dari bundaran ke Gladag, Solo Kota dan Gading. Titik pasar sekitar (1302, −95) divalidasi terhadap data peta pasar Surakarta.
 - Kunjungan • Fasad berdasar dua foto di README, sembilan jendela lengkung, atap bertingkat dan Tugu Jam statis. Titik nol pasarPoint di pusat bundaran (1235,45, −69,8), arah −Z lokal masuk pasar. M → Pasar Gede, X turun, jalan ke dalam, R lalu X kembali. Build dan 80 tes lulus. PASAR_GEDE=1 QUALITY=medium SHOTS=screenshots/pg node journey.mjs untuk uji PC dan OFFLINE=1 PASAR_GEDE_ONLY=1 SHOTS=screenshots/pg-off node smoke.mjs untuk emulasi sentuh potret serta lanskap.
 - Lingkungan • Blok barat simulasi, taman bundaran, lampu, trembesi, 12 motor, tiga becak parkir, empat gerobak dan 50 warga. Gedung utama berisi 14 los dan tiga lorong. Periksa src/pasar-layout.mjs untuk posisi, src/pasar-interior.js dan src/pasar-plaza.js untuk detail. Kontrol PC dan sentuh lulus. Uji 209 titik bundaran untuk masing-masing dari sepuluh kendaraan, 647 titik lorong dan benturan kios lulus. Lihat docs/verifikasi/pasar-gede.
-- Berikutnya • Sempurnakan kamera potret, selesaikan regresi dan terbitkan HTML.
+- Kamera • Pastikan ujung atap terlihat ketika tiba dan taman bundaran tidak mendominasi gambar potret. Kamera dinaikkan dan tepi taman diratakan setelah meninjau tangkapan layar. Build, 80 tes termasuk 47 MP3, perjalanan PC dan HTML khusus Pasar Gede di dua orientasi lulus. Regenerasi pasar_gede.py dari data 4949ef8 menghasilkan solo.json identik.
+- Regresi • PURWOSARI, SOLO_KOTA, BALAPAN, MANAHAN, KERATON dan TRANSFER lulus di Chromium. Uji web TEST_DPR=.45 npm test lulus dengan 39 gambar. Berikutnya selesaikan regresi HTML mandiri dan perbarui docs/Numpak-Opo.html.
 
 TAHAP 3E • KERATON SURAKARTA
 
