@@ -53,18 +53,21 @@ export function neighbourhood(scene, world) {
     0xae4132, 0xe2b346, 0x497674, 0x263c55, 0xe2d5bb, 0x297d52, 0x842f3d, 0x35414c, 0x6286a2, 0xd17b41,
     0x51405c,
   ]
-  const sphere = new T.InstancedMesh(new T.SphereGeometry(1, 10, 8), new T.MeshLambertMaterial(), 2304)
+  const cloth = new T.MeshLambertMaterial()
+  const closePeople = new T.InstancedMesh(new T.SphereGeometry(1, 10, 8), cloth, 2304)
+  const farPeople = new T.InstancedMesh(new T.SphereGeometry(1, 6, 4), cloth, 2304)
+  let sphere
   const shadows = new T.InstancedMesh(
     new T.CircleGeometry(1, 12),
     new T.MeshBasicMaterial({ color: 0x241b17, transparent: true, opacity: 0.34, depthWrite: false }),
     80,
   )
-  for (const mesh of [sphere, shadows]) {
+  for (const mesh of [closePeople, farPeople, shadows]) {
     mesh.frustumCulled = false
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     scene.add(mesh)
   }
-  sphere.receiveShadow = true
+  closePeople.receiveShadow = farPeople.receiveShadow = true
   const col = new T.Color(),
     base = new T.Matrix4(),
     m = new T.Matrix4(),
@@ -96,7 +99,7 @@ export function neighbourhood(scene, world) {
   world.nearPeople = (x, z, r) => nearby.some(([u, v]) => (u - x) ** 2 + (v - z) ** 2 < (r + 0.214) ** 2)
   return (time, cx, cz) => {
     nearby.length = 0
-    sphere.count = shadows.count = 0
+    closePeople.count = farPeople.count = shadows.count = 0
     for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker } of people) {
       if (Math.abs(cx - X) > 124) continue
       const run = job === 'run',
@@ -107,7 +110,10 @@ export function neighbourhood(scene, world) {
       const x0 = X + (speed ? (travel < 32 ? travel - 16 : 48 - travel) : 0)
       if (!walker && S > 0 && atPlatform(x0)) continue
       const [x, z, a, b] = walker ? crossing.at(walker.d, walker.s) : mainAt(x0, S)
-      if ((cx - x) ** 2 + (cz - z) ** 2 > 10000 || sphere.count > 2250) continue
+      const distance2 = (cx - x) ** 2 + (cz - z) ** 2
+      if (distance2 > 10000 || shadows.count >= shadows.instanceMatrix.count) continue
+      sphere = distance2 < 24 * 24 ? closePeople : farPeople
+      if (sphere.count > sphere.instanceMatrix.count - 48) continue
       if (!walker && Math.abs(x - cx) < 35) nearby.push([x, z])
       const turn = speed
         ? Math.PI *
@@ -176,6 +182,57 @@ export function neighbourhood(scene, world) {
         shape(shirt, lean + 0.018, head + 0.11, 0, 0.154, 0.091, 0.139)
         shape(shirt, lean + 0.163, head + 0.082, 0, 0.114, 0.016, 0.132)
       }
+      if (distance2 < 16 * 16) {
+        // Small facial and clothing details only occupy instances near the camera.
+        shape(skin, lean + 0.151, head - 0.004, 0, 0.025, 0.034, 0.024)
+        shape(0x723a32, lean + 0.146, head - 0.048, 0, 0.009, 0.009, 0.031)
+        for (const side of [-1, 1]) {
+          shape(hair, lean + 0.145, head + 0.023, 0.044 * side, 0.012, 0.012, 0.009)
+          shape(hair, lean + 0.141, head + 0.046, 0.046 * side, 0.01, 0.008, 0.028)
+          if (!scarf) shape(skin, lean + 0.008, head - 0.024, side * 0.115, 0.032, 0.047, 0.023)
+          if (!run && id % 3 === 0) {
+            shape(0x242c34, lean + 0.146, head + 0.021, 0.052 * side, 0.022, 0.033, 0.052)
+            limb(
+              hair,
+              lean + 0.154,
+              head + 0.024,
+              0.087 * side,
+              lean + 0.021,
+              head + 0.007,
+              0.118 * side,
+              0.008,
+            )
+          }
+          if (!run) {
+            limb(
+              shirt,
+              lean + 0.056,
+              hip + 0.52,
+              0.077 * side,
+              lean + 0.128,
+              hip + 0.419,
+              0.046 * side,
+              0.032,
+            )
+            if (id % 2)
+              limb(
+                0xf7da9a,
+                lean + 0.143,
+                hip + 0.38,
+                0.119 * side,
+                lean + 0.14,
+                hip + 0.379,
+                0.039 * side,
+                0.011,
+              )
+          }
+        }
+        if (scarf) shape(0xd9b79c, lean - 0.055, head - 0.192, 0, 0.147, 0.119, 0.219)
+        if (!run && id % 2 === 0) {
+          shape(0x382e24, lean * 0.4, hip + 0.083, 0, 0.166, 0.039, 0.201)
+          shape(0xc1ab78, lean * 0.4 + 0.164, hip + 0.083, 0, 0.017, 0.023, 0.038)
+        }
+      }
       if (job === 'phone' || job === 'sit')
         shape(job === 'sit' ? 0xd0b694 : 0x242933, 0.385, hip + 0.196, 0, 0.06, 0.019, 0.155)
       if (job === 'walk' && id % 2 === 0) {
@@ -184,7 +241,8 @@ export function neighbourhood(scene, world) {
           limb(0x6c4931, -0.113, hip + 0.481, 0.119 * side, 0.121, hip + 0.39, 0.14 * side, 0.019)
       }
     }
-    for (const mesh of [sphere, shadows]) mesh.instanceMatrix.needsUpdate = true
-    if (sphere.instanceColor) sphere.instanceColor.needsUpdate = true
+    for (const mesh of [closePeople, farPeople, shadows]) mesh.instanceMatrix.needsUpdate = true
+    for (const group of [closePeople, farPeople])
+      if (group.instanceColor) group.instanceColor.needsUpdate = true
   }
 }

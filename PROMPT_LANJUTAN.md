@@ -17,6 +17,7 @@ Titik simpan terbaru • Tahap 2.5, realisme Jalan Slamet Riyadi.
 Pengguna menyetujui tahap ini sebelum perluasan peta. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 1d2ffc4 • Tahap 2.5B selesai, termasuk pemeriksaan web dan offline serta kolisi pelataran museum.
 - ef483fc • Tahap 2.5A selesai. Tajuk trembesi, bayangan, tekstur aspal, kerb, papan nama Latin dan Jawa serta kamera tengara. Build, 28 tes simulasi dan pengambilan delapan tampilan koridor lulus.
 - c1693dc • Titik simpan awal Tahap 2.5B. Sembilan ilustrasi interior, kaca berlapis, detail Sriwedari, Radya Pustaka dan Danar Hadi, serta perubahan atap peron Sriwedari dan pembatasan lebar pohon dekat rambu. Build dan 28 tes simulasi lulus. Pemeriksaan akhir sudah dilakukan setelah titik simpan ini, lihat bagian 8.
 - 7cb870e • Pengujian rekaman dan suara excavator Volvo EC55B.
@@ -441,7 +442,7 @@ TAHAP 2.5 — REALISME VISUAL JALAN SLAMET RIYADI (AKTIF)
 
 - 2.5A selesai. Tampilan antara tersimpan di docs/slamet-riyadi-25a.jpg.
 - 2.5B selesai. AVENUE=1 lulus di web dan HTML tanpa jaringan. Delapan sudut per versi diperiksa, termasuk papan arah Mangkunegaran dan Gladag, tulisan gerbang Sriwedari, etalase, Pasar Pon, City Walk dan potret. Lihat docs/sriwedari-25b.jpg. Batas papan, alas patung dan pagar Radya Pustaka disesuaikan untuk pejalan kaki dan kamera. Tes geometri mencakup kedua celah masuk.
-- 2.5C belum dimulai. Tingkatkan model mobil dan sepeda motor lalu lintas serta detail warga tanpa mengurangi performa ponsel.
+- 2.5C selesai. Mobil dan motor NPC memakai tiga tingkat detail dan geometri bersama dengan lampu rem independen. Detail wajah dan pakaian warga hanya tampil dari dekat. Lihat docs/lalu-lintas-25c.jpg. METRICS=1 node journey.mjs memakai Chromium 390 × 780. Panggilan render turun dari 587 ke 559 di Ngarsopuro dan dari 538 ke 519 di Zebra Cross. Lihat README untuk batas pengukuran.
 - 2.5D belum dimulai. Uji regresi web, offline, perpindahan moda dan performa. Lanjutkan prioritas bagian 7 sebelum Tahap 3.
 - Gunakan foto publik sebagai referensi visual. Etalase adalah ilustrasi orisinal. Belum ada verifikasi satu per satu terhadap kondisi setiap toko di lapangan.
 
@@ -595,7 +596,7 @@ Berikan laporan singkat mengenai:
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru. Lanjutkan Tahap 2.5C di bagian 8, lalu 2.5D. Pertahankan pengujian bagian 7.
+Periksa main terbaru. Lanjutkan Tahap 2.5D di bagian 8. Pertahankan pengujian bagian 7.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 

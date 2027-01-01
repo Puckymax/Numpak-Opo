@@ -18,6 +18,19 @@ Delapan tampilan koridor diperiksa di web dan HTML offline. Di pelataran Radya P
 
 Setelah build dan server aktif, jalankan `AVENUE=1 SHOTS=screenshots/avenue node smoke.mjs` untuk memotret delapan tampilan. Tambahkan `OFFLINE=1` untuk HTML mandiri.
 
+**2.5C** Mobil dan motor NPC berganti tingkat detail pada jarak 32 dan 64 meter dari kamera. Dari dekat, perhatikan pelek, pilar, sambungan pintu, spion motor, sepatu dan pengikat boks kurir. Warga di dekat pemain memiliki detail wajah, kacamata dan pakaian. Warga yang jauh memakai geometri lebih sederhana.
+
+![Antrean kendaraan dan warga menyeberang di Ngarsopuro](docs/lalu-lintas-25c.jpg)
+
+Jalankan `METRICS=1 node journey.mjs` setelah server aktif. Pengujian menggunakan Chromium 390 × 780 dengan urutan lalu lintas tetap, lalu membaca statistik Three.js setelah satu render pemanasan.
+
+| Tampilan | Panggilan render 2.5B → 2.5C | Segitiga 2.5B → 2.5C |
+| --- | --- | --- |
+| Ngarsopuro | 587 → 559 | 585.721 → 534.401 |
+| Zebra Cross | 538 → 519 | 503.753 → 479.929 |
+
+Angka ini menggambarkan dua sudut kamera di lingkungan pengujian. FPS, penggunaan memori dan waktu muat pada ponsel fisik masih perlu diukur.
+
 ## Menjalankan prototipe
 
 Gunakan Node.js 22+, npm, Python 3 dan browser dengan WebGL 2.
