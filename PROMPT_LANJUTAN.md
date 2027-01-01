@@ -17,6 +17,7 @@ Titik simpan terbaru • Galeri offline 12 moda dan uji klakson selesai di Chrom
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 975d130 • Galeri armada offline dan versi sumber untuk unduhan gim lengkap di docs/Numpak-Opo.html.
 - 83ffe0a • Klakson 12 moda diuji di web dan offline. Bilah tombol dirapikan pada layar kecil.
 - a737ed1 • Studio angkutan umum dan empat gambar tambahan.
 - d530ebc • Detail sepeda, skateboard, becak dan Sport GT. Sepuluh model garasi selesai.
@@ -511,6 +512,11 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 - docs/armada/Galeri-Armada.html • Berkas mandiri untuk membandingkan dua moda tanpa memuat kota. Pilih A atau B lalu kendaraan, ubah sisi dengan Depan atau Belakang. Ada 12 klakson dan bel, 12 suara mesin atau gerak serta sirene damkar dari 47 MP3 gim. Rekaman diputar bergantian. Uji campuran saat berkendara tetap dilakukan di gim.
 - npm run build lalu node gallery/check.mjs • Lulus di Chromium tanpa jaringan dengan isi HTML lewat setContent. Semua 24 gambar dan 25 rekaman diuji. Lebar layar 320, 390, 780 dan 1280 piksel diperiksa. Empat gambar hasil uji ditinjau di docs/verifikasi/galeri.jpg, banding.jpg, banding-ponsel.jpg dan kereta-ponsel.jpg. Setelah perubahan galeri, perbarui juga unduhan dari dist/Galeri-Armada.html seperti di README.
 - Regresi gim • 58 tes dan 39 gambar per versi web dan offline, BUS_ONLY offline lulus. Uji ulang node --test *.test.mjs lulus 59 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. Uji perangkat fisik dan pendengaran masih terbuka.
+
+UNDUHAN UJI PONSEL
+
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 975d130 yang berisi peta dan aset. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
 Prioritas lanjutan sebelum Tahap 3
 
