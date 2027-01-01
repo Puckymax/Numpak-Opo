@@ -329,6 +329,9 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   for (let x = -3020; x < -1320; x += 100)
     for (let z = -2400; z < 100; z += 100)
       strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
+  for (let x = -8020; x < -3020; x += 100)
+    for (let z = -2200; z < -410; z += 100)
+      strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
   for (let x = 1380; x < 2380; x += 100)
     for (let z = -1200; z < 1160; z += 100)
       strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
@@ -347,7 +350,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       const seg = { n, w, x, z, a, b, l }
       roads.push(seg)
       if (w >= 7 && Math.min(z, z + b * l) < 770 && Math.max(z, z + b * l) > -880 && x >= -1100 && x + a * l >= -1100 && Math.min(x, x + a * l) < 1210) major.push(seg)
-      const sr = n === 'Jl. Slamet Riyadi' && x < 960
+      const sr = n === 'Jl. Slamet Riyadi' && x < 960 && x >= -2830
       if (sr) main.push(seg)
       let y = 0.001 * w
       if (w >= 7) strip(x, z, a, b, -0.3, 0, l + 0.6, sr ? 28 : w + 5, -0.007, 0xeee9dd, 'pavers')
@@ -561,7 +564,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   }
   shopsOnLots(data.west.buildings)
   // Eastern OSM outlines include concave houses, unlike the generated western rectangles.
-  for (const [h, , p] of [...data.east.buildings, ...data.north.buildings]) {
+  for (const [h, , p] of [...data.east.buildings, ...data.north.buildings, ...data.heritage.nearby]) {
     const xs = p.map(([x]) => x), zs = p.map(([, z]) => z)
     colliders.push({ p, x: Math.min(...xs), u: Math.max(...xs), z: Math.min(...zs), v: Math.max(...zs) })
     const tint = pick([0xfffbee, 0xffe0bd, 0xedf2de, 0xefefe9])
@@ -573,6 +576,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   shopsOnLots(data.manahan.buildings)
   shopsOnLots(data.keraton.buildings)
   shopsOnLots(data.pasarGede.buildings)
+  shopsOnLots(data.heritage.buildings)
   seed = centreSeed
   const junctions = [-985, -665, -540, -296, -16, 212, 353, 482, 960]
   const close = (x, r) => junctions.some((j) => Math.abs(j - x) < r)

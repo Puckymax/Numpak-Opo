@@ -345,7 +345,7 @@ test('Manahan connects the stadium loop to both stations and opens the old map s
   }
   for (const [x, z] of [[-1050, -980], [-1101, -880], [-980, -1549.3], [-1883.1, -1110], [-1100, -1110]])
     assert(inCity(x, z, 18))
-  for (const [x, z] of [[-1525, -2159], [-979, -1970], [-2830, -1500]]) assert(!inCity(x, z))
+  for (const [x, z] of [[-1525, -2159], [-979, -1970], [-2830, -1980]]) assert(!inCity(x, z))
 })
 
 test('Manahan runners stay centred on all eight lanes through both bends and the lap seam', async () => {
@@ -440,4 +440,23 @@ test('Pasar Gede market point, clock, map marker and shortcuts use one local fra
       assert.equal(stationShortcut(...mapPoint(u,v)), 'pasarGede')
     }
   }
+})
+
+test('Gembongan connects to Samratulangi through the two carriageways and back to old Solo', async () => {
+  const { inCity, overview } = await import('./src/map.mjs')
+  const city = JSON.parse(readFileSync('assets/solo.json'))
+  const { heritage, west, manahan, north } = city
+  const start = [-7158.2,-1626.2]
+  const paths = heritage.roads.map(r => r[2])
+  const reached = connectedPoints(paths, start)
+  for (const p of [[-7111.8,-1675.6], [-7226.1,-1616.1], [-7353.6,-1325.8], [-7348,-1334.8], [-4508.4,-1379],
+    [-3269.3,-1037.4], [-2830,-1077.5]]) assert(reached.has(String(p)), String(p))
+  const all = connectedPoints([city,heritage,west,manahan,north].flatMap(d => d.roads.map(r => r[2])), start)
+  for (const p of [[-2605.1,-844.7], [-1581.7,-1407.5], [164.8,-1413.5]]) assert(all.has(String(p)))
+  for (const [x,z] of paths.flat()) {
+    assert(inCity(x,z,0))
+    assert(Math.abs(x-overview.x)<overview.width/2 && Math.abs(z-overview.z)<overview.height/2)
+  }
+  assert(inCity(-2830,-1077.5,18))
+  assert(!inCity(-7781,-1120,0))
 })

@@ -3,6 +3,7 @@ import { inPasar } from './pasar-layout.mjs'
 // Metres east and south of 110.82 E, 7.57 S. Overlapping rectangles keep
 // collision margins on the outside edge, never across an internal seam.
 export const footprint = [
+  [-7780, -1900, -2700, -720], // overlap the Samratulangi seam
   [-2830, -2160, -980, -210], // Manahan and Purwosari
   [-2830, -1960, 1090, -210], // across to Balapan
   [-2830, -880, 2110, -210],
@@ -15,7 +16,7 @@ export function inCity(x, z, margin = 5) {
     x >= left + margin && x <= right - margin && z >= top + margin && z <= bottom - margin)
 }
 
-export const overview = { x: -360, z: -180, width: 5100, height: 4120 }
+export const overview = { x: -2830, z: -180, width: 10160, height: 4240 }
 export function mapPoint(x, y) {
   return [overview.x + (x - 0.5) * overview.width, overview.z + (y - 0.5) * overview.height]
 }
@@ -26,14 +27,14 @@ export function mapPoint(x, y) {
 export function stationShortcut(x, z) {
   if (inPasar(x,z) || (x >= 1210 && x <= 1675 && z >= -145 && z <= -20)) return 'pasarGede'
   for (const { id, label: [left, bottom] } of palaceStops)
-    if (x >= left - 14 && x <= left + 510 && z >= bottom - 62 && z <= bottom + 16) return id
+    if (x >= left - 22 && x <= left + 510 && z >= bottom - 62 && z <= bottom + 22) return id
   const area = palaceArea(x, z)
   if (area) return area.id
   if (inStadium(x, z) || (x >= -1710 && x <= -1430 && z >= -1610 && z <= -1540))
     return 'manahan'
   if (Math.hypot(x - 1804, z - 620) <= 35 || (x >= 1660 && x <= 1920 && z >= 710 && z <= 765))
     return 'soloKota'
-  if (Math.hypot(x + 2640, z + 925) <= 40 || (x >= -2760 && x <= -2480 && z >= -1052 && z <= -997))
+  if (Math.hypot(x + 2640, z + 925) <= 40 || (x >= -2760 && x <= -2480 && z >= -1052 && z <= -950))
     return 'purwosari'
   if (Math.hypot(x - 156, z + 1421) <= 47 || (x >= -15 && x <= 360 && z >= -1355 && z <= -1282))
     return 'balapan'

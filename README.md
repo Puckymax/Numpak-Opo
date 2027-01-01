@@ -10,6 +10,22 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 3G • The Heritage Palace
+
+Dari Jl. Samratulangi menuju barat, ikuti koridor Brigjen Slamet Riyadi dan Jenderal Ahmad Yani. Belok ke utara di Simpang Empat Gembongan, lalu ambil akses sisi timur kompleks. Peta ini untuk eksplorasi dalam gim. Akses pengunjung di lapangan bisa berbeda.
+
+[Riwayat bangunan 327001636](https://www.openstreetmap.org/way/327001636/history) mencatat The Heritage Palace di versi 2 dan Rasamadu Heritage di versi 3. [Batas bekas pabrik gula](https://www.openstreetmap.org/way/327001630) mencakup enam tapak bangunan. Jalur [timur](https://www.openstreetmap.org/way/814825993) dan [selatan](https://www.openstreetmap.org/way/1273238430) mengikuti jalan servis OSM. Koridor baru mencakup 1.830 ruas jalan, 54 tapak bangunan sekitar dari OSM serta 1.374 bidang bangunan simulasi. Tinggi dan lebar jalan diperkirakan. Jalan layang Purwosari belum dibuat.
+
+**Reproduksi peta** • Setelah `pasar_gede.py`, jalankan `python heritage.py surakarta_drive.graphml` dengan Shapely 2 dan GraphML yang ditautkan di bagian 3F. `heritage-osm.json` menyimpan geometri terpilih dalam meter lokal dari Overpass. Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Untuk memperbarui geometri, simpan hasil kueri berikut sebagai JSON dan masukkan jalurnya sebagai argumen kedua. Periksa ulang bentuk dan sambungan bila data berubah.
+
+```overpass
+[out:json][timeout:35];
+(way["building"](-7.565,110.744,-7.553,110.760);
+ way["highway"](-7.565,110.744,-7.553,110.760);
+ way["landuse"](-7.565,110.744,-7.553,110.760););
+out geom;
+```
+
 ## Tahap 3F • Pasar Gede Hardjonagoro
 
 ![Tugu Jam dan Pasar Gede](docs/verifikasi/pasar-gede/tugu.jpg)

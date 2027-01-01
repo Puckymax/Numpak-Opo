@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Berikutnya The Heritage Palace. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3F di bagian 7.
+Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Tahap 3G The Heritage Palace aktif. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3G di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- ab80534 • HTML 3F dan awal pengerjaan The Heritage Palace.
 - 879b2f9 • Kamera potret dan taman bundaran. Sumber gim HTML offline 3F.
 - 2b76a0e • Pelataran, blok barat, aktivitas pasar, los dan galeri 3F.
 - 6bb7b1c • Fasad, Tugu Jam, peta dan uji perjalanan ke pasar.
@@ -552,6 +553,11 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 - npm run build lalu node gallery/check.mjs • Lulus di Chromium tanpa jaringan dengan isi HTML lewat setContent. Semua 24 gambar dan 25 rekaman diuji. Lebar layar 320, 390, 780 dan 1280 piksel diperiksa. Empat gambar hasil uji ditinjau di docs/verifikasi/galeri.jpg, banding.jpg, banding-ponsel.jpg dan kereta-ponsel.jpg. Setelah perubahan galeri, perbarui juga unduhan dari dist/Galeri-Armada.html seperti di README.
 - Regresi gim • 58 tes dan 39 gambar per versi web dan offline, BUS_ONLY offline lulus. Uji ulang node --test *.test.mjs lulus 59 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. Uji perangkat fisik dan pendengaran masih terbuka.
 
+TAHAP 3G • THE HERITAGE PALACE
+
+- Jaringan • Akses api.openstreetmap.org dan overpass-api.de berhasil dengan HTTP 200 setelah perubahan izin Cloud. Way 327001636 versi 2 bernama The Heritage Palace, versi 3 Rasamadu Heritage. Gunakan heritage.py setelah pasar_gede.py. Snapshot geometri OSM dan langkah regenerasi ada di README. Ada 1.830 ruas, 54 tapak sekitar dari OSM, enam gedung pabrik dan 1.374 bidang simulasi. API tidak dibutuhkan saat bermain.
+- Verifikasi awal • Build dan 81 tes lulus, termasuk sambungan dari jalan servis timur melalui Gembongan dan Samratulangi ke peta lama. Berikutnya model pabrik, kunjungan, galeri dan HTML mandiri.
+
 TAHAP 3F • PASAR GEDE HARDJONAGORO
 
 - Jaringan • API OSM masih ditolak proxy dengan HTTP 403. Gunakan pasar_gede.py setelah keraton.py dengan GraphML Surakarta di README. Kunci pasarGede meliputi x 1210…2110 dan z −880…230. Ada 283 ruas OSMnx dan 1.739 tapak simulasi. Sisakan dua blok pasar di sekitar bundaran Urip Sumoharjo. Build dan 79 tes lulus, termasuk koneksi dari bundaran ke Gladag, Solo Kota dan Gading. Titik pasar sekitar (1302, −95) divalidasi terhadap data peta pasar Surakarta.
@@ -742,7 +748,7 @@ TAHAP 3 — PERLUASAN PETA (AKTIF)
 - Manahan • 3D, prototipe kunjungan Stadion Manahan dan HTML offline teruji di Chromium.
 - Keraton Surakarta • 3E, prototipe kunjungan dan HTML offline teruji di Chromium.
 - Pasar Gede • 3F, prototipe kunjungan dan HTML offline teruji di Chromium.
-- The Heritage Palace • Prioritas berikutnya.
+- The Heritage Palace • 3G aktif, jaringan jalan teruji.
 - Kawasan Kartasura.
 - Perluasan bertahap menuju Sukoharjo dan Wonogiri.
 - Jalur Batara Kresna yang sesuai geografi sebenarnya.
@@ -890,7 +896,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TAHAP 3F dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Lanjutkan Tahap 3 sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TAHAP 3G dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Lanjutkan Tahap 3 sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 

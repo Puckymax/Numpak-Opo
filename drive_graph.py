@@ -6,10 +6,12 @@ from shapely import wkt
 from shapely.geometry import LineString, Point
 
 
-def surface_roads(source, bounds, regions, tolerance=.5):
+def surface_roads(source, bounds, regions, tolerance=.5, *, divided=False):
     left, top, right, bottom = bounds.bounds
     widths = dict(primary=14, secondary=10, tertiary=8, residential=5,
                   service=4, living_street=4, unclassified=5, secondary_link=6, tertiary_link=5)
+    if divided:
+        widths.update(trunk=9, trunk_link=6, primary_link=6)
     root = ET.parse(source).getroot()
     keys = {k.get('id'): k.get('attr.name') for k in root.findall('{*}key')}
     graph = root.find('{*}graph')
