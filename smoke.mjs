@@ -13,7 +13,10 @@ async function run() {
   const p = await browser.newPage({
     hasTouch: !process.env.AVENUE,
     deviceScaleFactor: Number(process.env.TEST_DPR || 1),
-    viewport: process.env.BUS_ONLY ? { width: 390, height: 780 } : { width: 1360, height: 790 },
+    viewport:
+      process.env.BUS_ONLY || process.env.GRAPHICS_ONLY
+        ? { width: 390, height: 780 }
+        : { width: 1360, height: 790 },
   })
   p.setDefaultTimeout(240000)
   p.on('console', (msg) => {
@@ -33,7 +36,17 @@ async function run() {
       return 1
     }
   }
-  if (process.env.OFFLINE) {
+  if (process.env.OFFLINE && process.env.GRAPHICS_ONLY) {
+    // The quality picker navigates to the same standalone file with a query.
+    // setContent would reload about:blank and lose the game.
+    await p.context().setOffline(true)
+    await p.addInitScript(controlledFrames)
+    const url = 'http://localhost:3000/Numpak-Opo.html'
+    await p.route(url + '*', (route) =>
+      route.fulfill({ path: 'dist/Numpak-Opo.html', contentType: 'text/html' }),
+    )
+    await p.goto(url)
+  } else if (process.env.OFFLINE) {
     await p.context().setOffline(true)
     await p.evaluate(controlledFrames)
     await p.setContent(readFileSync('dist/Numpak-Opo.html', 'utf8'))
@@ -95,17 +108,42 @@ async function run() {
     assert.deepEqual(errors, [])
     return
   }
+  const tap = async (selector) => {
+    const { width, height } = p.viewportSize()
+    const button = p.locator(selector)
+    const box = await button.boundingBox()
+    assert(
+      box && box.x >= 0 && box.x + box.width <= width && box.y >= 0 && box.y + box.height <= height,
+      selector,
+    )
+    await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  if (process.env.GRAPHICS_ONLY) {
+    await tap('#pause')
+    await p.evaluate(() => {
+      const picker = document.querySelector('#quality')
+      picker.value = 'medium'
+      picker.dispatchEvent(new Event('change'))
+    })
+    await shot('grafis-potret')
+    await Promise.all([p.waitForEvent('load'), tap('#applyQuality')])
+    await p.waitForFunction(() => document.querySelector('#load')?.hidden, undefined, { polling: 200 })
+    assert.equal(new URL(p.url()).searchParams.get('quality'), 'medium')
+    await tap('#pause')
+    assert.match(await p.innerText('#currentQuality'), /Sedang.*PCF/)
+    await tap('#resume')
+    await resize(780, 390)
+    await step()
+    await tap('#weather')
+    await tap('#weather')
+    await tap('#cam')
+    await step()
+    assert.match(await p.getAttribute('#weather', 'title'), /Hujan/)
+    await shot('kokpit-lanskap')
+    assert.deepEqual(errors, [])
+    return
+  }
   const checkMobileBus = async () => {
-    const tap = async (selector) => {
-      const { width, height } = p.viewportSize()
-      const button = p.locator(selector)
-      const box = await button.boundingBox()
-      assert(
-        box && box.x >= 0 && box.x + box.width <= width && box.y >= 0 && box.y + box.height <= height,
-        selector,
-      )
-      await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
-    }
     await tap('#bus')
     await tap('[data-bst="2"]')
     await shot('bus-route')
