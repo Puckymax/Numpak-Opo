@@ -638,3 +638,54 @@ p {
     padding: 0 9px;
   }
 }
+#fare:not([hidden]) {
+  position: fixed;
+  left: var(--pad);
+  top: calc(var(--pad) + 70px);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 10px;
+  height: auto;
+  background: var(--bg);
+  padding: 10px 15px;
+  text-align: left;
+  border-left: 4px solid var(--y);
+  touch-action: manipulation;
+}
+#fare kbd {
+  grid-row: span 2;
+  align-self: center;
+  background: var(--y);
+  color: #19232c;
+}
+#fare strong {
+  font: 19px C;
+}
+#fare small {
+  font: 13px B;
+  color: #e6eee9;
+}
+#fare.ready:not([hidden]) {
+  border-color: #52ebc6;
+}
+#fare.ready small {
+  color: #52ebc6;
+}
+@media (max-width: 780px), (max-height: 540px) {
+  #fare:not([hidden]) {
+    top: 68px;
+    padding: 6px 10px;
+  }
+  #fare strong {
+    font-size: 16px;
+  }
+  body:has(#fare:not([hidden])) #notice {
+    top: 34%;
+    width: max-content;
+    max-width: 90vw;
+  }
+}
+
+#fare[hidden] {
+  display: none;
+}

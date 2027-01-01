@@ -702,3 +702,5 @@ export function cityBus() {
   shade.rotation.x = -PI / 2
   return { g, brake: brakeBus }
 }
+
+export const modelling = {put,box,egg,rod,label,blob,windowMat}

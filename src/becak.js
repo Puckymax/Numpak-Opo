@@ -83,7 +83,7 @@ function landscape() {
 export function becak(g, wheels, parts, tools) {
   const { put, part, box, rod, pipe, egg, tire, ring, label } = tools
   const body = put(g, new T.Group(), 0, 0, 0)
-  const cab = put(g, new T.Group(), 0, 0, -0.04)
+  const cab = parts.cab = put(g, new T.Group(), 0, 0, -0.04)
   const art = landscape()
   const cloth = new T.MeshStandardMaterial({ color: 0xc8202a, side: T.DoubleSide, roughness: 0.72 })
   const enamel = new T.MeshStandardMaterial({

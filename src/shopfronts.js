@@ -131,7 +131,8 @@ export function shopfronts({ quad, bar, mat, texture, foliage }) {
       for (let i = 0; i < 3; i++) {
         const a = x - 0.511 + i * 0.345
         face(a, a + 0.333, 0.348 + i * 0.05, 1.61, 0.89, [0xe2edff, 0xb1caff, 0xffbc9d][i], 'cloth')
-        for (const y of [0.395, 1.54]) rail(a, a + 0.334, y + (y < 1 ? i * 0.05 : 0), 0.893, 0.011, ivory)
+        for (const y of [0.395, 1.54])
+          rail(a, a + 0.334, y + (y < 1 ? i * 0.05 : 0), 0.893, 0.011, ivory)
       }
     }
     if (index === 5 || index === 7) {
@@ -183,6 +184,98 @@ export function shopfronts({ quad, bar, mat, texture, foliage }) {
       for (let j = 0; j <= 4; j++)
         post(left + ((right - left) * j) / 4, h * 0.602, h * 0.94, 0.125, 0.042, iron)
       for (let j = 0; j < 3; j++) shelf(lo, hi, h - 0.12 - 0.162 * j, 0, 0.59, iron, 0.048)
+    }
+  }
+}
+
+// Tropical side elevations. Use the same bay spacing as the window texture
+// so the projecting sills and sun shades line up with each storey.
+export function sideWalls({ quad, bar, mat, texture }) {
+  mat(
+    'roster',
+    texture(
+      256,
+      64,
+      (c) => {
+        c.fillStyle = '#cab293'
+        c.fillRect(0, 0, 256, 64)
+        for (let i = 0; i < 4; i++) {
+          c.save()
+          c.translate(32 + i * 64, 32)
+          c.rotate(Math.PI / 4)
+          c.fillStyle = '#866753'
+          c.fillRect(-21, -21, 42, 42)
+          c.fillStyle = '#302d2a'
+          c.fillRect(-15, -15, 32, 32)
+          c.restore()
+        }
+      },
+      true,
+    ),
+  )
+  mat(
+    'drips',
+    texture(
+      256,
+      128,
+      (c) => {
+        const shade = c.createLinearGradient(0, 0, 0, 128)
+        shade.addColorStop(0, '#231f1acf')
+        shade.addColorStop(0.27, '#493a3033')
+        shade.addColorStop(1, '#382f2400')
+        c.fillStyle = shade
+        c.fillRect(0, 0, 256, 128)
+        for (let j = 0; j < 72; j++) c.fillRect((j * 37) % 256, 0, 1 + (j % 3), 21 + ((j * 71) % 102))
+      },
+      true,
+    ),
+    { transparent: true, depthWrite: false },
+  )
+  return (pt, length, h, style) => {
+    const floors = Math.max(1, Math.round(h / 3.6)),
+      level = h / floors
+    const bays = Math.max(1, Math.round(length / 4.5)),
+      width = length / bays
+    const timber = [0x664335, 0x365755, 0x855135, 0x534c40, 0x7f3930, 0x384f5b][style]
+    const line = (d, y, t, Y, r, c, n = 0.1) => bar(pt(d, y, n), pt(t, Y, n), r, c)
+    const face = (l, r, b, t, n, c, m = 'flat', repeat = 1) =>
+      quad(m, c, pt(l, b, n), pt(r, b, n), pt(r, t, n), pt(l, t, n), repeat)
+    face(0, length, 0, 0.45, 0.024, 0x796f62)
+    line(0, 0.46, length, 0.46, 0.052, 0xb5a997)
+    line(0.16, 0.09, 0.16, h, 0.066, 0x685f51, 0.16)
+    for (let y = 0.7; y < h; y += 2.45) line(0.055, y, 0.26, y, 0.026, 0x43392d, 0.16)
+    for (let floor = 0; floor < Math.min(floors, 4); floor++) {
+      const top = level * (floor + 1)
+      face(0, length, top - 0.86, top, 0.028, 0xffffff, 'drips', bays)
+      line(0, top, length, top, 0.104, 0xd5c6ac)
+      if (style % 3 === 0) continue
+      for (let j = 0; j < bays; j++) {
+        const a = j * width + 0.19,
+          b = (j + 1) * width - 0.19
+        const y = top - level * 0.15
+        quad('flat', timber, pt(a, y), pt(b, y), pt(b, y - 0.11, 0.57), pt(a, y - 0.11, 0.57))
+        line(a, y - 0.11, b, y - 0.11, 0.049, timber, 0.57)
+        for (const edge of [a + 0.08, b - 0.08])
+          bar(pt(edge, y - 0.39, 0.04), pt(edge, y - 0.11, 0.51), 0.029, 0x53483a)
+        line(a, top - level * 0.75, b, top - level * 0.75, 0.075, 0xd8cbb8)
+        if (level > 2.8) face(a, b, y + 0.072, top - 0.152, 0.057, 0xffffff, 'roster', 3)
+        if ((j + floor + style) % 3 === 1) {
+          for (const m of [0.25, 0.75]) {
+            const d = j * width + m * width
+            face(d - 0.22, d + 0.22, y - 1.35, y - 0.18, 0.13, timber)
+            for (let k = 0; k < 6; k++)
+              line(
+                d - 0.21,
+                y - 0.26 - k * 0.177,
+                d + 0.21,
+                y - 0.26 - k * 0.177,
+                0.038,
+                0x493a32,
+                0.163,
+              )
+          }
+        }
+      }
     }
   }
 }

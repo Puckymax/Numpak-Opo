@@ -46,7 +46,7 @@ export function cityWalk({ mat, texture, place, close, stops }) {
     )
       continue
     for (const side of [-1, 1]) {
-      const { tube, panel, cap } = place(X, side * 8.35)
+      const { tube, panel, cap } = place(X, side < 0 ? -8.35 : X < -820 ? 12.7 : 10.4)
       const iron = 0x183531,
         brass = 0xd09a42
       tube([0, 0, 0], [0, 5.97, 0], 0.098, iron)

@@ -10,7 +10,7 @@ const browser = await chromium.launch({
 })
 const errors = []
 try {
-  const p = await browser.newPage({ viewport: { width: 1360, height: 790 } })
+  const p = await browser.newPage({ hasTouch: true, viewport: { width: 1360, height: 790 } })
   p.setDefaultTimeout(240000)
   p.on('pageerror', (e) => {
     errors.push(e)
@@ -29,6 +29,19 @@ try {
   } else {
     await p.addInitScript(controlledFrames)
     await p.goto('http://localhost:3000/')
+  }
+  // With animation frames controlled manually, wait until resize() has resized
+  // the drawing buffer before rendering the only frame for this screenshot.
+  const resize = async (width, height) => {
+    await p.setViewportSize({ width, height })
+    await p.waitForFunction(
+      () => {
+        const game = document.querySelector('#game')
+        return Math.abs(game.width / game.height - innerWidth / innerHeight) < 0.005
+      },
+      undefined,
+      { polling: 50 },
+    )
   }
   const step = async () => p.evaluate(() => window.nextFrame(performance.now() + 100))
   const shot = async (name) => {
@@ -114,10 +127,24 @@ try {
   await click('.row button:nth-child(7)')
   await step()
   await shot('becak-pasar')
+  assert.match(await p.innerText('#fare'), /Jemput • Pasar Pon/)
+  await p.keyboard.press('b')
+  await step()
+  assert.match(await p.innerText('#fare'), /Antar • Masdon Library/)
+  await shot('passenger')
   await p.keyboard.press('m')
   await click('.row button:nth-child(9)')
   await step()
+  assert.match(await p.innerText('#fare'), /Jemput • Pasar Pon/)
+  assert.match(await p.innerText('#fare'), /0 selesai/)
   await shot('city-walk')
+  await resize(390, 780)
+  const fare = await p.locator('#fare').boundingBox()
+  await p.touchscreen.tap(fare.x + fare.width / 2, fare.y + fare.height / 2)
+  await step()
+  assert.match(await p.innerText('#fare'), /Antar • Masdon Library/)
+  await shot('becak-mobile')
+  await resize(1360, 790)
   await p.keyboard.press('c')
   await step()
   await shot('becak-driver')
@@ -127,6 +154,7 @@ try {
   await step()
   await p.keyboard.up('w')
   assert(Number(await p.locator('#speed').textContent()) > 0)
+  assert.equal(await p.locator('#fare').isVisible(), false)
   await shot('pedal')
   await p.keyboard.press('g')
   await click('.grid button:nth-child(6)')
@@ -145,7 +173,7 @@ try {
     await p.keyboard.press('c')
     await step()
   }
-  await p.setViewportSize({ width: 390, height: 780 })
+  await resize(390, 780)
   await p.keyboard.press('r')
   await step()
   await shot('mobile')

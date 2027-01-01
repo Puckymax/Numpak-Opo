@@ -21,8 +21,8 @@ export function neighbourhood(scene, world) {
     add(X + 2.24, S, 'talk', yaw + 0.3)
   }
   for (let i = 1; i < benches.length; i += 3) {
-    add(benches[i] - 0.32, 9.81, 'sit', -1.12)
-    add(benches[i] + 0.41, 9.81, 'phone', -2.01)
+    add(benches[i] - 0.32, benches[i] < -820 ? 12.83 : 10.28, 'sit', -1.12)
+    add(benches[i] + 0.41, benches[i] < -820 ? 12.83 : 10.28, 'phone', -2.01)
   }
   // Short local routes stay on one block. Keep opposite flows on separate tracks.
   for (let X = -1055; X < 930; X += 38) {
@@ -31,7 +31,7 @@ export function neighbourhood(scene, world) {
         run = n % 7 === 2
       add(
         X + side * 7,
-        side < 0 ? -10.54 : 11.37,
+        side < 0 ? -10.54 : X < -800 ? 13.55 : 11.37,
         run ? 'run' : 'walk',
         0,
         run ? 2.45 : 1.22 + 0.17 * Math.sin(n),

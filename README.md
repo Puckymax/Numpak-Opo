@@ -22,13 +22,41 @@ Pilih **G → Becak Solo**, lalu **M → City Walk** untuk melihat deretan ruko 
 
 ![Becak Solo di depan deretan ruko dan jalur pemandu City Walk](docs/city-walk.jpg)
 
-Model tiga roda ini memiliki bangku beralur, kap merah berpenyangga lipat, roda berjari-jari, dan panel lukis bertema pegunungan. Panel dan model dibuat lewat kode. Bentuk dan hiasannya merupakan interpretasi artistik. Becak dapat dikendarai pemain dengan bangku kosong. Belum ada layanan angkut penumpang.
+Model tiga roda ini memiliki bangku beralur, kap merah berpenyangga lipat, roda berjari-jari, dan panel lukis bertema pegunungan. Panel dan model dibuat lewat kode. Bentuk dan hiasannya merupakan interpretasi artistik. Sembilan becak lain berkeliling di koridor Slamet Riyadi, mengikuti antrean dan lampu penyeberangan. Sebagian membawa penumpang.
+
+### Jemput dan antar
+
+1. Pilih **G → Becak Solo** dan **M → Ngarsopuro**. Cari penumpang yang melambaikan tangan di dekat papan BECAK.
+2. Berhenti dalam jarak 8 meter dari titik jemput. Tekan **B** atau ketuk panel **Jemput** di kiri atas.
+3. Kayuh ke timur mengikuti garis kuning di peta kecil. Jarak yang tertera adalah jarak lurus. Beri jalan kepada penyeberang.
+4. Dekati penanda **TURUN** di Pasar Pon, rem dengan **Spasi**, lalu tekan **B** atau ketuk **Antar**. Penghitung perjalanan bertambah satu. Penumpang baru tersedia di pangkalan asal setelah 40 detik simulasi.
+
+| Pangkalan | Tujuan |
+| --- | --- |
+| Sriwedari | Museum Radya Pustaka |
+| Radya Pustaka | Danar Hadi |
+| Ngarsopuro | Pasar Pon |
+| Pasar Pon | Masdon Library |
+
+Membuka peta menjeda simulasi. Pindah lokasi, reset atau mengganti kendaraan membatalkan perjalanan aktif. Penghitung berlaku selama sesi permainan.
+
+![Penumpang duduk di becak menuju Pasar Pon](docs/penumpang.jpg)
 
 ![Detail Becak Solo di studio](docs/becak.jpg)
 
 Gerakan pedal sepeda dan becak mengikuti jarak tempuh. Lutut menekuk mengikuti posisi pedal, sementara tangan pengayuh mengikuti kemudi. Pada ketiga motor, pengendara menoleh dan memiringkan badan secara bertahap saat berbelok. Posisi lengan mengikuti setang saat kemudi berputar.
 
+## Batara Kresna
+
+Dari posisi awal Ngarsopuro, seret kamera ke kanan jalan untuk melihat rangkaian tiga kereta merah dan krem melintas ke timur. Titik merah di peta mengikuti kereta terdepan. Kedua bogie tiap kereta mengikuti rel di data peta. Kereta mengerem jika pemain menghalangi rel atau pejalan kaki sudah menyeberang. Penyeberang yang masih menunggu memberi jalan sampai gerbong terakhir lewat.
+
+Kereta ini bagian dari lalu lintas kota dan belum bisa dinaiki. Model, waktu lintasan berulang dan titik berhenti merupakan simulasi. Peta hanya mencakup sebagian lintasan Solo–Wonogiri.
+
+![Batara Kresna melintas di Slamet Riyadi](docs/batara-kresna.jpg)
+
 ## Pertokoan dan trotoar
+
+Cahaya matahari yang lebih miring membentuk bayangan di bawah teritis. Dinding samping ruko di koridor memiliki kisi ventilasi, talang, ambang jendela, tirai dan bekas air hujan. Coba **M → City Walk** untuk melihat area ini dari dekat.
 
 Di koridor Slamet Riyadi, beberapa etalase memiliki lapisan pantulan kaca, kanopi kain, rak batik, konter minuman atau balkon berpagar. Permukaan jalan memakai tekstur aspal yang sudah tersedia dengan tambahan jejak roda, sambungan tambalan, retak halus dan kisi drainase. Trotoar memiliki pola paving, jalur pemandu kuning dan ubin di ambang toko.
 
@@ -82,6 +110,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | --- | --- |
 | W A S D atau panah | Gas, belok, rem dan mundur |
 | Spasi | Rem tangan |
+| B | Jemput atau antar penumpang saat becak berhenti |
 | T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari sepuluh kendaraan |
 | M | Peta, pilih ruas atau salah satu dari sembilan titik mulai |
@@ -115,4 +144,4 @@ Di studio, perhatikan garis dekoratif di bodi Motor Matic, tangki bergaris pada 
 
 ![Motor Mberr di studio](docs/mberr-studio.jpg)
 
-Untuk menguji siklus lampu, jarak berhenti, penyeberangan, kayuhan dan kemudi tanpa membuka browser, jalankan `node --test crossings.test.mjs riders.test.mjs`. Perintah `npm test` menjalankan pengujian ini sebelum Playwright. Gunakan `OFFLINE=1 SHOTS=screenshots/offline npm test` agar hasil offline tersimpan terpisah.
+Untuk menguji siklus lampu, jarak berhenti, penyeberangan, kayuhan, kemudi, perjalanan becak dan kereta tanpa membuka browser, jalankan `node --test crossings.test.mjs riders.test.mjs transit.test.mjs`. Perintah `npm test` menjalankan pengujian ini sebelum Playwright. Gunakan `OFFLINE=1 SHOTS=screenshots/offline npm test` agar hasil offline tersimpan terpisah.

@@ -1,4 +1,5 @@
-import { shopfronts } from './shopfronts'
+import { routes } from './transit-sim.mjs'
+import { shopfronts, sideWalls } from './shopfronts'
 import { pavement } from './pavement'
 import { cityWalk } from './citywalk'
 import { signals } from './signals'
@@ -69,6 +70,16 @@ function facade(style) {
         g.addColorStop(1, '#23313b')
         rect(g, m + 8, y + 8, w - 16, h - 16)
         if (!glass && rnd() < 0.42) rect('#efe6cf82', m + 9, y + 9, w * 0.35, h - 18)
+        // Reflected sky, recessed edges and partly closed blinds.
+        const shade = c.createLinearGradient(m, y, m + w, y + h)
+        shade.addColorStop(0, '#0005')
+        shade.addColorStop(0.33, '#e0faff26')
+        shade.addColorStop(0.41, '#fff1')
+        shade.addColorStop(0.42, '#fff0')
+        shade.addColorStop(1, '#1f202066')
+        rect(shade, m + 7, y + 7, w - 14, h - 14)
+        if ((style + i) % 3 === 1)
+          for (let k = 0; k < 8; k++) rect('#e7d7ac88', m + 9, y + 10 + k * 12, w - 18, 8)
         rect('#26343c', m + w / 2 - 4, y, 8, h)
         rect('#1d272e', m, y + 66, w, 7)
         rect('#1114', m, y, w, 25)
@@ -307,6 +318,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     tri('shops', 0xffffff, P, Q, R, [a, b, a + w, b, a + w, b + w])
     tri('shops', 0xffffff, R, S, P, [a + w, b + w, a, b + w, a, b])
   }
+  const details = sideWalls({ mat, texture, quad, bar })
   const dress = shopfronts({ quad, bar, mat, texture, foliage })
   const facadeAt = corridor({ mat, texture, quad, bar, mainAt, tri })
   for (const [height, name, p] of data.buildings) {
@@ -358,6 +370,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
         r.dist < 37 &&
         (r.v - (z + v) / 2) * a - (r.u - (x + u) / 2) * b > r.dist * 0.54
       if (!facing) {
+        if (near && l > 3.55 && r.dist < 46 && h > 2.8) details(pt, l, h, tile)
         wall(
           x,
           z,
@@ -512,9 +525,9 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   }
   const stops = [
     [-901, -8.95, 'sri'],
-    [-882, 9.5, 'sri'],
+    [-882, 12.45, 'sri'],
     [-614, -8.95, 'sri'],
-    [298, 9.4, 'market'],
+    [298, 11.1, 'market'],
     [885, -8.95, 'glad'],
   ]
   for (const [X, S, id] of stops) {
@@ -567,7 +580,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   for (let X = -1060; X < 945; X += 23) {
     if (close(X, 14) || [-729, -394, -595].some((t) => Math.abs(t - X) < 7)) continue
     benches.push(X)
-    const { tube } = place(X, 9.68)
+    const { tube } = place(X, X < -820 ? 12.7 : 10.15)
     for (let i = 0; i < 4; i++) tube([-1, 0.52, i * 0.136], [1, 0.52, i * 0.136], 0.084, 0x834021)
     for (let y of [0.82, 1.03]) tube([-1, y, 0.46], [1, y, 0.46], 0.09, 0x74422a)
     for (let d of [-0.86, 0.86]) {
@@ -635,6 +648,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   }
   // Low roadside planters and benches along the pedestrian walk.
   function planter(X, s) {
+    if (s < 0 && routes.some(([, pickup]) => Math.abs(X + 1.5 - pickup) < 2.8)) return
     const [x, z, a, b] = mainAt(X, s)
     for (let i of [-1, 1]) {
       let [u, v] = along(x, z, a, b, 0, i * 0.38),
@@ -669,21 +683,24 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   }
   for (let X = -1090; X < 960; X += 4) {
     const [x, z, a, b] = mainAt(X)
+    // Leave clearance for the railcar, including its overhang on bends.
+    const south = X < -820 ? 12.5 : 10
     if (!close(X, 10)) {
-      for (let s of [-3.5, 0, 3.5])
+      for (let s of [-3.7, 0])
         if (X % 8 === -2 || X % 8 === 6) strip(x, z, a, b, 0, s, 3.7, 0.14, 0.034, 0xefede2, 'paint')
       for (let side of [-1, 1]) {
         for (let j = 0; j < 4; j++) {
-          const [u, v] = along(x, z, a, b, j * 1.05, side * 7.34)
+          const [u, v] = along(x, z, a, b, j * 1.05, side < 0 ? -7.34 : south - 0.52)
           wall(u, v, u + a * 1.05, v + b * 1.05, 0, 0.24, j % 2 ? 0xf1eee6 : 0x29292a)
           strip(u, v, a, b, 0, side * 0.23, 1.055, 0.46, 0.24, j % 2 ? 0xf1eee6 : 0x29292a)
         }
         if ((X + 1090) % 24 === 0)
           strip(x, z, a, b, 1.6, side * 7.119, 0.74, 0.346, 0.031, 0xffffff, 'drain')
-        if ((X + 1090) % 16 === 4) planter(X === 258 && side < 0 ? 254 : X, side * 8.02)
-        if ((X + 1090) % 48 === 0) flag(...along(x, z, a, b, 0, side * 8.05), a, b)
+        if ((X + 1090) % 16 === 4)
+          planter(X === 258 && side < 0 ? 254 : X, side < 0 ? -8.02 : south + 0.22)
+        if ((X + 1090) % 48 === 0) flag(...along(x, z, a, b, 0, side < 0 ? -8.05 : south + 0.25), a, b)
         if ((X + 1090) % 32 === 8 && Math.abs(X + 729) >= 10 && !(X === 262 && side < 0))
-          pole(...along(x, z, a, b, 0, side * 7.8), a, b, side)
+          pole(...along(x, z, a, b, 0, side < 0 ? -7.8 : south), a, b, side)
         if (
           (X + 1090) % 16 === 8 &&
           Math.abs(X - 167) > 9 &&
@@ -700,7 +717,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
               a,
               b,
               inGap ? -3.48 : offset,
-              side * (close(X, 21) ? 13.6 : side < 0 ? 9.12 : 10.3),
+              side * (close(X, 21) ? 13.6 : side < 0 ? 9.12 : south + 0.85),
             ),
             10 + rnd() * 5.7,
             inGap ? 6.5 : close(X, 36) ? 7.25 : Infinity,
@@ -722,7 +739,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     if (Math.abs(z - 0.306 * x + 43) > 34 && nearest(x, z, roads).dist > 6) tree(x, z, 6 + rnd() * 7)
   }
   for (let X = -1080; X < 920; X += 38) {
-    const [x, z, a, b] = mainAt(X, 12)
+    const [x, z, a, b] = mainAt(X, X < -820 ? 13 : 12)
     if (!close(X, 8) && ![-729, -394, -595].some((t) => Math.abs(t - X) < 11)) {
       bar([x, 0, z], [x, 10, z], 0.17, 0x534b45)
       bar([x - b * 1.3, 9.8, z + a * 1.3], [x + b * 1.3, 9.8, z - a * 1.3], 0.1, 0x3c3330)
@@ -900,7 +917,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       geo.setAttribute('color', new T.Float32BufferAttribute(g.color, 3))
       geo.computeVertexNormals()
       const mesh = new T.Mesh(geo, mats[m])
-      mesh.castShadow = !['asphalt', 'avenueRoad', 'shopGlass', 'walk', 'drain'].includes(m)
+      mesh.castShadow = !['asphalt', 'avenueRoad', 'shopGlass', 'walk', 'drain', 'drips'].includes(m)
       mesh.receiveShadow = m !== 'trees'
       group.add(mesh)
     }

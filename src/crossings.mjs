@@ -1,12 +1,12 @@
 // X is the centreline's east coordinate. Distances along its tangent are in metres.
-export function makeCrossing(junction, mainAt, index) {
+export function makeCrossing(junction, mainAt, index, south = 8.1) {
   const X = junction - 8
   const [x, z, a, b] = mainAt(X)
   const at = (d, s) => [x + a * d - b * s, z + b * d + a * s, a, b]
   const walkers = [-1, 1, -1].map((dir, i) => ({
     dir,
     d: (i - 1) * 0.94,
-    s: -dir * 8.1,
+    s: dir > 0 ? -8.1 : south,
     speed: [1.65, 1.37, 1.89][i],
     walking: false,
   }))
@@ -17,6 +17,10 @@ export function makeCrossing(junction, mainAt, index) {
     X,
     at,
     walkers,
+    trainWaiting: false,
+    get inProgress() {
+      return walkers.some((p) => p.s > -8.1 && p.s < south)
+    },
     get light() {
       return elapsed < 17 ? 0 : elapsed < 20 ? 1 : 2
     },
@@ -27,13 +31,17 @@ export function makeCrossing(junction, mainAt, index) {
         dz = pz - z
       const along = dx * a + dz * b,
         side = dz * a - dx * b
-      const hold = occupied || (Math.abs(along) < radius + 1.75 && Math.abs(side) < 8 + radius)
+      const hold =
+        crossing.trainWaiting ||
+        occupied ||
+        (Math.abs(along) < radius + 1.75 && side > -8 - radius && side < south + radius)
       if (elapsed >= 22 && hold) elapsed -= dt
       let done = true
       for (const p of walkers) {
-        p.walking = elapsed >= 22 && !hold && p.dir * p.s < 8.1
-        if (p.walking) p.s = p.dir * Math.min(8.1, p.dir * p.s + dt * p.speed)
-        if (p.dir * p.s < 8.1) done = false
+        const limit = p.dir > 0 ? south : 8.1
+        p.walking = elapsed >= 22 && !hold && p.dir * p.s < limit
+        if (p.walking) p.s = p.dir * Math.min(limit, p.dir * p.s + dt * p.speed)
+        if (p.dir * p.s < limit) done = false
       }
       if (done && elapsed >= 35) {
         elapsed = 0

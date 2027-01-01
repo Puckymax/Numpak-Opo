@@ -1,3 +1,5 @@
+import { service } from './transit-sim.mjs'
+import { bataraKresna, stands, becakTraffic } from './transit'
 import { neighbourhood } from './activity'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
@@ -91,10 +93,10 @@ async function main() {
   scene.environment = env
   scene.background = sky
   scene.backgroundRotation.y = -0.4
-  scene.environmentIntensity = 0.83
-  scene.fog = new T.FogExp2(0xd4e0e5, 0.0066)
-  const hemi = new T.HemisphereLight(0xd7e7ff, 0xf4d7ac, 1.52),
-    sun = new T.DirectionalLight(0xfff1cf, 2.36)
+  scene.environmentIntensity = 0.92
+  scene.fog = new T.FogExp2(0xe0e3df, 0.0056)
+  const hemi = new T.HemisphereLight(0xcde5ff, 0xffd6ab, 1.72),
+    sun = new T.DirectionalLight(0xffe6bd, 2.64)
   scene.add(hemi, sun, sun.target)
   sun.castShadow = true
   sun.shadow.mapSize.set(soft ? 1536 : 2048, soft ? 1536 : 2048)
@@ -105,6 +107,9 @@ async function main() {
   const world = makeCity(scene, data, asphalt, shops, foliage)
   const activity = neighbourhood(scene, world)
   const vehicles = fleet.map((_, i) => vehicle(i, undefined, false, gt.scene))
+  const trips = service(world.mainAt)
+  const showStands = stands(scene, trips, vehicles[9].parts.cab, soft)
+  const train = bataraKresna(scene, data.rails[0], world.lights.crossings, soft)
   let id = 0,
     player,
     model,
@@ -147,7 +152,7 @@ async function main() {
       brake,
       half: bike ? 0.95 : 2.17,
       X: i === 1 ? 179 : i === 2 ? 191 : i === 3 ? 219 : -1080 + i * 71,
-      offset: dir < 0 ? 5.15 : bike ? -5.22 : i % 2 ? -1.75 : 1.75,
+      offset: dir < 0 ? 1.55 : bike ? -5.35 : -2.05,
       spd: dir * (6 + Math.random() * 5),
     })
   }
@@ -164,18 +169,27 @@ async function main() {
       brake,
       half: 4.2,
       X: dir > 0 ? -652 : 222,
-      offset: -dir * 5.15,
+      offset: dir > 0 ? -5.35 : 1.55,
       spd: dir * 9.6,
       stops,
       pause: 0,
       served: null,
     })
   }
+  becakTraffic(scene, traffic, soft)
+  function serve() {
+    if (id === 9) toast(trips.act(x, z, velocity, clock))
+  }
+  $('#fare').onclick = serve
   function resetAt(X = 148) {
-    const [u, v, a, b] = world.mainAt(X, -1.75)
+    const [u, v, a, b] = world.mainAt(X, -2.05)
     spawn(u, v, a, b)
   }
   function spawn(u, v, a, b) {
+    if (trips.ride) {
+      trips.cancel()
+      toast('Perjalanan dibatalkan • Pindah lokasi')
+    }
     x = u
     z = v
     angle = heading = Math.atan2(-a, -b)
@@ -188,6 +202,11 @@ async function main() {
   }
   function select(i) {
     if (model) scene.remove(model)
+    if (i !== 9 && trips.ride) {
+      trips.cancel()
+      toast('Perjalanan dibatalkan • Ganti kendaraan')
+    }
+    $('#fare').hidden = i !== 9
     id = i
     player = vehicles[i]
     model = player.g
@@ -321,6 +340,32 @@ async function main() {
         c.fillText(name, a, b)
       }
     }
+    function dot([u, v], color, size) {
+      c.beginPath()
+      c.arc(u, v, size, 0, 2 * PI)
+      c.fillStyle = color
+      c.fill()
+      c.strokeStyle = '#132029'
+      c.lineWidth = 3
+      c.stroke()
+    }
+    dot(train.position(), '#ff7355', full ? 13 : 7)
+    if (id === 9) {
+      const trip = trips.status(x, z, clock)
+      if (!trips.ride)
+        for (const p of trips.points) if (clock >= p.ready) dot(p.curb, '#4fdfcf', full ? 13 : 6)
+      if (trip.at) {
+        c.beginPath()
+        c.moveTo(x, z)
+        c.lineTo(...trip.at.slice(0, 2))
+        c.strokeStyle = '#ffc82d'
+        c.lineWidth = full ? 6 : 2
+        c.setLineDash([9, 6])
+        c.stroke()
+        c.setLineDash([])
+        dot(trip.at, '#ffc82d', full ? 15 : 8)
+      }
+    }
     c.translate(x, z)
     c.rotate(-angle)
     if (full) c.scale(1.8, 1.8)
@@ -389,6 +434,7 @@ async function main() {
           ['S / ↓', 'Rem dan mundur'],
           ['A D / ← →', 'Belok'],
           ['Spasi', 'Rem tangan'],
+          ['B', 'Becak • Berhenti untuk jemput / antar'],
           ['C', 'Kejar, pengemudi, sinematik, bebas'],
           ['T', 'Lihat 360° • A / D untuk memilih'],
           ['Seret / gulir', 'Putar kamera / zoom'],
@@ -406,7 +452,7 @@ async function main() {
   function bigmap() {
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Klik peta untuk pindah ke jalan terdekat.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div>',
+      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Merah: Batara Kresna • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div>',
     )
     const cv = $('#bigmap')
     mapDraw(cv.getContext('2d'), true)
@@ -417,6 +463,10 @@ async function main() {
           ((e.clientY - rect.top - rect.height / 2) * 2390) / rect.width - 50,
           world.roads,
         )
+      if (train.motion.blocks(r.u, r.v, fleet[id][4])) {
+        $('#content p').textContent = 'Kereta sedang melintas. Pilih jalan lain.'
+        return
+      }
       if (world.blocked(r.u, r.v, fleet[id][4])) {
         $('#content p').textContent = 'Ruas terlalu sempit. Pilih jalan lain.'
         return
@@ -646,7 +696,14 @@ async function main() {
   }
   function reset() {
     let r = nearest(x, z, world.roads)
-    if (world.blocked(r.u, r.v, fleet[id][4]) || r.u < -1082 || r.u > 1191 || r.v < -862 || r.v > 751)
+    if (
+      train.motion.blocks(r.u, r.v, fleet[id][4]) ||
+      world.blocked(r.u, r.v, fleet[id][4]) ||
+      r.u < -1082 ||
+      r.u > 1191 ||
+      r.v < -862 ||
+      r.v > 751
+    )
       resetAt()
     else spawn(r.u, r.v, r.a, r.b)
     toast('Kembali ke jalan')
@@ -682,6 +739,7 @@ async function main() {
     if (e.repeat) return
     keys[k] = 1
     ;({
+      b: serve,
       c: camera,
       t: inspect,
       g: garage,
@@ -797,10 +855,12 @@ async function main() {
       cam.position.set(x + sin(spin) * dist * cos(pitch), y, z + cos(spin) * dist * cos(pitch))
       cam.lookAt(x, h * 1.36, z)
     }
+    train.draw(cam)
+    showStands(clock, cam)
     world.show(cam.position.x, cam.position.z)
     activity(clock, cam.position.x, cam.position.z)
     if (Math.hypot(sun.target.position.x - x, sun.target.position.z - z) > 14 || !sun.shadow.map) {
-      sun.position.set(x - 34, 85, z - 43)
+      sun.position.set(x - 54, 69, z + 38)
       sun.target.position.set(x, 0, z)
       sun.shadow.needsUpdate = true
       sun.shadow.autoUpdate = !soft
@@ -810,6 +870,7 @@ async function main() {
   function tick(dt) {
     clock += dt
     const [, max, acc, base, r] = fleet[id]
+    train.motion.advance(dt, x, z, r)
     world.lights.update(dt, traffic, x, z, base)
     const gas = input('w', 's')
     if (mode === 0 && !drag && Math.abs(velocity) > 1) az *= Math.exp(-dt * 3)
@@ -833,11 +894,14 @@ async function main() {
     } else if (
       speed > 0 &&
       (world.blocked(u, v, r) ||
+        (train.motion.blocks(u, v, r) && !train.motion.blocks(x, z, r)) ||
         world.lights.crossings.some((c) => c.blocks(u, v, base) && !c.blocks(x, z, base)) ||
-        traffic.some(({ g }) => {
+        traffic.some(({ g, parts }) => {
           const dx = g.position.x - u,
             dz = g.position.z - v
-          return dx * dx + dz * dz < (r + 2.02) ** 2 && dx * (x - u) + dz * (z - v) < 0
+          return (
+            dx * dx + dz * dz < (r + (parts?.cab ? 1.36 : 2.02)) ** 2 && dx * (x - u) + dz * (z - v) < 0
+          )
         }))
     ) {
       velocity *= -0.15
@@ -883,7 +947,8 @@ async function main() {
     if (id === 5) {
       const { base, boom, stick } = player.parts
       base.rotation.y += dt * input('q', 'e')
-      if (mode !== 3) boom.rotation.x = clamp(boom.rotation.x + input('j', 'k') * dt * 0.64, -0.282, 0.66)
+      if (mode !== 3)
+        boom.rotation.x = clamp(boom.rotation.x + input('j', 'k') * dt * 0.64, -0.282, 0.66)
       stick.rotation.x = boom.rotation.x * -0.28
     }
     for (const car of traffic) {
@@ -920,7 +985,12 @@ async function main() {
       if (car.X > 962) car.X = -1075
       if (car.X < -1080) car.X = 962
       let [u, v, a, b] = world.mainAt(car.X, car.offset)
-      car.g.visible = Math.hypot(u - x, v - z) < 222
+      car.g.visible = Math.hypot(u - x, v - z) < (car.parts ? 90 : 222)
+      if (car.parts && car.g.visible) {
+        const cycle = car.parts.pedal(step)
+        car.parts.pose(dt, dt > 0 ? step / dt : 0, 0, false, cycle)
+        for (const wheel of car.wheels) wheel.rotation.x -= step / car.parts.radius
+      }
       car.g.position.set(u, 0.04, v)
       car.g.rotation.y = Math.atan2(-a, -b) + (car.spd < 0 ? PI : 0)
     }
@@ -939,6 +1009,23 @@ async function main() {
     gauge.forEach((line, i) =>
       line.setAttribute('stroke', i < ratio * 52 + 2 ? '#ffcd23' : i > 46 ? '#ff6748' : '#ffffffe0'),
     )
+    if (id === 9) {
+      const { count, label, distance } = trips.status(x, z, clock)
+      const action = trips.ride ? 'Antar' : 'Jemput'
+      $('#fare strong').textContent = label
+        ? action + ' • ' + label + '  ' + Math.round(distance) + ' m'
+        : 'Menunggu penumpang'
+      $('#fare small').textContent =
+        (distance <= 8
+          ? Math.abs(velocity) > 0.15
+            ? 'Berhenti dulu'
+            : 'Tekan B atau ketuk'
+          : 'Ikuti garis kuning') +
+        '  ·  ' +
+        count +
+        ' selesai'
+      $('#fare').classList.toggle('ready', distance <= 8 && Math.abs(velocity) <= 0.15)
+    }
     if (now - prevMap > 95) {
       location = nearest(x, z, world.roads)
       $('#road').textContent = location.n || 'Jalan lokal • Solo'
