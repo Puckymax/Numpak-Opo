@@ -295,7 +295,10 @@ Jalankan `npm test` setelah menjalankan server, atau `OFFLINE=1 npm test` untuk 
 Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
 
     SHOTS=screenshots/journey node journey.mjs
+    SHELTERS=1 SHOTS=screenshots/halte node journey.mjs
     BUS_ONLY=1 OFFLINE=1 SHOTS=screenshots/mobile node smoke.mjs
+
+Uji [antrean di lima halte](docs/pohon/halte) menempatkan bus, tujuh motor dan delapan mobil di dua lajur. Mobil pemain diparkir melintang selama 18 detik. Dalam simulasi ini jarak minimum satu lajur selama hambatan adalah 1,10 m. Semua kendaraan melewati titik parkir dalam 35 detik setelah penghalang dipindahkan. Kamera uji menghadap papan halte dari belakang antrean.
 
 Tes perjalanan menggunakan server lokal dan jam simulasi terkontrol dalam bundle sementara. Pemeriksaan akses menjalankan fungsi gerak pejalan kaki di sekitar lima titik tunggu BST dan melintasi sepuluh tangga serta 30 posisi pintu pada lima peron. Ini menguji akses fisik ke pintu. Interaksi naik dan turun diuji melalui dua pintu berbeda pada perjalanan Pasar Pon–Gladag.
 

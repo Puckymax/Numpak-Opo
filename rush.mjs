@@ -91,3 +91,82 @@ export async function rush(page, screenshots) {
   assert(result.minGap >= 1.09 && !result.conflict)
   assert.equal(result.cleared, 24)
 }
+
+// Stage departures at each shelter without waiting for a full route circuit.
+// The automatic service and following vehicles use the normal traffic step.
+export async function shelters(page, screenshots) {
+  const stops = await page.evaluate(() => {
+    const { bus, traffic, busStops } = journey
+    const cars = traffic.filter((c) => c.half === 2.17)
+    const bikes = traffic.filter((c) => c.half === 0.95)
+    for (const c of traffic) c.g.visible = false
+    window.lanes = [[bus.car, ...bikes.slice(0, 7)], cars.slice(0, 8)]
+    traffic.splice(0, traffic.length, ...lanes.flat())
+    return busStops
+  })
+  for (const [i, stop] of stops.entries()) {
+    const result = await page.evaluate((i) => {
+      const { bus, busStops, traffic, foot, world, cam } = journey
+      const stop = busStops[i]
+      const X = stop.X
+      // Gladag is a terminal. Bring the empty service in from Pasar Pon.
+      const terminal = i === busStops.length - 1
+      if (!bus.wait(terminal ? busStops[i - 1] : stop)) throw Error(stop.name)
+      if (terminal) {
+        bus.advance(10, 0, Infinity)
+        bus.car.X = journey.stopCenter(stop)
+        bus.advance(0.1, 0, Infinity)
+      }
+      if (bus.current !== stop) throw Error('Wrong stop')
+      for (const [j, lane] of lanes.entries()) {
+        let edge = bus.car.X + bus.car.half
+        for (const car of lane) {
+          car.X = edge - car.half
+          car.offset = j ? -2.05 : car === bus.car ? -4.84 : -5.35
+          car.spd = Math.abs(car.spd)
+          edge = car.X - car.half - 1.65
+        }
+      }
+      journey.parkAcross(X + 9)
+      let gap = Infinity
+      for (let k = 0; k < 180; k++) {
+        journey.step(0.1)
+        for (const lane of lanes)
+          for (let j = 1; j < lane.length; j++) {
+            const a = lane[j - 1],
+              b = lane[j]
+            gap = Math.min(gap, a.X - b.X - a.half - b.half)
+          }
+      }
+      const [x, z] = world.mainAt(X - 12, -6.6)
+      const [u, v] = world.mainAt(X + 4, -8.8)
+      cam.position.set(x, 2.1, z)
+      cam.lookAt(u, 2, v)
+      world.show(x, z)
+      journey.render()
+      return {
+        parked: !!foot.parked,
+        gap,
+        count: traffic.length,
+        distance: lanes.map(([c]) => X + 9 - c.X - c.half),
+        speed: bus.speed,
+      }
+    }, i)
+    console.log(stop.name, result)
+    assert.equal(result.count, 16)
+    assert(result.parked && result.gap >= 1.09 && result.speed < 0.01)
+    assert(result.distance.every((d) => d > 0 && d < 4))
+    if (screenshots) await page.screenshot({ path: screenshots + '/' + stop.key + '.jpg', quality: 94 })
+    const cleared = await page.evaluate((X) => {
+      journey.clearParking()
+      // At Gladag the leading vehicles can wrap to the western edge.
+      const passed = new Set()
+      for (let j = 0; j < 350 && passed.size < journey.traffic.length; j++) {
+        journey.step(0.1)
+        for (const c of journey.traffic) if (c.X - c.half > X + 9) passed.add(c)
+      }
+      return passed.size
+    }, stop.X)
+    assert.equal(cleared, 16, stop.name)
+  }
+}

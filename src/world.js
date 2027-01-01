@@ -586,7 +586,10 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     cap(0, 3.61, 0, 6.65, 2.61, 0x39444c)
     face('bst', -1.51, 2.69, -Math.sign(S) * 1.08, 2.95, 0.69)
     face(id, 1.51, 2.69, -Math.sign(S) * 1.08, 2.95, 0.69)
-    panel(id, -3.11, 2.59, 0, 2.06, 0.72)
+    // Keep the end board on the kerb-side post where a trunk (Sriwedari)
+    // or a banner pole (Gladag) interrupts the view down the pavement.
+    if (S < 0 && (id === 'sri' || id === 'glad')) panel(id, -3.11, 2.7, 1.09, 1.55, 0.55)
+    else panel(id, -3.11, 2.59, 0, 2.06, 0.72)
     for (let i = 0; i < 3; i++) cap(0, 0.55, i * 0.15 - 0.15, 4, 0.145, 0x9f5e37)
     for (let d of [-1.7, 1.7]) tube([d, 0, 0], [d, 0.55, 0], 0.09, dark)
   }

@@ -1,4 +1,4 @@
-import { rush } from './rush.mjs'
+import { rush, shelters } from './rush.mjs'
 // Exercise the actual simulation with a deterministic clock. Only tests inject
 // this controller, so the production build exposes no teleport or debug API.
 import { chromium } from 'playwright'
@@ -11,11 +11,11 @@ const control = `
   window.journey={
     world,foot,line,train,bus,busStops,waitingPoint,coachPitch,doorOffset,
     traffic,cam,climate,scene,
-    resetAt,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode],
-    parkAcross(){
-      spawn(...world.mainAt(210,-3.15))
+    resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode],
+    parkAcross(X=210){
+      spawn(...world.mainAt(X,-3.15))
       angle+=Math.PI/2
-      onFoot(...world.mainAt(196,-8.85).slice(0,2),angle-Math.PI/2)
+      onFoot(...world.mainAt(X-14,-8.85).slice(0,2),angle-Math.PI/2)
     },
     clearParking(){
       select(0)
@@ -113,22 +113,28 @@ try {
     await p.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
     for (const [i, sky] of ['cerah', 'pagi', 'hujan'].entries()) {
       if (i && process.env.TREES === 'quick') break
-      for (const [place, X, start] of [['ngarsopuro', 148, 133], ['sriwedari', -729, -725]]) {
+      for (const [place, X, start] of [
+        ['ngarsopuro', 148, 133],
+        ['sriwedari', -729, -725],
+      ]) {
         for (const view of ['mobil', 'tajuk']) {
-          const stats = await p.evaluate(({ X, start, i, view }) => {
-            const { cam, world, climate } = journey
-            climate.choose(i)
-            journey.resetAt(X)
-            journey.step(.04)
-            if (view === 'tajuk') {
-              const [x, z] = world.mainAt(start, -5.6)
-              const [u, v] = world.mainAt(start + 14, -10)
-              cam.position.set(x, 1.64, z)
-              cam.lookAt(u, 5, v)
-              world.show(x, z)
-            }
-            return journey.render()
-          }, { X, start, i, view })
+          const stats = await p.evaluate(
+            ({ X, start, i, view }) => {
+              const { cam, world, climate } = journey
+              climate.choose(i)
+              journey.resetAt(X)
+              journey.step(0.04)
+              if (view === 'tajuk') {
+                const [x, z] = world.mainAt(start, -5.6)
+                const [u, v] = world.mainAt(start + 14, -10)
+                cam.position.set(x, 1.64, z)
+                cam.lookAt(u, 5, v)
+                world.show(x, z)
+              }
+              return journey.render()
+            },
+            { X, start, i, view },
+          )
           const name = [place, view, sky].join('-')
           console.log(name, stats)
           if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
@@ -137,24 +143,27 @@ try {
       }
     }
     // Inspect branch silhouettes in motion and the shadow at the southern kerb.
-    for (const [name,start,side,height,end,offset,y] of [
-      ['bayangan',-716,1,5,-706,8,0],
-      ['dekat',-721,-5.1,1.65,-711,-10,7],
-      ['geser',-720.8,-5.1,1.65,-711,-10,7],
+    for (const [name, start, side, height, end, offset, y] of [
+      ['bayangan', -716, 1, 5, -706, 8, 0],
+      ['dekat', -721, -5.1, 1.65, -711, -10, 7],
+      ['geser', -720.8, -5.1, 1.65, -711, -10, 7],
     ]) {
-      await p.evaluate(([start,side,height,end,offset,y])=>{
-        const {cam,world,climate} = journey
-        climate.choose(0)
-        journey.step()
-        const [x,z]=world.mainAt(start,side)
-        const [u,v]=world.mainAt(end,offset)
-        cam.position.set(x,height,z)
-        cam.lookAt(u,y,v)
-        world.show(x,z)
-        journey.render()
-      },[start,side,height,end,offset,y])
-      if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
-      assert.deepEqual(errors,[])
+      await p.evaluate(
+        ([start, side, height, end, offset, y]) => {
+          const { cam, world, climate } = journey
+          climate.choose(0)
+          journey.step()
+          const [x, z] = world.mainAt(start, side)
+          const [u, v] = world.mainAt(end, offset)
+          cam.position.set(x, height, z)
+          cam.lookAt(u, y, v)
+          world.show(x, z)
+          journey.render()
+        },
+        [start, side, height, end, offset, y],
+      )
+      if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
+      assert.deepEqual(errors, [])
     }
   } else if (process.env.WEATHER) {
     const photo = async (name) => {
@@ -223,6 +232,9 @@ try {
       console.log(name, stats)
       if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
     }
+    assert.deepEqual(errors, [])
+  } else if (process.env.SHELTERS) {
+    await shelters(p, screenshots)
     assert.deepEqual(errors, [])
   } else if (process.env.RUSH) {
     await rush(p, screenshots)
