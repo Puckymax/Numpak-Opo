@@ -2,7 +2,7 @@
 
 Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 3B](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (15,87 MB, versi gim dari `54ba173`). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 3C](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (16,36 MB, versi gim dari [`fd4f77e`](https://github.com/Puckymax/Numpak-Opo/commit/fd4f77ece8f492f851681f523d4a89456805e3f8)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -12,13 +12,19 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3C • Solo Balapan
 
+![Stasiun Solo Balapan dari pelataran selatan, tampilan PC](docs/verifikasi/balapan/stasiun.jpg)
+
+[Galeri 3C](docs/verifikasi/balapan) · [Aula](docs/verifikasi/balapan/aula.jpg) · [Peron 1](docs/verifikasi/balapan/dinding.jpg) · [Penumpang](docs/verifikasi/balapan/penumpang.jpg) · [Komuter](docs/verifikasi/balapan/komuter.jpg) · [Jembatan](docs/verifikasi/balapan/jpo.jpg) · [Monumen](docs/verifikasi/balapan/monumen.jpg) · [Potret](docs/verifikasi/balapan/peron-potret.jpg) · [Lanskap](docs/verifikasi/balapan/lanskap.jpg)
+
 **M → Stasiun Solo Balapan** membuka pelataran di selatan stasiun. Tekan **X** untuk turun. Pilih **Kereta** di panel pejalan kaki dan ikuti panah dari zebra cross melalui pintu tengah, aula, lalu gerbang peron. Garis kuning berakhir di peron 1. Panduan ini berlaku di jalur tengah gedung. **N** tetap khusus Batara Kresna.
 
 Di area stasiun, **M → Peron Solo Balapan** membuka kunjungan jalan kaki. Tekan **R** untuk kembali ke dekat kendaraan dan **X** untuk masuk. Di layar sentuh, ketuk peta kecil atau tombol **Peta** di atas **Lari** pada layar lanskap pendek, lalu pilih **Kendaraan saya**.
 
-**Status 3C dalam pengembangan.** Model mencakup atap tajuk, sembilan bidang peron, kanopi, jembatan ke arah Tirtonadi, Pasar Ayu, monumen lokomotif dan warga. Rangkaian komuter delapan kereta masih statis. Jembatan baru berupa eksterior. Unduhan HTML di atas masih versi 3B. Untuk mencoba kode 3C jalankan `npm run build` dan `npm start`.
+**Prototipe kunjungan 3C teruji di Chromium.** Model mencakup atap tajuk, sembilan bidang peron, kanopi, jembatan ke arah Tirtonadi, Pasar Ayu, monumen lokomotif dan warga. Rangkaian komuter delapan kereta masih statis. Jembatan baru berupa eksterior. Rel stasiun terpisah dari lintas Batara Kresna.
 
 Penumpang menunggu di sisi dinding peron 1 dan duduk di empat bangku peron 2–3. Dua belas NPC berjalan bolak-balik di peron 2–3 dan 4. Uji `BALAPAN=1` memeriksa 1.548 posisi terhadap bangku, tiang, bangunan dan komuter, serta jalur pejalan kaki sepanjang 251 meter di peron 1.
+
+Pengujian Chromium mencakup perjalanan PC lewat aula sampai peron 1 dan kembali ke kendaraan. Pengujian sentuh memakai emulasi 393 × 793 dan 793 × 393 dengan isi HTML dimuat tanpa jaringan. Kebijakan Chromium di cloud memblokir pembukaan langsung lewat `file://`. Pengujian perangkat fisik masih tertunda.
 
 Ulangi pemeriksaan setelah `npm run build` dan `npm start`. Tes pertama mengemudi dari Jl. S. Parman melewati batas lama, lalu memakai peta untuk menguji akses pejalan kaki di stasiun. Tes kedua membaca HTML mandiri tanpa jaringan, mengetuk pintasan peron dan kembali ke mobil dalam kedua orientasi.
 

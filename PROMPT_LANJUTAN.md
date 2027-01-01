@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Tahap 3C Solo Balapan sedang dikerjakan. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3C di bagian 7.
+Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prioritas berikutnya Manahan. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3C di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- fd4f77e • Panduan dari pelataran ke peron 1 dan kontrol peta lanskap. Sumber gim HTML offline 3C.
 - 1d786bf • Perbaikan lintasan NPC, batas loket dan uji geometri pejalan kaki di Balapan.
 - d075328 • Peron, komuter statis, JPO, monumen, warga dan pintasan kunjungan Solo Balapan.
 - 4118fb6 • Gedung awal, akses Balapan dan perjalanan kaki lewat aula.
@@ -203,8 +204,8 @@ File penting:
 LINGKUNGAN KOTA
 
 - Peta nyata sebagian pusat Kota Solo.
-- Cakupan pusat 2,31 × 1,65 km ditambah koridor barat 1,73 × 0,90 km dan timur 0,90 × 0,64 km.
-- Pusat 7.680 tapak bangunan, barat 2.836 bidang bangunan simulasi dan timur 1.347 tapak di sekitar Solo Kota.
+- Cakupan pusat 2,31 × 1,65 km ditambah koridor barat 1,73 × 0,90 km, timur 0,90 × 0,64 km dan utara 2,07 × 1,08 km.
+- Pusat 7.680 tapak bangunan, barat 2.836 bidang bangunan simulasi dan timur 1.347 tapak di sekitar Solo Kota. Ekstrak utara mencakup 3.428 bangunan dan 615 ruas jalan di sekitar Solo Balapan.
 - Jalan Slamet Riyadi.
 - Jalan Diponegoro.
 - Pasar Triwindu.
@@ -544,7 +545,8 @@ TAHAP 3C • SOLO BALAPAN
 - Dua tes konektivitas lulus untuk akses dari Jl. S. Parman ke pelataran dan tiga arah jalur rel. M → Stasiun Solo Balapan untuk ke pelataran. Tekan X dan berjalan lewat pintu tengah. Gedung awal, tajuk, kanopi, parkir dan rel sudah tampil. Build, 71 tes dan BALAPAN=1 node journey.mjs lulus di Chromium PC, termasuk menyeberangi batas lama di Jl. S. Parman lalu menguji pintasan, turun dan berjalan pulang pergi melalui aula. Peron, JPO, Pasar Ayu, monumen lokomotif, listrik aliran atas dan komuter statis sudah ditambahkan. Uji perjalanan kedua dan tinjauan visual Chromium lulus sebelum revisi akhir. Build dan 72 tes lulus sebelum penambahan NPC dan koreksi akhir dinding serta bayangan.
 - Pemeriksaan setelah d075328 • Balapan dibangun ulang, 72 tes awal dan kunjungan offline lulus. Lintasan barat peron 4 melewati ujung peron sampai 8,28 m, sudah dipindahkan. Empat NPC menunggu di peron 1, bayangan kaki disesuaikan dengan paving dan loket serta tiang aula memiliki batas. Build dan 73 tes offline lulus. BALAPAN=1 QUALITY=medium lulus dengan 1.548 posisi lintasan NPC dan jalur 251 m di peron 1. Sepuluh gambar PC diperiksa termasuk kolom, bangku dan sisi belakang stasiun.
 - Panduan 3C • Kereta pada panel jalan kaki menandai pintu, aula, gerbang dan peron 1 di jalur tengah. M → Peron Solo Balapan di area stasiun, R → X untuk masuk kembali ke kendaraan. Peta tetap tersedia di atas Lari dalam mode lanskap pendek. N tetap khusus tujuh pemberhentian Batara Kresna. Uji PC, emulasi sentuh offline dua orientasi, PURWOSARI=1, SOLO_KOTA=1 dan TRANSFER=1 lulus. Garis panduan aula yang menyeberangi rel sudah dipangkas sampai tepi peron. Build dan 74 tes termasuk audio lulus.
-- TITIK LANJUT 3C • Tinjau hasil akhir dan perbarui unduhan. Jalankan npm run build, OFFLINE=1 node --test *.test.mjs, lalu npm start dan BALAPAN=1 SHOTS=screenshots/balapan node journey.mjs. Uji HTML dengan OFFLINE=1 TEST_DPR=.6 BALAPAN_ONLY=1 SHOTS=screenshots/bl-off node smoke.mjs. Periksa hasil visual PC dan sentuh potret/lanskap. Periksa akses stasiun lama dan TRANSFER=1 node journey.mjs. Simpan gambar final di docs/verifikasi/balapan. HTML di docs masih 3B, sesudah pengujian salin dist/Numpak-Opo.html ke docs/, cocokkan cmp dan perbarui tautan, ukuran dan hash sumber di README serta prompt. Jangan mengklaim 3C selesai dulu. JPO eksterior, komuter statis, rel Balapan terpisah dari Batara Kresna. Sesudah 3C, lanjutkan Manahan sesuai arahan pemilik.
+- Verifikasi akhir 3C • Sumber gim fd4f77e. Jalankan npm run build dan OFFLINE=1 node --test *.test.mjs, lalu npm start dan BALAPAN=1 QUALITY=medium SHOTS=screenshots/balapan node journey.mjs. Uji isi HTML tanpa jaringan dengan OFFLINE=1 TEST_DPR=.6 BALAPAN_ONLY=1 SHOTS=screenshots/bl-off node smoke.mjs. Lihat 11 gambar PC dan 5 gambar uji HTML di docs/verifikasi/balapan. Lima gambar HTML memakai TEST_DPR=1 pada pengujian ulang isi docs/Numpak-Opo.html. Pemeriksaan akhir mencakup sentuhan potret dan lanskap, kembali ke kendaraan, akses kedua stasiun lama dan perpindahan moda. npm test dan OFFLINE=1 npm test dengan TEST_DPR=.45 lulus, masing-masing 39 tangkapan layar. Chromium cloud memblokir file:// sehingga pengujian memuat isi HTML dengan setContent. Belum diuji langsung di iPhone.
+- TITIK LANJUT TAHAP 3 • Berikutnya Manahan sesuai arahan pemilik. Periksa sumber geografi, cakupan dan sambungan jalan sebelum memperluas peta. Pertahankan uji perjalanan ketiga stasiun dan TRANSFER=1 node journey.mjs. Di Balapan, JPO ke Tirtonadi baru berupa eksterior, komuter statis dan rel terpisah dari tujuh perhentian Batara Kresna. Model stasiun masih berupa pendekatan visual.
 
 TAHAP 3B • SOLO KOTA, SANGKRAH
 
@@ -568,7 +570,7 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 UNDUHAN HTML OFFLINE PC DAN PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 54ba173 (15.871.908 byte) dengan Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari fd4f77e (16.361.034 byte) dengan Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - Riwayat versi sebelum Tahap 3 • Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
@@ -682,7 +684,7 @@ Cakupan tahap ini:
 - Pengereman angin dan suara pintu.
 - Perpindahan antarmoda dengan becak dan kereta.
 
-TAHAP 2.5 — REALISME VISUAL JALAN SLAMET RIYADI (AKTIF)
+TAHAP 2.5 — REALISME VISUAL JALAN SLAMET RIYADI (2.5A–2.5M TERUJI DI CHROMIUM)
 
 - 2.5A selesai. Tampilan antara tersimpan di docs/slamet-riyadi-25a.jpg.
 - 2.5B selesai. AVENUE=1 lulus di web dan HTML tanpa jaringan. Delapan sudut per versi diperiksa, termasuk papan arah Mangkunegaran dan Gladag, tulisan gerbang Sriwedari, etalase, Pasar Pon, City Walk dan potret. Lihat docs/sriwedari-25b.jpg. Batas papan, alas patung dan pagar Radya Pustaka disesuaikan untuk pejalan kaki dan kamera. Tes geometri mencakup kedua celah masuk.
@@ -697,8 +699,8 @@ TAHAP 3 — PERLUASAN PETA (AKTIF)
 
 - Stasiun Purwosari • 3A, prototipe dapat dimainkan dari peta dan menu kereta.
 - Stasiun Solo Kota • 3B, prototipe selesai di Chromium PC.
-- Stasiun Solo Balapan • 3C aktif.
-- Manahan.
+- Stasiun Solo Balapan • 3C, prototipe kunjungan dan HTML offline lulus uji Chromium.
+- Manahan • prioritas berikutnya.
 - Keraton Surakarta.
 - Pasar Gede.
 - The Heritage Palace.
