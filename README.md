@@ -16,6 +16,16 @@ Gunakan Node.js 22+, npm, Python 3 dan browser dengan WebGL 2.
 
 Buka http://localhost:3000. Untuk hosting statis, gunakan isi folder dist. Semua aset dimuat dari server yang sama.
 
+## Menyeberang di Slamet Riyadi
+
+Tekan **M → Zebra Cross** untuk berhenti di dekat simpang Ngarsopuro. Coba segera setelah permainan dimuat untuk melihat penyeberang. Perhatikan lampu di atas lajur, kurir berjaket hijau dan lampu rem kendaraan di depan. Pemain tetap memegang kendali. Gunakan **S** atau **Spasi** untuk berhenti sebelum garis putih.
+
+![Lampu merah, kurir dan warga menyeberang di dekat Ngarsopuro](docs/crossing.jpg)
+
+Sembilan titik penyeberangan memakai siklus lampu yang berbeda waktu mulainya. Kendaraan simulasi dari kedua arah mengerem saat kuning atau merah. Kendaraan yang telanjur melewati garis boleh melanjutkan perjalanan. Warga menunggu jalur kosong dan lampu tetap merah sampai mereka tiba di seberang. Jika pemain berhenti di atas zebra cross, kosongkan area itu agar penyeberang bisa melanjutkan perjalanan.
+
+Tiang lampu berornamen dan umbul-umbul bermotif kawung menghiasi kedua sisi jalan. Penempatan dekorasi, penyeberangan dan waktu lampu merupakan interpretasi untuk permainan. Simulasi hanya mengatur arus sepanjang koridor, tanpa lalu lintas dari jalan samping.
+
 ## Eksplorasi visual
 
 Pilih **Garasi → Lihat 360°** atau tekan **T**. Seret untuk memutar kamera, gulir untuk memperbesar, dan pakai A atau D untuk membandingkan kendaraan. Enter memakai kendaraan yang sedang dilihat. Escape kembali tanpa mengubah pilihan.
@@ -56,7 +66,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | Spasi | Rem tangan |
 | T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari sembilan kendaraan |
-| M | Peta, pilih ruas atau salah satu dari tujuh titik mulai |
+| M | Peta, pilih ruas atau salah satu dari delapan titik mulai |
 | C | Kamera kejar, pengemudi, sinematik dan bebas |
 | Seret dan gulir | Putar kamera dan atur jarak |
 | I J K L dan U O | Bergerak dan mengatur tinggi kamera bebas |
@@ -83,4 +93,8 @@ Tekan **M** untuk langsung melihat gerbang Sriwedari, Museum Radya Pustaka, Dana
 
 Coba **T** untuk melihat Motor Matic, Motor Balap dan Motor Mberr. Ketiganya memakai model prosedural dengan suspensi, rem cakram, panel instrumen dan kemudi. Tekan **C** saat berkendara untuk melihat dari posisi pengemudi.
 
-Pengujian lanjutan mencakup tampilan tujuh lokasi, tiga motor, kamera pengemudi, perangkat seluler dan versi offline.
+Di studio, perhatikan garis dekoratif di bodi Motor Matic, tangki bergaris pada Motor Balap dan Motor Mberr, serta pola tapak ban yang ikut berputar bersama roda. Tekstur dekorasi dan ban dibuat lewat kode.
+
+![Motor Mberr di studio](docs/mberr-studio.jpg)
+
+Untuk menguji siklus lampu, jarak berhenti dan penyeberangan yang terhalang tanpa membuka browser, jalankan `node --test crossings.test.mjs`. Perintah `npm test` menjalankan pengujian ini sebelum Playwright. Gunakan `OFFLINE=1 SHOTS=screenshots/offline npm test` agar hasil offline tersimpan terpisah.
