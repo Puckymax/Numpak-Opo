@@ -42,6 +42,12 @@ export function neighbourhood(scene, world) {
   add(155, 11.14, 'walk', 0, 1.31)
   add(181, -11.39, 'run', 0, 2.33)
   add(-734, 10.98, 'walk', 0, 1.09)
+  for (const crossing of world.lights.crossings) {
+    for (const walker of crossing.walkers) {
+      add(crossing.X, 0, 'cross')
+      Object.assign(people.at(-1), { crossing, walker })
+    }
+  }
   const fabric = [
     0xae4132, 0xe2b346, 0x497674, 0x263c55, 0xe2d5bb, 0x297d52, 0x842f3d, 0x35414c, 0x6286a2, 0xd17b41,
     0x51405c,
@@ -87,7 +93,7 @@ export function neighbourhood(scene, world) {
   }
   return (time, cx, cz) => {
     sphere.count = shadows.count = 0
-    for (const { id, X, S, job, yaw, speed, scale: size } of people) {
+    for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker } of people) {
       if (Math.abs(cx - X) > 124) continue
       const run = job === 'run',
         sit = job === 'sit' || job === 'phone',
@@ -95,15 +101,16 @@ export function neighbourhood(scene, world) {
       const t = time * speed + (X === 155 || X === 162 || X === 181 || X === -734 ? 0 : id * 7)
       const travel = (t + 16) % 64
       const x0 = X + (speed ? (travel < 32 ? travel - 16 : 48 - travel) : 0)
-      const [x, z, a, b] = mainAt(x0, S)
+      const [x, z, a, b] = walker ? crossing.at(walker.d, walker.s) : mainAt(x0, S)
       if ((cx - x) ** 2 + (cz - z) ** 2 > 10000 || sphere.count > 2250) continue
       const turn = speed
         ? Math.PI *
           (T.MathUtils.smoothstep(travel, 31.45, 32.55) + T.MathUtils.smoothstep(travel, 63, 64))
         : 0
-      const theta = Math.atan2(b, a) + yaw + turn
-      const phase = t * (run ? 3.91 : 4.86),
-        swing = speed ? Math.sin(phase) : 0
+      const theta = Math.atan2(b, a) + yaw + turn + (walker ? (walker.dir * Math.PI) / 2 : 0)
+      const moving = speed || walker?.walking
+      const phase = walker ? walker.s * 4.86 : t * (run ? 3.91 : 4.86),
+        swing = moving ? Math.sin(phase) : 0
       const idle = Math.sin(time * 3 + id)
       base.makeRotationY(-theta).scale(scale.setScalar(size)).setPosition(x, 0.035, z)
       m.makeRotationX(-Math.PI / 2)
@@ -120,7 +127,7 @@ export function neighbourhood(scene, world) {
       const head = hip + 0.657 + 0.009 * idle
       for (const side of [-1, 1]) {
         const step = swing * side,
-          lift = speed ? Math.max(0, side * Math.cos(phase)) : 0
+          lift = moving ? Math.max(0, side * Math.cos(phase)) : 0
         const foot = sit ? 0.441 : step * (run ? 0.439 : 0.316),
           level = 0.082 + lift * (run ? 0.347 : 0.144)
         const knee = sit ? 0.433 : foot * 0.52 + lift * 0.235,

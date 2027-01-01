@@ -38,6 +38,13 @@ try {
   const click = async (s) => p.evaluate((s) => document.querySelector(s).click(), s)
   await p.waitForFunction(() => document.querySelector('#load').hidden, undefined, { polling: 300 })
   await shot('solo')
+  await p.keyboard.press('m')
+  await click('.row button:nth-child(8)')
+  await step()
+  await shot('crossing')
+  await p.keyboard.press('m')
+  await click('.row button:nth-child(2)')
+  await step()
   await p.keyboard.press('c')
   await step()
   await shot('cockpit')
@@ -50,7 +57,7 @@ try {
     [7, 'pasar-pon'],
   ]) {
     await p.keyboard.press('m')
-    assert.equal(await p.locator('.row button').count(), 7)
+    assert.equal(await p.locator('.row button').count(), 8)
     await click('.row button:nth-child(' + i + ')')
     await step()
     await shot(place)

@@ -1,0 +1,61 @@
+// X is the centreline's east coordinate. Distances along its tangent are in metres.
+export function makeCrossing(junction, mainAt, index) {
+  const X = junction - 8
+  const [x, z, a, b] = mainAt(X)
+  const at = (d, s) => [x + a * d - b * s, z + b * d + a * s, a, b]
+  const walkers = [-1, 1, -1].map((dir, i) => ({
+    dir,
+    d: (i - 1) * 0.94,
+    s: -dir * 8.1,
+    speed: 1.38 + i * 0.12,
+    walking: false,
+  }))
+  // Stagger the approaches. Ngarsopuro opens mid-crossing.
+  let elapsed = junction === 212 ? 27 : (index * 3) % 19
+  if (junction === 212) for (const p of walkers) p.s += p.dir * 5 * p.speed
+  const crossing = {
+    X,
+    at,
+    walkers,
+    get light() {
+      return elapsed < 17 ? 0 : elapsed < 20 ? 1 : 2
+    },
+    update(dt, traffic, px, pz, radius) {
+      elapsed += dt
+      const occupied = traffic.some((car) => Math.abs(car.X - X) / a < car.half + 1.8)
+      const dx = px - x,
+        dz = pz - z
+      const along = dx * a + dz * b,
+        side = dz * a - dx * b
+      const hold = occupied || (Math.abs(along) < radius + 1.75 && Math.abs(side) < 8 + radius)
+      if (elapsed >= 22 && hold) elapsed -= dt
+      let done = true
+      for (const p of walkers) {
+        p.walking = elapsed >= 22 && !hold && p.dir * p.s < 8.1
+        if (p.walking) p.s = p.dir * Math.min(8.1, p.dir * p.s + dt * p.speed)
+        if (p.dir * p.s < 8.1) done = false
+      }
+      if (done && elapsed >= 35) {
+        elapsed = 0
+        for (const p of walkers) {
+          p.dir *= -1
+          p.walking = false
+        }
+      }
+    },
+    // Drivers already beyond the stop line must clear the crossing.
+    distance(car) {
+      const d = ((X - car.X) * Math.sign(car.spd)) / a - car.half - 3.6
+      return crossing.light && d >= -0.001 ? Math.max(0, d) * a : Infinity
+    },
+    blocks(px, pz, r) {
+      if (Math.abs(px - x) > 12) return false
+      const dx = px - x,
+        dz = pz - z
+      return walkers.some(
+        (p) => (dx * a + dz * b - p.d) ** 2 + (dz * a - dx * b - p.s) ** 2 < (r + 0.38) ** 2,
+      )
+    },
+  }
+  return crossing
+}

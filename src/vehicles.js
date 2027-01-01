@@ -340,7 +340,7 @@ export function vehicle(id, color, low = false, gt) {
       rod(g, white, [0, 1.487, 0], [0, 1.784, 0], 0.173, 10)
       for (const s of [-1, 1]) rod(g, dark, [s * 0.188, 0.926, 0], [s * 0.213, 0.35, -0.128], 0.094, 6)
     }
-    return { g }
+    return { g, brake }
   }
   if (id === 0) {
     // Source axes are Z-up with the nose towards +Z after glTF conversion.
@@ -624,6 +624,11 @@ export function vehicle(id, color, low = false, gt) {
 
 // Short city bus for the two curb lanes. The stop sequence is simulated.
 export function cityBus() {
+  const brakeBus = new T.MeshStandardMaterial({
+    color: 0x9e1017,
+    emissive: 0xfb2920,
+    emissiveIntensity: 0.61,
+  })
   const g = new T.Group(),
     red = 0xb52524
   box(g, white, 0, 1.69, 0, 2.27, 2.58, 7.78, 0.185)
@@ -658,10 +663,5 @@ export function cityBus() {
   for (const s of [-1, 1]) box(g, 0xedb516, 0, 0.603, s * 3.937, 0.427, 0.131, 0.02)
   const shade = put(g, new T.Mesh(new T.PlaneGeometry(3.62, 9.18), blob), 0, 0.031, 0)
   shade.rotation.x = -PI / 2
-  return g
+  return { g, brake: brakeBus }
 }
-const brakeBus = new T.MeshStandardMaterial({
-  color: 0x9e1017,
-  emissive: 0xfb2920,
-  emissiveIntensity: 0.61,
-})

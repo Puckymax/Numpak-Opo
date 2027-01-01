@@ -135,18 +135,24 @@ async function main() {
   for (let i = 0; i < 30; i++) {
     let dir = i % 5 === 1 ? -1 : 1
     let bike = i % 3 === 2
-    const { g } = vehicle(bike ? 1 : 0, [0xd6d9d8, 0x313d46, 0xa8292b, 0x314863, 0xefe8d9][i % 5], true)
+    const { g, brake } = vehicle(
+      bike ? 1 : 0,
+      [0xd6d9d8, 0x313d46, 0xa8292b, 0x314863, 0xefe8d9][i % 5],
+      true,
+    )
     if (soft) g.traverse((o) => (o.castShadow = false))
     scene.add(g)
     traffic.push({
       g,
+      brake,
+      half: bike ? 0.95 : 2.17,
       X: i === 1 ? 179 : i === 2 ? 191 : i === 3 ? 219 : -1080 + i * 71,
       offset: dir < 0 ? 5.15 : bike ? -5.22 : i % 2 ? -1.75 : 1.75,
       spd: dir * (6 + Math.random() * 5),
     })
   }
   for (const dir of [-1, 1]) {
-    const g = cityBus()
+    const { g, brake } = cityBus()
     if (soft) g.traverse((o) => (o.castShadow = false))
     scene.add(g)
     const stops = world.stops
@@ -155,7 +161,9 @@ async function main() {
       .sort((a, b) => dir * (a - b))
     traffic.push({
       g,
-      X: dir > 0 ? -652 : 197,
+      brake,
+      half: 4.2,
+      X: dir > 0 ? -652 : 222,
       offset: -dir * 5.15,
       spd: dir * 9.6,
       stops,
@@ -398,7 +406,7 @@ async function main() {
   function bigmap() {
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Klik peta untuk pindah ke jalan terdekat.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button></div>',
+      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Klik peta untuk pindah ke jalan terdekat.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button></div>',
     )
     const cv = $('#bigmap')
     mapDraw(cv.getContext('2d'), true)
@@ -432,6 +440,10 @@ async function main() {
             resetAt(264)
             az = 0.85
             el = 0.093
+          } else if (i === 7) {
+            resetAt(193)
+            el = 0.245
+            zoom = 1.04
           } else resetAt(i === 1 ? 148 : 850)
           close()
         }),
@@ -790,6 +802,7 @@ async function main() {
   function tick(dt) {
     clock += dt
     const [, max, acc, base, r] = fleet[id]
+    world.lights.update(dt, traffic, x, z, base)
     const gas = input('w', 's')
     if (mode === 0 && !drag && Math.abs(velocity) > 1) az *= Math.exp(-dt * 3)
     if (mode !== 3) heading += (angle - heading) * (1 - Math.exp(-6 * dt))
@@ -812,6 +825,7 @@ async function main() {
     } else if (
       speed > 0 &&
       (world.blocked(u, v, r) ||
+        world.lights.crossings.some((c) => c.blocks(u, v, base) && !c.blocks(x, z, base)) ||
         traffic.some(({ g }) => {
           const dx = g.position.x - u,
             dz = g.position.z - v
@@ -859,13 +873,13 @@ async function main() {
     if (id === 5) {
       const { base, boom, stick } = player.parts
       base.rotation.y += dt * input('q', 'e')
-      if (mode !== 3)
-        boom.rotation.x = clamp(boom.rotation.x + input('j', 'k') * dt * 0.64, -0.282, 0.66)
+      if (mode !== 3) boom.rotation.x = clamp(boom.rotation.x + input('j', 'k') * dt * 0.64, -0.282, 0.66)
       stick.rotation.x = boom.rotation.x * -0.28
     }
     for (const car of traffic) {
-      const ahead = (x - car.g.position.x) * Math.sign(car.spd)
-      const space = Math.hypot(car.g.position.x - x, car.g.position.z - z)
+      const [cx, cz, tx, tz] = world.mainAt(car.X, car.offset)
+      const ahead = ((x - cx) * tx + (z - cz) * tz) * Math.sign(car.spd)
+      const lateral = Math.abs((z - cz) * tx - (x - cx) * tz)
       const dir = Math.sign(car.spd)
       let step = Math.abs(car.spd) * dt
       if (car.stops) {
@@ -880,17 +894,21 @@ async function main() {
           step = 0
         } else if (distance < 19) step = Math.min(step, dt * Math.sqrt(4.8 * distance), distance)
       }
-      const clear = traffic.every((other) => {
+      let spaceLeft = Infinity
+      for (const crossing of world.lights.crossings)
+        spaceLeft = Math.min(spaceLeft, crossing.distance(car))
+      for (const other of traffic) {
         const gap = (other.X - car.X) * dir
-        return (
-          gap <= 0 ||
-          Math.abs(car.offset - other.offset) > 0.6 ||
-          gap > (other.stops || car.stops ? 7.4 : 4.7)
-        )
-      })
-      if (clear && (ahead < 0 || space > fleet[id][4] + (car.stops ? 6.4 : 4.8))) car.X += dir * step
-      if (car.X > 949) car.X = -1075
-      if (car.X < -1080) car.X = 945
+        if (gap > 0 && Math.abs(car.offset - other.offset) < 0.6)
+          spaceLeft = Math.min(spaceLeft, Math.max(0, gap - car.half - other.half - 1.1))
+      }
+      if (ahead >= 0 && lateral < r + 1.35)
+        spaceLeft = Math.min(spaceLeft, Math.max(0, ahead - base - car.half - 0.8))
+      step = Math.min(step, spaceLeft, dt * Math.sqrt(7 * spaceLeft))
+      car.brake.emissiveIntensity = step < Math.abs(car.spd) * dt ? 3.6 : 0.4
+      car.X += dir * step
+      if (car.X > 962) car.X = -1075
+      if (car.X < -1080) car.X = 962
       let [u, v, a, b] = world.mainAt(car.X, car.offset)
       car.g.visible = Math.hypot(u - x, v - z) < 222
       car.g.position.set(u, 0.04, v)

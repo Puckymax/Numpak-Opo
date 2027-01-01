@@ -1,3 +1,4 @@
+import { signals } from './signals'
 import { corridor, frontage } from './corridor'
 import * as T from 'three'
 export const PI = Math.PI,
@@ -249,8 +250,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       if (w >= 7) strip(x, z, a, b, -0.3, 0, l + 0.6, sr ? 28 : w + 5, -0.007, 0xeee9dd, 'pavers')
       if (sr)
         for (let side of [-1, 1]) {
-          for (let i = 0; i < l; i += 1.9)
-            strip(x, z, a, b, i, side * 9.98, 0.032, 4.9, -0.003, 0x726e65)
+          for (let i = 0; i < l; i += 1.9) strip(x, z, a, b, i, side * 9.98, 0.032, 4.9, -0.003, 0x726e65)
           strip(x, z, a, b, 0, side * 8.55, l, 0.36, -0.002, 0xc39f58)
         }
       strip(x, z, a, b, -0.29, 0, l + 0.58, w, y, w >= 7 ? 0x898e94 : 0xa3a5a5, 'asphalt')
@@ -647,7 +647,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
         }
         if ((X + 1090) % 16 === 4) planter(X, side * 8.02)
         if ((X + 1090) % 48 === 0) flag(...along(x, z, a, b, 0, side * 8.05), a, b)
-        if ((X + 1090) % 32 === 8 && !(side > 0 && Math.abs(X + 729) < 10))
+        if ((X + 1090) % 32 === 8 && Math.abs(X + 729) >= 10)
           pole(...along(x, z, a, b, 0, side * 7.8), a, b, side)
         if (
           (X + 1090) % 16 === 8 &&
@@ -655,7 +655,10 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
           ![-729, -595, -394].some((t) => Math.abs(t - X) < (side > 0 ? 12 : 6)) &&
           ![298, -901, -882, -614, 885, 156].some((t) => Math.abs(t - X) < 4)
         )
-          tree(...along(x, z, a, b, rnd() * 3, side * (side < 0 ? 9.12 : 10.3)), 10 + rnd() * 5.7)
+          tree(
+            ...along(x, z, a, b, rnd() * 3, side * (close(X, 21) ? 13.6 : side < 0 ? 9.12 : 10.3)),
+            10 + rnd() * 5.7,
+          )
       }
     }
   }
@@ -687,23 +690,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
         bar(pt(i), pt(i + 1), 0.029, 0x221d21)
       }
   }
-  for (const X of junctions) {
-    const [x, z, a, b] = mainAt(X),
-      pt = (d, s, y) => [x + a * d - b * s, y, z + b * d + a * s]
-    for (let s = -6.25; s <= 6.5; s += 0.96) strip(x, z, a, b, -10, s, 3, 0.51, 0.054, 0xeee9d9, 'paint')
-    strip(x, z, a, b, -11, 0, 0.27, 13, 0.054, 0xfdf9ea)
-    for (let s of [-7.6, 7.6]) {
-      bar(pt(-6, s, 0), pt(-6, s, 5.1), 0.11, 0x424440)
-      bar(pt(-6, s, 3.5), pt(-6, s, 5), 0.41, 0x161d1c)
-      for (let j of [0, 1, 2])
-        bar(
-          pt(-6.3, s, 3.78 + j * 0.46),
-          pt(-6.4, s, 3.78 + j * 0.46),
-          0.195,
-          [0x28ff75, 0x6c5421, 0x6e2619][j],
-        )
-    }
-  }
+  const lights = signals(scene, junctions, mainAt, strip, bar)
   function guide(X, left, forward) {
     const [x, z, a, b] = mainAt(X),
       pt = (s, y) => [x - b * s, y, z + a * s]
@@ -893,6 +880,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   }
   return {
     roads,
+    lights,
     mainAt,
     stops,
     stalls,
