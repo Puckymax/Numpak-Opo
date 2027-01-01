@@ -1,5 +1,5 @@
 // Local facade coordinates shared by the two OSM station models.
-export function stationKit(stationPoint, a, b, { quad, bar, strip, colliders, mat, texture }) {
+export function stationKit(stationPoint, a, b, { quad, bar, strip, colliders, mat, texture }, masonry = 'flat') {
   const point = (x, y, z) => {
     const [u, v] = stationPoint(x, z)
     return [u, y, v]
@@ -18,7 +18,7 @@ export function stationKit(stationPoint, a, b, { quad, bar, strip, colliders, ma
     )
   const ground = (x, z, w, d, h, c, m = 'flat') =>
     strip(...stationPoint(x - w / 2, z), a, b, 0, 0, w, d, h, c, m)
-  function block(x, y, z, w, h, d, c, m = 'flat') {
+  function block(x, y, z, w, h, d, c, m = masonry) {
     const layer = (level) =>
       [
         [-1, -1],
@@ -28,8 +28,8 @@ export function stationKit(stationPoint, a, b, { quad, bar, strip, colliders, ma
       ].map(([i, j]) => point(x + (i * w) / 2, level, z + (j * d) / 2))
     const bottom = layer(y),
       top = layer(y + h)
-    quad('flat', c, ...top)
-    if (y > 0.05) quad('flat', c, ...bottom)
+    quad(masonry, c, ...top)
+    if (y > 0.05) quad(masonry, c, ...bottom)
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4
       quad(

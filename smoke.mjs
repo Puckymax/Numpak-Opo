@@ -121,6 +121,31 @@ async function run() {
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
+  if (process.env.BALAPAN_ONLY) {
+    await p.keyboard.press('m')
+    await shot('peta')
+    const box = await p.locator('#bigmap').boundingBox()
+    await p.mouse.click(box.x + box.width * mapX(156), box.y + box.height * mapY(-1421))
+    await step()
+    assert.equal(await p.innerText('#road'), 'Stasiun Solo Balapan')
+    await shot('offline')
+    await resize(393, 793)
+    await tap('#map')
+    await p.locator('#balapan').scrollIntoViewIfNeeded()
+    await tap('#balapan')
+    await step()
+    assert.equal(await p.innerText('#road'), 'Stasiun Solo Balapan')
+    await shot('potret')
+    await resize(793, 393)
+    await tap('#map')
+    await p.locator('#platform').scrollIntoViewIfNeeded()
+    await tap('#platform')
+    await step()
+    assert.equal(await p.innerText('#footTitle'), 'Peron Solo Balapan')
+    await shot('lanskap')
+    assert.deepEqual(errors, [])
+    return
+  }
   if (process.env.SOLO_KOTA_ONLY) {
     await p.keyboard.press('m')
     await shot('peta')

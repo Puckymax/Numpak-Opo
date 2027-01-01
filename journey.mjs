@@ -261,10 +261,28 @@ try {
     await walk(0,-10)
     await shot('aula')
     await walk(0,-25.6)
-    await walk(8,-25.6)
+    await walk(13,-25.6)
     await shot('peron')
     await walk(0,-25.6)
     await walk(0,12)
+    for (const [name,eye,target] of [
+      ['pelataran',[-22,4,24],[0,4,1]],
+      ['emplasemen',[122,32,-11],[0,0,-55]],
+      ['komuter',[56,2,-35],[43,2,-41]],
+      ['jpo',[159,17,-147],[81,7,-66]],
+      ['monumen',[20,3,28],[33,2,21]],
+    ]) {
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) continue
+      await p.evaluate(([eye,target])=>{
+        const {cam,world,balapanPoint}=journey
+        const pt=([x,y,z])=>{const [u,v]=balapanPoint(x,z);return [u,y,v]}
+        const [x,y,z]=pt(eye)
+        cam.position.set(x,y,z)
+        cam.lookAt(...pt(target))
+        world.show(x,z)
+      },[eye,target])
+      await shot(name)
+    }
     assert.deepEqual(errors, [])
   } else if (process.env.SOLO_KOTA) {
     const step = (dt) => p.evaluate((t) => journey.step(t), dt)

@@ -45,5 +45,18 @@ const slope = Math.atan2(-51.4, 246.3)
 export const balapanAxis = [Math.cos(slope), Math.sin(slope)]
 export function balapanPoint(x, z) {
   const [u, v] = balapanAxis
-  return [155.8 + u*x - v*z, -1420.8 + v*x + u*z]
+  return [155.8 + u * x - v * z, -1420.8 + v * x + u * z]
+}
+
+export function balapanLocal(x, z) {
+  const [u, v] = balapanAxis
+  return [u * (x - 155.8) + v * (z + 1420.8), u * (z + 1420.8) - v * (x - 155.8)]
+}
+export function atBalapan(x, z) {
+  const [along, across] = balapanLocal(x, z)
+  return along >= -156 && along <= 135 && across > -98 && across <= 24
+}
+export function onBalapanApron(x, z) {
+  const [along, across] = balapanLocal(x, z)
+  return along >= -155 && along <= 96 && across >= -26.4 && across <= -23.8
 }

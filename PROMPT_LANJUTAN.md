@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 4118fb6 • Gedung awal, akses Balapan dan perjalanan kaki lewat aula.
 - eaa4b36 • Peta OSM Balapan dan tes konektivitas.
 - c3a86f6 • Rilis HTML 3B Solo Kota, titik awal Tahap 3C.
 - 54ba173 • Marka tepi paving dan uji geometri, sumber gim HTML offline 3B.
@@ -538,7 +539,8 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 TAHAP 3C • SOLO BALAPAN
 
 - Data utara tersedia di assets/solo.json, kunci north. Batas x −980…1090, z −1960…−880. Ekstraksi via balapan.py setelah sangkrah.py, lihat README. Ada 615 ruas jalan, 3.428 bangunan sekitar, 123 ruas rel aktif menurut tag railway=rail, 9 poligon peron dan jejak JPO Tirtonadi. Pertahankan pemisahan dari data.rails milik Batara Kresna.
-- Dua tes konektivitas lulus untuk akses dari Jl. S. Parman ke pelataran dan tiga arah jalur rel. M → Stasiun Solo Balapan untuk ke pelataran. Tekan X dan berjalan lewat pintu tengah. Gedung awal, tajuk, kanopi, parkir dan rel sudah tampil. Build, 71 tes dan BALAPAN=1 node journey.mjs lulus di Chromium PC, termasuk menyeberangi batas lama di Jl. S. Parman lalu menguji pintasan, turun dan berjalan pulang pergi melalui aula. Lanjutkan peron, JPO, detail kawasan, pengujian ulang dan rilis HTML.
+- Dua tes konektivitas lulus untuk akses dari Jl. S. Parman ke pelataran dan tiga arah jalur rel. M → Stasiun Solo Balapan untuk ke pelataran. Tekan X dan berjalan lewat pintu tengah. Gedung awal, tajuk, kanopi, parkir dan rel sudah tampil. Build, 71 tes dan BALAPAN=1 node journey.mjs lulus di Chromium PC, termasuk menyeberangi batas lama di Jl. S. Parman lalu menguji pintasan, turun dan berjalan pulang pergi melalui aula. Peron, JPO, Pasar Ayu, monumen lokomotif, listrik aliran atas dan komuter statis sudah ditambahkan. Uji perjalanan kedua dan tinjauan visual Chromium lulus sebelum revisi akhir. Build dan 72 tes lulus sebelum penambahan NPC dan koreksi akhir dinding serta bayangan.
+- TITIK LANJUT 3C • Pemilik meminta simpan segera karena limit. Ambil main terbaru. Uji lagi NPC penumpang, dinding belakang yang dimundurkan agar peron lebih lebar, bayangan tiang serta tombol M → Peron Solo Balapan di area stasiun. Jalankan npm run build, OFFLINE=1 node --test *.test.mjs, lalu npm start dan BALAPAN=1 SHOTS=screenshots/balapan node journey.mjs. Uji HTML dengan OFFLINE=1 TEST_DPR=.6 BALAPAN_ONLY=1 SHOTS=screenshots/bl-off node smoke.mjs. Periksa hasil visual PC dan sentuh potret/lanskap. Periksa akses stasiun lama dan TRANSFER=1 node journey.mjs. Simpan gambar final di docs/verifikasi/balapan. HTML di docs masih 3B, sesudah pengujian salin dist/Numpak-Opo.html ke docs/, cocokkan cmp dan perbarui tautan, ukuran dan hash sumber di README serta prompt. Jangan mengklaim 3C selesai dulu. JPO eksterior, komuter statis, rel Balapan terpisah dari Batara Kresna. Sesudah 3C, lanjutkan Manahan sesuai arahan pemilik.
 
 TAHAP 3B • SOLO KOTA, SANGKRAH
 

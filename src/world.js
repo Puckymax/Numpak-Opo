@@ -308,11 +308,11 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       )
     }
   }
-  function fill(p, y, c, roof = false) {
+  function fill(p, y, c, material = 'flat') {
     const points = p.map(([x, z]) => new T.Vector2(x, z))
     for (const f of T.ShapeUtils.triangulateShape(points, [])) {
       const pt = (i) => [p[i][0], y, p[i][1]]
-      tri('flat', c, pt(f[0]), pt(f[1]), pt(f[2]))
+      tri(material, c, pt(f[0]), pt(f[1]), pt(f[2]))
     }
   }
   for (let x = -1320; x < 1340; x += 100)
@@ -1107,6 +1107,8 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       mesh.castShadow = ![
         'asphalt',
         'avenueRoad',
+        'sloLand',
+        'sloFloor',
         'shopGlass',
         'walk',
         'drain',

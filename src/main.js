@@ -1,4 +1,4 @@
-import { balapanAxis, balapanPoint, inCity, mapPoint, overview, stationPoint, stationShortcut } from './map.mjs'
+import { atBalapan, onBalapanApron, balapanAxis, balapanPoint, inCity, mapPoint, overview, stationPoint, stationShortcut } from './map.mjs'
 import { vehicleShadows } from './mobile-shadows'
 import { renderSize } from './resolution.mjs'
 import { performanceTest } from './performance.mjs'
@@ -1119,7 +1119,14 @@ async function main() {
       zoom = 1.35
       close()
     }
+    if (atBalapan(x, z)) $('#platform').textContent = 'Peron Solo Balapan'
     $('#platform').onclick = () => {
+      if (atBalapan(x, z)) {
+        close()
+        onFoot(...balapanPoint(1, -25.6), Math.atan2(-balapanAxis[0], -balapanAxis[1]))
+        toast('Solo Balapan • Kunjungan peron')
+        return
+      }
       const index = train.platforms.indexOf(foot.platform(x, z))
       close()
       goPlatform(index)
@@ -1919,10 +1926,11 @@ async function main() {
       const action = foot.active ? foot.action(x, z) : null
       const cab = foot.taxi
       $('#interact').classList.toggle('guiding', !!(foot.guide && action?.hint && !foot.transition))
+      const balapanVisit = foot.active && onBalapanApron(x, z)
       const label = cab
         ? 'Turun becak'
         : foot.active
-          ? (action.label ?? 'Masuk ' + fleet[id][0])
+          ? balapanVisit && !action.type && !foot.guide ? 'Kunjungan peron • Kereta statis' : (action.label ?? 'Masuk ' + fleet[id][0])
           : 'Turun'
       writeText('#interact span', foot.transition
         ? foot.transition.done
@@ -1937,6 +1945,7 @@ async function main() {
         if (!cab) guideHud(p, action)
         $('#footTitle').textContent = cab
           ? 'Becak • ' + cab.point.end
+          : balapanVisit ? 'Peron Solo Balapan'
           : p.deck
             ? 'Peron ' + p.station.name
             : p.steps

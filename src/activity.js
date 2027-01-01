@@ -1,3 +1,4 @@
+import { balapanPoint, balapanAxis } from './map.mjs'
 import { atPlatform } from './transit-sim.mjs'
 import * as T from 'three'
 
@@ -48,6 +49,29 @@ export function neighbourhood(scene, world) {
       add(crossing.X, 0, 'cross')
       Object.assign(people.at(-1), { crossing, walker })
     }
+  }
+  // Add station passengers last so the avenue keeps the same IDs, gait and clothing.
+  const station = (x, z, job, yaw, speed) => {
+    add(x, z, job, yaw, speed)
+    people.at(-1).balapan = true
+  }
+  for (const x of [-18, -8, 8, 18]) {
+    station(x - .64, -36, 'sit', Math.PI / 2)
+    station(x + .64, -36, 'phone', Math.PI / 2)
+  }
+  for (const x of [-54, -13, 31, 70]) {
+    station(x, -34.85, 'walk', 0, 1.13)
+    station(x + 3, -37.42, 'walk', 0, 1.28)
+    station(x, -49, 'walk', 0, 1.17)
+  }
+  for (const x of [-16, -8, 8]) {
+    station(x, 3.1, 'talk', 0)
+    station(x + 1.1, 3.1, 'talk', Math.PI)
+  }
+  for (const side of [-1, 1]) {
+    station(side * 2.9, -6, 'talk', side < 0 ? Math.PI : 0)
+    station(side * 2.9, -11, 'talk', side < 0 ? Math.PI : 0)
+    station(side * 3, 5.4, 'talk', side < 0 ? 0 : Math.PI)
   }
   const fabric = [
     0xae4132, 0xe2b346, 0x497674, 0x263c55, 0xe2d5bb, 0x297d52, 0x842f3d, 0x35414c, 0x6286a2, 0xd17b41,
@@ -107,16 +131,16 @@ export function neighbourhood(scene, world) {
     }
     nearby.length = 0
     closePeople.count = farPeople.count = shadows.count = 0
-    for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker } of people) {
-      if (Math.abs(cx - X) > 124) continue
+    for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker, balapan } of people) {
+      if (balapan ? cz > -1290 : Math.abs(cx - X) > 124) continue
       const run = job === 'run',
         sit = job === 'sit' || job === 'phone',
         talk = job === 'talk' || job === 'serve'
       const t = time * speed + (X === 155 || X === 162 || X === 181 || X === -734 ? 0 : id * 7)
       const travel = (t + 16) % 64
       const x0 = X + (speed ? (travel < 32 ? travel - 16 : 48 - travel) : 0)
-      if (!walker && S > 0 && atPlatform(x0)) continue
-      const [x, z, a, b] = walker ? crossing.at(walker.d, walker.s) : mainAt(x0, S)
+      if (!balapan && !walker && S > 0 && atPlatform(x0)) continue
+      const [x, z, a, b] = balapan ? [...balapanPoint(x0, S), ...balapanAxis] : walker ? crossing.at(walker.d, walker.s) : mainAt(x0, S)
       const distance2 = (cx - x) ** 2 + (cz - z) ** 2
       if (distance2 > 10000 || shadows.count >= shadows.instanceMatrix.count) continue
       sphere = distance2 < 24 * 24 ? closePeople : farPeople

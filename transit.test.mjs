@@ -298,3 +298,17 @@ test('Balapan yard links the west, east and north approaches independently of Ba
   assert(!rails.flat().some(p => reached.has(String(p))))
   assert.deepEqual(north.platforms.map(([ref]) => ref).sort(), ['1','1;2','2;3','3;4','4','5','5;6','6;7','7;8'])
 })
+
+test('Balapan entrance matches the portico and the visit point is on the first platform', async () => {
+  const { balapanPoint, atBalapan, onBalapanApron } = await import('./src/map.mjs')
+  const { north } = JSON.parse(readFileSync('assets/solo.json'))
+  for (const side of [-1, 1]) {
+    const [x, z] = balapanPoint(side * 4.3, 7.7)
+    assert(north.station.some(([u,v]) => Math.hypot(x-u,z-v) < .35))
+  }
+  assert(atBalapan(...balapanPoint(0, 21)))
+  assert(onBalapanApron(...balapanPoint(1, -25.6)))
+  assert(!onBalapanApron(...balapanPoint(0, -28)))
+  assert(!atBalapan(-2640, -898))
+  assert(!atBalapan(1804, 620))
+})
