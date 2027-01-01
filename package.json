@@ -1,0 +1,21 @@
+{
+  "name": "numpak-opo",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node smoke.mjs",
+    "build": "node build.mjs",
+    "start": "python3 -m http.server 3000 -b 0.0.0.0 -d dist"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/barlow": "^6.0.2",
+    "@fontsource/barlow-condensed": "^6.0.2",
+    "@fontsource/russo-one": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "lucide": "^1.98.0",
+    "playwright": "^1.66.1",
+    "three": "^0.180.0"
+  }
+}
