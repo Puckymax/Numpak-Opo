@@ -68,15 +68,16 @@ async function main() {
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(55, 1, 0.05, 460),
     loader = new T.TextureLoader()
-  const [data, sky, asphalt, shops, foliage, gt] = await Promise.all([
+  const [data, sky, asphalt, shops, foliage, gt, interiors] = await Promise.all([
     fetch(asset('solo.json')).then((r) => r.json()),
     ...['sky', 'road'].map((k) => loader.loadAsync(asset(k + '.jpg'))),
     loader.loadAsync(asset('ruko.png')),
     loader.loadAsync(asset('trembesi.png')),
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(asset('gt.glb')),
+    loader.loadAsync(asset('etalase.webp')),
     document.fonts.load('32px Jawa'),
   ])
-  shops.colorSpace = foliage.colorSpace = T.SRGBColorSpace
+  interiors.colorSpace = shops.colorSpace = foliage.colorSpace = T.SRGBColorSpace
   sky.colorSpace = asphalt.colorSpace = T.SRGBColorSpace
   sky.mapping = T.EquirectangularReflectionMapping
   const env = texture(1024, 512, (c) => {
@@ -113,7 +114,7 @@ async function main() {
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias = -0.00021
   sun.shadow.normalBias = 0.027
-  const world = makeCity(scene, data, asphalt, shops, foliage)
+  const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
   const activity = neighbourhood(scene, world)
   const vehicles = fleet.map((_, i) => vehicle(i, undefined, false, gt.scene))
   const trips = service(world.mainAt)
@@ -879,9 +880,9 @@ async function main() {
           } else if (i === 0 || i === 4 || i === 5) {
             resetAt(i === 0 ? -729 : i === 4 ? -595 : -394)
             // Move the chase camera clear of the rank directly behind the car.
-            az = -PI / 2 + 0.38
+            az = -PI / 2 + (i === 0 ? 0.18 : 0.29)
             el = 0.165
-            zoom = 0.96
+            zoom = i === 0 ? .86 : 0.96
           } else if (i === 6) {
             resetAt(264)
             az = 0.85

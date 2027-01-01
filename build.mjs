@@ -28,6 +28,7 @@ const dataURI = (name, mime) =>
   'data:' + mime + ';base64,' + readFileSync('dist/assets/' + name).toString('base64')
 const localAssets = {
   'gt.glb': dataURI('gt.glb', 'model/gltf-binary'),
+  'etalase.webp': dataURI('etalase.webp', 'image/webp'),
   'ruko.png': dataURI('ruko.png', 'image/png'),
   'trembesi.png': dataURI('trembesi.png', 'image/png'),
   'solo.json': dataURI('solo.json', 'application/json'),

@@ -321,7 +321,15 @@ export function stationBuildings(scene, platforms) {
     for (const s of sides)
       for (let j = 0; j < 7; j++)
         box(g, deck, 3.42, (7 - j) * 0.075, s * (26.16 + j * 0.345), 3.24, (7 - j) * 0.15, 0.347)
+    // An open-air section opposite the arch keeps the historic entrance visible.
+    // The deck, stairs and door positions are unchanged.
+    const open = stop.name === 'Sriwedari'
     for (const z of [-24, -17, -10, -3, 4, 11, 18, 25]) {
+      if (open && (z === -17 || z === -10)) {
+        box(g, teal, 4.49, 1.64, z, .147, 1.06, .152)
+        box(g, brass, 4.49, 2.17, z, .19, .09, .19)
+        continue
+      }
       box(g, teal, 4.49, 2.901, z, 0.147, 3.58, 0.152)
       box(g, ivory, 4.49, 1.44, z, 0.346, 0.67, 0.346)
       for (const h of [1.82, 3.51, 4.42]) box(g, brass, 4.49, h, z, 0.204, 0.089, 0.204)
@@ -329,9 +337,12 @@ export function stationBuildings(scene, platforms) {
       rod(g, teal, [4.49, 4.533, z], [1.81, 4.972, z], 0.087)
       box(g, light, 3.24, 4.655, z, 0.164, 0.063, 1.55)
     }
-    box(g, 0x863829, 3.53, 4.878, 0, 3.73, 0.137, 52.34).rotation.z = -0.139
-    box(g, teal, 1.707, 5.032, 0, 0.121, 0.327, 52.32)
-    box(g, brass, 1.63, 4.94, 0, 0.046, 0.051, 52.32)
+    const roofs = open ? [[-23, 6.34], [10, 32.34]] : [[0, 52.34]]
+    for (const [z, length] of roofs) {
+      box(g, 0x863829, 3.53, 4.878, z, 3.73, 0.137, length).rotation.z = -0.139
+      box(g, teal, 1.707, 5.032, z, 0.121, 0.327, length - .02)
+      box(g, brass, 1.63, 4.94, z, 0.046, 0.051, length - .02)
+    }
     for (const z of [-22.15, 0, 20]) {
       box(g, ivory, 4.85, 3.128, z, 0.136, 1.04, 5.21)
       const panel = label(g, stop.name.toUpperCase(), 4.76, 3.128, z, 5.075, 0.924, '#104740', '#fff5db')
@@ -345,6 +356,7 @@ export function stationBuildings(scene, platforms) {
       }
     }
     for (const z of [-15, 2, 19]) {
+      if (open && z === -15) continue
       const sign = label(g, stop.name.toUpperCase(), 3.255, 4.11, z, 2.763, 0.56, '#0d3435', '#fff0c6')
       const back = sign.clone()
       back.rotation.y = Math.PI

@@ -17,8 +17,16 @@ Poly Haven (CC0)
 https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
 https://polyhaven.com/a/asphalt_04
 
-Textures ruko.png and trembesi.png generated for Numpak Opo? with OpenAI.
+Textures ruko.png, trembesi.png and etalase.webp generated for Numpak Opo? with OpenAI.
 They illustrate local architectural and botanical styles and are not photographs.
+
+The nine interior backdrops in etalase.webp are original illustrations,
+not documentation of any particular business. Street blades and the avenue
+canopy reference public photos for proportions and colours only.
+https://id.wikipedia.org/wiki/Jalan_Slamet_Riyadi_(Surakarta)
+https://id.wikipedia.org/wiki/Taman_Sriwedari
+https://id.wikipedia.org/wiki/Museum_Radya_Pustaka
+https://id.wikipedia.org/wiki/Museum_Batik_Danar_Hadi
 
 Vehicle and pedestrian recordings in assets/sfx
 Clips were trimmed, converted to mono MP3 and level matched. Loop ends were

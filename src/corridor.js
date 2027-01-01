@@ -1,3 +1,4 @@
+import { displayWindows } from './etalase'
 // Keyed by rounded first vertex and facade edge in the bundled Solo footprints.
 // Named POIs without their own polygon are assigned to the closest shop bay.
 // The last two colours are the fascia and lettering, not brand artwork.
@@ -32,7 +33,7 @@ const places = {
 export function frontage(p) {
   return places[p[0].map(Math.round).join(',')]
 }
-export function corridor({ mat, texture, quad, bar, mainAt, tri }) {
+export function corridor({ mat, texture, quad, bar, mainAt, tri, interiors }) {
   const cream = 0xeee5d0,
     iron = 0x282e2c,
     white = 0xffffff,
@@ -59,70 +60,7 @@ export function corridor({ mat, texture, quad, bar, mainAt, tri }) {
         c.fillText(sub, 512, 173, 896)
       }),
     )
-  // Glazing, display shelves and reflected light behind the actual window frames.
-  for (const kind of ['market', 'books', 'cafe', 'office', 'wood']) {
-    mat(
-      'pane-' + kind,
-      texture(
-        512,
-        384,
-        (c) => {
-          const rect = (col, ...p) => {
-            c.fillStyle = col
-            c.fillRect(...p)
-          }
-          const wood = kind === 'wood',
-            stocked = ['market', 'books'].includes(kind)
-          rect(wood ? '#49291c' : '#192126', 0, 0, 512, 384)
-          for (let i = 0; i < 6; i++) {
-            let x = i * 92
-            rect(wood ? '#2d1d16' : '#424240', x, 44, 7, 340)
-            if (stocked)
-              for (let j = 0; j < 5; j++) {
-                for (let k = 0; k < 11; k++) {
-                  const h = 14 + ((i * 71 + k * 63 + j * 25) % 19)
-                  rect(
-                    ['#c59851', '#80563d', '#eeece5', '#5f948d', '#b9432d', '#b4c56c'][
-                      (k * 5 + i * j + j * j + k * k) % 6
-                    ],
-                    x + k * 8,
-                    119 + j * 44 - h,
-                    7,
-                    h,
-                  )
-                }
-                rect('#af9e85', x, 119 + j * 44, 89, 4)
-              }
-          }
-          if (!wood)
-            for (let i = 0; i < 3; i++) {
-              let x = 79 + 171 * i
-              rect('#211b17', x, 0, 3, 85)
-              c.shadowColor = '#ffc55a'
-              c.shadowBlur = 24
-              rect('#ffe3a6', x - (stocked ? 53 : 15), 84, stocked ? 106 : 30, 7)
-              c.shadowBlur = 0
-              if (!stocked) {
-                rect('#211f1b', x - 53, 280, 106, 9)
-                rect('#161717', x - 5, 284, 9, 93)
-                rect('#292721', x + 54, 248, 31, 95)
-              }
-            }
-          const g = c.createLinearGradient(0, 0, 0, 384)
-          g.addColorStop(0, '#111b22b0')
-          g.addColorStop(0.36, wood ? '#27333766' : '#66808860')
-          g.addColorStop(0.77, '#30373630')
-          g.addColorStop(1, '#191b1a9c')
-          rect(g, 0, 0, 512, 384)
-          for (let x = 0; x <= 512; x += 128) rect(wood ? '#653824' : '#202524', x, 0, 9, 384)
-          for (let y = 0; y < 384; y += wood ? 73 : 313) rect(wood ? '#5d3420' : '#242828', 0, y, 512, 9)
-          rect('#d7cab0', 245, 202, 4, 69)
-          rect('#d7cab0', 274, 202, 4, 69)
-        },
-        true,
-      ),
-    )
-  }
+  const display = displayWindows({ mat, texture, quad, tri, interiors })
   function frame(pt) {
     const face = (x, u, y, v, z, c, m = 'flat', w = 1, h = 1) =>
       quad(m, c, pt(x, y, z), pt(u, y, z), pt(u, v, z), pt(x, v, z), w, h)
@@ -160,34 +98,34 @@ export function corridor({ mat, texture, quad, bar, mainAt, tri }) {
       ]) {
         face(a, b, 0, 3.86, -3.3, cream)
         for (let i = 0; i < 3; i++) block(a + i * 2, a + i * 2 + 0.3, 0, 3.9, -0.3, 0, cream)
-        quad('roof', 0xaa502c, pt(a, 3.88, 0.55), pt(b, 3.88, 0.55), pt(b, 6, -3.4), pt(a, 6, -3.4), 3, 3)
+        quad(
+          'roof',
+          0xaa502c,
+          pt(a, 3.88, 0.55),
+          pt(b, 3.88, 0.55),
+          pt(b, 6, -3.4),
+          pt(a, 6, -3.4),
+          3,
+          3,
+        )
       }
     }
     for (let j = 0; j < count; j++) {
       const start = (j * w) / count,
         end = ((j + 1) * w) / count
-      face(
-        start + 0.2,
-        end - 0.2,
-        0.19,
-        base - 0.2,
-        0.027,
-        white,
-        'pane-' + (historic ? 'wood' : kind || 'office'),
-      )
+      display(pt, name, kind, j, count, start + 0.2, end - 0.2, base - 0.2)
       if (!historic) {
         const middle = (start + end) / 2,
           frameColor = cafe ? 0x553522 : iron
         block(start + 0.1, start + 0.19, 0, base, 0, 0.21, frameColor)
-        face(start + 0.2, end - 0.2, 0.19, base - 0.2, 0.122, white, 'shopGlass')
         for (const x of [start + 0.22, middle, end - 0.22])
-          line([x, 0.16, 0.141], [x, base - 0.18, 0.141], 0.046, frameColor)
+          line([x, 0.16, 0.267], [x, base - 0.18, 0.267], 0.046, frameColor)
         for (const y of [0.18, base - 0.64])
-          line([start + 0.18, y, 0.139], [end - 0.18, y, 0.139], 0.056, frameColor)
+          line([start + 0.18, y, 0.269], [end - 0.18, y, 0.269], 0.056, frameColor)
         if (j === Math.floor(count / 2)) {
           for (const side of [-1, 1]) {
             const x = middle + side * 0.114
-            line([x, 0.86, 0.206], [x, 1.34, 0.206], 0.022, 0xcdaf70)
+            line([x, 0.86, 0.322], [x, 1.34, 0.322], 0.022, 0xcdaf70)
           }
         } else if (cafe && end - start > 2.4) {
           // A narrow wooden bar and two stools beneath the awning.
@@ -217,6 +155,31 @@ export function corridor({ mat, texture, quad, bar, mainAt, tri }) {
         block(start, start + 0.21, base, h, 0.02, 0.31, cream)
       }
     }
+    // Narrow vertical fins and a tiled plinth give long shopfronts more depth.
+    if (!historic) {
+      block(0, w, 0.035, 0.19, 0, 0.285, 0x56544c)
+      for (const k of [0, w - 0.18]) {
+        block(k, k + 0.18, 0.19, base, 0, 0.335, accent)
+        block(k, k + 0.18, 0.19, 0.53, 0.336, 0.35, iron)
+      }
+      if (kind === 'market') {
+        const ledge = base - 0.75
+        for (let k = 0; k < count; k++) {
+          const x = ((k + 0.5) * w) / count
+          block(x - 0.357, x + 0.357, ledge - 0.32, ledge, 0.26, 0.277, k % 2 ? accent : 0xb02e23)
+          for (let l = 0; l < 3; l++)
+            block(
+              x - 0.266,
+              x + 0.242 - l * 0.074,
+              ledge - 0.092 - l * 0.069,
+              ledge - 0.06 - l * 0.069,
+              0.278,
+              0.283,
+              cream,
+            )
+        }
+      }
+    }
     const deep = historic ? 2.7 : 1.8
     block(-0.06, w + 0.06, base - 0.18, base + 0.04, 0, deep, historic ? cream : iron)
     block(-0.1, w + 0.1, h - 0.18, h + 0.09, 0, 0.34, historic ? cream : accent)
@@ -227,7 +190,8 @@ export function corridor({ mat, texture, quad, bar, mainAt, tri }) {
         for (const y of [0.09, 0.36, base - 0.41])
           block(x - 0.23, x + 0.23, y, y + 0.175, 2.1, 2.56, cream)
       }
-      for (let k = 0; k < 3; k++) block(0.1, w - 0.1, 0.01, 0.08 + k * 0.076, 0, 3.5 - 0.38 * k, 0xd5cfc2)
+      for (let k = 0; k < 3; k++)
+        block(0.1, w - 0.1, 0.01, 0.08 + k * 0.076, 0, 3.5 - 0.38 * k, 0xd5cfc2)
       const roofY = base + 0.73
       for (let i of [-1, 1]) {
         quad(
@@ -292,6 +256,20 @@ export function corridor({ mat, texture, quad, bar, mainAt, tri }) {
       }
     }
     if (kind === 'batik') {
+      // White stepped planters with splayed leaves flank the teak entry.
+      for (const side of [-1, 1]) {
+        const x = mid + side * 3.53
+        block(x - 0.28, x + 0.28, 0.23, 0.68, 2.44, 2.97, white)
+        block(x - 0.33, x + 0.33, 0.648, 0.76, 2.38, 3.02, cream)
+        for (let j = 0; j < 13; j++) {
+          const d = Math.sin(j * 2.4),
+            f = Math.cos(j * 2.4)
+          const y = 1.13 + 0.42 * (1 + Math.cos(j * 1.18))
+          const end = [x + d * 0.39, y, 2.71 + f * 0.36]
+          line([x, 0.69, 2.71], end, 0.048, 0x35491c)
+          line(end, [x + d * 0.61, y - 0.18, 2.71 + f * 0.58], 0.055, j % 2 ? 0x4a6926 : 0x758c38)
+        }
+      }
       for (const d of [mid - 2.83, mid + 2.83]) {
         line([d, 0, 3.25], [d, 4.65, 3.25], 0.077, iron)
         for (const s of [-1, 1]) {
@@ -362,6 +340,41 @@ export function corridor({ mat, texture, quad, bar, mainAt, tri }) {
   for (const s of [-1, 1]) line([s * 2.88, 0, -0.87], [s * 2.88, 3.25, -0.87], 0.068, red)
   line([0, 7.32, 0.19], [0, 8.43, 0.19], 0.61, 0x942d24)
   for (const x of [-0.21, 0.21]) line([x, 7.98, 0.53], [x, 7.98, 0.71], 0.105, cream)
+  // Relief follows the curling stonework on either side of the Sriwedari face.
+  for (const side of [-1, 1]) {
+    for (const [x, y, r] of [
+      [1.01, 7.66, 0.45],
+      [1.91, 7.19, 0.34],
+      [2.68, 6.76, 0.28],
+    ]) {
+      const curl = (t) => [
+        side * (x + Math.cos(t * 9) * r * (1 - t)),
+        y + Math.sin(t * 9) * r * (1 - t),
+        0.137,
+      ]
+      for (let j = 0; j < 22; j++) line(curl(j / 22), curl((j + 1) / 22), 0.06, cream)
+    }
+    line([side * 0.08, 7.78, 0.62], [side * 0.35, 7.92, 0.59], 0.064, iron)
+    line([side * 0.33, 7.67, 0.62], [side * 0.21, 7.57, 0.63], 0.059, white)
+  }
+  line([-0.26, 7.69, 0.64], [0.26, 7.69, 0.64], 0.056, iron)
+  // A stepped, dark stone pedestal and bust on the museum forecourt.
+  const monument = frame(streetPoint(-595, 20.1))
+  for (const [w, lo, hi] of [
+    [1.55, 0, 0.32],
+    [1.27, 0.32, 0.67],
+    [0.94, 0.67, 3.43],
+    [1.12, 3.43, 3.64],
+    [0.8, 3.64, 3.95],
+  ])
+    monument.block(-w, w, lo, hi, -w, w, 0x333737)
+  monument.block(-0.58, 0.58, 1.26, 2.94, 0.95, 1, 0x6f644c)
+  monument.block(-0.52, 0.52, 1.32, 2.88, 1, 1.02, iron)
+  for (let i = 0; i < 8; i++)
+    monument.block(-0.34, 0.34, 1.59 + i * 0.13, 1.615 + i * 0.13, 1.02, 1.04, 0x938459)
+  monument.line([0, 3.9, 0], [0, 4.37, 0], 0.53, iron)
+  monument.line([0, 4.37, 0], [0, 4.87, 0], 0.251, iron)
+  monument.line([0, 4.83, 0], [0, 5.03, 0], 0.297, iron)
   const radya = frame(streetPoint(-595, 15.2))
   radya.block(-4, 4, 0.08, 0.37, -0.9, 0.35, iron)
   radya.block(-3.8, 3.8, 0.36, 2.25, -0.6, 0.29, iron)

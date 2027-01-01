@@ -97,7 +97,7 @@ function facade(style) {
   )
 }
 // Static city geometry is batched by material and culled in local blocks.
-export function makeCity(scene, data, asphalt, shops, foliage) {
+export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   const mats = {},
     cells = new Map(),
     roads = [],
@@ -327,7 +327,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   }
   const details = sideWalls({ mat, texture, quad, bar })
   const dress = shopfronts({ quad, bar, mat, texture, foliage })
-  const facadeAt = corridor({ mat, texture, quad, bar, mainAt, tri })
+  const facadeAt = corridor({ mat, texture, quad, bar, mainAt, tri, interiors })
   for (const [height, name, p] of data.buildings) {
     const establishment = frontage(p)
     const [cx, cz] = p[0],
@@ -560,6 +560,10 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     for (let i = 0; i <= count; i++)
       furniture.circle(...along(x, z, a, b, ((2 * i) / count - 1) * half, 0), r, h)
   }
+  // Match the museum sign, pedestal and fence to their footprints on the forecourt.
+  row(-595, 15.2, 3.76, .49, 2.25)
+  row(-595, 20.1, 1, 1.27, 5.03)
+  for (const side of [-1,1]) row(-595 + side * 18, 15.2, 12, .27, 1.43)
   for (const [X, S, id] of stops) {
     row(X, S, 1.9, 0.24, 0.8)
     for (const d of [-3, 3])
@@ -752,6 +756,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
           // Centre the tree between the two shop fronts, clear of the doors.
           const offset = rnd() * 3
           const inGap = X === 262 && side < 0
+          const underSign = side < 0 && [-705, -349, 169].some(u => u > X && u-X < 23)
           tree(
             ...along(
               x,
@@ -762,7 +767,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
               side * (close(X, 21) ? 13.6 : side < 0 ? 9.12 : south + 0.85),
             ),
             11.4 + rnd() * 6.8,
-            inGap ? 6.5 : close(X, 36) ? 8.4 : Infinity,
+            underSign ? 5.1 : inGap ? 6.5 : close(X, 36) ? 8.4 : Infinity,
             true,
           )
         }
