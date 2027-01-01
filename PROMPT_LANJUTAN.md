@@ -689,7 +689,9 @@ Aku sering mengalami kehabisan limit Codex sehingga pekerjaan yang belum di-comm
 
 Pastikan setiap push berhasil dan verifikasi commit terbaru sudah tersedia di branch main GitHub.
 
-Berikan laporan singkat mengenai:
+Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk saat berhenti sementara, wajib memuat dua bagian berikut.
+
+1. Pekerjaan selesai dalam sesi ini
 
 - Fitur yang selesai.
 - Hasil pengujian.
@@ -697,6 +699,10 @@ Berikan laporan singkat mengenai:
 - Kendala yang masih ada.
 - Commit hash terbaru.
 - Prioritas pekerjaan berikutnya.
+
+2. Progres roadmap
+- Ringkas status tahap 1, 2, 2.5 dan 3–8 sesuai bagian 8. Tahap dengan status sama boleh dikelompokkan.
+- Sebutkan subtahap yang sudah selesai, tahap aktif, pekerjaan yang masih diuji, kendala dan langkah berikutnya. Bedakan emulasi dan perangkat fisik. Jangan menebak persentase.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 11. MULAI PEKERJAAN SEKARANG
