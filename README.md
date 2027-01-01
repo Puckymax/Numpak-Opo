@@ -171,8 +171,9 @@ Buka http://localhost:3000. Untuk hosting statis, gunakan isi folder dist. Semua
 
 Tekan **Y** atau ketuk ikon bus. Pilih halte keberangkatan, lalu pilih **Jalan kaki di halte**, **Naik sebagai penumpang** atau **Jadi pengemudi**. Rute simulasi 01 berjalan satu arah dari Sriwedari melalui Radya Pustaka, Ngarsopuro dan Pasar Pon sampai Gladag. Waktu di menu dihitung dari Sriwedari tanpa antrean. Rute, jadwal dan desain bus merupakan interpretasi untuk permainan.
 
-- Di halte, tekan **X** untuk mempercepat waktu tunggu. Dekati [pintu depan](docs/verifikasi/bst-depan.jpg) atau [pintu tengah](docs/verifikasi/bst-tengah.jpg) dari trotoar. Saat nama pintu muncul, tekan **X** lagi untuk naik. Petunjuk BST mengarah ke pintu terdekat.
-- Saat turun, pemain kembali ke sisi pintu yang dipakai untuk naik. Jika area itu penuh, permainan mencari tempat aman di pintu lain. Jika keduanya terhalang, bus menunggu dengan pintu terbuka.
+- Di halte, tekan **X** untuk mempercepat waktu tunggu. Dekati [pintu depan](docs/verifikasi/bst-depan.jpg) atau [pintu tengah](docs/verifikasi/bst-tengah.jpg) dari trotoar. Saat nama pintu muncul, tekan **X** lagi untuk naik. Petunjuk BST mengarah ke pintu terdekat yang tidak tertutup kendaraan parkir.
+- Jika kendaraan parkir menutup jalur dari pintu ke trotoar, pemain turun melalui pintu lain. Tepat di depan pintu yang bebas, tombol **Naik BST** tetap tersedia meskipun mobil sendiri dekat.
+- Jika kedua pintu terhalang saat kamu memesan turun, bus menunggu dengan pintu terbuka. Layar menampilkan **Jalur turun terhalang · Menunggu**. Pemain turun otomatis saat ada jalan keluar. Ketuk **Batal turun** untuk melanjutkan perjalanan ke halte berikutnya. Jika kendaraanmu sendiri menutup kedua pintu, gunakan **Y → Kembali ke halte terakhir** untuk mencari tempat aman di sekitar halte.
 - Sebagai penumpang, tekan **E** atau **X** saat bergerak untuk memesan turun di halte berikutnya. Tekan lagi untuk membatalkan. Saat pintu terbuka kamu bisa langsung turun.
 - Tekan **H** untuk berganti peran. Pengemudi dapat menahan **W** untuk berangkat setelah penumpang selesai naik turun. Gunakan **S** untuk mengerem atau **Spasi** untuk rem darurat. Kemudi mengikuti jalur tetap. Bus membatasi laju hingga 40 km/jam dan membantu pengereman menjelang halte, antrean serta penyeberangan.
 - **C** berpindah antara kabin, interior, luar dan jendela. Pada layar sentuh gunakan tombol di bagian bawah layar.
@@ -352,6 +353,7 @@ Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
     SHOTS=screenshots/journey node journey.mjs
     SHELTERS=1 SHOTS=screenshots/halte node journey.mjs
     DOORS=1 SHOTS=screenshots/doors node journey.mjs
+    BLOCKED_DOORS=1 SHOTS=screenshots/parking node journey.mjs
     CAMERAS=1 SHOTS=screenshots/kamera node journey.mjs
     EXCHANGE=1 SHOTS=screenshots/penumpang node journey.mjs
     TRANSFER=1 node journey.mjs
@@ -360,6 +362,17 @@ Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
 Uji [antrean di lima halte](docs/pohon/halte) menempatkan bus, tujuh motor dan delapan mobil di dua lajur. Mobil pemain diparkir melintang selama 18 detik. Dalam simulasi ini jarak minimum satu lajur selama hambatan adalah 1,10 m. Semua kendaraan melewati titik parkir dalam 35 detik setelah penghalang dipindahkan. Kamera uji menghadap papan halte dari belakang antrean.
 
 Tes perjalanan menggunakan server lokal dan jam simulasi terkontrol dalam bundle sementara. Pemeriksaan akses menjalankan fungsi gerak pejalan kaki di sekitar lima titik tunggu BST dan melintasi sepuluh tangga serta 30 posisi pintu pada lima peron. Uji `DOORS` menempatkan 16 kendaraan di dua lajur saat naik dan saat mendekati tujuan. Pemain berjalan ke pintu, naik dengan **X**, memesan turun dengan **E**, lalu berjalan lagi setelah tiba. Seluruh 32 kombinasi lulus di Chromium, mencakup dua pintu BST dan enam pintu Batara Kresna pada masing-masing empat ruas antarpemberhentian. [Lihat pintu terakhir di Ngarsopuro](docs/verifikasi/kereta-akhir.jpg).
+
+Uji `BLOCKED_DOORS` menjalankan empat skenario Ngarsopuro → Pasar Pon di Chromium pada 390 × 780 dan 780 × 390. Antrean berisi BST, tujuh motor dan delapan mobil. Pengujian menempatkan Sport GT atau truk tangki di tepi halte tanpa menghalangi lajur bus. Posisi kendaraan dan pembukaan kembali jalur diatur oleh pengujian. Pemain memakai kontrol sentuh.
+
+| Kendaraan parkir | Hasil yang diperiksa |
+| --- | --- |
+| Sport GT di pintu depan | Turun melalui pintu tengah, ikuti panduan BST dan naik kembali |
+| Sport GT di pintu tengah | Turun melalui pintu depan, ikuti panduan BST dan naik kembali |
+| Truk tangki di kedua pintu | Bus menunggu 12 detik tambahan, permintaan bisa dibatalkan dan diulang, pemain turun otomatis saat satu pintu bebas |
+| Truk tangki di kedua pintu, permintaan dibatalkan | Pintu menutup, bus berangkat dan kedua pintasan halte menempatkan pemain di luar truk |
+
+Kedelapan skenario lulus, termasuk menahan dan melepas tombol jalan sesudah turun serta menggeser kamera luar saat bus tertahan. Lihat [enam tangkapan layar potret dan lanskap](docs/verifikasi/parkir-bst). Hasil ini berasal dari emulasi sentuh Chromium. Uji ulang di ponsel fisik masih diperlukan.
 
 Uji `CAMERAS` memeriksa 546 posisi di lima halte dan dekat trembesi. [Kamera di bawah atap](docs/verifikasi/atap.jpg) dan [di dekat pohon](docs/verifikasi/pohon.jpg) mendekat ketika pandangan terhalang. Uji `EXCHANGE` mengikuti penumpang dari [pintu BST](docs/verifikasi/naik.jpg) melalui [lorong](docs/verifikasi/lorong.jpg) ke [kursi](docs/verifikasi/duduk.jpg), saat [turun](docs/verifikasi/turun.jpg), serta di [pintu](docs/verifikasi/pintu.jpg) dan [kursi kereta](docs/verifikasi/kursi.jpg).
 

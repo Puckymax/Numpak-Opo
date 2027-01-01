@@ -1,3 +1,4 @@
+import { blockedDoors } from './blocked-doors.mjs'
 import { rush, shelters, doors } from './rush.mjs'
 // Exercise the actual simulation with a deterministic clock. Only tests inject
 // this controller, so the production build exposes no teleport or debug API.
@@ -12,6 +13,17 @@ const control = `
     world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     traffic,cam,climate,scene,mist,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
+    parkAtDoor(stop,door){
+      // Use the player's Sport GT or tanker, parked parallel to the kerb.
+      // Leave the bus lane free. Only the path to the pavement is blocked.
+      const points=waitingPoints(busStops[stop])
+      const both=door===2
+      const [u,v,a,b]=points[both?0:door]
+      const offset=both?-2.05:0
+      const side=both?-.1:.25
+      select(both?7:0)
+      spawn(u+a*offset-b*side,v+b*offset+a*side,a,b)
+    },
     parkAcross(X=210){
       spawn(...world.mainAt(X,-3.15))
       angle+=Math.PI/2
@@ -109,7 +121,10 @@ try {
     undefined,
     { polling: 200 },
   )
-  if (process.env.CAMERAS) {
+  if (process.env.BLOCKED_DOORS) {
+    await blockedDoors(p, screenshots)
+    assert.deepEqual(errors, [])
+  } else if (process.env.CAMERAS) {
     await p.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
     const photo = async (name) => {
       await p.evaluate(() => journey.render())
