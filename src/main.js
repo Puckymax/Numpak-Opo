@@ -1,0 +1,694 @@
+import * as T from 'three'
+import {
+  createIcons,
+  CarFront,
+  VolumeX,
+  Volume2,
+  Camera,
+  Maximize,
+  Pause,
+  Keyboard,
+  Expand,
+  MapPin,
+  X,
+  ChevronUp,
+} from 'lucide'
+import { PI, V, sin, cos, clamp, texture, nearest, makeCity } from './world'
+import { vehicle, fleet } from './vehicles'
+const $ = (s) => document.querySelector(s),
+  game = $('#game'),
+  modal = $('dialog'),
+  ctx = $('#radar').getContext('2d')
+const asset = (file) => window.localAssets?.[file] || 'assets/' + file
+const icons = () =>
+  createIcons({
+    icons: {
+      CarFront,
+      VolumeX,
+      Volume2,
+      Camera,
+      Maximize,
+      Pause,
+      Keyboard,
+      Expand,
+      MapPin,
+      X,
+      ChevronUp,
+    },
+  })
+icons()
+let messageTimer
+function toast(t) {
+  clearTimeout(messageTimer)
+  $('#notice').textContent = t
+  $('#notice').style.opacity = 1
+  messageTimer = setTimeout(() => ($('#notice').style.opacity = 0), 2400)
+}
+async function main() {
+  const renderer = new T.WebGLRenderer({ canvas: game, antialias: true, alpha: true })
+  const gl = renderer.getContext(),
+    dbg = gl.getExtension('WEBGL_debug_renderer_info')
+  const soft = dbg && /SwiftShader|llvmpipe|software/i.test(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = soft ? T.BasicShadowMap : T.PCFShadowMap
+  const scene = new T.Scene(),
+    cam = new T.PerspectiveCamera(55, 1, 0.05, 460),
+    loader = new T.TextureLoader()
+  const [data, sky, asphalt] = await Promise.all([
+    fetch(asset('solo.json')).then((r) => r.json()),
+    ...['sky', 'road'].map((k) => loader.loadAsync(asset(k + '.jpg'))),
+  ])
+  sky.colorSpace = asphalt.colorSpace = T.SRGBColorSpace
+  sky.mapping = T.EquirectangularReflectionMapping
+  const env = texture(256, 128, (c) => c.drawImage(sky.image, 0, 0, 256, 128))
+  env.mapping = T.EquirectangularReflectionMapping
+  scene.environment = env
+  scene.background = sky
+  scene.backgroundRotation.y = -0.4
+  scene.environmentIntensity = 0.83
+  scene.fog = new T.FogExp2(0xc6d8e0, 0.0086)
+  const hemi = new T.HemisphereLight(0xd7e7ff, 0xf4d7ac, 1.66),
+    sun = new T.DirectionalLight(0xfff1cf, 2.36)
+  scene.add(hemi, sun, sun.target)
+  sun.castShadow = true
+  sun.shadow.mapSize.set(soft ? 1024 : 2048, soft ? 1024 : 2048)
+  Object.assign(sun.shadow.camera, { left: -59, right: 59, top: 59, bottom: -59, near: 1, far: 240 })
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.bias = -0.00021
+  sun.shadow.normalBias = 0.027
+  const world = makeCity(scene, data, asphalt)
+  const vehicles = fleet.map((_, i) => vehicle(i))
+  let id = 0,
+    player,
+    model,
+    x,
+    z,
+    angle,
+    velocity = 0,
+    turn = 0,
+    mode = 0,
+    clock = 0,
+    heading = 0,
+    location,
+    drag = false,
+    az = 0,
+    el = 0.24,
+    zoom = 1,
+    free = new V(),
+    last = performance.now(),
+    prevMap = 0
+  let keys = {},
+    sound = false,
+    ac,
+    osc,
+    gain,
+    filter
+  const names = ['Kejar', 'Pengemudi', 'Sinematik', 'Bebas']
+  const traffic = []
+  for (let i = 0; i < 30; i++) {
+    let dir = i % 5 === 1 ? -1 : 1
+    let bike = i % 3 === 2
+    const { g } = vehicle(bike ? 1 : 0, [0xd6d9d8, 0x313d46, 0xa8292b, 0x314863, 0xefe8d9][i % 5], true)
+    if (soft) g.traverse((o) => (o.castShadow = false))
+    scene.add(g)
+    traffic.push({
+      g,
+      X: i === 1 ? 179 : i === 2 ? 191 : i === 3 ? 219 : -1080 + i * 71,
+      offset: dir < 0 ? 5.15 : bike ? -5.22 : i % 2 ? -1.75 : 1.75,
+      spd: dir * (6 + Math.random() * 5),
+    })
+  }
+  function resetAt(X = 148) {
+    const [u, v, a, b] = world.mainAt(X, -1.75)
+    spawn(u, v, a, b)
+  }
+  function spawn(u, v, a, b) {
+    x = u
+    z = v
+    angle = heading = Math.atan2(-a, -b)
+    velocity = turn = 0
+    az = 0
+    el = 0.24
+    zoom = 1
+    location = nearest(x, z, world.roads)
+    mode = 0
+  }
+  function select(i) {
+    if (model) scene.remove(model)
+    id = i
+    player = vehicles[i]
+    model = player.g
+    if (soft) model.traverse((o) => (o.castShadow = false))
+    scene.add(model)
+    velocity = turn = 0
+    heading = angle
+    mode = az = 0
+    zoom = 1
+    el = 0.24
+    $('#current').innerHTML = fleet[i][0] + ' <i data-lucide="chevron-up"></i>'
+    icons()
+    $('#extra').innerHTML =
+      id === 5
+        ? '<button data-key="q">Q ↶</button><button data-key="e">E ↷</button><button data-key="j">J ↑</button><button data-key="k">K ↓</button>'
+        : ''
+    if (id === 5) toast('Q / E putar kabin • J / K angkat dan turunkan lengan')
+    bindPads()
+  }
+  function bindPads() {
+    document.querySelectorAll('[data-key]').forEach((b) => {
+      b.onpointerdown = (e) => {
+        e.preventDefault()
+        b.setPointerCapture(e.pointerId)
+        keys[b.dataset.key] = 1
+      }
+      b.onlostpointercapture = b.onpointerup = () => (keys[b.dataset.key] = 0)
+    })
+  }
+  function resize() {
+    cam.aspect = innerWidth / innerHeight
+    cam.fov = cam.aspect < 1 ? 74 : 55
+    cam.updateProjectionMatrix()
+    renderer.setPixelRatio(
+      Math.min(devicePixelRatio, 1.6, Math.sqrt((soft ? 595000 : 2600000) / (innerWidth * innerHeight))),
+    )
+    renderer.setSize(innerWidth, innerHeight, false)
+  }
+  window.onresize = resize
+  resize()
+  resetAt()
+  select(0)
+  const gauge = []
+  for (let i = 0; i < 54; i++) {
+    let a = ((-214 + i * 4.66) * PI) / 180,
+      r = i % 5 ? 95 : 90
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line')
+    for (let [k, n] of [
+      ['x1', 115 + r * cos(a)],
+      ['x2', 115 + 106 * cos(a)],
+      ['y1', 112 + r * sin(a)],
+      ['y2', 112 + 106 * sin(a)],
+      ['stroke-width', 4],
+    ])
+      line.setAttribute(k, n)
+    $('#ticks').append(line)
+    gauge.push(line)
+  }
+  function audio() {
+    if (!ac) {
+      ac = new AudioContext()
+      gain = ac.createGain()
+      osc = ac.createOscillator()
+      osc.type = 'sawtooth'
+      filter = ac.createBiquadFilter()
+      filter.frequency.value = 142
+      gain.gain.value = 0
+      osc.connect(filter).connect(gain).connect(ac.destination)
+      osc.start()
+    }
+    ac.resume()
+    sound = !sound
+    $('#audio').innerHTML = '<i data-lucide="' + (sound ? 'volume-2' : 'volume-x') + '"></i>'
+    icons()
+    toast(sound ? 'Suara mesin aktif' : 'Suara mesin mati')
+  }
+  function mapDraw(c, full) {
+    const W = c.canvas.width,
+      H = c.canvas.height,
+      s = full ? W / 2390 : 1.46,
+      X = full ? 54 : x,
+      Z = full ? -50 : z
+    c.fillStyle = '#19232c'
+    c.fillRect(0, 0, W, H)
+    c.save()
+    c.translate(W / 2, H / 2)
+    c.scale(s, s)
+    c.translate(-X, -Z)
+    c.lineJoin = c.lineCap = 'round'
+    const path = (p) => {
+      p.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b)))
+    }
+    c.fillStyle = '#284e41'
+    c.beginPath()
+    for (let p of data.parks) path(p)
+    c.fill()
+    for (let w of [0, 7, 10]) {
+      c.lineWidth = full ? [1.6, 3, 6][[0, 7, 10].indexOf(w)] : w === 10 ? 11 : w === 7 ? 7 : 3.2
+      c.strokeStyle = w === 0 ? '#495762' : w === 7 ? '#75818b' : '#abb5ba'
+      c.beginPath()
+      for (let [n, width, p] of data.roads)
+        if (width >= w && (full || p.some(([a, b]) => Math.abs(a - X) < 400 && Math.abs(b - Z) < 300)))
+          path(p)
+      c.stroke()
+    }
+    c.strokeStyle = '#101c24'
+    c.lineWidth = 2
+    c.setLineDash([4, 5])
+    c.beginPath()
+    for (let p of data.rails) path(p)
+    c.stroke()
+    c.setLineDash([])
+    if (full) {
+      c.font = 'bold 33px Arial'
+      c.lineWidth = 8
+      c.strokeStyle = '#151d25'
+      c.fillStyle = 'white'
+      for (let [name, a, b] of [
+        ['Sriwedari', -985, -214],
+        ['Mangkunegaran', 219, -380],
+        ['Ngarsopuro', 72, -97],
+        ['Gladag', 895, 355],
+        ['Singosaren', 0, 400],
+        ['Monumen Pers', -389, -621],
+        ['Jl. Slamet Riyadi', -514, -36],
+      ]) {
+        c.strokeText(name, a, b)
+        c.fillText(name, a, b)
+      }
+    }
+    c.translate(x, z)
+    c.rotate(-angle)
+    if (full) c.scale(1.8, 1.8)
+    c.fillStyle = '#ffc82d36'
+    c.beginPath()
+    c.arc(0, 0, 24, 0, 2 * PI)
+    c.fill()
+    c.beginPath()
+    path([
+      [0, -20],
+      [14, 15],
+      [0, 9],
+      [-14, 15],
+    ])
+    c.closePath()
+    c.lineWidth = 6
+    c.strokeStyle = '#111921'
+    c.stroke()
+    c.fillStyle = '#ffcd28'
+    c.fill()
+    c.restore()
+  }
+  function dialog(title, body) {
+    keys = {}
+    $('h2').textContent = title
+    $('#content').innerHTML = body
+    if (!modal.open) modal.showModal()
+    if (gain) {
+      gain.gain.cancelScheduledValues(ac.currentTime)
+      gain.gain.value = 0
+    }
+  }
+  const close = () => {
+    modal.close()
+    keys = {}
+    last = performance.now()
+  }
+  $('#close').onclick = close
+  modal.oncancel = (e) => {
+    e.preventDefault()
+    close()
+  }
+  modal.onclick = (e) => {
+    if (e.target === modal && e.clientX < modal.getBoundingClientRect().left) close()
+  }
+  function pause() {
+    dialog(
+      'Jeda',
+      '<div class="row"><button class="yellow" id="resume">Lanjut main</button><button id="how">Kontrol</button><button id="reset">Kembali ke awal</button></div><p>Solo • Eksplorasi bebas</p><p>Jalan dan bentuk dasar bangunan mengikuti OpenStreetMap. Detail kota, rambu dan lalu lintas merupakan simulasi.</p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors • ODbL</a> · <a id="mapData" download="solo.json">Unduh data peta</a>',
+    )
+    $('#mapData').href = asset('solo.json')
+    $('#resume').onclick = close
+    $('#how').onclick = help
+    $('#reset').onclick = () => {
+      resetAt()
+      close()
+    }
+  }
+  function help() {
+    dialog(
+      'Kontrol',
+      '<div class="help">' +
+        [
+          ['W / ↑', 'Gas'],
+          ['S / ↓', 'Rem dan mundur'],
+          ['A D / ← →', 'Belok'],
+          ['Spasi', 'Rem tangan'],
+          ['C', 'Kejar, pengemudi, sinematik, bebas'],
+          ['Seret / gulir', 'Putar kamera / zoom'],
+          ['I J K L / U O', 'Kamera bebas • gerak / tinggi'],
+          ['G / M', 'Garasi / peta dan pindah lokasi'],
+          ['R / Esc', 'Kembali ke jalan / jeda'],
+          ['V / F', 'Suara / layar penuh'],
+          ['Q E / J K', 'Excavator • putar / naik turun'],
+        ]
+          .map(([k, v]) => '<b>' + k + '</b><span>' + v + '</span>')
+          .join('') +
+        '</div>',
+    )
+  }
+  function bigmap() {
+    dialog(
+      'Peta Solo',
+      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Klik peta untuk pindah ke jalan terdekat.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button></div>',
+    )
+    const cv = $('#bigmap')
+    mapDraw(cv.getContext('2d'), true)
+    cv.onclick = (e) => {
+      const rect = cv.getBoundingClientRect(),
+        r = nearest(
+          ((e.clientX - rect.left - rect.width / 2) * 2390) / rect.width + 54,
+          ((e.clientY - rect.top - rect.height / 2) * 2390) / rect.width - 50,
+          world.roads,
+        )
+      if (world.blocked(r.u, r.v, fleet[id][4])) {
+        $('#content p').textContent = 'Ruas terlalu sempit. Pilih jalan lain.'
+        return
+      }
+      spawn(r.u, r.v, r.a, r.b)
+      close()
+    }
+    document.querySelectorAll('.row button').forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          resetAt([-943, 148, 850][i])
+          close()
+        }),
+    )
+  }
+  let photos
+  function garage() {
+    if (!photos) {
+      const s = new T.Scene(),
+        c = new T.PerspectiveCamera(35, 1.82, 0.05, 100),
+        can = document.createElement('canvas')
+      can.width = 360
+      can.height = 198
+      s.environment = env
+      s.add(new T.HemisphereLight(0xffffff, 0xffe1db, 1.92))
+      const l = new T.DirectionalLight(0xffffea, 2.2)
+      s.add(l)
+      l.position.set(4, 6, -2)
+      renderer.setPixelRatio(1)
+      renderer.setSize(360, 198, false)
+      photos = vehicles.map(({ g }, i) => {
+        s.add(g)
+        g.visible = true
+        g.position.set(0, 0, 0)
+        g.rotation.set(0, 0, 0)
+        const h = i === 5 ? 2.35 : i > 5 && i < 8 ? 1.66 : i === 0 ? 0.72 : 1
+        let d = [5.65, 3.88, 3.8, 3.9, 3.94, 12.6, 9.3, 9.4, 3.9][i]
+        c.position.set(d * 0.78, h + d * 0.32, -d * 0.63)
+        c.lookAt(0, h, i === 5 ? -1 : 0)
+        renderer.render(s, c)
+        can.getContext('2d').clearRect(0, 0, 360, 198)
+        can.getContext('2d').drawImage(game, 0, 0)
+        s.remove(g)
+        return can.toDataURL()
+      })
+      scene.add(model)
+      resize()
+      view(0)
+      renderer.render(scene, cam)
+    }
+    dialog(
+      'Garasi',
+      '<div class="grid">' +
+        fleet
+          .map(
+            ([n, v], i) =>
+              '<button class="' +
+              (id === i ? 'selected' : '') +
+              '"><img src="' +
+              photos[i] +
+              '" alt="">' +
+              n +
+              '<small>' +
+              v +
+              ' km/h</small></button>',
+          )
+          .join('') +
+        '</div>',
+    )
+    document.querySelectorAll('.grid button').forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          select(i)
+          close()
+        }),
+    )
+  }
+  function camera() {
+    mode = (mode + 1) % 4
+    az = 0
+    el = mode === 3 ? -0.22 : 0.24
+    zoom = 1
+    heading = angle
+    if (mode === 3) {
+      free.set(x + sin(angle) * 10, 6, z + cos(angle) * 10)
+      el = 0.42
+    }
+    toast(names[mode] + (mode === 3 ? ' • IJKL, U/O, seret' : ''))
+  }
+  async function full() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch {
+      toast('Layar penuh tidak tersedia')
+    }
+  }
+  function reset() {
+    let r = nearest(x, z, world.roads)
+    if (world.blocked(r.u, r.v, fleet[id][4]) || r.u < -1082 || r.u > 1191 || r.v < -862 || r.v > 751)
+      resetAt()
+    else spawn(r.u, r.v, r.a, r.b)
+    toast('Kembali ke jalan')
+  }
+  $('#garage').onclick = $('#current').onclick = garage
+  $('#cam').onclick = camera
+  $('#map').onclick = bigmap
+  $('#guide').onclick = help
+  $('#pause').onclick = pause
+  $('#audio').onclick = audio
+  $('#full').onclick = full
+  const key = (e) =>
+    ({ arrowup: 'w', arrowdown: 's', arrowleft: 'a', arrowright: 'd' })[e.key.toLowerCase()] ||
+    e.key.toLowerCase()
+  onkeydown = (e) => {
+    const k = key(e)
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    if (modal.open) {
+      if (!e.repeat && (k === 'm' || k === 'g' || k === 'p')) close()
+      return
+    }
+    if ([' ', 'w', 's', 'a', 'd', 'escape'].includes(k)) e.preventDefault()
+    if (e.repeat) return
+    keys[k] = 1
+    ;({
+      c: camera,
+      g: garage,
+      r: reset,
+      m: bigmap,
+      v: audio,
+      f: full,
+      p: pause,
+      escape: pause,
+      '?': help,
+    })[k]?.()
+  }
+  onkeyup = (e) => (keys[key(e)] = 0)
+  onblur = () => {
+    keys = {}
+    drag = false
+  }
+  game.onpointerdown = (e) => {
+    game.setPointerCapture(e.pointerId)
+    drag = true
+  }
+  game.onlostpointercapture = () => (drag = false)
+  game.onpointermove = (e) => {
+    if (!drag) return
+    az -= e.movementX * 0.006
+    el = clamp(el + e.movementY * 0.006, mode === 3 ? -1.4 : 0.03, 1.4)
+  }
+  game.onwheel = (e) => {
+    zoom = clamp(zoom + e.deltaY * 0.001, 0.68, 2.7)
+  }
+  const driver = new T.Group()
+  cam.add(driver)
+  scene.add(cam)
+  const plastic = new T.MeshStandardMaterial({ color: 0x171b22 })
+  const dash = new T.Mesh(new T.BoxGeometry(2.5, 0.46, 0.62), plastic)
+  dash.position.set(0, -0.57, -0.94)
+  driver.add(dash)
+  const steering = new T.Mesh(new T.TorusGeometry(0.194, 0.019, 12, 36), plastic)
+  steering.position.set(0, -0.25, -0.53)
+  steering.rotation.x = -0.26
+  driver.add(steering)
+  const dial = texture(256, 128, () => {}),
+    gaugeBox = new T.Mesh(new T.PlaneGeometry(0.27, 0.135), new T.MeshBasicMaterial({ map: dial }))
+  gaugeBox.position.set(0, -0.178, -0.638)
+  driver.add(gaugeBox)
+  function view(dt) {
+    const [, , , , , h, d] = fleet[id],
+      a = heading + az
+    model.position.set(x, 0.036, z)
+    model.rotation.set(
+      0,
+      angle,
+      id === 1 || id === 2 || id === 3 || id === 8
+        ? turn * Math.min(0.39, Math.abs(velocity) * 0.035)
+        : 0,
+      'YXZ',
+    )
+    model.visible = mode !== 1
+    driver.visible = mode === 1
+    if (mode === 1) {
+      cam.position.set(x, h, z)
+      cam.rotation.set(0.11 - el * 0.62, angle + az, 0, 'YXZ')
+      const dc = dial.image.getContext('2d')
+      dc.fillStyle = '#101922'
+      dc.fillRect(0, 0, 256, 128)
+      dc.fillStyle = '#ffcf21'
+      dc.font = 'bold 54px Arial'
+      dc.textAlign = 'center'
+      dc.fillText(Math.round(Math.abs(velocity) * 3.6) + ' km/h', 128, 84)
+      dial.needsUpdate = true
+      dash.visible = steering.visible = id === 0 || id === 5 || id === 6 || id === 7
+    } else if (mode === 3) {
+      const fw = ((keys.i || 0) - (keys.k || 0)) * dt * 14,
+        rt = ((keys.l || 0) - (keys.j || 0)) * dt * 14
+      free.x += -sin(a) * fw + cos(a) * rt
+      free.z += -cos(a) * fw - sin(a) * rt
+      free.y = clamp(free.y + ((keys.o || 0) - (keys.u || 0)) * dt * 10, 1, 90)
+      cam.position.copy(free)
+      cam.rotation.set(-el, a, 0, 'YXZ')
+    } else {
+      const spin = a + (mode === 2 ? clock * 0.23 : 0),
+        dist = d * zoom * (mode === 2 ? 1.43 : 1)
+      let pitch = el + (mode === 2 ? 0.15 : 0)
+      if (
+        mode === 0 &&
+        world.blocked(x + sin(spin) * dist * cos(pitch), z + cos(spin) * dist * cos(pitch), 0.18)
+      )
+        pitch = Math.max(pitch, 1.12)
+      const y = h * 0.82 + dist * sin(pitch)
+      cam.position.set(x + sin(spin) * dist * cos(pitch), y, z + cos(spin) * dist * cos(pitch))
+      cam.lookAt(x, h * 1.36, z)
+    }
+    world.show(cam.position.x, cam.position.z)
+    if (Math.hypot(sun.target.position.x - x, sun.target.position.z - z) > 14 || !sun.shadow.map) {
+      sun.position.set(x - 48, 85, z - 57)
+      sun.target.position.set(x, 0, z)
+      sun.shadow.needsUpdate = true
+      sun.shadow.autoUpdate = !soft
+    }
+  }
+  const input = (a, b) => (keys[a] || 0) - (keys[b] || 0)
+  function tick(dt) {
+    clock += dt
+    const [, max, acc, base, r] = fleet[id]
+    const gas = input('w', 's')
+    if (mode !== 3) heading += (angle - heading) * (1 - Math.exp(-6 * dt))
+    turn += (input('a', 'd') - turn) * (1 - Math.exp(-9 * dt))
+    let brake = gas * velocity < 0 || keys[' ']
+    if (keys[' '] || !gas)
+      velocity =
+        Math.sign(velocity) *
+        Math.max(0, Math.abs(velocity) - dt * (keys[' '] ? 18 : 0.8 + Math.abs(velocity) * 0.085))
+    else
+      velocity = clamp(velocity + dt * gas * (brake ? 13 : acc), -Math.min(max / 4, 18) / 3.6, max / 3.6)
+    let speed = Math.abs(velocity)
+    angle +=
+      turn * dt * (id === 5 ? 1.05 : clamp((velocity / base) * (0.55 / (1 + speed * 0.07)), -1.4, 1.4))
+    const u = x - sin(angle) * dt * velocity,
+      v = z - cos(angle) * dt * velocity
+    if (u < -1095 || u > 1206 || v < -875 || v > 766) {
+      velocity = 0
+      toast('Batas peta • M untuk pindah lokasi')
+    } else if (
+      speed > 0 &&
+      (world.blocked(u, v, r) ||
+        traffic.some(({ g }) => {
+          const dx = g.position.x - u,
+            dz = g.position.z - v
+          return dx * dx + dz * dz < (r + 2.02) ** 2 && dx * (x - u) + dz * (z - v) < 0
+        }))
+    ) {
+      velocity *= -0.15
+    } else {
+      x = u
+      z = v
+    }
+    player.wheels.forEach((w) => (w.rotation.x -= (dt * velocity) / 0.36))
+    player.brake.emissiveIntensity = brake ? 2.9 : 0.47
+    if (id === 5) {
+      const { base, boom, stick } = player.parts
+      base.rotation.y += dt * input('q', 'e')
+      if (mode !== 3)
+        boom.rotation.x = clamp(boom.rotation.x + input('j', 'k') * dt * 0.64, -0.282, 0.66)
+      stick.rotation.x = boom.rotation.x * -0.28
+    }
+    for (const car of traffic) {
+      const ahead = (x - car.g.position.x) * Math.sign(car.spd)
+      const space = Math.hypot(car.g.position.x - x, car.g.position.z - z)
+      if (ahead < 0 || space > fleet[id][4] + 4.8) car.X += car.spd * dt
+      if (car.X > 949) car.X = -1075
+      if (car.X < -1080) car.X = 945
+      let [u, v, a, b] = world.mainAt(car.X, car.offset)
+      car.g.visible = Math.hypot(u - x, v - z) < 222
+      car.g.position.set(u, 0.04, v)
+      car.g.rotation.y = Math.atan2(-a, -b) + (car.spd < 0 ? PI : 0)
+    }
+  }
+  function hud(now) {
+    const speed = Math.round(Math.abs(velocity) * 3.6),
+      ratio = speed / fleet[id][1]
+    $('#speed').textContent = speed
+    $('#gear').textContent = speed
+      ? velocity < 0
+        ? 'R'
+        : id === 5
+          ? 'D'
+          : Math.min(6, 1 + Math.floor(ratio * 6))
+      : 'N'
+    gauge.forEach((line, i) =>
+      line.setAttribute('stroke', i < ratio * 52 + 2 ? '#ffcd23' : i > 46 ? '#ff6748' : '#ffffffe0'),
+    )
+    if (now - prevMap > 95) {
+      location = nearest(x, z, world.roads)
+      $('#road').textContent = location.n || 'Jalan lokal • Solo'
+      mapDraw(ctx, false)
+      prevMap = now
+    }
+    if (ac) {
+      gain.gain.setTargetAtTime(sound && id !== 3 && id !== 4 ? 0.053 : 0, ac.currentTime, 0.05)
+      osc.frequency.setTargetAtTime(
+        (id === 5 ? 33 : 42) + ratio * 63 + ((ratio * 6) % 1) * 48,
+        ac.currentTime,
+        0.08,
+      )
+      filter.frequency.value = (id === 8 ? 600 : 164) + ratio * 320
+    }
+  }
+  function animate(now) {
+    let dt = Math.min(0.12, (now - last) / 1000)
+    last = now
+    if (!modal.open) {
+      while (dt > 0.016) {
+        tick(0.016)
+        dt -= 0.016
+      }
+      tick(dt)
+      view(dt)
+      hud(now)
+      renderer.render(scene, cam)
+      $('#load').hidden = true
+    }
+    requestAnimationFrame(animate)
+  }
+  animate(performance.now())
+}
+main().catch((e) => {
+  console.error(e)
+  $('#load p').textContent = 'Gagal memuat. Periksa WebGL 2 dan muat ulang. ' + e.message
+})

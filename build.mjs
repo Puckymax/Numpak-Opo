@@ -1,16 +1,50 @@
-import {build} from 'esbuild'
-import {mkdirSync,cpSync,copyFileSync} from 'node:fs'
-mkdirSync('dist',{recursive:true})
-cpSync('assets','dist/assets',{recursive:true})
-for(const name of ['index.html','style.css'])copyFileSync(name,'dist/'+name)
-for(const [family,weights] of [['barlow',[500,600,700,800,900]],['barlow-condensed',[600,700,800,900]],['russo-one',[400]]]){
- const path='node_modules/@fontsource/'+family+'/'
- copyFileSync(path+'LICENSE','dist/assets/'+family+'-LICENSE.txt')
- for(const weight of weights){
- const file=family+'-latin-'+weight+'-normal.woff2'
- copyFileSync(path+'files/'+file,'dist/assets/'+file)
- }
+import { build } from 'esbuild'
+import { mkdirSync, cpSync, copyFileSync } from 'node:fs'
+mkdirSync('dist', { recursive: true })
+cpSync('assets', 'dist/assets', { recursive: true })
+for (const name of ['index.html', 'style.css']) copyFileSync(name, 'dist/' + name)
+for (const [family, weights] of [
+  ['barlow', [500, 600, 700, 800, 900]],
+  ['barlow-condensed', [600, 700, 800, 900]],
+  ['russo-one', [400]],
+]) {
+  const path = 'node_modules/@fontsource/' + family + '/'
+  copyFileSync(path + 'LICENSE', 'dist/assets/' + family + '-LICENSE.txt')
+  for (const weight of weights) {
+    const file = family + '-latin-' + weight + '-normal.woff2'
+    copyFileSync(path + 'files/' + file, 'dist/assets/' + file)
+  }
 }
-copyFileSync('node_modules/three/LICENSE','dist/assets/three-LICENSE.txt')
-copyFileSync('node_modules/lucide/LICENSE','dist/assets/lucide-LICENSE.txt')
-await build({entryPoints:['src/main.js'],bundle:true,outfile:'dist/game.js',minify:true})
+copyFileSync('node_modules/three/LICENSE', 'dist/assets/three-LICENSE.txt')
+copyFileSync('node_modules/lucide/LICENSE', 'dist/assets/lucide-LICENSE.txt')
+await build({ entryPoints: ['src/main.js'], bundle: true, outfile: 'dist/game.js', minify: true })
+
+// Portable copy for browsers that open local HTML without an HTTP server.
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
+const dataURI = (name, mime) =>
+  'data:' + mime + ';base64,' + readFileSync('dist/assets/' + name).toString('base64')
+const localAssets = { 'solo.json': dataURI('solo.json', 'application/json') }
+for (const name of ['road.jpg', 'sky.jpg']) localAssets[name] = dataURI(name, 'image/jpeg')
+let css = readFileSync('style.css', 'utf8').replace(
+  /url\(assets\/([^)]+)\)/g,
+  (_, file) => 'url(' + dataURI(file, 'font/woff2') + ')',
+)
+const licenses = readdirSync('dist/assets')
+  .filter((n) => n.endsWith('LICENSE.txt'))
+  .map((n) => n + '\n' + readFileSync('dist/assets/' + n, 'utf8'))
+  .join('\n')
+const script = readFileSync('dist/game.js', 'utf8').replace(/<\/script/gi, '<\\/script')
+const html = readFileSync('index.html', 'utf8')
+  .replace('<link rel="stylesheet" href="style.css" />', () => '<style>' + css + '</style>')
+  .replace(
+    '<script src="game.js"></script>',
+    () =>
+      '<script type="text/plain" id="licenses">' +
+      licenses +
+      '</script><script>window.localAssets=' +
+      JSON.stringify(localAssets) +
+      ';\n' +
+      script +
+      '</script>',
+  )
+writeFileSync('dist/Numpak-Opo.html', html)

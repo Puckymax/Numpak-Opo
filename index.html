@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
+    />
+    <link rel="icon" href="data:," />
+    <title>Numpak Opo? — Solo</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="shade"></div>
+    <header>
+      <div class="brand">
+        <div class="logo"><i></i>NUMPAK <b>OPO?</b></div>
+        <div class="city"><span></span>SOLO, INDONESIA</div>
+      </div>
+      <nav>
+        <button id="garage" class="yellow" title="Garasi (G)">
+          <i data-lucide="car-front"></i><span>Garasi</span>
+        </button>
+        <button id="cam" title="Ganti kamera (C)" aria-label="Ganti kamera">
+          <i data-lucide="camera"></i>
+        </button>
+        <button id="audio" title="Suara (V)" aria-label="Suara"><i data-lucide="volume-x"></i></button>
+        <button id="full" title="Layar penuh (F)" aria-label="Layar penuh">
+          <i data-lucide="maximize"></i>
+        </button>
+        <button id="pause" title="Jeda (Esc)" aria-label="Jeda"><i data-lucide="pause"></i></button>
+      </nav>
+    </header>
+    <div id="notice" role="status"></div>
+    <div id="left">
+      <button id="map" aria-label="Peta Solo" title="Buka peta (M)">
+        <canvas width="540" height="324" id="radar"></canvas><span id="north">N</span
+        ><span class="expand"><i data-lucide="expand"></i></span>
+        <div id="street"><i data-lucide="map-pin"></i><strong id="road">Jl. Slamet Riyadi</strong></div>
+      </button>
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+        >© OpenStreetMap contributors</a
+      >
+    </div>
+    <div id="cluster">
+      <svg viewBox="0 0 230 196"><g id="ticks"></g></svg>
+      <div id="gear">N</div>
+      <div id="speed">0</div>
+      <small>KM/H</small>
+      <button id="current"></button>
+    </div>
+    <div id="hints">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Kemudi</span
+      ><span><kbd>Spasi</kbd> Rem</span><span><kbd>C</kbd> Kamera</span><span><kbd>R</kbd> Reset</span
+      ><button id="guide" title="Panduan kontrol"><i data-lucide="keyboard"></i></button>
+    </div>
+    <div id="extra"></div>
+    <div id="touch">
+      <div><button data-key="a">❮</button><button data-key="d">❯</button></div>
+      <div><button data-key="s">▼</button><button data-key="w" class="yellow">▲</button></div>
+    </div>
+    <dialog>
+      <div class="heading">
+        <h2></h2>
+        <button id="close" aria-label="Tutup"><i data-lucide="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="load">
+      <div class="logo">NUMPAK <b>OPO?</b></div>
+      <p>Menyiapkan jalanan Solo…</p>
+    </div>
+    <script src="game.js"></script>
+  </body>
+</html>
