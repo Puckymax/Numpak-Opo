@@ -97,7 +97,14 @@ export function neighbourhood(scene, world) {
   }
   const nearby = []
   world.nearPeople = (x, z, r) => nearby.some(([u, v]) => (u - x) ** 2 + (v - z) ** 2 < (r + 0.214) ** 2)
-  return (time, cx, cz) => {
+  const frustum = new T.Frustum()
+  const clip = new T.Matrix4()
+  const bounds = new T.Sphere(new T.Vector3(), 1.65)
+  return (time, cx, cz, camera) => {
+    if (camera) {
+      camera.updateMatrixWorld()
+      frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    }
     nearby.length = 0
     closePeople.count = farPeople.count = shadows.count = 0
     for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker } of people) {
@@ -115,6 +122,11 @@ export function neighbourhood(scene, world) {
       sphere = distance2 < 24 * 24 ? closePeople : farPeople
       if (sphere.count > sphere.instanceMatrix.count - 60) continue
       if (!walker && Math.abs(x - cx) < 35) nearby.push([x, z])
+      // Keep off-screen pedestrians in the proximity test, but skip posing them.
+      if (camera) {
+        bounds.center.set(x, 1, z)
+        if (!frustum.intersectsSphere(bounds)) continue
+      }
       const turn = speed
         ? Math.PI * (T.MathUtils.smoothstep(travel, 31.45, 32.55) + T.MathUtils.smoothstep(travel, 63, 64))
         : 0

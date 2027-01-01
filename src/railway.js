@@ -57,6 +57,7 @@ export function carriage(g, index) {
         for (const k of sides) box(door, iron, 0, 2.54, k * 0.263, 0.063, 0.904, 0.064)
         box(door, iron, 0, 2.13, split * -0.281, 0.064, 2.06, 0.027)
         batch(door)
+        door.userData.slidingDoor = true
         doors.push({ door, side, split, end })
       }
     }

@@ -120,7 +120,7 @@ const control = `
       try {
         pipeline.draw()
         const {calls,triangles}=renderer.info.render
-        return {calls,triangles,depth,width:game.width,height:game.height,graphicsLabel,shadow:sun.shadow.mapSize.x,taps:pipeline.taps,msaa:pipeline.samples}
+        return {calls,triangles,depth,width:gl.drawingBufferWidth,height:gl.drawingBufferHeight,mobile:quality.mobile,graphicsLabel,shadow:sun.shadow.mapSize.x,taps:pipeline.taps,msaa:pipeline.samples}
       } finally {
         renderer.info.autoReset=true
         renderer.shadowMap.render=shadow
@@ -168,6 +168,7 @@ try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
     hasTouch: true,
+    deviceScaleFactor: process.env.MOBILE_METRICS ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
   p.on('pageerror', (e) => {
@@ -213,6 +214,21 @@ try {
       console.log(name,JSON.stringify(stats))
       assert(stats.depth.calls>0 && stats.calls>stats.depth.calls)
       if(process.env.RESOLUTION==='1080p') assert.deepEqual([stats.width,stats.height],[1080,1920])
+      if (!process.env.QUALITY && !process.env.SHADOWS) {
+        const mobile = process.env.PROFILE !== 'quality'
+        assert.equal(stats.mobile, mobile)
+        assert.equal(stats.shadow, mobile ? 1536 : 2048)
+        assert.equal(stats.taps, mobile ? 8 : 16)
+        if (mobile) {
+          assert.equal(stats.msaa, 0)
+          // Catch accidental double casting by the detailed vehicles and their proxies.
+          assert(stats.depth.calls < 250 && stats.depth.triangles < 260000, name)
+        }
+        if (!process.env.RESOLUTION) {
+          const scale = Math.min(1.6, Number(process.env.TEST_DPR || 1))
+          assert.deepEqual([stats.width, stats.height], [Math.floor(393 * scale), Math.floor(793 * scale)])
+        }
+      }
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
     assert.deepEqual(errors, [])

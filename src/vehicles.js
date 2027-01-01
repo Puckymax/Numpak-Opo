@@ -326,6 +326,7 @@ export function vehicle(id, color, low = false, gt) {
     box(g, brake, 0, .929, 1.859, .418, .019, .014, .005)
     label(g, 'AD 2027 SO', 0, 0.318, 1.935, 0.39, 0.112)
     label(g, 'S  O  L  O', 0, 0.69, 1.935, 0.313, 0.055, '#111722', '#ebeeee')
+    batchTransit(g)
     const steeringRoot = car.getObjectByName('InteriorSteeringCylinder')
     if (steeringRoot) {
       parts.steering = steeringRoot

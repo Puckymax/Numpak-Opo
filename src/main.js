@@ -1,3 +1,4 @@
+import { vehicleShadows } from './mobile-shadows'
 import { renderSize } from './resolution.mjs'
 import { performanceTest } from './performance.mjs'
 import { vehicleCamera } from './camera.mjs'
@@ -218,6 +219,7 @@ async function main() {
   }
   becakTraffic(scene, traffic, soft)
   const foot = explore(scene, world, train, traffic, trips, soft)
+  if (quality.mobile && !soft) vehicleShadows(vehicles[0].g, train.cabins, traffic)
   const climate = weather(
     renderer,
     scene,
@@ -1606,7 +1608,7 @@ async function main() {
     }
     showStands(clock, cam)
     world.show(cam.position.x, cam.position.z)
-    activity(clock, cam.position.x, cam.position.z)
+    activity(clock, cam.position.x, cam.position.z, quality.mobile ? cam : null)
     if (Math.hypot(sun.target.position.x - x, sun.target.position.z - z) > 14 || !sun.shadow.map) {
       sun.target.position.set(x, 0, z)
       sun.position.copy(sun.target.position).add(climate.direction)

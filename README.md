@@ -30,7 +30,17 @@ Untuk mencoba Full HD di ponsel, mulai dari `?quality=medium&resolution=1080p`. 
 
 **Profil ponsel dalam pengujian.** Pilihan **Jeda → Prioritaskan FPS** aktif secara bawaan untuk layar sentuh dengan sisi pendek hingga 900 piksel CSS. Parameter `performance=mobile` mengaktifkannya dan `performance=quality` memulihkan detail penuh. Pada Ultra, profil ini memakai bayangan 1536 piksel, PCSS 5 + 8 sampel, SSAO dan bloom 8 sampel serta perataan tepi saat komposisi gambar. Resolusi Full HD tetap 1920 × 1080 atau 1080 × 1920. Sasaran 30 FPS stabil di Full HD dan 45–60 FPS di Otomatis masih perlu diuji pada perangkat fisik. Unduhan HTML di atas masih memakai versi sebelumnya.
 
-**Beban kendaraan dan bayangan.** Model penumpang memakai geometri bersama yang lebih sederhana. Bagian berwarna dengan bahan yang sama pada kereta, peron dan BST digabung dengan menyimpan warna di titik geometri. Kaca, papan tujuan, animasi penumpang dan gerak pintu tetap terpisah. Panel perjalanan hanya mengganti teks yang berubah.
+**Perbandingan dengan `81f8437` pada profil Prioritaskan FPS.** Sport GT, becak NPC dan gerbong memakai bentuk sederhana khusus untuk peta bayangan. Pintu geser dan bogie tetap bergerak dan menghasilkan bayangan sendiri. Pejalan kaki di luar pandangan tetap diperiksa untuk interaksi. Detail tetap pada bodi Sport GT digabung berdasarkan material untuk semua profil.
+
+| Tampilan Ultra | Panggilan render | Khusus bayangan | Segitiga total |
+| --- | ---: | ---: | ---: |
+| Sport GT | 1.082 → 731 | 492 → 180 | 1.062.084 → 693.655 |
+| Jendela Batara Kresna | 856 → 502 | 546 → 187 | 975.171 → 597.346 |
+| Luar Batara Kresna | 805 → 439 | 546 → 187 | 861.471 → 472.874 |
+
+Ulangi dengan `MOBILE_METRICS=1 TEST_DPR=3 RESOLUTION=1080p SHOTS=screenshots/fps-full node journey.mjs`, lalu tanpa `RESOLUTION` dengan folder gambar berbeda. Di Chromium dengan SwiftShader, viewport 393 × 793 dan DPR 3, WebGL menggambar pada [Full HD 1080 × 1920](docs/verifikasi/fps/ponsel-fhd) atau [Otomatis 628 × 1268](docs/verifikasi/fps/ponsel-auto). Kedua ukuran menghasilkan jumlah panggilan dan segitiga yang sama. Beban piksel berbeda. Uji ini memaksa bayangan dinamis dan menghitung satu gambar per kamera. Angka tersebut tidak mengukur FPS di iPhone.
+
+**Riwayat optimasi angkutan sebelum profil ponsel.** Model penumpang memakai geometri bersama yang lebih sederhana. Bagian berwarna dengan bahan yang sama pada kereta, peron dan BST digabung dengan menyimpan warna di titik geometri. Kaca, papan tujuan, animasi penumpang dan gerak pintu tetap terpisah. Panel perjalanan hanya mengganti teks yang berubah.
 
 | Tampilan Ultra | Panggilan render sebelum → sesudah | Segitiga sebelum → sesudah |
 | --- | ---: | ---: |
