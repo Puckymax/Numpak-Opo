@@ -31,6 +31,12 @@ Jalankan `METRICS=1 node journey.mjs` setelah server aktif. Pengujian menggunaka
 
 Angka ini menggambarkan dua sudut kamera di lingkungan pengujian. FPS, penggunaan memori dan waktu muat pada ponsel fisik masih perlu diukur.
 
+**2.5D • Regresi Chromium lulus.** Setelah turun dari BST di Pasar Pon, ikuti tepi trotoar menuju pangkalan. Saat tombol **Naik becak** muncul, kamu bisa naik atau melanjutkan perjalanan. Tunggu jalan dan rel aman sebelum menyeberang ke tangga ujung timur peron Batara Kresna.
+
+![Berjalan dari halte Pasar Pon menuju pangkalan](docs/bst-becak-25d.jpg)
+
+[Kontrol bus saat layar diputar horizontal](docs/bst-horizontal-25d.jpg)
+
 ## Menjalankan prototipe
 
 Gunakan Node.js 22+, npm, Python 3 dan browser dengan WebGL 2.
@@ -225,7 +231,11 @@ Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
     SHOTS=screenshots/journey node journey.mjs
     BUS_ONLY=1 OFFLINE=1 SHOTS=screenshots/mobile node smoke.mjs
 
-Tes pertama menggunakan server lokal dan jam simulasi terkontrol dalam bundle sementara. Rutenya meliputi jalan kaki, lari, becak, tangga Pasar Pon, kereta ke Gladag dan kembali ke mobil. Skenario kedua dalam tes yang sama dimulai melalui menu halte Ngarsopuro lalu menguji bus sampai Pasar Pon. Perintah kedua memeriksa tombol sentuh BST pada HTML mandiri di layar 390 × 780. Untuk menjalankan tes audio, lihat bagian Suara rekaman.
+Tes perjalanan menggunakan server lokal dan jam simulasi terkontrol dalam bundle sementara. Pemeriksaan akses menjalankan fungsi gerak pejalan kaki di sekitar lima titik tunggu BST dan melintasi sepuluh tangga serta 30 posisi pintu pada lima peron. Ini menguji akses fisik ke pintu. Interaksi naik dan turun diuji pada perjalanan Pasar Pon–Gladag.
+
+Skenario pertama meliputi jalan kaki, lari, becak, tangga Pasar Pon, kereta ke Gladag dan kembali ke mobil. Skenario bus dimulai melalui menu halte Ngarsopuro. Setelah turun di Pasar Pon, karakter berjalan ke pangkalan dan peron tanpa menu. Terakhir, simulasi sepeda di City Walk memeriksa bahwa sepeda berhenti saat terhalang dan bisa maju saat mobil di depan bergerak.
+
+Uji sentuh BST memakai HTML mandiri pada layar 390 × 780 dan 780 × 390. Untuk menjalankan tes audio, lihat bagian Suara rekaman.
 
 ## Progres koridor Slamet Riyadi
 

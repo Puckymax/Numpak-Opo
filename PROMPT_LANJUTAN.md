@@ -13,10 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Tahap 2.5, realisme Jalan Slamet Riyadi.
+Titik simpan terbaru • Regresi Chromium Tahap 2.5D selesai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
 Pengguna menyetujui tahap ini sebelum perluasan peta. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- Tahap 2.5D • Lihat hasil pengujian di bagian 7 dan perintah METRICS di bagian 8.
+- 311e5f6 • Tahap 2.5C selesai, termasuk pengukuran geometri dan panggilan render.
 - 1d2ffc4 • Tahap 2.5B selesai, termasuk pemeriksaan web dan offline serta kolisi pelataran museum.
 - ef483fc • Tahap 2.5A selesai. Tajuk trembesi, bayangan, tekstur aspal, kerb, papan nama Latin dan Jawa serta kamera tengara. Build, 28 tes simulasi dan pengambilan delapan tampilan koridor lulus.
 - c1693dc • Titik simpan awal Tahap 2.5B. Sembilan ilustrasi interior, kaca berlapis, detail Sriwedari, Radya Pustaka dan Danar Hadi, serta perubahan atap peron Sriwedari dan pembatasan lebar pohon dekat rambu. Build dan 28 tes simulasi lulus. Pemeriksaan akhir sudah dilakukan setelah titik simpan ini, lihat bagian 8.
@@ -317,10 +319,10 @@ Progres terbaru:
 - Build web dan HTML mandiri berhasil. Tes simulasi mencakup 29 kasus sejak pemeriksaan pelataran Radya Pustaka.
 - Uji Web Audio di Chromium untuk web dan data di HTML mandiri mendekode dan memicu seluruh 35 MP3. Puncak sampel sekitar 0,45 dan sinyal akhir setelah mute nol. Ini belum menilai kualitas suara dengan telinga.
 - Langkah, badan, lutut dan gerak idle diperbarui. Animasi masuk dan keluar kendaraan memakai transisi singkat. Indeks spasial untuk properti jalan digunakan oleh pemain dan kamera. Benturan dengan pejalan kaki terdekat juga diperiksa.
-- journey.mjs menguji keluar dari mobil, berjalan, lari ke pangkalan Ngarsopuro, naik becak, berjalan ke tangga Pasar Pon, menunggu kereta, naik, turun di Gladag, berjalan dan kembali ke mobil yang tetap di lokasi semula. Skenario BST memilih halte Ngarsopuro lewat menu, naik dari trotoar, beralih peran dan turun di Pasar Pon. Kedua skenario berhasil di Chromium. Perpindahan dari kereta ke halte BST memakai menu.
-- Uji HTML mandiri dengan jaringan dinonaktifkan pada emulasi sentuh 390 × 780 berhasil membuka menu, memilih Ngarsopuro, masuk sebagai pengemudi, beralih ke penumpang dan memesan turun. Screenshot di docs/bst-ponsel.jpg.
-- Pengujian browser panjang dilakukan bertahap. npm test web lulus pada versi awal sesi. Pada smoke offline, pengujian sampai becak berhasil termasuk sirene damkar. Pengujian akselerasi sepeda di City Walk menghasilkan kecepatan nol. Lokasi tes dipindah ke Pasar Triwindu agar terpisah dari lalu lintas. Pengulangan dari sepeda sampai lima kamera kereta lulus dengan FROM_BIKE=1 OFFLINE=1 node smoke.mjs. Uji bus dengan BUS_ONLY=1 SHOTS=screenshots/bst node journey.mjs juga lulus setelah revisi kabin. Periksa tangkapan layar di docs/.
-- Jalankan ulang npm test dan OFFLINE=1 npm test secara penuh dari awal pada build terbaru. Periksa kembali sepeda di City Walk saat ada kendaraan di depannya. Belum ada pengukuran pada perangkat fisik.
+- journey.mjs lulus di Chromium. Skenario pertama menguji keluar dari mobil, lari, naik becak, berjalan ke peron Pasar Pon, naik kereta ke Gladag, turun dan kembali ke mobil. Skenario kedua mulai lewat menu BST Ngarsopuro. Sesudah turun di Pasar Pon, pemain berjalan ke pangkalan becak lalu tangga dan peron tanpa menu. Lihat docs/bst-becak-25d.jpg.
+- Fungsi gerak pejalan kaki diuji di lima titik tunggu bus, sepuluh tangga dan 30 posisi pintu peron. Ini bukan uji naik kereta dari semua pintu. Di City Walk, sepeda berhenti saat terhalang dan melaju kembali saat mobil di depan bergerak. Tes akselerasi terpisah di Triwindu tetap dipertahankan.
+- Uji sentuh BST offline lulus di 390 × 780 dan 780 × 390, termasuk pesan dan batal turun serta ganti peran. Lihat docs/bst-horizontal-25d.jpg.
+- npm test dan OFFLINE=1 npm test lulus penuh dari awal dengan TEST_DPR=0.45 di Chromium, masing-masing 29 tes simulasi dan 39 tangkapan layar. Pengecekan mencakup lima kamera kereta, becak, sepeda dan sirene damkar. Uji terpisah node audio.test.mjs pada web dan HTML mandiri lulus. Belum ada pengukuran pada perangkat fisik.
 - Tes perjalanan membuat bundle sementara dengan jam simulasi yang dapat dikendalikan. Build produksi tidak menyertakan pengendali tersebut. Tes ini tidak mengukur FPS perangkat pengguna.
 
 Perintah dari direktori project:
@@ -347,7 +349,7 @@ Rendering dengan SwiftShader bisa lambat. TEST_DPR dapat dipakai untuk mengurang
 
 Prioritas berikutnya:
 
-1. Uji perpindahan langsung dengan berjalan kaki dari halte BST ke becak dan tangga peron tanpa menu. Periksa semua halte, tangga dan enam posisi pintu di tiap peron, termasuk saat lalu lintas padat. Periksa kendaraan parkir yang menghalangi jalur bus, akses saat naik/turun dan kamera dekat pohon atau atap halte.
+1. Perluas uji langsung Pasar Pon ke lokasi lain dalam lalu lintas padat. Periksa kendaraan parkir yang menghalangi jalur bus, akses naik/turun di pintu yang berbeda dan kamera dekat pohon atau atap halte.
 2. Uji pada ponsel fisik. Ukur waktu muat, FPS dan memori pada beberapa perangkat. Periksa ulang kontrol di layar sempit dan horizontal.
 3. Uji dengar dengan headphone untuk semua kendaraan, idle, akselerasi, deselerasi, perpindahan gigi, volume, sambungan loop, klakson atau sirene, pintu, langkah dan pergantian moda. Pertahankan lisensi serta atribusi aset.
 4. Perbaiki kontinuitas gerakan NPC dari trotoar ke kursi. Saat ini gerak di pintu dan posisi duduk masih terpisah. Cari data rute dan rekaman asli armada BST berlisensi. Lanjutkan perluasan peta setelah stabil.
@@ -443,7 +445,7 @@ TAHAP 2.5 — REALISME VISUAL JALAN SLAMET RIYADI (AKTIF)
 - 2.5A selesai. Tampilan antara tersimpan di docs/slamet-riyadi-25a.jpg.
 - 2.5B selesai. AVENUE=1 lulus di web dan HTML tanpa jaringan. Delapan sudut per versi diperiksa, termasuk papan arah Mangkunegaran dan Gladag, tulisan gerbang Sriwedari, etalase, Pasar Pon, City Walk dan potret. Lihat docs/sriwedari-25b.jpg. Batas papan, alas patung dan pagar Radya Pustaka disesuaikan untuk pejalan kaki dan kamera. Tes geometri mencakup kedua celah masuk.
 - 2.5C selesai. Mobil dan motor NPC memakai tiga tingkat detail dan geometri bersama dengan lampu rem independen. Detail wajah dan pakaian warga hanya tampil dari dekat. Lihat docs/lalu-lintas-25c.jpg. METRICS=1 node journey.mjs memakai Chromium 390 × 780. Panggilan render turun dari 587 ke 559 di Ngarsopuro dan dari 538 ke 519 di Zebra Cross. Lihat README untuk batas pengukuran.
-- 2.5D belum dimulai. Uji regresi web, offline, perpindahan moda dan performa. Lanjutkan prioritas bagian 7 sebelum Tahap 3.
+- 2.5D selesai untuk pengujian Chromium web, offline, perpindahan moda, audio dan beban render. Jalankan METRICS=1 node journey.mjs untuk mengulang pengukuran. Hasil ini belum membuktikan target FPS pada perangkat fisik. Lanjutkan prioritas bagian 7 sebelum Tahap 3.
 - Gunakan foto publik sebagai referensi visual. Etalase adalah ilustrasi orisinal. Belum ada verifikasi satu per satu terhadap kondisi setiap toko di lapangan.
 
 TAHAP 3 — PERLUASAN PETA
@@ -596,7 +598,7 @@ Berikan laporan singkat mengenai:
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru. Lanjutkan Tahap 2.5D di bagian 8. Pertahankan pengujian bagian 7.
+Periksa main terbaru. Lanjutkan verifikasi lapangan dan uji lalu lintas padat sesuai prioritas bagian 7. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 

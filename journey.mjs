@@ -8,7 +8,23 @@ const screenshots = process.env.SHOTS
 if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
   window.journey={
-    world,foot,line,train,bus,
+    world,foot,line,train,bus,busStops,waitingPoint,coachPitch,doorOffset,
+    cycleInQueue(){
+      // Same start and vehicle as M → City Walk with a car stopped just ahead.
+      select(3)
+      spawn(...world.mainAt(264,-4.25))
+      const car=traffic[0]
+      Object.assign(car,{X:266,offset:-4.25,spd:0})
+      this.step(.1)
+      const start=[x,z]
+      keys={w:1}
+      this.step(.8)
+      const stopped=Math.hypot(x-start[0],z-start[1])
+      car.spd=7
+      this.step(1.2)
+      keys={}
+      return {stopped,travel:Math.hypot(x-start[0],z-start[1])}
+    },
     get state(){return {x,z,velocity,clock,angle,action:foot.action(x,z).type,station:line.current?.name,role:line.role,walking:foot.active,cab:!!foot.taxi,deck:foot.platform(x,z).sample(x,z).deck}},
     step(t=0){
       while(t>1e-8){const dt=Math.min(.016,t);tick(dt);t-=dt}
@@ -95,6 +111,52 @@ try {
     await sample('Crossing')
     assert.deepEqual(errors, [])
   } else {
+    // Probe the same movement and collision code used by the avatar, without
+    // teleports in the journey below. Local coordinates leave the player intact.
+    const access = await p.evaluate(() => {
+      const { foot, train, waitingPoint, busStops, coachPitch, doorOffset } = journey
+      const { travel, stepDistance } = foot
+      const failures = []
+      function path(points, label) {
+        let [x, z] = points[0]
+        for (const [u, v] of points.slice(1)) {
+          for (let n = 0; n < 400; n++) {
+            const d = Math.hypot(x - u, z - v)
+            if (d < 0.02) break
+            const yaw = Math.atan2(x - u, z - v)
+            ;[x, z] = foot.walk(Math.min(0.03, d / 4.85), x, z, yaw, yaw, 1, 0, true)
+          }
+          if (Math.hypot(x - u, z - v) > 0.04) {
+            failures.push({ label, x, z, u, v })
+            break
+          }
+        }
+      }
+      for (const [i, platform] of train.platforms.entries()) {
+        const doors = [0, 1, 2].flatMap((i) =>
+          [-1, 1].map((sign) => (i + 0.5) * coachPitch + sign * doorOffset),
+        )
+        for (const d of doors) if (!platform.sample(...platform.at(d)).nearDoor) failures.push({ i, d })
+        const points = [-3.45, ...doors, 54.45].map((d) => platform.at(d, 2.53))
+        path(points, 'stairs ' + i)
+        path(points.reverse(), 'reverse ' + i)
+      }
+      for (const stop of busStops) {
+        const [x, z, a, b] = waitingPoint(stop)
+        path(
+          [
+            [x - a, z - b],
+            [x, z],
+            [x + a, z + b],
+          ],
+          stop.name,
+        )
+      }
+      Object.assign(foot, { travel, stepDistance })
+      return failures
+    })
+    assert.deepEqual(access, [])
+    console.log('5 shelters, 10 stairways, 30 doors OK')
     const step = (t) => p.evaluate((t) => journey.step(t), t)
     const shot = async (name) => {
       console.log(name, await p.evaluate(() => document.querySelector('#interact span').textContent))
@@ -176,6 +238,21 @@ try {
     assert((await step(0)).walking)
     assert.equal(await p.evaluate(() => journey.bus.current?.name), 'Pasar Pon')
     console.log('BST OK')
+    // No map, garage or mode shortcut after getting off the bus. Follow the
+    // kerb to the rank, then head for the eastern stair at Pasar Pon.
+    await walk(284, -7.1)
+    await walk(279, -7.1)
+    assert.equal((await walk(272.5, -7.1)).action, 'cab')
+    await shot('bst-rank')
+    await walk(277.7, -7.1)
+    await walk(277.7, 1)
+    await p.evaluate(() => journey.walk(journey.train.platforms[3].at(-3.6, 2.72)))
+    assert((await p.evaluate(() => journey.walk(journey.train.platforms[3].at(2.52, 2.72), false))).deck)
+    await shot('bst-platform')
+    console.log('BST to rank and platform OK')
+    const { stopped, travel } = await p.evaluate(() => journey.cycleInQueue())
+    assert(stopped < 0.02 && travel > 1, JSON.stringify({ stopped, travel }))
+    console.log('City Walk bicycle stops and starts again OK')
     assert.deepEqual(errors, [])
     console.log('journey OK')
   }

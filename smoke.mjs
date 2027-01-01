@@ -97,10 +97,11 @@ async function run() {
   }
   const checkMobileBus = async () => {
     const tap = async (selector) => {
+      const { width, height } = p.viewportSize()
       const button = p.locator(selector)
       const box = await button.boundingBox()
       assert(
-        box && box.x >= 0 && box.x + box.width <= 390 && box.y >= 0 && box.y + box.height <= 780,
+        box && box.x >= 0 && box.x + box.width <= width && box.y >= 0 && box.y + box.height <= height,
         selector,
       )
       await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
@@ -122,6 +123,19 @@ async function run() {
     await step()
     assert.equal(await p.innerText('#alight'), 'Batal turun')
     await shot('bus-seat')
+    await resize(780, 390)
+    await step()
+    await tap('#alight')
+    await step()
+    assert.notEqual(await p.innerText('#alight'), 'Batal turun')
+    await tap('#switchDuty')
+    await step()
+    assert.match(await p.innerText('#duty'), /PENGEMUDI/)
+    for (const pad of await p.locator('#railControls button:visible').all()) {
+      const r = await pad.boundingBox()
+      assert(r && r.x >= 0 && r.y >= 0 && r.x + r.width <= 780 && r.y + r.height <= 390)
+    }
+    await shot('bus-landscape')
   }
   if (process.env.BUS_ONLY) {
     await checkMobileBus()
