@@ -45,12 +45,8 @@ export function avenue({ mat, texture, quad, strip, mainAt, foliage }) {
   })
   mat('canopy', crown, { alphaTest: 0.48 })
   function canopy(x, z, h, r, rot) {
-    const tone = [0x8fae94, 0x829d7c, 0xacc493, 0x91af89][Math.abs(Math.floor(x)) % 4]
     const a = Math.cos(rot),
       b = Math.sin(rot)
-    const p = (d, y, s) => [x + r * (a * d - b * s), h * y, z + r * (b * d + a * s)]
-    // Tilt the leafy plane over the road, leaving the lower trunk and shops visible.
-    quad('canopy', tone, p(-1, 0.44, 0.45), p(1, 0.44, 0.45), p(1, 0.87, -0.52), p(-1, 0.87, -0.52))
     strip(x + r * 0.24, z - r * 0.22, a, b, -r * 1.29, 0, 2.58 * r, 2.13 * r, 0.057, 0xffffff, 'shade')
     strip(x, z, 1, 0, -1.75, 0, 3.5, 3.5, 0.06, 0xffffff, 'shade')
   }

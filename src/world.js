@@ -1,3 +1,4 @@
+import { grove } from './trembesi.mjs'
 import { avenue } from './avenue'
 import { busStops } from './bus-sim.mjs'
 import { neighbourhoodIndex, museumCourtyard } from './space.mjs'
@@ -234,13 +235,18 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       quad('flat', c, point(a, i), point(a, i + 1), point(b, i + 1), point(b, i))
   }
   const furniture = neighbourhoodIndex()
+  const roadsideTrees = []
   function tree(x, z, h, maxWidth = Infinity, roadside = false) {
     // Intersect two different elevations at the centre of the trunk.
     const rot = rnd() * PI,
       wide = Math.min(maxWidth, h * ((roadside ? 0.636 : 0.54) + rnd() * 0.23))
     if (x > 222 && x < 270 && z > -111 && z < -78) return
     furniture.circle(x, z, Math.min(0.39, h * 0.027), h)
-    if (roadside) canopy(x, z, h, wide, rot)
+    if (roadside) {
+      roadsideTrees.push({ x, z, h, wide, rot })
+      canopy(x, z, h, wide, rot)
+      return
+    }
     for (let i = 0; i < 2; i++) {
       const theta = rot + (i * PI) / 2,
         a = cos(theta),
@@ -953,6 +959,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     colliders.push({ p, x: 252, z: -108, u: 268, v: -72 })
   }
   triwindu()
+  const showTrees = grove(scene, roadsideTrees, mats, texture)
   let chunks = []
   for (const [key, cell] of cells) {
     let [x, z] = key.split(',').map(Number),
@@ -1012,6 +1019,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     benches,
     blocked,
     show(x, z) {
+      showTrees(x, z)
       for (let c of chunks) c.group.visible = (c.x - x) ** 2 + (c.z - z) ** 2 < 345 ** 2
     },
   }
