@@ -69,6 +69,38 @@ Tekstur prosedural memberi variasi pada plester dan permukaan basah. Saat hujan,
 
 [Sudut sama 0,12 detik kemudian](docs/riak-lanjut-25g.jpg) · [Tampilan saat berkendara](docs/hujan-25g.jpg) · [Kabin BST](docs/bst-hujan-25g.jpg)
 
+### Trembesi dan bayangan • 2.5G
+
+![Ngarsopuro dan Sriwedari sebelum di kiri, sesudah di kanan](docs/pohon/koridor.jpg)
+
+Kiri adalah versi sebelumnya dengan Basic. Kanan memakai trembesi baru dan PCSS. Bandingkan [12 gambar awal](docs/pohon/sebelum) dengan [hasil untuk tiga cuaca](docs/pohon/sesudah) pada posisi kamera yang sama. Papan petunjuk di Ngarsopuro membatasi lebar tajuk di sebelahnya.
+
+Pohon tepi Jalan Slamet Riyadi memakai batang meruncing dan tekstur kulit prosedural. Delapan cabang utama membelah tiga kali hingga mencapai 64 rumpun daun. Bentuknya ditentukan oleh koordinat, terpisah dari pengacakan kota. Setiap ruas sepanjang 40 m berganti ke model detail saat pusat ruas mendekati kamera dalam radius 90 m dan kembali ke dua bidang pohon lama saat menjauh melewati 100 m. Lokasi batang dan radius tabrakan tetap.
+
+Peta warna dan bayangan memakai mask daun yang sama dengan ambang alfa 0,5. Jika antialiasing tersedia, tepi daun memakai alpha-to-coverage. Lihat [kamera dekat](docs/pohon/sesudah/dekat.jpg) dan [setelah bergeser 20 cm](docs/pohon/sesudah/geser.jpg).
+
+![Potongan bayangan di Sriwedari dari kiri ke kanan Basic, PCF, PCSS](docs/pohon/perbandingan.jpg)
+
+Dari kiri ke kanan, [Basic](docs/pohon/basic.jpg), [PCF](docs/pohon/pcf.jpg), [PCSS](docs/pohon/sesudah/bayangan.jpg). PCSS mencari penghalang dengan 9 sampel. Jarak rata-rata dari penghalang ke penerima mengatur radius 16 sampel PCF. Lapisan teduh tambahan baru muncul di kejauhan. Berkas cahaya pagi tetap membaca kedalaman langsung.
+
+Tambahkan `?shadows=basic`, `?shadows=pcf` atau `?shadows=pcss` pada URL sebelum memuat game. Secara otomatis, renderer perangkat lunak yang terdeteksi memilih Basic. Pada renderer lain, jendela di bawah 800 piksel saat dimuat memilih PCF, sisanya PCSS.
+
+Setelah build dan server aktif, jalankan dari direktori proyek.
+
+    SHADOWS=pcss TREES=1 SHOTS=screenshots/pcss node journey.mjs
+    SHADOWS=pcf TREES=quick SHOTS=screenshots/pcf node journey.mjs
+    SHADOWS=basic TREES=quick SHOTS=screenshots/basic node journey.mjs
+    METRICS=1 node journey.mjs
+
+Ketiga jalur diuji di Chromium dengan SwiftShader. Angka berikut memakai Basic otomatis pada 390 × 780 sebelum dan sesudah perubahan, setelah pemanasan.
+
+| Kamera | Panggilan render | Segitiga |
+| --- | ---: | ---: |
+| Ngarsopuro | 558 → 566 | 534.038 → 544.322 |
+| Zebra Cross | 518 → 524 | 479.578 → 489.809 |
+
+Angka ini tidak mengukur biaya shader PCSS, FPS atau memori ponsel. Periksa juga transisi antarjenis pohon dan kestabilan tepi daun saat berkendara pada perangkat fisik.
+
 ## Menjalankan prototipe
 
 Gunakan Node.js 22+, npm, Python 3 dan browser dengan WebGL 2.
