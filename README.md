@@ -2,7 +2,7 @@
 
 Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 3C](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (16,36 MB, versi gim dari [`fd4f77e`](https://github.com/Puckymax/Numpak-Opo/commit/fd4f77ece8f492f851681f523d4a89456805e3f8)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 3D](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (16,74 MB, versi gim dari [`533d1ff`](https://github.com/Puckymax/Numpak-Opo/commit/533d1ff9c64c51a146f19244d35012be2c3216d8)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -12,18 +12,25 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3D • Manahan
 
-Peta kini tersambung dari Purwosari melalui Jl. Samratulangi dan dari Solo Balapan melalui Jl. Mayor Jenderal MT. Haryono. Jl. Adi Sucipto dan Jl. Menteri Supeno mengapit kompleks olahraga. Gunakan **M → Stadion Manahan** atau ketuk oval hijau di peta. Tekan **X** untuk turun, ikuti garis kuning melewati gerbang A dan lintasan, lalu lewati sisi gawang untuk mencapai lapangan. **R → X** mengembalikan pemain ke kendaraan. Di layar sentuh, buka peta dan pilih **Kendaraan saya**, lalu ketuk **Masuk**.
+![Stadion Manahan dari jalan lingkar di depan gerbang A](docs/verifikasi/manahan/stadion.jpg)
 
-Stadion dibuat sebagai interpretasi visual dengan fasad kawung, atap terbuka, tribun, lintasan delapan lajur, lapangan dan dua gawang. Pengunjung bisa berjalan ke lapangan melalui lorong selatan. Tribun hanya untuk tampilan. Delapan pelari mengelilingi lintasan. Di luar gerbang ada dua loket, taman, bangku dan parkir motor. Ikuti jalan lingkar ke barat untuk melihat lapangan latihan dan dua lapangan tenis. Unduhan HTML di atas masih versi 3C.
+[Galeri 3D](docs/verifikasi/manahan) · [Dari Adi Sucipto](docs/verifikasi/manahan/jalan.jpg) · [Lapangan dari atas](docs/verifikasi/manahan/udara.jpg) · [Pelari](docs/verifikasi/manahan/pelari.jpg) · [Taman](docs/verifikasi/manahan/taman.jpg) · [Lapangan latihan](docs/verifikasi/manahan/latihan.jpg) · [Layar potret](docs/verifikasi/manahan/potret.jpg)
 
-Uji PC mencakup kedua batas peta lama, lebar jalan di kompleks, gerbang untuk sepuluh jenis kendaraan, jalur pelari, perjalanan ke titik tengah dan kembali ke mobil. Uji sentuh memakai HTML mandiri di Chromium tanpa jaringan dan memeriksa pintasan, turun, serta kembali ke mobil pada layar 393 × 793 dan 793 × 393. Sesudah `npm run build` dan `npm start`, jalankan perintah berikut di terminal lain.
+Peta kini tersambung dari Purwosari melalui Jl. Samratulangi dan dari Solo Balapan melalui Jl. Mayor Jenderal MT. Haryono. Jl. Adi Sucipto dan Jl. Menteri Supeno mengapit kompleks olahraga.
+
+Gunakan **M → Stadion Manahan** atau ketuk oval hijau di peta. Tekan **X** untuk turun, ikuti garis kuning melewati gerbang A dan lintasan, lalu lewati sisi gawang untuk mencapai lapangan. **R → X** mengembalikan pemain ke kendaraan. Di layar sentuh, buka peta dan pilih **Kendaraan saya**, lalu ketuk **Masuk**.
+
+Stadion dibuat sebagai interpretasi visual dengan fasad kawung, atap terbuka, tribun, lintasan delapan lajur, lapangan dan dua gawang. Pengunjung bisa berjalan ke lapangan melalui lorong selatan. Tribun hanya untuk tampilan. Delapan pelari mengelilingi lintasan. Di luar gerbang ada dua loket, taman, bangku dan parkir motor. Ikuti jalan lingkar ke barat untuk melihat lapangan latihan dan dua lapangan tenis.
+
+Uji PC mencakup kedua batas peta lama, lebar jalan di kompleks, gerbang untuk sepuluh jenis kendaraan, jalur pelari, perjalanan ke titik tengah dan kembali ke mobil. Uji sentuh memakai HTML mandiri di Chromium tanpa jaringan dan memeriksa pintasan, turun, serta kembali ke mobil pada layar 393 × 793 dan 793 × 393. Chromium cloud memuat isi HTML dengan `setContent` karena kebijakan browser memblokir `file://`. Pengujian ponsel fisik masih tertunda.
+
+Sesudah `npm run build` dan `npm start`, jalankan perintah berikut di terminal lain.
 
 ```sh
 OFFLINE=1 node --test *.test.mjs
 MANAHAN=1 QUALITY=medium SHOTS=screenshots/manahan node journey.mjs
 OFFLINE=1 MANAHAN_ONLY=1 SHOTS=screenshots/manahan-off node smoke.mjs
 ```
-
 
 Setelah `balapan.py`, jalankan `python manahan.py surakarta_drive.graphml` dengan Shapely 2 dan [ekstrak OSMnx Surakarta yang sama dengan Purwosari](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) oleh Gardasvara Mistortoify. Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Bagian `manahan` menambah 613 ruas jalan permukaan. Jalan lingkar stadion, dua akses dan 2.909 tapak bangunan dibuat untuk simulasi. Jalan layang belum dimodelkan.
 
