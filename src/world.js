@@ -1,3 +1,4 @@
+import { cityWalk } from './citywalk'
 import { signals } from './signals'
 import { corridor, frontage } from './corridor'
 import * as T from 'three'
@@ -205,10 +206,10 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     for (let i = 0; i < 4; i++)
       quad('flat', c, point(a, i), point(a, i + 1), point(b, i + 1), point(b, i))
   }
-  function tree(x, z, h) {
+  function tree(x, z, h, maxWidth = Infinity) {
     // Intersect two different elevations at the centre of the trunk.
     const rot = rnd() * PI,
-      wide = h * (0.54 + rnd() * 0.23)
+      wide = Math.min(maxWidth, h * (0.54 + rnd() * 0.23))
     if (x > 222 && x < 270 && z > -111 && z < -78) return
     for (let i = 0; i < 2; i++) {
       const theta = rot + (i * PI) / 2,
@@ -658,6 +659,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
           tree(
             ...along(x, z, a, b, rnd() * 3, side * (close(X, 21) ? 13.6 : side < 0 ? 9.12 : 10.3)),
             10 + rnd() * 5.7,
+            close(X, 36) ? 7.25 : Infinity,
           )
       }
     }
@@ -690,6 +692,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
         bar(pt(i), pt(i + 1), 0.029, 0x221d21)
       }
   }
+  cityWalk({ mat, texture, place, close, stops })
   const lights = signals(scene, junctions, mainAt, strip, bar)
   function guide(X, left, forward) {
     const [x, z, a, b] = mainAt(X),

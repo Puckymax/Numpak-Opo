@@ -1,4 +1,4 @@
-import { motor } from './motor'
+import { batch, motor } from './motor'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { PI, V, texture } from './world'
@@ -325,21 +325,54 @@ export function vehicle(id, color, low = false, gt) {
         box(g, paint, s * 0.985, 1.053, -0.914, 0.212, 0.106, 0.158)
       }
       box(g, rubber, 0, 0.23, 0, 1.84, 0.19, 4.27)
-      box(g, white, 0, 0.543, 2.14, 0.48, 0.132, 0.028)
+      box(g, dark, 0, 0.532, 2.14, 0.539, 0.173, 0.032)
+      box(g, white, 0, 0.532, 2.16, 0.46, 0.111, 0.019)
+      box(g, dark, 0, 0.764, 2.139, 1.68, 0.202, 0.047)
+      box(g, chrome, 0, 0.773, 2.176, 0.81, 0.032, 0.025)
+      box(g, brake, 0, 1.382, 1.281, 0.44, 0.04, 0.034)
+      box(g, paint, 0, 1.406, 1.278, 1.593, 0.075, 0.228, 0.034)
       for (const s of [-1, 1]) {
-        box(g, brake, s * 0.66, 0.774, 2.14, 0.445, 0.176, 0.04)
+        box(g, brake, s * 0.66, 0.774, 2.176, 0.445, 0.131, 0.04, 0.019)
         box(g, white, s * 0.66, 0.65, -2.14, 0.445, 0.176, 0.04)
         for (const d of [-1, 1])
           rod(g, rubber, [s * 0.782, 0.355, d * 1.34], [s * 0.965, 0.355, d * 1.34], 0.355, 12)
       }
     } else {
-      for (const d of [-1, 1]) rod(g, rubber, [-0.07, 0.3, d * 0.613], [0.07, 0.3, d * 0.613], 0.3, 12)
-      box(g, paint, 0, 0.623, 0, 0.394, 0.356, 1.44)
-      box(g, brake, 0, 0.72, 0.728, 0.22, 0.11, 0.036)
-      box(g, 0x1a5748, 0, 1.155, 0, 0.477, 0.676, 0.344)
-      rod(g, white, [0, 1.487, 0], [0, 1.784, 0], 0.173, 10)
-      for (const s of [-1, 1]) rod(g, dark, [s * 0.188, 0.926, 0], [s * 0.213, 0.35, -0.128], 0.094, 6)
+      // Helmeted commuters and couriers. Keep these rigid for distant traffic.
+      const courier = color === 0xa8292b || color === 0x313d46
+      const jacket = courier ? 0x129361 : paint
+      for (const d of [-1, 1]) {
+        const z = d * 0.613
+        rod(g, rubber, [-0.07, 0.3, z], [0.07, 0.3, z], 0.3, 16)
+        rod(g, chrome, [-0.074, 0.3, z], [0.074, 0.3, z], 0.176, 12)
+        rod(g, dark, [-0.08, 0.3, z], [0.08, 0.3, z], 0.123, 10)
+      }
+      box(g, paint, 0, 0.632, 0.263, 0.394, 0.308, 1.01, 0.105)
+      box(g, rubber, 0, 0.809, 0.236, 0.374, 0.131, 0.89, 0.059)
+      box(g, paint, 0, 0.766, -0.491, 0.408, 0.62, 0.238, 0.08).rotation.x = -0.21
+      box(g, white, 0, 0.95, -0.642, 0.29, 0.126, 0.089, 0.038)
+      box(g, brake, 0, 0.72, 0.771, 0.256, 0.087, 0.036)
+      box(g, rubber, 0, 0.565, 0.834, 0.23, 0.11, 0.027)
+      rod(g, dark, [-0.37, 1.027, -0.42], [0.37, 1.027, -0.42], 0.027, 6)
+      egg(g, jacket, 0, 1.175, 0.054, 0.244, 0.394, 0.186).rotation.x = -0.21
+      egg(g, courier ? jacket : white, 0, 1.674, -0.066, 0.186, 0.206, 0.202)
+      egg(g, dark, 0, 1.576, -0.066, 0.177, 0.086, 0.194)
+      egg(g, white, 0, 1.641, -0.066, 0.189, 0.022, 0.204)
+      egg(g, windowMat, 0, 1.683, -0.159, 0.181, 0.112, 0.151)
+      for (const s of [-1, 1]) {
+        rod(g, chrome, [s * 0.091, 0.3, -0.613], [s * 0.091, 0.84, -0.491], 0.025, 6)
+        rod(g, dark, [s * 0.13, 0.931, 0.115], [s * 0.204, 0.62, -0.201], 0.106, 7)
+        rod(g, dark, [s * 0.204, 0.62, -0.201], [s * 0.217, 0.329, -0.11], 0.079, 7)
+        rod(g, jacket, [s * 0.17, 1.392, 0], [s * 0.274, 1.087, -0.134], 0.083, 7)
+        rod(g, dark, [s * 0.274, 1.087, -0.134], [s * 0.33, 1.024, -0.416], 0.063, 7)
+      }
+      if (courier) {
+        box(g, dark, 0, 1.085, 0.511, 0.538, 0.49, 0.449, 0.041)
+        box(g, jacket, 0, 1.091, 0.525, 0.547, 0.361, 0.461, 0.034)
+        box(g, white, 0, 1.182, 0.758, 0.462, 0.043, 0.01)
+      }
     }
+    batch(g)
     return { g, brake }
   }
   if (id === 0) {

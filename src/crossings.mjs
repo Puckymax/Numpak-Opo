@@ -7,7 +7,7 @@ export function makeCrossing(junction, mainAt, index) {
     dir,
     d: (i - 1) * 0.94,
     s: -dir * 8.1,
-    speed: 1.38 + i * 0.12,
+    speed: [1.65, 1.37, 1.89][i],
     walking: false,
   }))
   // Stagger the approaches. Ngarsopuro opens mid-crossing.

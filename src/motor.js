@@ -5,19 +5,85 @@ const { PI, cos, sin, pow, sign, abs } = Math
 const sides = [-1, 1],
   black = 0x15171a,
   alloy = 0x4c5056,
-  white = 0xfff6df,
   orange = 0xf58c0f
 const metal = (color, metalness = 0.68, roughness = 0.29) =>
   new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide })
 const steel = metal(0xbfc6c8, 0.84, 0.21),
   bronze = metal(0xb17a38),
   tire = metal(0x16171a, 0.03, 0.82)
+// A single repeating tread follows each rotating hub, including the UV seam at the crown.
+const tread = texture(
+  1024,
+  256,
+  (c) => {
+    c.fillStyle = '#cacaca'
+    c.fillRect(0, 0, 1024, 256)
+    c.lineCap = 'round'
+    c.strokeStyle = '#292929'
+    c.lineWidth = 4
+    for (let x = -32; x <= 1024; x += 32) {
+      for (const side of [-1, 1]) {
+        const y = side < 0 ? 256 : 0
+        c.beginPath()
+        c.moveTo(x, y)
+        c.lineTo(x + 11, y + side * 16)
+        c.lineTo(x + 14, y + side * 33)
+        c.lineTo(x + 23, y + side * 49)
+        c.stroke()
+        c.beginPath()
+        c.moveTo(x + 24, y + side * 20)
+        c.lineTo(x + 31, y + side * 36)
+        c.stroke()
+      }
+    }
+  },
+  true,
+)
+tread.anisotropy = 4
+tire.color.set(0x29292d)
+tire.map = tire.bumpMap = tread
+tire.bumpScale = 0.0025
+
+// Match the longitudinal stripes to the curved body sections, without floating decals.
+function pinstripe(paint, step, race) {
+  const material = paint.clone()
+  material.color.set(0xffffff)
+  material.map = texture(1024, 512, (c) => {
+    c.fillStyle = '#' + paint.color.getHexString()
+    c.fillRect(0, 0, 1024, 512)
+    const accent = step ? '#fff1c9' : race ? '#fff6ea' : '#ffc447'
+    for (const x of [0, 512, 1024]) {
+      const sign = x === 512 ? -1 : 1
+      c.save()
+      c.translate(x, 0)
+      c.scale(sign, 1)
+      c.beginPath()
+      c.moveTo(-50, 52)
+      c.bezierCurveTo(-102, 169, -32, 384, 79, 474)
+      c.bezierCurveTo(38, 319, 11, 241, -50, 52)
+      c.fillStyle = step ? accent : '#191931'
+      c.fill()
+      c.strokeStyle = step ? '#edb35d' : accent
+      c.lineWidth = 6
+      c.stroke()
+      c.restore()
+    }
+    if (!step) {
+      c.fillStyle = '#171823'
+      c.fillRect(221, 0, 70, 512)
+      c.fillStyle = accent
+      for (const x of [209, 297]) c.fillRect(x, 0, 6, 512)
+    }
+  })
+  material.map.anisotropy = 4
+  return material
+}
 const led = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe5fbff, emissiveIntensity: 1.35 })
 // Batch the rigid fittings by finish. Keep hubs, instrumentation and steering independent.
-function batch(parent) {
+export function batch(parent) {
   const byMaterial = new Map()
   for (const mesh of parent.children.slice()) {
-    if (!mesh.isMesh) continue
+    if (!mesh.isMesh || mesh.material.transparent) continue
     const m = mesh.material
     if (!byMaterial.has(m)) byMaterial.set(m, [])
     const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
@@ -51,6 +117,7 @@ export function motor(
     clearcoatRoughness: 0.13,
     side: T.DoubleSide,
   })
+  const striped = pinstripe(paint, step, race)
   const leather = metal(step ? 0x382721 : 0x19191e, 0.02, 0.74)
   const trim = step ? steel : race ? 0xf13429 : 0xebae2a
   const axle = step ? 0.637 : 0.699
@@ -342,18 +409,14 @@ export function motor(
   }
   // Exhaust follows the outside edge of the rear wheel. Rolled end cap and dark bore.
   const tip = step ? 0.865 : race ? 0.803 : 1.158
-  const end = (t) => [
-    0.222,
-    0.244 + (step ? 0.132 : race ? 0.273 : 0.301) * t,
-    0.202 + (tip - 0.202) * t,
-  ]
+  const end = (t) => [0.222, 0.244 + (step ? 0.132 : race ? 0.273 : 0.301) * t, 0.202 + (tip - 0.202) * t]
   rod(body, bronze, [0.116, 0.244, 0.179], end(0.26), 0.035)
   rod(body, step ? black : race ? alloy : steel, end(0.21), end(1), 0.079, 32)
   for (let t of [0.24, 0.74, 0.96]) rod(body, step ? alloy : steel, end(t), end(t + 0.031), 0.082, 32)
   rod(body, steel, end(1), end(1.051), 0.058, 28)
   rod(body, black, end(1.05), end(1.054), 0.043, 28)
   if (step) {
-    loft(body, paint, [
+    loft(body, striped, [
       [-0.14, 0.56, 0.017, 0.03],
       [-0.07, 0.575, 0.181, 0.166],
       [0.193, 0.581, 0.225, 0.209],
@@ -397,10 +460,12 @@ export function motor(
         [s * 0.168, 0.683, 0.706],
       )
       pipe(body, steel, 0.016, [s * 0.175, 0.74, 0.535], [s * 0.178, 0.82, 0.768], [0, 0.83, 0.834])
-      egg(body, white, s * 0.135, 0.759, -0.668, 0.041, 0.109, 0.032)
+      // Recess the lens into the apron and angle it with the swept-back shell.
+      egg(body, steel, s * 0.135, 0.759, -0.639, 0.046, 0.109, 0.049).rotation.x = -0.35
+      egg(body, led, s * 0.135, 0.762, -0.656, 0.033, 0.086, 0.043).rotation.x = -0.35
     }
   } else {
-    loft(body, paint, [
+    loft(body, striped, [
       [-0.489, 0.87, 0.05, 0.044],
       [-0.41, 0.905, 0.194, 0.136],
       [-0.242, 0.925, 0.226, 0.177],
@@ -440,6 +505,20 @@ export function motor(
         [s * 0.168, 0.821, 0.45],
         [s * 0.127, 0.911, 0.74],
       )
+  }
+  if (!step) {
+    for (let j = 0; j < 6; j++) {
+      const a = (j * PI) / 3
+      rod(
+        body,
+        black,
+        [0.063 * cos(a), 1.103, -0.213 + 0.063 * sin(a)],
+        [0.063 * cos(a), 1.107, -0.213 + 0.063 * sin(a)],
+        0.005,
+        6,
+      )
+    }
+    box(body, steel, 0, 1.108, -0.213, 0.05, 0.005, 0.024)
   }
   if (!race) {
     const y = step ? 1.061 : 0.919,
