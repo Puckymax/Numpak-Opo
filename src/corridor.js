@@ -139,6 +139,28 @@ export function corridor({ mat, texture, quad, bar, mainAt, tri, interiors }) {
             line([x, 0.085, 0.935], [x, 0.128, 0.935], 0.241, iron)
           }
         }
+        // Leave the entrance bay open. Goods sit between the backdrop
+        // and the projecting glass so they occlude the image at an angle.
+        if (j !== Math.floor(count / 2) && end - start > 2.5 && base > 2.4) {
+          const x = start + 0.38
+          const palette = kind === 'books' ? [0x9b3727, 0xe1bc7e, 0x38585d] : [0x946237, 0xe1e6ce, accent]
+          for (let level = 0; level < 2; level++) {
+            const y = 0.49 + level * 0.42
+            block(x, x + 0.89, y, y + 0.05, 0.046, 0.21, frameColor)
+            for (let k = 0; k < 5; k++) {
+              const a = x + 0.037 + k * 0.16
+              block(
+                a,
+                a + 0.127,
+                y + 0.05,
+                y + 0.23 + 0.04 * ((k + j + level) % 3),
+                0.073,
+                0.18,
+                palette[(k + level) % 3],
+              )
+            }
+          }
+        }
         line([middle, base - 0.18, 0.96], [middle, base - 0.398, 0.96], 0.012, iron)
         block(middle - 0.332, middle + 0.332, base - 0.468, base - 0.392, 0.9, 1.026, 0xffe8ae)
       }

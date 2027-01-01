@@ -365,7 +365,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     tri('shops', 0xffffff, R, S, P, [a + w, b + w, a, b + w, a, b])
   }
   const details = sideWalls({ mat, texture, quad, bar })
-  const dress = shopfronts({ quad, bar, mat, texture })
+  const dress = shopfronts({ quad, bar, mat, texture, tri })
   const facadeAt = corridor({ mat, texture, quad, bar, mainAt, tri, interiors })
   for (const [height, name, p] of data.buildings) {
     const establishment = frontage(p)
@@ -471,7 +471,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
           bar(pt(d, 0, 0.04), pt(d, bh, 0.04), 0.115, 0xc0b6a3)
           bar(pt(d, y - 0.62, 0.04), pt(d, y - 0.15, 1.07), 0.039, 0x4a4942)
         }
-        if (near && k === 0 && bh > 5.8) {
+        if (near && k === 0 && bh > 5.8 && (!detailed || (index >= 8 && index < 12))) {
           quad(
             'flat',
             0xe8e1cc,
@@ -632,6 +632,9 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     const red = 0xa84220
     for (let s of [-1, 1]) for (let d of [-1, 1]) tube([d, 0, s], [d, 2.35, s], 0.045, 0x563423)
     panel('snack', -1.016, 1.8, 0, 2.2, 0.6)
+    panel('snack', 1.016, 1.8, 0, -2.2, 0.6)
+    panel('snack', -1.009, 1.8, 0, -2.2, 0.6)
+    panel('snack', 1.009, 1.8, 0, 2.2, 0.6)
     face('snack', 0, 0.17, 1.01, 2, 0.77)
     cap(0, 1.02, 0.6, 2.2, 0.83, 0x9e5b28)
     for (let i = -3; i <= 3; i++) {

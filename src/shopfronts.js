@@ -1,6 +1,6 @@
 // Detail the shop atlas in world units. The openings and signs in the source
 // tiles remain visible between the posts and below the projecting canopies.
-export function shopfronts({ quad, bar, mat, texture }) {
+export function shopfronts({ quad, bar, mat, texture, tri }) {
   mat(
     'threshold',
     texture(512, 128, (c) => {
@@ -53,6 +53,65 @@ export function shopfronts({ quad, bar, mat, texture }) {
     forceSinglePass: true,
     opacity: 0.29,
   })
+  // Four bays share one draw per city chunk. Separate gutters prevent
+  // the adjacent artwork bleeding across the edges in the mip chain.
+  mat(
+    'fittings',
+    texture(1024, 512, (c) => {
+      for (let i = 0; i < 4; i++) {
+        c.save()
+        c.translate((i % 2) * 512, Math.floor(i / 2) * 256)
+        c.fillStyle = ['#d8d4c5', '#546162', '#822e1f', '#14544e'][i]
+        c.fillRect(0, 0, 512, 256)
+        if (!i) {
+          c.fillStyle = '#414448'
+          c.beginPath()
+          c.arc(175, 128, 102, 0, 2 * Math.PI)
+          c.fill()
+          c.strokeStyle = '#b8b8ae'
+          c.lineWidth = 4
+          for (let r = 26; r < 106; r += 10) {
+            c.beginPath()
+            c.arc(175, 128, r, 0, 2 * Math.PI)
+            c.stroke()
+          }
+          c.fillStyle = '#878681'
+          for (let k = 0; k < 14; k++) c.fillRect(346, 91 + k * 8, 114, 4)
+          c.fillStyle = '#14848c'
+          c.fillRect(351, 42, 91, 23)
+        } else if (i === 1) {
+          for (let y = 3; y < 256; y += 12) {
+            c.fillStyle = '#96a3a2'
+            c.fillRect(0, y, 512, 4)
+            c.fillStyle = '#283231'
+            c.fillRect(0, y + 7, 512, 2)
+          }
+        } else {
+          c.strokeStyle = c.fillStyle = '#ffe1ab'
+          c.lineWidth = 6
+          c.strokeRect(14, 14, 484, 228)
+          c.textAlign = 'center'
+          c.font = 'bold 74px Georgia'
+          c.fillText(i === 2 ? 'Wedang' : 'Pasar Sore', 256, 115, 449)
+          c.font = 'bold 39px Arial'
+          c.fillText(i === 2 ? 'JAHE  •  RONDE' : 'BATIK  •  KRIYA', 256, 190)
+        }
+        c.restore()
+      }
+    }),
+  )
+  function decal(pt, i, a, b, y, h, z) {
+    const l = (i % 2) * 0.5 + 0.005,
+      r = l + 0.49,
+      v = i < 2 ? 0.51 : 0.01,
+      t = v + 0.48
+    const A = pt(a, y, z),
+      B = pt(b, y, z),
+      C = pt(b, y + h, z),
+      D = pt(a, y + h, z)
+    tri('fittings', 0xffffff, A, B, C, [l, v, r, v, r, t])
+    tri('fittings', 0xffffff, C, D, A, [r, t, l, t, l, v])
+  }
   const iron = 0x293632,
     ivory = 0xf8e5be,
     timber = 0x673d25
@@ -74,6 +133,34 @@ export function shopfronts({ quad, bar, mat, texture }) {
     if (width < 2 || y < 1.8) return
     const overhang = modern ? 1.32 : 1.56
     const top = y - 0.15
+    if (index === 2 || index === 4 || index === 10) {
+      const height = index === 4 ? top * 0.73 : top * 0.31
+      decal(pt, 1, left, right, top - height - 0.16, height, 0.16)
+      rail(left, right, top - height - 0.16, 0.18, 0.039, iron)
+    }
+    if ((index === 7 || index === 9 || index === 14) && width > 3.8) {
+      const x = left + 0.58
+      const z = overhang - 0.18
+      for (const d of [-0.39, 0.39]) post(x + d, top - 0.32, top, z, 0.017, iron)
+      decal(pt, index === 7 ? 2 : 3, x - 0.56, x + 0.56, top - 0.82, 0.54, z)
+    }
+    if (lo === 0 && h > 5.8 && !heritage) {
+      const x = right - 0.55,
+        y = h - 0.98
+      face(x - 0.46, x + 0.46, y, y + 0.56, 0.455, 0xc2bdaa)
+      decal(pt, 0, x - 0.46, x + 0.46, y, y + 0.56, 0.46)
+      for (const d of [-0.46, 0.46]) {
+        const u = x + d
+        quad('flat', 0xc8c9c0, pt(u, y, 0), pt(u, y, 0.46), pt(u, y + 0.56, 0.46), pt(u, y + 0.56, 0))
+      }
+      shelf(x - 0.47, x + 0.47, y + 0.56, 0, 0.46, 0xdad8cc)
+      shelf(x - 0.47, x + 0.47, y, 0, 0.46, 0x727978)
+      post(right - 0.04, top, y + 0.2, 0.2, 0.046, ivory)
+      for (let k = 0; k < 4; k++) {
+        const cable = (t) => [lo + width * t, y + 0.13 - 0.37 * 4 * t * (1 - t), 0.16]
+        line(cable(k / 4), cable((k + 1) / 4), 0.016, iron)
+      }
+    }
     const striped = [0, 1, 3, 5, 7, 9, 11].includes(index)
     const n = striped ? 2 * Math.round(width / 0.86) + 1 : 1
     for (let j = 0; j < n; j++) {
@@ -121,8 +208,7 @@ export function shopfronts({ quad, bar, mat, texture }) {
       for (let i = 0; i < 3; i++) {
         const a = x - 0.511 + i * 0.345
         face(a, a + 0.333, 0.348 + i * 0.05, 1.61, 0.89, [0xe2edff, 0xb1caff, 0xffbc9d][i], 'cloth')
-        for (const y of [0.395, 1.54])
-          rail(a, a + 0.334, y + (y < 1 ? i * 0.05 : 0), 0.893, 0.011, ivory)
+        for (const y of [0.395, 1.54]) rail(a, a + 0.334, y + (y < 1 ? i * 0.05 : 0), 0.893, 0.011, ivory)
       }
     }
     if (index === 5 || index === 7) {
@@ -254,15 +340,7 @@ export function sideWalls({ quad, bar, mat, texture }) {
             const d = j * width + m * width
             face(d - 0.22, d + 0.22, y - 1.35, y - 0.18, 0.13, timber)
             for (let k = 0; k < 6; k++)
-              line(
-                d - 0.21,
-                y - 0.26 - k * 0.177,
-                d + 0.21,
-                y - 0.26 - k * 0.177,
-                0.038,
-                0x493a32,
-                0.163,
-              )
+              line(d - 0.21, y - 0.26 - k * 0.177, d + 0.21, y - 0.26 - k * 0.177, 0.038, 0x493a32, 0.163)
           }
         }
       }
