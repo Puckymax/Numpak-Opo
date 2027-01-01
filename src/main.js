@@ -463,6 +463,18 @@ async function main() {
     icons()
     toast(sound ? 'Suara aktif' : 'Suara mati')
   }
+  function hornVehicle() {
+    if (bus.role) return bus.role === 'driver' ? 'bus' : null
+    if (line.role) return line.role === 'driver' ? 'rail' : null
+    return foot.active || foot.taxi || foot.transition ? null : id
+  }
+  function honk() {
+    const vehicle = hornVehicle()
+    if (vehicle == null || document.hidden || modal.open || inspection) return
+    if (!sound) audio()
+    sounds.honk(vehicle)
+  }
+  $('#horn').onclick = honk
   function toggleSiren() {
     if (id !== 6 || foot.parked) return
     if (!sound) audio()
@@ -970,7 +982,7 @@ async function main() {
           ['X', 'Turun, masuk kendaraan atau naik di peron'],
           ['Shift', 'Tahan untuk lari • WASD berjalan'],
           ['1 / 2 / 3', 'Cerah, pagi atau hujan • ikon cuaca'],
-          ['Z', 'Saat berjalan • arah BST, becak, kereta atau nonaktif'],
+          ['Z', 'Klakson atau bel saat mengemudi • panduan saat berjalan'],
           ['Y', 'Batik Solo Trans • penumpang atau pengemudi'],
           ['N', 'Batara Kresna • penumpang atau masinis'],
           ['H', 'Sirene damkar'],
@@ -1346,6 +1358,7 @@ async function main() {
       const next = choices.findIndex((button) => button.dataset.mode === foot.guide) + 1
       return selectGuide(choices[next]?.dataset.mode ?? null)
     }
+    if (k === 'z') return honk()
     if (k === 'y') return busMenu()
     if (line.role || bus.role) {
       ;({
@@ -1846,6 +1859,7 @@ async function main() {
       mapDraw(ctx, false)
       prevMap = now
     }
+    $('#horn').hidden = hornVehicle() == null
     $('#siren').hidden = id !== 6 || !!foot.parked
     $('#siren').setAttribute('aria-pressed', String(siren))
     if (sound && !document.hidden) {

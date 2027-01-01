@@ -86,3 +86,29 @@ level adjusted and MP3 encoded. This is not a recording of the actual Solo fleet
 bus-air — https://bigsoundbank.com/pneumatic-brake-released-s1490.html
 Kia Carnival pneumatic release, mono, level adjusted and MP3 encoded.
 Sliding door sounds shared with the train recordings cited above.
+
+Klakson dan bel • Recordings added for the Z control
+Excerpts converted to 44.1 kHz mono MP3, trimmed, level adjusted and faded.
+These are representative recordings and do not identify the in-game vehicles.
+
+CC0 1.0 • https://creativecommons.org/publicdomain/zero/1.0/
+Freesound originals at https://freesound.org/s/NUMBER/
+klakson-gt     — Car Horn Honk.wav, DeVern 349922
+klakson-sepeda — Classic Bike Bell, Single Ding 3, manofham 701044
+klakson-papan  — Bicycle_Bell_from_BikeKitchen_Augsburg_09.wav, geraldfiebig 323129
+klakson-becak  — Bike Bell.wav, bsumusictech 81875
+The above four use CC0 excerpts from civitas (horn-2, bike-bell, bike-bell-2, bike-bell-3)
+https://github.com/reneodlt/civitas/blob/cd618f4cc77595e792501e7b234e2824c2c55064/packages/client/src/audio/CREDITS.md
+klakson-exc    — Industrial Air Horn, mcpable 131930 (oil rig)
+klakson-damkar — Whelen Horn.wav, Jefflix 157869 (recorded from siren box)
+klakson-tangki — truck real horn honk quick polite warning, kyles 637923
+klakson-bst    — school bus truck int horn honk, kyles 451697
+
+CC BY 4.0 • https://creativecommons.org/licenses/by/4.0/
+klakson-matic, klakson-sport, klakson-mberr — three different cuts of
+MZ ETZ250 motorcycle horn by Silbad, https://freesound.org/people/Silbad/sounds/414264/
+
+CC BY-SA 4.0 • https://creativecommons.org/licenses/by-sa/4.0/
+klakson-rel — CC203 Horn.wav by GETAS Productions
+https://commons.wikimedia.org/wiki/File:CC203_Horn.wav
+The adapted audio file assets/sfx/klakson-rel.mp3 is also licensed CC BY-SA 4.0.

@@ -93,6 +93,11 @@ export function prepareClip(buffer, oneShot) {
   return n / buffer.sampleRate
 }
 
+const horns = ['gt', 'matic', 'sport', 'sepeda', 'papan', 'exc', 'damkar', 'tangki', 'mberr', 'becak']
+export function hornClip(id) {
+  const name = id === 'bus' ? 'bst' : id === 'rail' ? 'rel' : horns[id]
+  return name && 'klakson-' + name
+}
 const events = new Set(['bus-air', 'open', 'close', 'step-a', 'step-b'])
 export function soundscape(asset, onError, context = new AudioContext()) {
   const master = context.createGain()
@@ -117,7 +122,7 @@ export function soundscape(asset, onError, context = new AudioContext()) {
             return response.arrayBuffer()
           })
           .then((bytes) => context.decodeAudioData(bytes))
-          .then((buffer) => ({ buffer, start: prepareClip(buffer, events.has(name)) }))
+          .then((buffer) => ({ buffer, start: prepareClip(buffer, events.has(name) || name.startsWith('klakson-')) }))
           .catch((err) => {
             console.error('Audio', name, err)
             onError(name)
@@ -156,7 +161,26 @@ export function soundscape(asset, onError, context = new AudioContext()) {
     item.gain.setTargetAtTime(0, now, 0.012)
     item.source.stop(now + 0.085)
   }
+  let horn, lastHorn = -Infinity
+  function honk(id) {
+    const name = hornClip(id)
+    if (!name || !enabled || context.currentTime - lastHorn < 0.13) return false
+    // The first tap may enable audio between frames. Establish the vehicle
+    // before requesting the clip so that the next update cannot cancel it.
+    if (previous !== id) update(id, 0, 0, false, false)
+    lastHorn = context.currentTime
+    if (horn?.source) fade(horn)
+    const request = (horn = {})
+    load(name).then((clip) => {
+      if (!clip || !enabled || horn !== request) return
+      horn = play(clip, 0.62, 1, false)
+      shots.add(horn)
+    })
+    return true
+  }
   function reset() {
+    horn = null
+    lastHorn = -Infinity
     generation++
     for (const item of shots) fade(item)
     shots.clear()
@@ -218,6 +242,7 @@ export function soundscape(asset, onError, context = new AudioContext()) {
   }
   return {
     update,
+    honk,
     silence,
     preload: (names) => Promise.all(names.map(load)),
     enable(on) {

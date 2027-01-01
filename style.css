@@ -1179,3 +1179,11 @@ body:not(.manualRail) #railControls .manual {
   font: 24px R;
   color: var(--y);
 }
+
+#horn[hidden] { display: none; }
+#horn:active { color: #111820; background: var(--y); }
+@media (max-width: 389px) {
+  header .brand { display: none; }
+  nav { width: 100%; justify-content: space-between; }
+  nav button, nav button.yellow { min-width: min(41px, 11vw); }
+}

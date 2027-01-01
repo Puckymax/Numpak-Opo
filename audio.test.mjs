@@ -23,7 +23,7 @@ try {
   } else await p.goto('http://localhost:3000/assets/CREDITS.txt')
   const result = await p.evaluate(
     async ({ assets, files, code }) => {
-      const { soundscape } = await import(
+      const { soundscape, hornClip } = await import(
         'data:text/javascript;charset=utf-8,' + encodeURIComponent(code)
       )
       const errors = [],
@@ -43,6 +43,7 @@ try {
         ['bus', 9, 0.82],
         ['foot', 2, 0, false, false, null, 0.89],
         ['foot', 5, 0, false, false, null, 1.4],
+        ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'bus', 'rail'].map(id => [id, 0, 0, false, false, 'horn']),
         ['mute'],
       )
       const interval = 0.22,
@@ -71,11 +72,17 @@ try {
         }
         return source
       }
+      if (mixer.honk(0)) errors.push('muted horn')
       mixer.enable(true)
+      if (mixer.honk('foot')) errors.push('horn on foot')
       for (const [i, args] of states.entries()) {
         ctx.suspend(i * interval).then(async () => {
           if (args[0] === 'mute') mixer.enable(false)
-          else mixer.update(...args)
+          else if (args[5] === 'horn') {
+            if (!mixer.honk(args[0]) || mixer.honk(args[0])) errors.push('repeat ' + args[0])
+            await Promise.resolve()
+            if (!seen.has(hornClip(args[0]))) errors.push('horn ' + args[0])
+          } else mixer.update(...args)
           await Promise.resolve()
           await ctx.resume()
         })

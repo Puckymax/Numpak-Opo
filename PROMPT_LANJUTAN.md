@@ -17,6 +17,7 @@ Titik simpan terbaru • Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 453af63 • Hasil verifikasi parkir dan sentuhan sesudah 2.5M. Pengguna meminta penyempurnaan kendaraan dan klakson asli sebelum tahap 3.
 - 1fd3481 • Galeri lengkap berisi 10 gambar yang sudah diperiksa, lima potret dan lima lanskap. Tahap aktif tetap verifikasi setelah 2.5M.
 - bd149ac • Catatan kondisi permainan dalam unduhan hasil uji performa.
 - 0fe3c9e • Galeri parkir Sport GT di lima halte dengan tampilan potret.
@@ -475,6 +476,12 @@ CATATAN UJI PERFORMA LOKAL
 
 - Uji 30 detik kini menyertakan perubahan kondisi di berkas teks unduhan agar hasil antarsesi bisa dibandingkan. Catatan diambil dari permainan saat detik aktif berubah dan tetap lokal.
 - Build, node --test *.test.mjs (58 pemeriksaan) dan PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus. Laporan di Chromium web memuat perpindahan potret ke lanskap, kamera Kejar ke Pengemudi dan Cerah ke Pagi. Jam dikendalikan untuk menguji unduhan, jangan gunakan hasil ini sebagai FPS ponsel.
+
+KLAKSON DAN BEL SESUDAH 2.5M
+
+- Z atau ikon terompet saat mengemudi untuk 10 kendaraan, BST dan kereta. H tetap untuk sirene dan alih peran, Z saat berjalan kaki tetap untuk panduan antarmoda. Bunyi pertama mengaktifkan audio. Satu bunyi per tekanan, dengan jeda minimum 130 ms.
+- Ada 47 MP3 termasuk 12 potongan rekaman. Lihat assets/CREDITS.txt untuk CC0, atribusi MZ ETZ250 dan lisensi CC BY-SA 4.0 khusus potongan CC203. Rekaman mewakili jenis bunyi. Tidak semuanya berasal dari model kendaraan yang ditampilkan. Uji dengar fisik tetap perlu dilakukan.
+- Build dan audio.test.mjs web serta OFFLINE=1 lulus. Seluruh 47 klip dipicu, puncak campuran 0,4495 dan ekor senyap setelah mute.
 
 Prioritas lanjutan sebelum Tahap 3
 

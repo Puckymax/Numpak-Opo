@@ -322,7 +322,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | X | Turun, masuk kendaraan, tunggu atau naik di halte dan peron |
 | Shift | Berlari saat berjalan kaki |
 | 1 / 2 / 3 | Cerah, pagi, hujan |
-| Z | Arah BST, becak, kereta, lalu nonaktif |
+| Z | Klakson atau bel saat mengemudi. Saat berjalan kaki, arah BST, becak, kereta, lalu nonaktif |
 | Y | Pilih halte dan peran Batik Solo Trans |
 | H | Beralih peran di bus atau kereta, atau nyalakan sirene damkar |
 | E | Turun atau pesan turun dari angkutan umum |
@@ -426,7 +426,11 @@ Untuk menguji siklus lampu, jarak berhenti, penyeberangan, kayuhan, kemudi, perj
 
 ## Suara rekaman
 
-Ada 35 file MP3. Suara bus berasal dari rekaman bus tingkat London, pelepasan tekanan udara kendaraan lain dan pintu kereta.
+Tekan **Z** atau ketuk ikon terompet untuk membunyikan klakson sekali. Tombol ini tersedia saat mengemudi, termasuk sebagai pengemudi BST dan masinis. Ketukan pertama mengaktifkan audio bila sedang mati. Sirene damkar tetap memakai **H** dan bisa digunakan bersamaan. Saat berjalan kaki, **Z** tetap mengatur panduan antarmoda.
+
+Ada 47 file MP3 termasuk 12 potongan rekaman klakson dan bel. Ketiga motor menggunakan potongan berbeda dari klakson MZ ETZ250. Sepeda, becak dan skateboard memakai bel sepeda. Excavator menggunakan klakson industri, damkar memakai Whelen, BST memakai klakson bus sekolah dan Batara Kresna memakai rekaman lokomotif CC203. Ini pendekatan bunyi untuk gim. Atribusi dan lisensi tiap berkas ada di [kredit rekaman](assets/CREDITS.txt).
+
+Suara bus berasal dari rekaman bus tingkat London, pelepasan tekanan udara kendaraan lain dan pintu kereta.
 
 Tekan **V** atau ikon pengeras suara untuk mengaktifkan audio, dan **H** untuk sirene damkar. Mesin, putaran roda dan suara rel memakai rekaman yang dicampur berdasarkan laju dan input. Suara excavator memakai rekaman mesin, aktivitas alat dan gerak rantai karet Volvo EC55B. Pergantian moda memudarkan lapisan audio dan membatalkan pemutaran yang masih menunggu proses dekode. Lihat [sumber dan lisensi](assets/CREDITS.txt).
 
