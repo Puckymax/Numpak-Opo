@@ -1,3 +1,5 @@
+import { transitBus } from './bus'
+import { busService, busStops, timetable, busLane, stopCenter } from './bus-sim.mjs'
 import { soundscape } from './sfx.mjs'
 import { explore } from './explore'
 import { doorOffset } from './foot.mjs'
@@ -9,6 +11,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import * as T from 'three'
 import {
   createIcons,
+  BusFront,
   CarFront,
   TrainFront,
   VolumeX,
@@ -32,6 +35,7 @@ const asset = (file) => window.localAssets?.[file] || 'assets/' + file
 const icons = () =>
   createIcons({
     icons: {
+      BusFront,
       CarFront,
       TrainFront,
       VolumeX,
@@ -164,21 +168,26 @@ async function main() {
       spd: dir * (6 + Math.random() * 5),
     })
   }
-  for (const dir of [-1, 1]) {
+  const coach = transitBus(soft)
+  const bus = busService({ ...coach, X: -652, half: 4.18, offset: busLane, spd: 11.11, stops: [] })
+  scene.add(coach.g)
+  traffic.push(bus.car)
+  {
+    // The westbound city bus continues to use the opposite-side stops.
     const { g, brake } = cityBus()
     if (soft) g.traverse((o) => (o.castShadow = false))
     scene.add(g)
     const stops = world.stops
-      .filter(([, s]) => s * dir < 0)
+      .filter(([, s]) => s > 0)
       .map(([X]) => X)
-      .sort((a, b) => dir * (a - b))
+      .sort((a, b) => b - a)
     traffic.push({
       g,
       brake,
       half: 4.2,
-      X: dir > 0 ? -652 : 222,
-      offset: dir > 0 ? -5.35 : 1.55,
-      spd: dir * 9.6,
+      X: 222,
+      offset: 1.55,
+      spd: -9.6,
       stops,
       pause: 0,
       served: null,
@@ -228,6 +237,7 @@ async function main() {
   }
   function interact() {
     if (foot.transition) return
+    if (bus.role) return leaveBus()
     if (line.role) return alight()
     if (foot.taxi) {
       const taxi = foot.position(foot.taxi)
@@ -254,6 +264,14 @@ async function main() {
     }
     const action = foot.action(x, z)
     switch (action.type) {
+      case 'rideBus':
+        if (bus.board(action.stop)) rideBus()
+        return
+      case 'terminalBus':
+        return busMenu()
+      case 'waitBus':
+        if (bus.wait(action.stop)) clearBerth()
+        return
       case 'enter':
         return foot.begin(x, z, foot.parked, enterParked)
       case 'terminal':
@@ -347,7 +365,9 @@ async function main() {
   }
   function frameCamera() {
     cam.fov = cam.aspect < 1 ? 74 : 55
-    if (line.role) {
+    if (bus.role) {
+      cam.fov = cam.aspect < 1 ? 94 : 76
+    } else if (line.role) {
       cam.fov = cam.aspect < 1 ? 89 : 77
       // Fit the instrument panel across narrow portrait screens.
       if (railView === 0 && cam.aspect < 1)
@@ -467,11 +487,12 @@ async function main() {
       c.stroke()
     }
     for (const station of line.stations) dot(world.mainAt(station.x - 24, 9), '#ffedd3', full ? 9 : 4)
+    for (const stop of busStops) dot(waitingPoint(stop), '#f29843', full ? 10 : 4)
     if (foot.parked) dot([foot.parked.x, foot.parked.z], '#66aaff', full ? 14 : 7)
     if (foot.active || foot.taxi)
       for (const r of foot.ranks) dot(world.mainAt(r.X, r.offset), '#4fdfcf', full ? 14 : 7)
     dot(train.position(), '#ff7355', full ? 13 : 7)
-    if (!line.role && !foot.active && !foot.taxi && id === 9) {
+    if (!line.role && !bus.role && !foot.active && !foot.taxi && id === 9) {
       const trip = trips.status(x, z, clock)
       if (!trips.ride)
         for (const p of trips.points) if (clock >= p.ready) dot(p.curb, '#4fdfcf', full ? 13 : 6)
@@ -530,7 +551,120 @@ async function main() {
   modal.onclick = (e) => {
     if (e.target === modal && e.clientX < modal.getBoundingClientRect().left) close()
   }
+  const busViews = ['Kabin', 'Interior', 'Luar', 'Jendela']
+  let busView = 1,
+    stopRequested = false
+  const waitingPoint = (stop) => world.mainAt(stop.X, -7.57)
+  const groundStop = (u, v) =>
+    busStops.find((stop) => {
+      const [a, b] = waitingPoint(stop)
+      return Math.hypot(a - u, b - v) < 2.76
+    })
+  world.busAction = (u, v) => {
+    const stop = groundStop(u, v)
+    if (!stop) return
+    if (stop === busStops.at(-1)) return { label: 'Halte akhir • Pilih rute', type: 'terminalBus' }
+    if (bus.current !== stop) return { label: 'Tunggu BST • ' + stop.name, type: 'waitBus', stop }
+    if (!bus.ready) return { label: bus.phase }
+    return { label: 'Naik Batik Solo Trans', type: 'rideBus', stop }
+  }
+  function changeBusView(i) {
+    busView = i
+    frameCamera()
+    az = el = 0
+    zoom = 1
+    $('#railCamera').textContent = busViews[i] + ' · C'
+  }
+  function rideBus() {
+    park()
+    keys = {}
+    velocity = 0
+    stopRequested = foot.active = foot.first = driver.visible = false
+    document.body.classList.remove('onFoot')
+    document.body.classList.add('onRail')
+    $('#current').textContent = 'Batik Solo Trans'
+    changeBusView(bus.role === 'driver' ? 0 : 1)
+  }
+  function leaveBus() {
+    if (!bus.leave()) {
+      stopRequested = !stopRequested
+      return
+    }
+    const [u, v, a, b] = waitingPoint(bus.current)
+    onFoot(u, v, Math.atan2(-a, -b))
+    toast('Turun di halte ' + bus.current.name)
+  }
+  function busMenu() {
+    if (foot.taxi || foot.transition || line.role) return toast('Turun dahulu untuk berganti moda')
+    if (bus.role) {
+      dialog(
+        'Batik Solo Trans',
+        '<p>Bus mengikuti jalur tetap. Tahan W untuk berangkat setelah pintu menutup. S untuk rem, Spasi untuk rem darurat. Tekan H untuk berganti peran.</p><div class="row"><button class="yellow" id="resumeBus">Lanjut</button><button id="exitBus">Turun di halte</button></div>',
+      )
+      $('#resumeBus').onclick = close
+      $('#exitBus').onclick = () => {
+        close()
+        leaveBus()
+      }
+      return
+    }
+    const starts = busStops.slice(0, -1)
+    let start = starts.reduce((a, b) => (Math.abs(a.X - x) < Math.abs(b.X - x) ? a : b))
+    const time = (sec) => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
+    dialog(
+      'Batik Solo Trans',
+      `
+       <div class="railIntro">01 &nbsp; / &nbsp; SRIWEDARI → GLADAG</div>
+       <p>Rute simulasi satu arah. Pilih halte awal. Waktu perkiraan dari Sriwedari dalam menit dan detik, di luar antrean.</p>
+       <div class="route bst">${busStops.map((s, i) => '<button data-bst="' + i + '" ' + (i === starts.length ? 'disabled' : '') + ' aria-pressed="' + (s === start) + '">' + s.name + '<small>' + time(timetable[i]) + '</small></button>').join('')}</div>
+       <button id="visitBus">Jalan kaki di halte</button>
+       <div class="roles"><button id="rideBus"><strong>Naik sebagai penumpang</strong><small>Perjalanan otomatis • C ganti kamera</small></button><button id="driveBus" class="yellow"><strong>Jadi pengemudi</strong><small>W maju • S rem • Jalur terpandu</small></button></div>`,
+    )
+    const options = document.querySelectorAll('[data-bst]')
+    options.forEach(
+      (button, i) =>
+        (button.onclick = () => {
+          start = starts[i]
+          options.forEach((b) => b.setAttribute('aria-pressed', String(b === button)))
+        }),
+    )
+    $('#visitBus').onclick = () => {
+      close()
+      const [u, v, a, b] = waitingPoint(start)
+      onFoot(u, v, Math.atan2(-a, -b) - PI / 2)
+    }
+    for (const [button, role] of [
+      ['#rideBus', 'passenger'],
+      ['#driveBus', 'driver'],
+    ]) {
+      $(button).onclick = () => {
+        if (!bus.start(start, role)) return
+        close()
+        clearBerth()
+        rideBus()
+      }
+    }
+  }
+  // A fast travel can start when a bike occupies the berth. Put it at the
+  // western map entrance, outside the player's view, rather than inside the bus.
+  function clearBerth() {
+    for (const c of traffic) {
+      if (
+        c === bus.car ||
+        c.rank ||
+        Math.abs(c.offset - busLane) > 1 ||
+        Math.abs(c.X - bus.car.X) > c.half + 5
+      )
+        continue
+      let u = -1075
+      while (traffic.some((v) => v !== c && Math.abs(v.offset - busLane) < 1 && Math.abs(v.X - u) < 6))
+        u += 7
+      c.X = u
+    }
+  }
+  $('#bus').onclick = busMenu
   function trainMenu() {
+    if (bus.role) return busMenu()
     if (foot.transition) return
     if (foot.taxi) return toast('Turun dari becak terlebih dahulu')
     if (line.role) {
@@ -603,11 +737,16 @@ async function main() {
     $('#railCamera').textContent = views[railView] + ' · C'
   }
   function changeDuty() {
+    if (bus.role) {
+      bus.change()
+      return changeBusView(bus.role === 'driver' ? 0 : 1)
+    }
     if (!line.role) return
     line.switchRole()
     motionView(line.role === 'driver' ? 0 : 1)
   }
   function alight() {
+    if (bus.role) return leaveBus()
     if (!line.role) return
     if (!line.leave()) {
       requestedStop = !requestedStop
@@ -622,6 +761,7 @@ async function main() {
   $('#switchDuty').onclick = changeDuty
   $('#alight').onclick = alight
   function pause() {
+    if (bus.role) return busMenu()
     if (line.role) return trainMenu()
     dialog(
       'Jeda',
@@ -647,6 +787,7 @@ async function main() {
           ['Spasi', 'Rem tangan'],
           ['X', 'Turun, masuk kendaraan atau naik di peron'],
           ['Shift', 'Tahan untuk lari • WASD berjalan'],
+          ['Y', 'Batik Solo Trans • penumpang atau pengemudi'],
           ['N', 'Batara Kresna • penumpang atau masinis'],
           ['H', 'Sirene damkar'],
           ['B', 'Becak • Berhenti untuk jemput / antar'],
@@ -667,10 +808,11 @@ async function main() {
   function bigmap() {
     if (foot.transition) return
     if (foot.taxi) return toast('Turun dari becak terlebih dahulu')
+    if (bus.role) return busMenu()
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Merah: Batara Kresna • Krem: stasiun • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
     $('#platform').onclick = () => {
       const index = train.platforms.indexOf(foot.platform(x, z))
@@ -758,6 +900,7 @@ async function main() {
   function garage() {
     if (foot.transition) return
     if (foot.taxi) return toast('Turun dari becak terlebih dahulu')
+    if (bus.role) return busMenu()
     if (line.role) return trainMenu()
     if (!photos) {
       const s = new T.Scene(),
@@ -925,6 +1068,7 @@ async function main() {
     renderer.render(studio, studioCam)
   }
   function camera() {
+    if (bus.role) return changeBusView((busView + 1) % busViews.length)
     if (foot.active || foot.taxi) {
       foot.first = !foot.first
       el = foot.first ? 0.18 : 0.24
@@ -995,18 +1139,19 @@ async function main() {
       return
     }
     if (modal.open) {
-      if (!e.repeat && (k === 'm' || k === 'g' || k === 'p' || k === 'n')) close()
+      if (!e.repeat && (k === 'm' || k === 'g' || k === 'p' || k === 'n' || k === 'y')) close()
       return
     }
     if ([' ', 'w', 's', 'a', 'd', 'escape'].includes(k)) e.preventDefault()
     if (e.repeat) return
-    if (k === 'x' || (k === 'e' && (foot.active || foot.taxi || line.role || id !== 5))) {
+    if (k === 'x' || (k === 'e' && (foot.active || foot.taxi || line.role || bus.role || id !== 5))) {
       e.preventDefault()
       interact()
       return
     }
     keys[k] = 1
-    if (line.role) {
+    if (k === 'y') return busMenu()
+    if (line.role || bus.role) {
       ;({
         c: camera,
         n: trainMenu,
@@ -1054,7 +1199,7 @@ async function main() {
       return
     }
     az -= e.movementX * 0.006
-    el = clamp(el + e.movementY * 0.006, line.role || mode === 3 ? -1.4 : 0.03, 1.4)
+    el = clamp(el + e.movementY * 0.006, line.role || bus.role || mode === 3 ? -1.4 : 0.03, 1.4)
   }
   game.onwheel = (e) => {
     if (inspection) {
@@ -1140,9 +1285,10 @@ async function main() {
     }
   }
   function view(dt) {
-    if (!line.role && !foot.active && !foot.taxi) roadView(dt)
+    if (!line.role && !bus.role && !foot.active && !foot.taxi) roadView(dt)
     foot.draw(cam, x, z, angle, (foot.taxi ? angle : heading) + az, el, zoom, velocity, clock)
     train.draw(cam, railView, az, el, zoom)
+    coach.draw(bus, cam, busView, az, el, zoom)
     showStands(clock, cam)
     world.show(cam.position.x, cam.position.z)
     activity(clock, cam.position.x, cam.position.z)
@@ -1161,7 +1307,13 @@ async function main() {
     const platform = foot.active ? foot.platform(x, z).sample(x, z) : null
     const control = keys[' '] ? -2 : keys.s ? -1 : keys.w ? 1 : 0
     line.advance(dt, x, z, person ? 0.29 : r, control, platform?.deck ? platform.station : null)
-    world.lights.update(dt, traffic, x, z, line.role || foot.taxi ? null : foot.active ? 0.29 : base)
+    world.lights.update(
+      dt,
+      traffic,
+      x,
+      z,
+      line.role || bus.role || foot.taxi ? null : foot.active ? 0.29 : base,
+    )
     if (line.role) {
       const [u, v] = train.position()
       angle = train.heading()
@@ -1183,8 +1335,13 @@ async function main() {
         input('d', 'a'),
         keys.shift,
       )
-    } else if (!foot.taxi) driveRoad(dt)
+    } else if (!foot.taxi && !bus.role) driveRoad(dt)
     moveTraffic(dt, person ? 0.29 : base, person ? 0.29 : r)
+    if (bus.role) {
+      ;({ x, z, angle } = foot.position(bus.car))
+      velocity = bus.speed
+      if (stopRequested && bus.ready) leaveBus()
+    }
     if (foot.taxi) {
       const cab = foot.taxi
       const pos = foot.position(cab)
@@ -1295,7 +1452,7 @@ async function main() {
           }
         } else step = Math.min(step, Math.max(0, car.point.Y - car.X))
       }
-      if (car.stops) {
+      if (car.stops && car !== bus.car) {
         const stop = car.stops.find((X) => X !== car.served && (X - car.X) * dir >= 0)
         const distance = Math.abs(stop - car.X)
         if (car.pause > 0) {
@@ -1329,11 +1486,15 @@ async function main() {
         if (gap > 0 && Math.abs(car.offset - foot.taxi.offset) < (car.stops ? 2.1 : 1.6))
           spaceLeft = Math.min(spaceLeft, Math.max(0, gap - car.half - 2))
       }
-      if (!line.role && !foot.taxi && ahead >= 0 && lateral < r + 1.35)
+      if (!line.role && !bus.role && !foot.taxi && ahead >= 0 && lateral < r + 1.35)
         spaceLeft = Math.min(spaceLeft, Math.max(0, ahead - base - car.half - 0.8))
       step = Math.min(step, spaceLeft, dt * Math.sqrt(7 * spaceLeft))
       car.brake.emissiveIntensity = step < Math.abs(car.spd) * dt ? 3.6 : 0.4
-      car.X += dir * step
+      if (car === bus.car) {
+        const command = keys[' '] ? -2 : keys.s ? -1 : keys.w ? 1 : 0
+        bus.advance(dt, command, spaceLeft, foot.active && groundStop(x, z) === bus.current)
+        car.brake.emissiveIntensity = bus.speed < 0.1 || command < 0 ? 3.6 : 0.52
+      } else car.X += dir * step
       if (car.X > 962) car.X = -1075
       if (car.X < -1080) car.X = 962
       let [u, v, a, b] = world.mainAt(car.X, car.offset)
@@ -1349,8 +1510,23 @@ async function main() {
   }
   function hud(now) {
     const speed = Math.round(Math.abs(velocity) * 3.6),
-      ratio = speed / (line.role ? 48 : fleet[id][1])
-    if (!line.role) {
+      ratio = speed / (bus.role ? 40 : line.role ? 48 : fleet[id][1])
+    if (bus.role) {
+      const manual = bus.role === 'driver'
+      document.body.classList.toggle('manualRail', manual)
+      $('#duty').textContent = 'BST 01   /   ' + (manual ? 'PENGEMUDI' : 'PENUMPANG')
+      $('#station').textContent =
+        bus.current?.name ??
+        '→ ' + bus.next.name + ' · ' + Math.ceil(stopCenter(bus.next) - bus.car.X) + ' m'
+      $('#boarding').textContent = bus.current
+        ? bus.phase + (bus.next ? ' · ' + bus.next.name : '')
+        : manual
+          ? 'W maju · S rem · Spasi darurat'
+          : 'Perjalanan otomatis'
+      $('#railProgress').value = bus.progress
+      $('#switchDuty').textContent = manual ? 'Jadi penumpang' : 'Jadi pengemudi'
+      $('#alight').textContent = stopRequested ? 'Batal turun' : bus.ready ? 'Turun' : 'Pesan turun'
+    } else if (!line.role) {
       const action = foot.active ? foot.action(x, z) : null
       const cab = foot.taxi
       const label = cab
@@ -1407,11 +1583,12 @@ async function main() {
           ? 'D'
           : Math.min(6, 1 + Math.floor(ratio * 6))
       : 'N'
+    if (bus.role) $('#gear').textContent = bus.speed ? 'D' : 'N'
     if (line.role) $('#gear').textContent = line.speed ? 'D' : 'N'
     gauge.forEach((line, i) =>
       line.setAttribute('stroke', i < ratio * 52 + 2 ? '#ffcd23' : i > 46 ? '#ff6748' : '#ffffffe0'),
     )
-    if (!line.role && !foot.active && !foot.taxi && id === 9) {
+    if (!line.role && !bus.role && !foot.active && !foot.taxi && id === 9) {
       const { count, label, distance } = trips.status(x, z, clock)
       const action = trips.ride ? 'Antar' : 'Jemput'
       $('#fare strong').textContent = label
@@ -1430,14 +1607,18 @@ async function main() {
     }
     if (now - prevMap > 95) {
       location = nearest(x, z, world.roads)
-      $('#road').textContent = line.role ? 'Lintas Solo • Gladag' : location.n || 'Jalan lokal • Solo'
+      $('#road').textContent = bus.role
+        ? 'BST 01 • Gladag'
+        : line.role
+          ? 'Lintas Solo • Gladag'
+          : location.n || 'Jalan lokal • Solo'
       mapDraw(ctx, false)
       prevMap = now
     }
     $('#siren').hidden = id !== 6 || !!foot.parked
     $('#siren').setAttribute('aria-pressed', String(siren))
     if (sound && !document.hidden) {
-      const source = line.role ? 'rail' : foot.active ? 'foot' : foot.taxi ? 9 : id
+      const source = bus.role ? 'bus' : line.role ? 'rail' : foot.active ? 'foot' : foot.taxi ? 9 : id
       const throttle = !!(keys.w || foot.taxi || (id === 5 && (keys.j || keys.k || keys.q || keys.e)))
       sounds.update(
         source,
@@ -1445,7 +1626,7 @@ async function main() {
         foot.taxi ? speed / fleet[9][1] : ratio,
         throttle,
         siren,
-        line.phase,
+        bus.role ? bus.phase : line.phase,
         foot.stepDistance,
       )
     }

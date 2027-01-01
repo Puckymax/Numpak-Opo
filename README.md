@@ -1,6 +1,6 @@
 # Numpak Opo? • Solo
 
-Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki atau kereta Batara Kresna.
+Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -15,6 +15,16 @@ Gunakan Node.js 22+, npm, Python 3 dan browser dengan WebGL 2.
     npm start
 
 Buka http://localhost:3000. Untuk hosting statis, gunakan isi folder dist. Semua aset dimuat dari server yang sama.
+
+## Batik Solo Trans
+
+Tekan **Y** atau ketuk ikon bus. Pilih halte keberangkatan, lalu pilih **Jalan kaki di halte**, **Naik sebagai penumpang** atau **Jadi pengemudi**. Rute simulasi 01 berjalan satu arah dari Sriwedari melalui Radya Pustaka, Ngarsopuro dan Pasar Pon sampai Gladag. Waktu di menu dihitung dari Sriwedari tanpa antrean. Rute, jadwal dan desain bus merupakan interpretasi untuk permainan.
+
+- Di halte, tekan **X** untuk mempercepat waktu tunggu. Tekan **X** lagi saat pintu terbuka. Titik jingga di peta menandai halte.
+- Sebagai penumpang, tekan **E** atau **X** saat bergerak untuk memesan turun di halte berikutnya. Tekan lagi untuk membatalkan. Saat pintu terbuka kamu bisa langsung turun.
+- Tekan **H** untuk berganti peran. Pengemudi dapat menahan **W** untuk berangkat setelah penumpang selesai naik turun. Gunakan **S** untuk mengerem atau **Spasi** untuk rem darurat. Kemudi mengikuti jalur tetap. Bus membatasi laju hingga 40 km/jam dan membantu pengereman menjelang halte, antrean serta penyeberangan.
+- **C** berpindah antara kabin, interior, luar dan jendela. Pada layar sentuh gunakan tombol di bagian bawah layar.
+- Coba turun di Pasar Pon dan berjalan ke peron Batara Kresna. Ikuti petunjuk jarak tangga, tunggu di peron dan dekati pintu terbuka. Tekan **R** saat berjalan untuk kembali ke kendaraan yang diparkir.
 
 ## Naik Becak Solo
 
@@ -80,7 +90,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 ## Usulan pengembangan berikutnya
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
-2. **Bus kota yang bisa dinaiki dan dikemudikan.** Sambungkan dua halte ke pangkalan becak dan peron. Pakai kembali aturan pintu dan antrean penumpang.
+2. **Batik Solo Trans.** Uji kelima halte saat jalan padat. Lengkapi akses pejalan kaki dan petunjuk perpindahan moda, lalu verifikasi jalur dan jadwal dengan data berlisensi.
 3. **Perluasan jalur kereta.** Verifikasi geometri rel dan letak stasiun Purwosari–Solo Kota, tambahkan perjalanan balik, lalu perluas bertahap menuju Wonogiri. Ukur performa di ponsel sebelum memperbesar peta.
 4. **Misi dan progres tersimpan.** Beri pemain pilihan pekerjaan antarmoda, tarif, penilaian ketepatan waktu dan penyimpanan lokal. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
 
@@ -140,6 +150,11 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | --- | --- |
 | W A S D atau panah | Gas, belok, rem dan mundur |
 | Spasi | Rem tangan |
+| X | Turun, masuk kendaraan, tunggu atau naik di halte dan peron |
+| Shift | Berlari saat berjalan kaki |
+| Y | Pilih halte dan peran Batik Solo Trans |
+| H | Beralih peran di bus atau kereta, atau nyalakan sirene damkar |
+| E | Turun atau pesan turun dari angkutan umum |
 | N | Pilih stasiun dan peran di Batara Kresna |
 | B | Jemput atau antar penumpang saat becak berhenti |
 | T | Lihat kendaraan 360° |
@@ -175,9 +190,11 @@ Di studio, perhatikan garis dekoratif di bodi Motor Matic, tangki bergaris pada 
 
 ![Motor Mberr di studio](docs/mberr-studio.jpg)
 
-Untuk menguji siklus lampu, jarak berhenti, penyeberangan, kayuhan, kemudi, perjalanan becak dan kereta tanpa membuka browser, jalankan `node --test crossings.test.mjs riders.test.mjs transit.test.mjs`. Perintah `npm test` menjalankan pengujian ini sebelum Playwright. Gunakan `OFFLINE=1 SHOTS=screenshots/offline npm test` agar hasil offline tersimpan terpisah.
+Untuk menguji siklus lampu, jarak berhenti, penyeberangan, kayuhan, kemudi, perjalanan becak dan kereta tanpa membuka browser, jalankan `node --test crossings.test.mjs riders.test.mjs transit.test.mjs foot.test.mjs bus.test.mjs`. Perintah `npm test` menjalankan pengujian ini sebelum Playwright. Gunakan `OFFLINE=1 SHOTS=screenshots/offline npm test` agar hasil offline tersimpan terpisah.
 
 ## Suara rekaman
+
+Ada 35 file MP3. Suara bus berasal dari rekaman bus tingkat London, pelepasan tekanan udara kendaraan lain dan pintu kereta.
 
 Tekan **V** atau ikon pengeras suara untuk mengaktifkan audio, dan **H** untuk sirene damkar. Mesin, putaran roda dan suara rel memakai rekaman yang dicampur berdasarkan laju dan input. Suara excavator memakai rekaman mesin, aktivitas alat dan gerak rantai karet Volvo EC55B. Pergantian moda memudarkan lapisan audio dan membatalkan pemutaran yang masih menunggu proses dekode. Lihat [sumber dan lisensi](assets/CREDITS.txt).
 

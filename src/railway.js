@@ -188,7 +188,7 @@ export function instrumentPanel(g) {
 }
 
 const shirts = [0x297a87, 0xd25c36, 0x7a4776, 0xc49038, 0x326651, 0x3d5982]
-function commuter(parent, colour, seated) {
+export function commuter(parent, colour, seated) {
   const body = group(parent)
   const skin = 0xbb7951,
     hair = 0x292327,
@@ -232,7 +232,7 @@ function commuter(parent, colour, seated) {
 }
 
 // Bake fixed seat occupants into the carriage's material batches.
-function bake(parent, child) {
+export function bake(parent, child) {
   child.updateWorldMatrix(true, true)
   const local = parent.matrixWorld.clone().invert()
   const meshes = []

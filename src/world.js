@@ -1,3 +1,4 @@
+import { busStops } from './bus-sim.mjs'
 import { neighbourhoodIndex } from './space.mjs'
 import { routes, atPlatform } from './transit-sim.mjs'
 import { shopfronts, sideWalls } from './shopfronts'
@@ -526,13 +527,14 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     tube([0, 0, 0], [0, 3.84, 0], 0.062, 0x586263)
     panel('avenue', -0.072, 3.04, 0, 3.14, 0.82)
   }
+  board('radya', 'RADYA PUSTAKA', '#155052')
+  board('ngar', 'NGARSOPURO', '#155052')
   const stops = [
-    [-901, -8.95, 'sri'],
+    ...busStops.map((stop) => [stop.X, -8.95, stop.key]),
     [-882, 12.45, 'sri'],
-    [-614, -8.95, 'sri'],
     [298, 11.1, 'market'],
-    [885, -8.95, 'glad'],
   ]
+  const inShelter = (X) => busStops.some((stop) => Math.abs(stop.X - X) < 5)
   function row(X, S, half, r, h) {
     const [x, z, a, b] = mainAt(X, S)
     const count = Math.max(1, Math.ceil((half * 2) / r))
@@ -541,7 +543,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   }
   for (const [X, S, id] of stops) {
     row(X, S, 1.9, 0.24, 0.8)
-    for (const d of [-3, 0, 3])
+    for (const d of [-3, 3])
       for (const n of [-1, 1]) {
         const [x, z, a, b] = mainAt(X, S + n)
         furniture.circle(...along(x, z, a, b, d, 0), 0.106, 3.5)
@@ -549,7 +551,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     const { tube, face, panel, cap } = place(X, S)
     const dark = 0x364244,
       orange = 0xc75921
-    for (const d of [-3, 0, 3]) for (const s of [-1, 1]) tube([d, 0.01, s], [d, 3.53, s], 0.097, dark)
+    for (const d of [-3, 3]) for (const s of [-1, 1]) tube([d, 0.01, s], [d, 3.53, s], 0.097, dark)
     for (const y of [0.28, 0.52, 0.76, 1])
       tube([-3, y, Math.sign(S)], [3, y, Math.sign(S)], 0.042, 0x999c99)
     for (const s of [-1, 1]) tube([-3.26, 3.53, s], [3.26, 3.53, s], 0.21, orange)
@@ -720,6 +722,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
         }
         if ((X + 1090) % 24 === 0)
           strip(x, z, a, b, 1.6, side * 7.119, 0.74, 0.346, 0.031, 0xffffff, 'drain')
+        if (side < 0 && inShelter(X)) continue
         if ((X + 1090) % 16 === 4)
           planter(X === 258 && side < 0 ? 254 : X, side < 0 ? -8.02 : south + 0.22)
         if ((X + 1090) % 48 === 0) flag(...along(x, z, a, b, 0, side < 0 ? -8.05 : south + 0.25), a, b)

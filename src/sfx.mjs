@@ -60,6 +60,10 @@ export function layers(id, speed, ratio, throttle, siren) {
     add(id === 6 ? 'fire' : 'tank', 0.38, (id === 6 ? 1 : 0.86) + 0.52 * ratio + (throttle ? 0.16 : 0))
     add('truck', 0.28 * rolling, 0.81 + 0.34 * ratio)
     if (id === 6 && siren) add('siren', 0.38)
+  } else if (id === 'bus') {
+    add('bus', 0.38 - 0.21 * rolling, 0.92 + ratio * 0.21)
+    add('bus-drive', rolling * 0.39, 0.79 + 0.5 * ratio)
+    add('road', rolling * 0.13, 0.82 + 0.32 * ratio)
   } else if (id === 'rail') {
     add('train', 0.18 + 0.11 * ratio, 0.93 + 0.22 * ratio)
     add('rail', 0.42 * rolling, 0.65 + ratio * 0.54)
@@ -89,7 +93,7 @@ export function prepareClip(buffer, oneShot) {
   return n / buffer.sampleRate
 }
 
-const events = new Set(['open', 'close', 'step-a', 'step-b'])
+const events = new Set(['bus-air', 'open', 'close', 'step-a', 'step-b'])
 export function soundscape(asset, onError, context = new AudioContext()) {
   const master = context.createGain()
   master.gain.value = 0
@@ -181,7 +185,8 @@ export function soundscape(asset, onError, context = new AudioContext()) {
         left = !left
         once(left ? 'step-a' : 'step-b', left ? 0.35 : 0.42)
       }
-    } else if (id === 'rail' && door !== phase) {
+    } else if ((id === 'rail' || id === 'bus') && door !== phase) {
+      if (id === 'bus' && phase === 'Pintu membuka') once('bus-air', 0.29)
       if (phase === 'Pintu membuka') once('open', 0.42)
       if (phase === 'Pintu menutup') once('close', 0.42)
       door = phase

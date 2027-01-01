@@ -70,3 +70,11 @@ Mono excerpts, level adjusted and encoded as MP3. The game blends loop seams.
 diesel — https://bigsoundbank.com/excavator-engine-s2147.html (3–12 s)
 machine — https://bigsoundbank.com/excavator-use-s2148.html (13–21 s)
 tracks — https://bigsoundbank.com/excavator-displacement-s2149.html (45–54 s)
+
+Batik Solo Trans simulation — CC0 1.0 sounds recorded by Joseph SARDIN.
+bus, bus-drive — https://bigsoundbank.com/london-bus-s0644.html
+London double-decker interior, 199–206 s and 205–212 s. Mono, band-pass EQ,
+level adjusted and MP3 encoded. This is not a recording of the actual Solo fleet.
+bus-air — https://bigsoundbank.com/pneumatic-brake-released-s1490.html
+Kia Carnival pneumatic release, mono, level adjusted and MP3 encoded.
+Sliding door sounds shared with the train recordings cited above.

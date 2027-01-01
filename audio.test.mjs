@@ -38,6 +38,9 @@ try {
         ['rail', 0, 0, false, false, 'Pintu membuka'],
         ['rail', 0, 0, false, false, 'Pintu menutup'],
         ['rail', 12, 0.9],
+        ['bus', 0, 0, false, false, 'Pintu membuka'],
+        ['bus', 0, 0, false, false, 'Pintu menutup'],
+        ['bus', 9, 0.82],
         ['foot', 2, 0, false, false, null, 0.89],
         ['foot', 5, 0, false, false, null, 1.4],
         ['mute'],
@@ -96,7 +99,7 @@ try {
   assert.deepEqual(result.errors, [])
   assert.deepEqual(result.missing, [])
   assert(result.peak < 0.99 && result.tail < 0.0001)
-  for (const id of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'rail', 'foot']) assert(result.energy[id] > 1)
+  for (const id of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'rail', 'bus', 'foot']) assert(result.energy[id] > 1)
 } finally {
   await browser.close()
 }

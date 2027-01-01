@@ -1,0 +1,58 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { busService, busStops, timetable, stopCenter } from './src/bus-sim.mjs'
+function simulate() {
+  const bus = busService({ X: -1000 })
+  const go = (seconds, input = 0, room = Infinity) => {
+    for (let n = 0; n < seconds * 50; n++) bus.advance(0.02, input, room)
+  }
+  return { bus, go }
+}
+test('BST waits with doors open and only boards at the correct stop', () => {
+  const { bus, go } = simulate()
+  assert(bus.wait(busStops[2]))
+  assert(!bus.board(busStops[2]))
+  go(1.1)
+  assert(!bus.board(busStops[1]))
+  assert(bus.board(busStops[2]))
+  assert(!bus.start(busStops[1], 'driver'))
+  go(7.2)
+  assert(!bus.leave())
+  assert(bus.door > 0 && bus.door < 1)
+  go(2)
+  assert.equal(bus.door, 0)
+  assert(!bus.leave())
+})
+test('driver controls traction, emergency brake, queue and automatic stop', () => {
+  const { bus, go } = simulate()
+  assert(bus.start(busStops[2], 'driver'))
+  go(15)
+  assert.equal(bus.speed, 0)
+  go(4, 1)
+  assert(bus.speed > 3)
+  go(1, -2)
+  assert.equal(bus.speed, 0)
+  go(3, 1, 0)
+  assert.equal(bus.speed, 0)
+  bus.change()
+  go(20)
+  assert.equal(bus.current, busStops[3])
+  assert.equal(bus.car.X, stopCenter(busStops[3]))
+  assert(bus.leave())
+})
+test('passenger visits all five stops in sequence and can alight at terminal', () => {
+  const { bus, go } = simulate()
+  assert(!bus.start(busStops[4], 'driver'))
+  assert(bus.start(busStops[0], 'passenger'))
+  const seen = new Set()
+  for (let i = 0; i < 400; i++) {
+    if (bus.ready) seen.add(bus.current)
+    go(1)
+  }
+  assert.deepEqual([...seen], busStops)
+  assert(timetable.every((t, i) => !i || t > timetable[i - 1]))
+  assert.equal(bus.progress, 1)
+  assert(bus.leave())
+  go(16)
+  assert(bus.car.X < stopCenter(busStops[0]))
+})
