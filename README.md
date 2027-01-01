@@ -2,7 +2,7 @@
 
 Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 3A](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (15,71 MB, versi gim dari `fb33896`). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 3B](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (15,87 MB, versi gim dari `54ba173`). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -23,6 +23,15 @@ Bentuk atap, ventilasi bulat, papan SOLO-KOTA, kaki dinding batu dan pepohonan m
 Data jalan, tapak stasiun, bangunan sekitar, dan jalur utama timur bersumber dari [OpenStreetMap](https://www.openstreetmap.org/way/329892496), © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Simpan [ekstrak XML](https://api.openstreetmap.org/api/0.6/map?bbox=110.8308,-7.578,110.8400,-7.572) lalu jalankan `python sangkrah.py sk.osm` setelah `extend.py` dengan Shapely 2. Data saat pengembangan memuat way 120068061 v58 dan 1133379807 v5. Ekstrak daring dapat berubah.
 
 Koridor Sangkrah menambah 176 ruas jalan serta 1.347 tapak bangunan sekitar. Tinggi, warna, dan tampak bangunan merupakan interpretasi. Kereta menggunakan jalur tengah. Dua sepur samping ditampilkan secara visual. Sepur selatan digeser untuk memberi ruang bagi peron gim. Tepi jalur pejalan kaki sisi gedung berada 8,2 meter dari sumbu jalur utama dalam model. Tes geometri memeriksa jarak tepi ini dari sepur samping dan empat titik fasad terhadap tapak stasiun.
+
+[Peta](docs/verifikasi/solo-kota/peta.jpg) · [Menu kereta](docs/verifikasi/solo-kota/rute.jpg) · [Kabin masinis](docs/verifikasi/solo-kota/masinis.jpg) · [Peron](docs/verifikasi/solo-kota/peron.jpg) · [Turun dari kereta](docs/verifikasi/solo-kota/tiba.jpg) · [Sisi rel](docs/verifikasi/solo-kota/sisi-rel.jpg)
+
+**Pengujian 3B di Chromium PC** mencakup berkendara melewati batas lama, berjalan lewat loket dan tangga, menjalankan kereta dari Gladag, berganti peran, turun di Solo Kota dan kembali ke jalan. Uji HTML mandiri memeriksa klik peta, kunjungan peron akhir dan pembukaan kabin tanpa jaringan. Setelah build dan server lokal siap, jalankan perintah ini untuk mengulanginya.
+
+```sh
+SOLO_KOTA=1 QUALITY=medium SHOTS=screenshots/solo-kota node journey.mjs
+OFFLINE=1 TEST_DPR=.45 SOLO_KOTA_ONLY=1 SHOTS=screenshots/solo-kota-offline node smoke.mjs
+```
 
 ## Tahap 3A • Purwosari
 
