@@ -497,3 +497,19 @@ test('Kartasura connects both carriageways, roundabout, terminal, market and rui
   }
   assert(!inCity(-10381,-2180,0))
 })
+
+test('Kartasura markers and labels select the right destination on compact maps', async () => {
+  const { overview, stationShortcut } = await import('./src/map.mjs')
+  const { kartasuraStops, kartasuraArea } = await import('./src/kartasura-layout.mjs')
+  for (const site of kartasuraStops) {
+    const start = site.at(...site.arrival)
+    assert.equal(kartasuraArea(...start),site)
+    for (const [x,z] of [start,site.at(0,0),site.label]) {
+      for (const width of [260,320,500,960]) {
+        const scale = width/overview.width
+        const round = (v,c,size) => Math.round((v-c+size/2)*scale)/scale+c-size/2
+        assert.equal(stationShortcut(round(x,overview.x,overview.width),round(z,overview.z,overview.height)),site.id)
+      }
+    }
+  }
+})

@@ -1295,3 +1295,20 @@ nav button { transition-property: color, background, transform; }
     font-size: 14px;
   }
 }
+
+.kartasura-stops {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+  grid-column: 1 / -1;
+}
+.kartasura-stops button {
+  padding: 5px;
+  min-width: 0;
+  line-height: 1.05;
+  font-size: 14px;
+}
+@media (min-width: 680px) {
+  .kartasura-stops { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

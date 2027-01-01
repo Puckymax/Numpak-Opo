@@ -1,3 +1,4 @@
+import { kartasuraShortcut } from './kartasura-layout.mjs'
 import { inHeritage } from './heritage-layout.mjs'
 import { inPasar } from './pasar-layout.mjs'
 
@@ -27,6 +28,7 @@ export function mapPoint(x, y) {
 // can miss the short access road, especially in portrait. Select the forecourt
 // for clicks on a landmark label or marker.
 export function stationShortcut(x, z) {
+  if (x < -7700) return kartasuraShortcut(x,z)
   if (inHeritage(x,z) || (x >= -7180 && x <= -6510 && z >= -1840 && z <= -1740)) return 'heritage'
   if (inPasar(x,z) || (x >= 1210 && x <= 1675 && z >= -145 && z <= -20)) return 'pasarGede'
   for (const { id, label: [left, bottom] } of palaceStops)

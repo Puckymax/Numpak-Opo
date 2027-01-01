@@ -1,3 +1,4 @@
+import { kartasura } from './kartasura'
 import { heritage } from './heritage'
 import { clockArc } from './pasar-layout.mjs'
 import { pasarGede } from './pasar-gede'
@@ -384,7 +385,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
         sr ? 0xa1a5a9 : w >= 7 ? 0x898e94 : 0xa3a5a5,
         sr ? 'avenueRoad' : 'asphalt',
       )
-      if (w >= 8 && !clockArc(x,z,a,b,l)) {
+      if (w >= 8 && n !== 'Bundaran Kartasura' && !clockArc(x,z,a,b,l)) {
         for (const s of [-1, 1])
           strip(x, z, a, b, 0, s * (w / 2 - 0.38), l, 0.11, 0.028, 0xe4ded0, 'paint')
         if (!sr)
@@ -1162,10 +1163,12 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       for (let d = 7 + rnd()*9; d < l - 4; d += 16 + rnd()*15) {
         const [u,v] = along(x,z,a,b,d,sign*(w/2+1.45))
         if (nearest(u,v,westRoads).dist < w/2+1) continue
+        if ((Math.abs(u+8780)<26 && Math.abs(v+2030)<27) || Math.hypot(u+9123,v+2156)<12) continue
         tree(u,v,7+rnd()*5,7)
       }
     }
   }
+  kartasura(data.kartasura, { quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, edges, fill, roads, nearest, parked: parkBike })
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []

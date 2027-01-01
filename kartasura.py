@@ -106,6 +106,7 @@ extensions = [LineString(p).buffer(w/2+.55) for _,w,p in roads if w>=8 and max(x
 heritage['buildings'] = [r for r in heritage['buildings'] if min(x for x,z in r[2])>-7350 or
                          not any(poly.intersects(Polygon(r[2])) for poly in extensions)]
 keep = [Polygon(places[k]) for k in ('market','walls','terminal')]
+keep.append(Point(-9191.1,-2169.2).buffer(9))  # central island
 keep += [Polygon(p) for p in green]
 keep += [LineString(p).buffer(4) for p in river]
 keep += [LineString(p).buffer(w/2+.55) for _,w,p in roads+heritage['roads'] if min(x for x,z in p)<-7320]

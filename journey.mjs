@@ -173,7 +173,7 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE,
+    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA,
     deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
@@ -238,6 +238,86 @@ try {
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
     assert.deepEqual(errors, [])
+  } else if(process.env.KARTASURA){
+    const step = (t = 0.3) => p.evaluate((dt) => journey.step(dt), t)
+    const shot = async (name) => {
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) return
+      await p.evaluate(() => journey.render())
+      await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
+      console.log(name)
+    }
+    const { tugu, pasar, petilasan, terminal, kartasuraStops } = await import('./src/kartasura-layout.mjs')
+    const walk = (site, x, z) => p.evaluate((q) => journey.walk(q), site.at(x, z))
+    for (const site of kartasuraStops) {
+      await p.keyboard.press('m')
+      if (site === tugu) await shot('peta')
+      await p.locator('#' + site.id).click()
+      await step()
+      assert.equal(await p.innerText('#road'), site.name)
+      await shot('tiba-' + site.id)
+      await p.evaluate(() => {
+        const { state, fleet, clipsShelter } = journey
+        for (let i = 0; i < fleet.length; i++)
+          if (clipsShelter(state.x, state.z, state.angle, i)) throw Error('Arrival ' + [state.x, state.z, i])
+      })
+      await p.keyboard.press('x')
+      assert((await step(1)).walking)
+      if (site === terminal || site === petilasan) {
+        if (site === petilasan) await walk(site, 5, 15)
+        await walk(site, 0, 14)
+        await walk(site, 0, site === terminal ? 4 : -9)
+        await shot(site === terminal ? 'ruang-tunggu' : 'pelataran')
+        await walk(site, 0, 13)
+      }
+      if (site === pasar) {
+        await walk(site, 0, 5)
+        await walk(site, 0, -14)
+        assert.match(await p.innerText('#interact'), /Los Pasar/)
+        await shot('los')
+        await walk(site, 0, 4)
+      }
+      await p.keyboard.press('r')
+      assert.equal((await step(0.2)).action, 'enter')
+      await p.keyboard.press('x')
+      assert(!(await step(1)).walking)
+    }
+    await p.evaluate(() => journey.resetAt(148))
+    await step()
+    if (screenshots) await p.addStyleTag({ content: 'body > :not(#game) {display:none!important}' })
+    for (const [name, site, eye, target] of [
+      ['tugu', tugu, [-8, 2.2, 25], [0, 6, 0]],
+      ['bundaran', tugu, [26, 34, 41], [0, 1, 0]],
+      ['arah', tugu, [-1, 2, 93], [1, 4, 51]],
+      ['pasar', pasar, [10, 2.35, 31], [0, 5, -2]],
+      ['kios', pasar, [-21, 1.77, 4], [-6, 2.5, -5]],
+      ['atap', pasar, [-52, 54, 60], [0, 0, -18]],
+      ['gerbang', petilasan, [-7, 2, 23], [0, 3, 0]],
+      ['tembok', petilasan, [19, 3, 9], [-22, 2, 0]],
+      ['terminal', terminal, [-13, 2.4, 38], [0, 4, 1]],
+      ['peron', terminal, [25, 1.74, 29], [2, 2, 9]],
+    ]) {
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) continue
+      const pt = ([x, y, z]) => {
+        const [u, v] = site.at(x, z)
+        return [u, y, v]
+      }
+      await p.evaluate(
+        ([eye, target]) => {
+          const { cam, world, sun, climate } = journey
+          cam.position.set(...eye)
+          cam.lookAt(...target)
+          sun.target.position.set(...target)
+          sun.position.copy(sun.target.position).add(climate.direction)
+          sun.shadow.needsUpdate = true
+          world.show(eye[0], eye[2])
+          journey.activity(journey.state.clock, eye[0], eye[2], cam)
+        },
+        [pt(eye), pt(target)],
+      )
+      await shot(name)
+    }
+    assert.deepEqual(errors, [])
+    console.log('Kartasura OK')
   } else if (process.env.HERITAGE) {
     const step = (dt) => p.evaluate((t) => journey.step(t), dt)
     const shot = async (name) => {

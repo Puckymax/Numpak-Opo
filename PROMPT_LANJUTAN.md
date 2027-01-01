@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 86dd62b • Simpul Gembongan, data Overpass dan uji jaringan Kartasura.
 - 2cbbbea • Rilis HTML offline 3G.
 - f4b2424 • Pelataran, gerbang selatan, uji akses OSM dan galeri 3G. Sumber gim HTML offline 3G.
 - cebbed5 • Model pabrik dan perjalanan ke serambi dari peta.
@@ -559,8 +560,9 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 
 TAHAP 3H • KAWASAN KARTASURA
 
-- Jaringan • OSM dan Overpass HTTP 200. Jalankan kartasura.py setelah heritage.py, lihat README. Ada 1.259 ruas, 3.683 tapak sekitar dari OSM dan 1.231 bidang simulasi. Batas x −10380…−7400 dan z −3250…−660. GraphML lama tidak mencapai x −7780. Dua sambungan Jl. Ahmad Yani berada di (−7450,2, −1379,3) dan (−7482,6, −1406,2). Dua ruko simulasi yang menutup jalan dikeluarkan. Build dan 83 tes lulus, termasuk koneksi ke empat tujuan, kedua jalur dan penyesuaian sentuhan peta lama.
-- Berikutnya • Bentuk bundaran, Pasar Kartasura, terminal dan petilasan sesuai tapak terpilih. Periksa benturan, kunjungan PC dan sentuh lalu terbitkan HTML.
+- Jaringan • OSM dan Overpass HTTP 200. Jalankan kartasura.py setelah heritage.py, lihat README. Ada 1.259 ruas, 3.683 tapak sekitar dari OSM dan 1.227 bidang simulasi. Batas x −10380…−7400 dan z −3250…−660. GraphML lama tidak mencapai x −7780. Dua sambungan Jl. Ahmad Yani berada di (−7450,2, −1379,3) dan (−7482,6, −1406,2). Dua ruko simulasi yang menutup jalan dikeluarkan. Build dan 83 tes lulus, termasuk koneksi ke empat tujuan, kedua jalur dan penyesuaian sentuhan peta lama.
+- Berikutnya • Tinjau hasil kunjungan dan terbitkan HTML setelah pengujian.
+- Tujuan • src/kartasura-layout.mjs mengatur empat titik kedatangan dan kerangka lokal. src/kartasura.js membangun tugu di tengah jalan melingkar, dua sayap pasar, terminal dan tembok bata dengan bukaan jalan. Bentuk bangunan dan dekorasi adalah interpretasi. Bus terminal statis. Jangan menyebut rute BST baru. Empat bidang simulasi di pulau bundaran dikeluarkan. Build dan 84 tes lulus, termasuk pemilihan tujuan di peta kecil. KARTASURA=1 SHOTS=screenshots/kartasura node journey.mjs dan OFFLINE=1 KARTASURA_ONLY=1 SHOTS=screenshots/ks-touch node smoke.mjs untuk uji kunjungan.
 
 TAHAP 3G • THE HERITAGE PALACE
 

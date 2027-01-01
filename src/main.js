@@ -1,3 +1,4 @@
+import { kartasuraStops, kartasuraArea } from './kartasura-layout.mjs'
 import { heritagePoint, heritageAxis, heritageArrival, inHeritage } from './heritage-layout.mjs'
 import { inPasar, pasarPoint, pasarAxis, pasarArrival, pasarLocal, westHalls } from './pasar-layout.mjs'
 import { palaceAxis, palacePoint, palaceArea, palaceStops } from './map.mjs'
@@ -365,7 +366,7 @@ async function main() {
       // The middle passage between the bollards is only for pedestrians.
       if (Math.abs(across) < 4 + width && Math.abs(depth + 34) < .2 + half) return true
     }
-    let checkObstacles = inHeritage(u, v) || market || !!palaceArea(u, v)
+    let checkObstacles = !!kartasuraArea(u,v) || inHeritage(u, v) || market || !!palaceArea(u, v)
     // Gate A at Manahan is also pedestrian only.
     if (u < -1200 && v < -1200) {
       const [along, across] = stadiumLocal(u, v)
@@ -549,6 +550,13 @@ async function main() {
       c.fillStyle = id === '327001630' ? '#425942' : '#c3a982'
       c.fill()
     }
+    for (const [name,points] of Object.entries(data.kartasura.sites)) {
+      if(points.length<3) continue
+      c.fillStyle = name==='walls' ? '#6d9359' : name==='market' ? '#c27b46' : '#698797'
+      c.beginPath()
+      trace(c,points)
+      c.fill()
+    }
     c.translate(...pasarPoint(0, 0))
     c.rotate(Math.atan2(pasarAxis[1], pasarAxis[0]))
     c.fillStyle = '#bb8654'
@@ -652,6 +660,7 @@ async function main() {
       c.strokeStyle = '#151d25'
       c.fillStyle = 'white'
       for (let [name, a, b] of [
+        ...kartasuraStops.map(site => [site.name, ...site.label]),
         ['Jl. Jogja – Solo', -10270, -1420],
         ['Jl. Akses Terminal', -10280, -2880],
         ['Singopuran', -8490, -2680],
@@ -694,6 +703,7 @@ async function main() {
       c.stroke()
     }
     for (const stop of palaceStops) dot(palacePoint(stop.x, stop.z), '#ffdc82', full ? 16 : 4)
+    for(const site of kartasuraStops) dot(site.at(0,0), '#ffdc82', full ? 33 : 4)
     dot(heritagePoint(...heritageArrival), '#ffdc82', full ? 23 : 4)
     dot(pasarPoint(...pasarArrival), '#ffdc82', full ? 16 : 4)
     dot(balapanPoint(0, 0), '#ffedd3', full ? 16 : 4)
@@ -1249,6 +1259,23 @@ async function main() {
       close()
     }
     $('.stations').append(heritageButton)
+    const destinations = document.createElement('div')
+    destinations.className = 'kartasura-stops'
+    for (const site of kartasuraStops) {
+      const button = document.createElement('button')
+      button.id = site.id
+      button.className = 'yellow'
+      button.textContent = site.name
+      button.onclick = () => {
+        const [a,b] = site.axis
+        spawn(...site.at(...site.arrival), b, -a)
+        el = cam.aspect < 1 ? .19 : .1
+        zoom = cam.aspect < 1 ? 2.55 : 1.55
+        close()
+      }
+      destinations.append(button)
+    }
+    $('.stations').after(destinations)
     if (atBalapan(x, z)) $('#platform').textContent = 'Peron Solo Balapan'
     $('#platform').onclick = () => {
       if (atBalapan(x, z)) {
@@ -2144,9 +2171,9 @@ async function main() {
           ? 'Lintas Solo • Solo Kota'
           : Math.hypot(x - 156, z + 1421) < 32 ? 'Stasiun Solo Balapan'
           : inStadium(x, z) ? 'Stadion Manahan'
-          : inHeritage(x,z) ? 'The Heritage Palace'
+          : kartasuraArea(x,z)?.name || (inHeritage(x,z) ? 'The Heritage Palace'
           : inPasar(x,z) ? 'Pasar Gede'
-          : palaceArea(x, z)?.name || location.n || (x < -7400 ? 'Jalan lokal • Kartasura' : 'Jalan lokal • Solo'))
+          : palaceArea(x, z)?.name || location.n || (x < -7400 ? 'Jalan lokal • Kartasura' : 'Jalan lokal • Solo')))
       mapDraw(ctx, false)
       prevMap = now
     }

@@ -12,9 +12,20 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3H • Kawasan Kartasura
 
+Pilih **Peta** atau tekan **M**, lalu pilih salah satu dari empat tujuan Kartasura. Tekan **X** atau **Turun** untuk berjalan. Untuk kembali ke mobil, gunakan **R** lalu **X** atau pilih **Kendaraan saya** di peta.
+
+| Tujuan | Yang bisa dijelajahi |
+| --- | --- |
+| [Bundaran Kartasura](https://www.openstreetmap.org/node/3337125716) | Tugu, taman dan percabangan jalan ke Solo, Boyolali dan Jogja |
+| [Pasar Kartasura](https://www.openstreetmap.org/way/326477949) | Lorong los, kios tepi jalan dan gerobak makanan |
+| [Terminal Kartasura](https://www.openstreetmap.org/way/326494227) | Jalur servis, ruang tunggu dan empat bus pajangan |
+| [Petilasan Kartasura](https://www.openstreetmap.org/way/326477942) | Gapura, jalur masuk dan tembok bata di antara pepohonan |
+
+OSM menjadi acuan posisi, jaringan jalan dan batas tapak. Bentuk visual tugu, gerbang, fasad, isi los dan bangunan terminal merupakan simulasi. Pusat pulau mengikuti lingkar enam ruas bundaran, sekitar enam meter dari penanda tugu. Tembok memiliki bukaan di jalur yang sekarang dilalui warga. Terminal belum melayani perjalanan baru dalam gim.
+
 Jalur barat menyambung di dua titik OSM pada Jl. Jenderal Ahmad Yani, sebelum batas peta lama. Kedua jalur menuju [Bundaran Kartasura](https://www.openstreetmap.org/node/11552906247), dengan cabang ke arah Boyolali dan Jogja. Peta mencakup bagian pusat Kartasura dan sekitarnya.
 
-**Sumber peta** • [Kueri Overpass](kartasura.overpassql) dan [ekstrak OSM dalam meter lokal](kartasura-osm.json.gz) © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Hasilnya memuat 1.259 ruas, 3.683 tapak bangunan sekitar dari OSM, 17 bidang hijau dan aliran sungai. Bentuk 1.231 bidang pelengkap, tinggi bangunan tanpa data tingkat dan lebar jalan adalah perkiraan. Dua ruko simulasi 3G di atas lanjutan jalan telah disingkirkan.
+**Sumber peta** • [Kueri Overpass](kartasura.overpassql) dan [ekstrak OSM dalam meter lokal](kartasura-osm.json.gz) © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Hasilnya memuat 1.259 ruas, 3.683 tapak bangunan sekitar dari OSM, 17 bidang hijau dan aliran sungai. Bentuk 1.227 bidang pelengkap, tinggi bangunan tanpa data tingkat dan lebar jalan adalah perkiraan. Dua ruko simulasi 3G di atas lanjutan jalan telah disingkirkan.
 
 **Regenerasi** • Dengan Shapely 2, jalankan `python3 kartasura.py` setelah `heritage.py`. Untuk memperbarui data, simpan hasil kueri sebagai JSON dan jalankan `python3 kartasura.py hasil.json`. Periksa ulang simpul sambungan, geometri tujuan dan hasil uji bila OSM berubah. Gim tidak memerlukan API saat dimainkan.
 

@@ -1,3 +1,4 @@
+import { kartasuraArea } from './kartasura-layout.mjs'
 import { heritageHint, inHeritage } from './heritage-layout.mjs'
 import { inPasar, pasarHint } from './pasar-layout.mjs'
 import { inCity, palaceArea, palaceLocal } from './map.mjs'
@@ -188,6 +189,12 @@ export function explore(scene, world, train, traffic, trips, soft) {
     const stopDist = distance(x, z, s.target)
     if (stopDist < 36)
       return { hint: true, label: 'Tangga ' + s.station.name + ' • ' + Math.ceil(stopDist) + ' m' }
+    const site = kartasuraArea(x,z)
+    if (!state.guide && site) {
+      const [u,v] = site.local(x,z)
+      const inside = site.id === 'pasarKartasura' && Math.abs(u)<4 && v < -6
+      return {hint:true, label:inside ? 'Los Pasar Kartasura' : site.name + ' • ' + Math.ceil(Math.hypot(u,v)) + ' m'}
+    }
     if (!state.guide && inHeritage(x,z)) return {hint: true, label: heritageHint(x,z)}
     if (!state.guide && inPasar(x,z)) return {hint: true, label: pasarHint(x,z)}
     const area = !state.guide && palaceArea(x,z)

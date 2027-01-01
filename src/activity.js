@@ -1,3 +1,4 @@
+import { pasar as pasarBarat, terminal, petilasan } from './kartasura-layout.mjs'
 import { heritagePoint, heritageAxis } from './heritage-layout.mjs'
 import { pasarPoint, pasarAxis, pasarCarts, counters } from './pasar-layout.mjs'
 import { vendors, benches as palaceBenches, promenades } from './keraton-layout.mjs'
@@ -135,6 +136,24 @@ export function neighbourhood(scene, world) {
     add(x,z,job,yaw,speed)
     people.at(-1).heritage = true
   }
+  function kartasuraVisitor(place, ...args) {
+    add(...args)
+    people.at(-1).place = place
+  }
+  for (const s of [-1,1]) {
+    for (let j=0;j<8;j++) {
+      kartasuraVisitor(pasarBarat,s*2.69,-8-j*6.1,'talk',s<0?Math.PI:0)
+      kartasuraVisitor(pasarBarat,s*(8.4+j*4.39),-.53,'serve',Math.PI/2)
+    }
+    kartasuraVisitor(pasarBarat,s*1.76,-25,'walk',0,1.06+s*.09)
+    kartasuraVisitor(terminal,s*6,23,'talk',s>0?Math.PI:0)
+    kartasuraVisitor(terminal,s*6.95,23.3,'talk',s<0?Math.PI:0)
+    kartasuraVisitor(petilasan,s*6.5,6,'talk',s<0?Math.PI:0)
+  }
+  for (const x of [-12,12,19]) {
+    kartasuraVisitor(pasarBarat,x-.25,7.14,'serve',Math.PI/2)
+    kartasuraVisitor(pasarBarat,x+.41,9.18,'eat',-Math.PI/2)
+  }
   const fabric = [
     0xae4132, 0xe2b346, 0x497674, 0x263c55, 0xe2d5bb, 0x297d52, 0x842f3d, 0x35414c, 0x6286a2, 0xd17b41,
     0x51405c,
@@ -193,16 +212,18 @@ export function neighbourhood(scene, world) {
     }
     nearby.length = 0
     closePeople.count = farPeople.count = shadows.count = 0
-    for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker, balapan, manahan, palace, pasar, heritage, lane } of people) {
-      if (heritage ? cx > -6950 || cz > -1470 : pasar ? cx < 1150 || cz > 80 || cz < -260 : palace ? cz < 250 || cx < 380 || cx > 1220 : manahan ? cx > -1200 || cz > -1200 : balapan ? cz > -1290 : Math.abs(cx - X) > 124) continue
+    for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker, balapan, manahan, palace, pasar, heritage, place, lane } of people) {
+      if (place ? cx > -8600 : heritage ? cx > -6950 || cz > -1470 : pasar ? cx < 1150 || cz > 80 || cz < -260 : palace ? cz < 250 || cx < 380 || cx > 1220 : manahan ? cx > -1200 || cz > -1200 : balapan ? cz > -1290 : Math.abs(cx - X) > 124) continue
       const run = job === 'run',
         sit = job === 'sit' || job === 'phone',
         talk = job === 'talk' || job === 'serve'
       const t = time * speed + (X === 155 || X === 162 || X === 181 || X === -734 ? 0 : id * 7)
       const travel = (t + 16) % 64
       const x0 = X + (speed ? (travel < 32 ? travel - 16 : 48 - travel) : 0)
-      if (!heritage && !pasar && !palace && !manahan && !balapan && !walker && S > 0 && atPlatform(x0)) continue
+      if (!place && !heritage && !pasar && !palace && !manahan && !balapan && !walker && S > 0 && atPlatform(x0)) continue
       const [x, z, a, b] = lane ? runnerAt(lane, X + time * speed)
+        : place && speed ? [...place.at(X,S+x0-X),-place.axis[1],place.axis[0]]
+        : place ? [...place.at(X,S),...place.axis]
         : heritage && speed ? [...heritagePoint(X, S + x0 - X), -heritageAxis[1], heritageAxis[0]]
         : heritage ? [...heritagePoint(X, S), ...heritageAxis]
         : pasar && speed ? [...pasarPoint(X, S + x0 - X), -pasarAxis[1], pasarAxis[0]]

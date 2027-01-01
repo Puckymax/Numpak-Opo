@@ -1,3 +1,4 @@
+import { kartasuraStops } from './src/kartasura-layout.mjs'
 // Test each input on a controlled animation frame so software WebGL can run in CI.
 import { overview, palaceStops } from './src/map.mjs'
 const mapX = x => .5 + (x - overview.x) / overview.width
@@ -120,6 +121,33 @@ async function run() {
       selector,
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  if (process.env.KARTASURA_ONLY) {
+    for (const [w,h,label] of [[393,793,'potret'],[793,393,'lanskap']]) {
+      await resize(w,h)
+      for (const site of kartasuraStops) {
+        await tap('#map')
+        await p.locator('#'+site.id).scrollIntoViewIfNeeded()
+        if (site === kartasuraStops[0]) await shot('peta-'+label)
+        await tap('#'+site.id)
+        await step()
+        assert.equal(await p.innerText('#road'),site.name)
+        await shot(site.id+'-'+label)
+        await tap('#interact')
+        for(let i=0;i<8;i++)await step()
+        assert(await p.locator('body.onFoot').count())
+        await tap('#map')
+        await p.locator('#returnCar').scrollIntoViewIfNeeded()
+        await tap('#returnCar')
+        await step()
+        assert.match(await p.innerText('#interact'),/Masuk Sport GT/)
+        await tap('#interact')
+        for(let i=0;i<8;i++)await step()
+        assert.equal(await p.locator('body.onFoot').count(),0)
+      }
+    }
+    assert.deepEqual(errors,[])
+    return
   }
   if (process.env.MANAHAN_ONLY || process.env.KERATON_ONLY || process.env.PASAR_GEDE_ONLY || process.env.HERITAGE_ONLY) {
     const palace = process.env.KERATON_ONLY
