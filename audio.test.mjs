@@ -1,0 +1,102 @@
+// Run the production mixer through Chromium's audio graph without a sound card.
+import { chromium } from 'playwright'
+import { readFileSync, readdirSync } from 'node:fs'
+import assert from 'node:assert/strict'
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium' })
+const files = readdirSync('assets/sfx')
+  .filter((f) => f.endsWith('.mp3'))
+  .map((f) => f.slice(0, -4))
+try {
+  const p = await browser.newPage()
+  const offline = !!process.env.OFFLINE
+  let assets
+  if (offline) {
+    await p.context().setOffline(true)
+    const html = readFileSync('dist/Numpak-Opo.html', 'utf8')
+    const manifest = JSON.parse(html.split('window.localAssets=')[1].split(';\n')[0])
+    assets = Object.fromEntries(Object.entries(manifest).filter(([key]) => key.startsWith('sfx/')))
+    for (const name of files)
+      assert.equal(
+        assets['sfx/' + name + '.mp3'],
+        'data:audio/mpeg;base64,' + readFileSync('assets/sfx/' + name + '.mp3').toString('base64'),
+      )
+  } else await p.goto('http://localhost:3000/assets/CREDITS.txt')
+  const result = await p.evaluate(
+    async ({ assets, files, code }) => {
+      const { soundscape } = await import(
+        'data:text/javascript;charset=utf-8,' + encodeURIComponent(code)
+      )
+      const errors = [],
+        states = []
+      for (let id = 0; id < 10; id++) {
+        for (const f of [
+          0, 0.016, 0.07, 0.16, 0.21, 0.34, 0.48, 0.55, 0.71, 0.87, 1, 0.63, 0.27, 0, -0.15,
+        ])
+          states.push([id, f * 18, Math.abs(f), f > 0 && f !== 0.63 && f !== 0.27, id === 6 && f > 0.6])
+      }
+      states.push(
+        ['rail', 0, 0, false, false, 'Pintu membuka'],
+        ['rail', 0, 0, false, false, 'Pintu menutup'],
+        ['rail', 12, 0.9],
+        ['foot', 2, 0, false, false, null, 0.89],
+        ['foot', 5, 0, false, false, null, 1.4],
+        ['mute'],
+      )
+      const interval = 0.22,
+        rate = 44100
+      const ctx = new OfflineAudioContext(1, Math.ceil((states.length + 1) * interval * rate), rate)
+      const mixer = soundscape(
+        (key) => (assets ? assets[key] : '/assets/' + key),
+        (n) => errors.push(n),
+        ctx,
+      )
+      const clips = await mixer.preload(files)
+      const seen = new Set()
+      const make = ctx.createBufferSource.bind(ctx)
+      ctx.createBufferSource = () => {
+        const source = make(),
+          start = source.start.bind(source)
+        source.start = () => {
+          const i = clips.findIndex((c) => c.buffer === source.buffer)
+          seen.add(files[i])
+          if (source.loop) {
+            const a = source.buffer.getChannelData(0),
+              j = Math.round(source.loopStart * rate)
+            if (Math.abs(a.at(-1) - a[j - 1]) > 1e-5) errors.push('loop ' + files[i])
+          }
+          start()
+        }
+        return source
+      }
+      mixer.enable(true)
+      for (const [i, args] of states.entries()) {
+        ctx.suspend(i * interval).then(async () => {
+          if (args[0] === 'mute') mixer.enable(false)
+          else mixer.update(...args)
+          await Promise.resolve()
+          await ctx.resume()
+        })
+      }
+      const a = (await ctx.startRendering()).getChannelData(0)
+      let peak = 0,
+        tail = 0
+      const energy = {}
+      for (let i = 0; i < a.length; i++) {
+        const value = Math.abs(a[i])
+        peak = Math.max(peak, value)
+        if (i > a.length - interval * rate) tail = Math.max(tail, value)
+        const id = states[Math.floor(i / (rate * interval))]?.[0]
+        if (id != null) energy[id] = (energy[id] || 0) + value * value
+      }
+      return { peak, tail, missing: files.filter((n) => !seen.has(n)), errors, energy }
+    },
+    { assets, files, code: readFileSync('src/sfx.mjs', 'utf8') },
+  )
+  console.log(offline ? 'Offline' : 'HTTP', files.length, 'MP3', result)
+  assert.deepEqual(result.errors, [])
+  assert.deepEqual(result.missing, [])
+  assert(result.peak < 0.99 && result.tail < 0.0001)
+  for (const id of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'rail', 'foot']) assert(result.energy[id] > 1)
+} finally {
+  await browser.close()
+}

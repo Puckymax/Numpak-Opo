@@ -382,6 +382,7 @@ async function main() {
     sounds ??= soundscape(asset, (name) => toast('Gagal memuat suara ' + name))
     sound = !sound
     sounds.enable(sound)
+    if (sound) sounds.preload(['step-a', 'step-b', 'open', 'close', 'siren'])
     if (!sound) siren = false
     $('#audio').innerHTML = '<i data-lucide="' + (sound ? 'volume-2' : 'volume-x') + '"></i>'
     icons()
@@ -1415,7 +1416,7 @@ async function main() {
     }
     $('#siren').hidden = id !== 6 || !!foot.parked
     $('#siren').setAttribute('aria-pressed', String(siren))
-    if (sound) {
+    if (sound && !document.hidden) {
       const source = line.role ? 'rail' : foot.active ? 'foot' : foot.taxi ? 9 : id
       const throttle = !!(keys.w || foot.taxi || (id === 5 && (keys.j || keys.k || keys.q || keys.e)))
       sounds.update(

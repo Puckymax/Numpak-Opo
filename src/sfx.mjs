@@ -21,6 +21,7 @@ const limit = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n))
 
 // [clip name, gain, playback speed]. Interpolate adjacent takes as the engine revs.
 export function layers(id, speed, ratio, throttle, siren) {
+  ratio = limit(ratio)
   const v = Math.abs(speed)
   const rolling = limit(v / 2)
   const mix = []
@@ -50,10 +51,10 @@ export function layers(id, speed, ratio, throttle, siren) {
     add('chain', rolling * (throttle ? 0.36 : 0.13), pace * (id === 9 ? 0.84 : 1))
     add('hub', rolling * (throttle ? 0.035 : 0.21), pace)
   } else if (id === 4) {
-    add('skate', rolling * 0.48, 0.66 + ratio * 0.74)
+    add('skate', rolling * 0.69, 0.66 + ratio * 0.74)
   } else if (id === 5) {
     add('diesel', 0.41, 0.77 + ratio * 0.37)
-    add('machine', throttle ? 0.29 : 0.12, 0.94 + ratio * 0.24)
+    add('machine', throttle ? 0.32 : 0, 0.94 + ratio * 0.24)
     add('tracks', rolling * 0.27, 0.66 + ratio * 0.48)
   } else if (id === 6 || id === 7) {
     add(id === 6 ? 'fire' : 'tank', 0.38, (id === 6 ? 1 : 0.86) + 0.52 * ratio + (throttle ? 0.16 : 0))
@@ -67,17 +68,41 @@ export function layers(id, speed, ratio, throttle, siren) {
   return mix
 }
 
-export function soundscape(asset, onError) {
-  const context = new AudioContext()
+// Overlap the decoded tail with the head, then start each repeat after the
+// overlap. This also covers discontinuities introduced by MP3 decoding.
+export function prepareClip(buffer, oneShot) {
+  const n = Math.min(
+    Math.floor(buffer.length / 8),
+    Math.round(buffer.sampleRate * (oneShot ? 0.005 : 0.028)),
+  )
+  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+    const samples = buffer.getChannelData(channel)
+    for (let i = 0; i < n; i++) {
+      const j = samples.length - n + i
+      const t = 0.5 - 0.5 * Math.cos((Math.PI * i) / (n - 1))
+      if (oneShot) {
+        samples[i] *= t
+        samples[j] *= 1 - t
+      } else samples[j] = samples[j] * (1 - t) + samples[i] * t
+    }
+  }
+  return n / buffer.sampleRate
+}
+
+const events = new Set(['open', 'close', 'step-a', 'step-b'])
+export function soundscape(asset, onError, context = new AudioContext()) {
   const master = context.createGain()
+  master.gain.value = 0
   master.connect(context.destination)
-  const buffers = new Map()
-  const looping = new Map()
+  const buffers = new Map(),
+    looping = new Map(),
+    shots = new Set()
   let enabled = false,
     previous,
     door,
     stepDistance = 0,
-    left = false
+    left = false,
+    generation = 0
   function load(name) {
     if (!buffers.has(name)) {
       buffers.set(
@@ -88,49 +113,73 @@ export function soundscape(asset, onError) {
             return response.arrayBuffer()
           })
           .then((bytes) => context.decodeAudioData(bytes))
+          .then((buffer) => ({ buffer, start: prepareClip(buffer, events.has(name)) }))
           .catch((err) => {
             console.error('Audio', name, err)
             onError(name)
+            buffers.delete(name)
           }),
       )
     }
     return buffers.get(name)
   }
-  function play(buffer, volume, rate, loop) {
+  function play({ buffer, start }, volume, rate, loop) {
     const source = context.createBufferSource()
-    const gain = context.createGain()
+    const node = context.createGain()
     source.buffer = buffer
     source.loop = loop
+    if (loop) source.loopStart = start
     source.playbackRate.value = rate
-    gain.gain.value = volume
-    source.connect(gain).connect(master)
+    node.gain.value = volume
+    source.connect(node).connect(master)
+    const item = { source, gain: node.gain }
+    source.onended = () => {
+      shots.delete(item)
+      node.disconnect()
+    }
     source.start()
-    return { source, gain: gain.gain }
+    return item
   }
   function once(name, volume) {
-    const now = previous
-    load(name).then((buffer) => {
-      if (buffer && enabled && now === previous) play(buffer, volume, 1, false)
+    const current = generation
+    load(name).then((clip) => {
+      if (clip && enabled && generation === current) shots.add(play(clip, volume, 1, false))
     })
   }
-  function silence() {
-    master.gain.setTargetAtTime(0, context.currentTime, 0.015)
+  function fade(item) {
+    if (!item.source) return
+    const now = context.currentTime
+    item.gain.setTargetAtTime(0, now, 0.012)
+    item.source.stop(now + 0.085)
   }
-  function update(id, speed, ratio, throttle, siren, phase, distance) {
+  function reset() {
+    generation++
+    for (const item of shots) fade(item)
+    shots.clear()
+    for (const item of looping.values()) fade(item)
+    looping.clear()
+    stepDistance = 0
+  }
+  function silence() {
+    master.gain.setTargetAtTime(0, context.currentTime, 0.012)
+    reset()
+  }
+  function update(id, speed, ratio, throttle, siren, phase, distance = 0) {
     if (!enabled) return
     const now = context.currentTime
     master.gain.setTargetAtTime(0.85, now, 0.04)
     if (previous !== id) {
+      reset()
       previous = id
-      stepDistance = 0
       door = null
     }
     if (id === 'foot') {
       stepDistance += distance
-      if (stepDistance >= (speed > 3 ? 1.34 : 0.76)) {
-        stepDistance = 0
+      const stride = speed > 3 ? 1.34 : 0.76
+      if (stepDistance >= stride) {
+        stepDistance %= stride
         left = !left
-        once(left ? 'step-a' : 'step-b', 0.39)
+        once(left ? 'step-a' : 'step-b', left ? 0.35 : 0.42)
       }
     } else if (id === 'rail' && door !== phase) {
       if (phase === 'Pintu membuka') once('open', 0.42)
@@ -141,26 +190,23 @@ export function soundscape(asset, onError) {
     for (const [name, item] of looping) {
       if (wanted.some(([clip]) => clip === name)) continue
       looping.delete(name)
-      if (item.source) {
-        item.gain.setTargetAtTime(0, now, 0.044)
-        item.source.stop(now + 0.25)
-      }
+      fade(item)
     }
     for (const [name, volume, rate] of wanted) {
       let item = looping.get(name)
       if (!item) {
         item = {}
         looping.set(name, item)
-        load(name).then((buffer) => {
-          if (!buffer || looping.get(name) !== item) return
-          Object.assign(item, play(buffer, 0, item.rate, true))
-          item.gain.setTargetAtTime(item.volume, context.currentTime, 0.06)
+        load(name).then((clip) => {
+          if (!clip || looping.get(name) !== item) return
+          Object.assign(item, play(clip, 0, item.rate, true))
+          item.gain.setTargetAtTime(item.volume, context.currentTime, 0.045)
         })
       }
       item.volume = volume
       item.rate = rate
       if (item.source) {
-        item.gain.setTargetAtTime(volume, now, 0.071)
+        item.gain.setTargetAtTime(volume, now, 0.052)
         item.source.playbackRate.setTargetAtTime(rate, now, 0.087)
       }
     }
@@ -168,13 +214,13 @@ export function soundscape(asset, onError) {
   return {
     update,
     silence,
+    preload: (names) => Promise.all(names.map(load)),
     enable(on) {
       enabled = on
-      if (on) context.resume()
-      else {
+      if (on) {
+        if (context.state === 'suspended' && !context.startRendering) context.resume()
+      } else {
         silence()
-        for (const item of looping.values()) item.source?.stop(context.currentTime + 0.1)
-        looping.clear()
         previous = null
       }
     },

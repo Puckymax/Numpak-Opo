@@ -176,3 +176,9 @@ Di studio, perhatikan garis dekoratif di bodi Motor Matic, tangki bergaris pada 
 ![Motor Mberr di studio](docs/mberr-studio.jpg)
 
 Untuk menguji siklus lampu, jarak berhenti, penyeberangan, kayuhan, kemudi, perjalanan becak dan kereta tanpa membuka browser, jalankan `node --test crossings.test.mjs riders.test.mjs transit.test.mjs`. Perintah `npm test` menjalankan pengujian ini sebelum Playwright. Gunakan `OFFLINE=1 SHOTS=screenshots/offline npm test` agar hasil offline tersimpan terpisah.
+
+## Suara rekaman
+
+Tekan **V** atau ikon pengeras suara untuk mengaktifkan audio, dan **H** untuk sirene damkar. Mesin, putaran roda dan suara rel memakai rekaman yang dicampur berdasarkan laju dan input. Suara excavator memakai rekaman mesin, aktivitas alat dan gerak rantai karet Volvo EC55B. Pergantian moda memudarkan lapisan audio dan membatalkan pemutaran yang masih menunggu proses dekode. Lihat [sumber dan lisensi](assets/CREDITS.txt).
+
+Setelah build, jalankan `node audio.test.mjs` saat server aktif dan `OFFLINE=1 node audio.test.mjs` untuk salinan HTML. Chromium merender berbagai laju, rem, mundur, sirene, langkah, kereta dan pintu melalui Web Audio. Tes memeriksa rekaman yang benar-benar dipicu, sambungan loop, puncak sinyal dan keheningan setelah audio dimatikan. Penilaian karakter suara dengan speaker atau headphone tetap memerlukan uji dengar.

@@ -45,8 +45,7 @@ siren — Fire Truck Siren, contramundum 315758
 scooter — Scooter drive by, nickpursehouse 509522
 step-a, step-b — concrete footsteps 1, patchytherat 535052
 reverse — Back Up BEEP Only, Bon_Vivant_Pictures 449081
-diesel — Driving - truck interior - ambience, jodybruchon 433871
-machine — Machinery Hum, Soapuel 489440
+
 
 From https://github.com/SunkenInTime/citadel-downhill/blob/28503c0c48d46b12cbb004d9076e01afecee620e/public/assets/audio/CREDITS.md
 hub — bike-wheel-free-looped, yurkobb 274481
@@ -60,9 +59,14 @@ open — Train doors opening and closing, JoeDinesSound 341270
 close — Subway door closing, itinerantmonk108 705146
 
 From https://github.com/zhuxu317/game-sfx-skill/blob/7da7706b1afaed7a0620878203c302c022c3be18/catalog.csv
-road, tank, fire, truck, tracks — Vehicle Essentials by Nox_Sound_Design
-Car Drive Exterior, Truck Idle Exterior Rear and Front, Truck Drive Exterior
-and Truck Drive Dirty Ground Exterior, take 01
+road, tank, fire, truck — Vehicle Essentials by Nox_Sound_Design
+Car Drive Exterior, Truck Idle Exterior Rear and Front, Truck Drive Exterior, take 01
 https://nox-sound-design.itch.io/essentials-series-sfx-nox-sound
 skate — Parisian skate park ambience 1, Joseph Sardin & Axeline T.
 https://bigsoundbank.com/parisian-skate-park-ambience-1-s3543.html
+
+Volvo EC55B excavator, recorded by Joseph SARDIN, BigSoundBank, CC0 1.0.
+Mono excerpts, level adjusted and encoded as MP3. The game blends loop seams.
+diesel — https://bigsoundbank.com/excavator-engine-s2147.html (3–12 s)
+machine — https://bigsoundbank.com/excavator-use-s2148.html (13–21 s)
+tracks — https://bigsoundbank.com/excavator-displacement-s2149.html (45–54 s)
