@@ -11,7 +11,7 @@ const control = `
   window.journey={
     world,foot,line,train,bus,busStops,waitingPoint,coachPitch,doorOffset,
     traffic,cam,climate,scene,mist,
-    rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
+    toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     parkAcross(X=210){
       spawn(...world.mainAt(X,-3.15))
       angle+=Math.PI/2
@@ -109,7 +109,65 @@ try {
     undefined,
     { polling: 200 },
   )
-  if (process.env.EXCHANGE) {
+  if (process.env.CAMERAS) {
+    await p.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
+    const photo = async (name) => {
+      await p.evaluate(() => journey.render())
+      if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 94 })
+      assert.deepEqual(errors, [])
+    }
+    for (const id of [0, 1, 2, 3, 4, 'tree']) {
+      const stats = await p.evaluate((id) => {
+        const { foot, cam, world, busStops } = journey
+        const tree = id === 'tree'
+        let [x, z, a, b] = world.mainAt(tree ? 148 : busStops[id].X, -8.32)
+        if (tree) {
+          const near = world.roadsideTrees.reduce((l, r) =>
+            Math.hypot(l.x - x, l.z - z) < Math.hypot(r.x - x, r.z - z) ? l : r,
+          )
+          x = near.x + b * 1.7
+          z = near.z - a * 1.7
+        }
+        const yaw = Math.atan2(-a, -b)
+        journey.toFoot(x, z, yaw)
+        let blocked = 0,
+          shortened = 0
+        for (let i = 0; i <= 90; i++) {
+          const d = (i - 45) * 0.035
+          const heading = (tree ? Math.atan2(-b, a) : yaw) + Math.sin(i * 0.07) * 0.38
+          const pitch = 0.17 + 1.1 * Math.sin((i * Math.PI) / 90)
+          const u = x + a * d,
+            v = z + b * d
+          foot.draw(cam, u, v, yaw, heading, pitch, 1, 1.65, 30 + i * 0.02)
+          const lens = cam.position
+          const range = Math.hypot(lens.x - u, lens.z - v)
+          if (range < 3.84) shortened++
+          for (let k = 1; k <= 32; k++) {
+            const f = k / 32
+            if (
+              world.furniture.blocked(
+                u + (lens.x - u) * f,
+                v + (lens.z - v) * f,
+                0.11,
+                1.185 + (lens.y - 1.185) * f,
+                0.11,
+              )
+            ) {
+              blocked++
+              break
+            }
+          }
+        }
+        foot.draw(cam, x, z, yaw, tree ? yaw - 0.32 : yaw, tree ? 0.25 : 0.51, 1, 0, 33)
+        world.show(x, z)
+        return { blocked, shortened, x, z }
+      }, id)
+      console.log(id, stats)
+      if (id === 2 || id === 'tree') await photo(id === 2 ? 'atap' : 'pohon')
+      assert.equal(stats.blocked, 0)
+      assert(stats.shortened > 0)
+    }
+  } else if (process.env.EXCHANGE) {
     await p.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
     for (const [mode, frames] of [
       [

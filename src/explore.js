@@ -1,3 +1,4 @@
+import { cameraReach, followDistance } from './camera.mjs'
 import { traveller } from './avatar'
 import { clearance, exitPoint, stride } from './foot.mjs'
 import { vehicle, fleet, modelling } from './vehicles'
@@ -11,6 +12,7 @@ const curb = -6.98
 export function explore(scene, world, train, traffic, trips, soft) {
   const line = train.motion
   const avatar = traveller(scene)
+  const follow = followDistance()
   const arrow = modelling.label(scene, 'PERON', 0, 0, 0, 1.18, 0.353, '#123c40', '#ffdf73')
   arrow.visible = arrow.castShadow = false
   // A separate rank at the curb leaves the existing becak driver jobs intact.
@@ -247,31 +249,25 @@ export function explore(scene, world, train, traffic, trips, soft) {
     } else {
       const length = (taxi ? 5.5 : p.deck ? 2.62 : 3.85) * zoom
       const target = y + (taxi ? 1.16 : 1.14)
-      let d = length
-      for (let step = 0.4; step < length; step += 0.25) {
-        const u = x + sin(yaw) * step,
-          v = z + cos(yaw) * step
-        if (
-          line.blocks(u, v, 0.14) ||
-          world.blocked(u, v, 0.12) ||
-          world.furniture.blocked(u, v, 0.105, target + 0.52 + pitch * step) ||
-          (parked && clearance(parked, u, v) < 0.12 && target + pitch * step < 2.1)
-        ) {
-          d = Math.max(0.28, step - 0.2)
-          break
-        }
-      }
+      const rise = Math.min((p.deck || p.steps ? 4.26 : 10) - target, 0.52 + pitch * length)
+      const reach = cameraReach(
+        world,
+        x,
+        target,
+        z,
+        sin(yaw) * length,
+        rise,
+        cos(yaw) * length,
+        (u, h, v) => line.blocks(u, v, 0.14) || (parked && clearance(parked, u, v) < 0.12 && h < 2.1),
+      )
+      const d = follow(x, z, time, length * reach)
       if (d < 1) {
         avatar.g.visible = false
         cam.position.set(x, y + 1.63, z)
         cam.rotation.set(0.18 - pitch, yaw, 0, 'YXZ')
         return
       }
-      cam.position.set(
-        x + sin(yaw) * d,
-        Math.min(p.deck || p.steps ? 4.26 : 10, target + 0.52 + pitch * d),
-        z + cos(yaw) * d,
-      )
+      cam.position.set(x + sin(yaw) * d, target + (rise * d) / length, z + cos(yaw) * d)
       cam.lookAt(x, target, z)
     }
     if (arrow.visible) arrow.lookAt(cam.position)

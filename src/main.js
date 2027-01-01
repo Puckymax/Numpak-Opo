@@ -1,3 +1,4 @@
+import { vehicleCamera } from './camera.mjs'
 import { roadMist } from './atmosphere'
 import { graphics, lighting, qualities } from './lighting'
 import { sunlight } from './shadows'
@@ -1358,6 +1359,8 @@ async function main() {
     gaugeBox = new T.Mesh(new T.PlaneGeometry(0.27, 0.135), new T.MeshBasicMaterial({ map: dial }))
   gaugeBox.position.set(0, -0.178, -0.638)
   driver.add(gaugeBox)
+  const followVehicle = vehicleCamera(world)
+  const followBus = vehicleCamera(world)
   function roadView(dt) {
     const [, , , , , h, d] = fleet[id],
       a = heading + az
@@ -1415,6 +1418,7 @@ async function main() {
         pitch = Math.max(pitch, 1.12)
       const y = h * 0.82 + dist * sin(pitch)
       cam.position.set(x + sin(spin) * dist * cos(pitch), y, z + cos(spin) * dist * cos(pitch))
+      followVehicle(cam.position, x, h * 1.36, z, clock, fleet[id][3] + 0.85)
       cam.lookAt(x, h * 1.36, z)
     }
   }
@@ -1427,6 +1431,11 @@ async function main() {
     foot.draw(cam, x, z, angle, (foot.taxi ? angle : heading) + az, el, zoom, velocity, clock)
     train.draw(cam, railView, az, el, zoom)
     coach.draw(bus, cam, busView, az, el, zoom)
+    if (bus.role && busView === 2) {
+      followBus(cam.position, x, 1.55, z, clock, 4.9)
+      cam.lookAt(x, 1.55, z)
+      cam.rotateX(-el)
+    }
     climate.update(clock, bus.role ? busView !== 2 : line.role ? railView !== 2 : !foot.active && mode === 1)
     const driving = !line.role && !bus.role && !foot.active && !foot.taxi
     const spray = driving && [0, 1, 2, 3, 6, 7, 8, 9].includes(id)

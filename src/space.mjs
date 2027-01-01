@@ -19,10 +19,10 @@ export function neighbourhoodIndex(size = 16) {
     insert({ x: x - r, z: z - r, u: x + r, v: z + r, cx: x, cz: z, r, h })
   }
   // Oriented rectangle in the street frame. Index its enclosing world-space box.
-  function rectangle(cx, cz, a, b, width, depth, h) {
+  function rectangle(cx, cz, a, b, width, depth, h, bottom = 0) {
     const ex = Math.abs(a) * width + Math.abs(b) * depth
     const ez = Math.abs(b) * width + Math.abs(a) * depth
-    insert({ x: cx - ex, z: cz - ez, u: cx + ex, v: cz + ez, cx, cz, a, b, width, depth, h })
+    insert({ x: cx - ex, z: cz - ez, u: cx + ex, v: cz + ez, cx, cz, a, b, width, depth, h, bottom })
   }
   function hits(x, z, r, test) {
     return visit(x - r, z - r, x + r, z + r, (k) => cells.get(k)?.some(test))
@@ -32,9 +32,9 @@ export function neighbourhoodIndex(size = 16) {
     circle,
     rectangle,
     hits,
-    blocked: (x, z, r, y = 0) =>
+    blocked: (x, z, r, y = 0, margin = 0) =>
       hits(x, z, r, (c) => {
-        if (y >= c.h) return false
+        if (y - margin >= c.h || y + margin < (c.bottom ?? 0)) return false
         const dx = x - c.cx,
           dz = z - c.cz
         if (c.r !== undefined) return dx * dx + dz * dz < (r + c.r) ** 2

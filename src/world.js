@@ -251,6 +251,9 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     furniture.circle(x, z, Math.min(0.39, h * 0.027), h)
     if (roadside) {
       roadsideTrees.push({ x, z, h, wide, rot })
+      // Broad lower branches start above the walkable trunk. The crown
+      // envelope is narrower than the outermost moving leaf tips.
+      furniture.rectangle(x, z, 1, 0, wide * 0.31, wide * 0.31, h, Math.max(3.55, h * 0.275))
       // Low grass and fallen leaves use existing city batches, no extra draws.
       for (let i = 0; i < 18; i++) {
         const a = i * 2.4 + rot,
@@ -604,6 +607,15 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   museumCourtyard(furniture, mainAt)
   for (const [X, S, id] of stops) {
     row(X, S, 1.9, 0.24, 0.8)
+    // Elevated surfaces block the lens, but leave the walkway below clear.
+    const [cx, cz, ax, az] = mainAt(X, S)
+    furniture.rectangle(cx, cz, ax, az, 3.33, 1.31, 3.65, 3.4)
+    const board = (d, s, w, depth, y, h) =>
+      furniture.rectangle(...along(cx, cz, ax, az, d, s), ax, az, w, depth, y + h, y)
+    board(0, -Math.sign(S) * 1.08, 3, 0.025, 2.69, 0.69)
+    const endBoard = S < 0 && (id === 'sri' || id === 'glad')
+    if (endBoard) board(-3.11, 1.09, 0.025, 0.775, 2.7, 0.55)
+    else board(-3.11, 0, 0.025, 1.03, 2.59, 0.72)
     for (const d of [-3, 3])
       for (const n of [-1, 1]) {
         const [x, z, a, b] = mainAt(X, S + n)
@@ -621,7 +633,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     face(id, 1.51, 2.69, -Math.sign(S) * 1.08, 2.95, 0.69)
     // Keep the end board on the kerb-side post where a trunk (Sriwedari)
     // or a banner pole (Gladag) interrupts the view down the pavement.
-    if (S < 0 && (id === 'sri' || id === 'glad')) panel(id, -3.11, 2.7, 1.09, 1.55, 0.55)
+    if (endBoard) panel(id, -3.11, 2.7, 1.09, 1.55, 0.55)
     else panel(id, -3.11, 2.59, 0, 2.06, 0.72)
     for (let i = 0; i < 3; i++) cap(0, 0.55, i * 0.15 - 0.15, 4, 0.145, 0x9f5e37)
     for (let d of [-1.7, 1.7]) tube([d, 0, 0], [d, 0.55, 0], 0.09, dark)
@@ -1060,6 +1072,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   }
   return {
     materials: mats,
+    roadsideTrees,
     furniture,
     roads,
     lights,
