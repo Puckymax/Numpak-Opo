@@ -98,15 +98,7 @@ export function batch(parent) {
   }
 }
 
-export function motor(
-  g,
-  id,
-  colour,
-  brake,
-  wheels,
-  parts,
-  { part, put, rod, ring, pipe, egg, box, label },
-) {
+export function motor(g, id, colour, brake, wheels, parts, { part, put, rod, ring, pipe, egg, box, label }) {
   const race = id === 2,
     step = id === 1
   const paint = new T.MeshPhysicalMaterial({
@@ -118,7 +110,7 @@ export function motor(
     side: T.DoubleSide,
   })
   const striped = pinstripe(paint, step, race)
-  const leather = metal(step ? 0x382721 : 0x19191e, 0.02, 0.74)
+  const leather = metal(step ? 0x633825 : race ? 0x19191e : 0x40261f, 0.02, 0.74)
   const trim = step ? steel : race ? 0xf13429 : 0xebae2a
   const axle = step ? 0.637 : 0.699
   const r = (parts.radius = step ? 0.285 : 0.321)
@@ -170,7 +162,7 @@ export function motor(
     })
   }
   function disk(parent, m, x, y, z, r, h) {
-    rod(parent, m, [x - h / 2, y, z], [x + h / 2, y, z], r, 40)
+    rod(parent, m, [x - h / 2, y, z], [x + h / 2, y, z], r, r < 0.012 ? 8 : r < 0.04 ? 16 : 40)
   }
   function hoop(parent, m, x, y, z, r, t) {
     const o = part(parent, new T.TorusGeometry(r, t, 12, 64), m, x, y, z)
@@ -223,8 +215,7 @@ export function motor(
       } else {
         disk(hub, bronze, x, 0, 0, 0.111, 0.015)
         hoop(hub, black, x, 0, 0, 0.112, 0.009)
-        for (let d of [-1, 1])
-          rod(body, alloy, [x, 0.383 + d * 0.046, 0.006], [x, r + d * 0.112, z], 0.009)
+        for (let d of [-1, 1]) rod(body, alloy, [x, 0.383 + d * 0.046, 0.006], [x, r + d * 0.112, z], 0.009)
       }
     }
     for (let i = 0; i < 6; i++) {
@@ -308,16 +299,7 @@ export function motor(
       step ? 0.073 : 0.047,
       0.041,
     )
-    egg(
-      race ? body : upright,
-      steel,
-      mx,
-      my,
-      mz + 0.022,
-      step ? 0.066 : 0.091,
-      step ? 0.066 : 0.041,
-      0.024,
-    )
+    egg(race ? body : upright, steel, mx, my, mz + 0.022, step ? 0.066 : 0.091, step ? 0.066 : 0.041, 0.024)
   }
   rod(upright, black, [-0.152, 0.967, -0.459], [0.152, 0.967, -0.459], 0.044)
   const screen = (parts.display = texture(256, 128, () => {}))
@@ -475,36 +457,57 @@ export function motor(
     ])
     rod(body, steel, [0, 1.083, -0.213], [0, 1.104, -0.213], 0.075, 32)
     rod(body, alloy, [0, 1.104, -0.213], [0, 1.106, -0.213], 0.053, 32)
-    loft(
-      body,
-      paint,
-      [
-        [0.036, 0.768, 0.097, 0.029],
-        [0.224, 0.728, 0.164, 0.069],
-        [0.441, 0.811, 0.168, 0.071],
-        [0.696, 0.89, 0.136, 0.076],
-        [0.909, 0.942, 0.054, 0.019],
-        [0.922, 0.948, 0.006, 0.004],
-      ],
-      0.59,
-    )
-    loft(body, leather, [
-      [0.027, 0.822, 0.071, 0.011],
-      [0.153, 0.815, 0.153, 0.046],
-      [0.285, 0.829, 0.169, 0.052],
-      [0.442, 0.901, 0.152, 0.067],
-      [0.674, 0.969, 0.112, 0.034],
-      [0.787, 0.969, 0.026, 0.007],
-    ])
-    for (const s of sides)
-      pipe(
+    if (!race) {
+      loft(
         body,
-        trim,
-        0.009,
-        [s * 0.157, 0.755, 0.279],
-        [s * 0.168, 0.821, 0.45],
-        [s * 0.127, 0.911, 0.74],
+        paint,
+        [
+          [0.023, 0.764, 0.122, 0.032],
+          [0.24, 0.738, 0.167, 0.073],
+          [0.502, 0.782, 0.166, 0.066],
+          [0.74, 0.802, 0.141, 0.068],
+          [0.847, 0.821, 0.042, 0.026],
+        ],
+        0.58,
       )
+      loft(
+        body,
+        leather,
+        [
+          [0.015, 0.814, 0.072, 0.016],
+          [0.132, 0.807, 0.158, 0.056],
+          [0.342, 0.827, 0.165, 0.061],
+          [0.603, 0.855, 0.154, 0.063],
+          [0.736, 0.868, 0.133, 0.049],
+          [0.814, 0.87, 0.03, 0.014],
+        ],
+        0.65,
+      )
+    } else {
+      loft(
+        body,
+        paint,
+        [
+          [0.036, 0.768, 0.097, 0.029],
+          [0.224, 0.728, 0.164, 0.069],
+          [0.441, 0.811, 0.168, 0.071],
+          [0.696, 0.89, 0.136, 0.076],
+          [0.909, 0.942, 0.054, 0.019],
+          [0.922, 0.948, 0.006, 0.004],
+        ],
+        0.59,
+      )
+      loft(body, leather, [
+        [0.027, 0.822, 0.071, 0.011],
+        [0.153, 0.815, 0.153, 0.046],
+        [0.285, 0.829, 0.169, 0.052],
+        [0.442, 0.901, 0.152, 0.067],
+        [0.674, 0.969, 0.112, 0.034],
+        [0.787, 0.969, 0.026, 0.007],
+      ])
+      for (const s of sides)
+        pipe(body, trim, 0.009, [s * 0.157, 0.755, 0.279], [s * 0.168, 0.821, 0.45], [s * 0.127, 0.911, 0.74])
+    }
   }
   if (!step) {
     for (let j = 0; j < 6; j++) {
@@ -532,6 +535,15 @@ export function motor(
       [steel, 0.017, 0.078],
     ]) {
       rod(upright, c, [0, y, z + off + 0.041], [0, y, z + off], rad, 48)
+    }
+    // Projector pair behind a raised chrome bezel and a fluted lens.
+    ring(upright, steel, 0, y, z + 0.027, 0.116, 0.007, 'z')
+    for (const d of [-1, 1]) {
+      const h = y + d * 0.039
+      egg(upright, black, 0, h, z + 0.013, 0.057, 0.032, 0.014)
+      egg(upright, led, 0, h, z + 0.002, 0.039, 0.024, 0.011)
+      for (const s of sides)
+        rod(upright, steel, [s * 0.052, h, z + 0.011], [s * 0.07, h, z + 0.011], 0.004, 6)
     }
     rod(upright, led, [-0.082, y, z + 0.013], [0.082, y, z + 0.013], 0.009)
     for (const s of sides) {
@@ -678,12 +690,169 @@ export function motor(
       )
     }
   }
-  const tail = step ? 0.726 : 0.913
+  // Small fittings follow steering, wheel and chassis separately.
+  for (const s of sides) {
+    for (let j = 0; j < 10; j++)
+      disk(upright, 0x303133, s * (0.3 + j * 0.011), 1.037, -0.453 + j * 0.002, 0.027, 0.004)
+    rod(upright, black, [s * 0.245, 1.056, -0.487], [s * 0.249, 1.119, -0.489], 0.014)
+    box(upright, alloy, s * 0.245, 1.107, -0.488, 0.078, 0.038, 0.064, 0.008)
+    for (const x of [0.22, 0.267])
+      rod(upright, steel, [x * s, 1.124, -0.488], [x * s, 1.131, -0.488], 0.006, 6)
+    for (let k = 0; k < 5; k++)
+      disk(upright, black, s * 0.108, r + 0.116 + k * 0.021, -axle + 0.04 + k * 0.008, 0.031, 0.008)
+    // Shield the exposed part of the rear tyre.
+    if (!step) {
+      rod(body, alloy, [s * 0.144, 0.339, axle - 0.034], [s * 0.095, 0.631, axle - 0.169], 0.014)
+      pipe(body, black, 0.008, [s * 0.149, 0.364, axle], [s * 0.156, 0.422, 0.436], [s * 0.172, 0.478, 0.117])
+    }
+  }
+  if (!step)
+    surface(body, black, 9, 12, (u, v) => {
+      const a = (v - 0.7) * 1.64
+      const rad = 0.366 - 0.029 * (2 * u - 1) ** 2
+      return [(u - 0.5) * 0.237, r + cos(a) * rad, axle + sin(a) * rad]
+    })
+  // Fluted exhaust shield, socket fasteners and brushed outlet lip.
+  for (let j = 0; j < 3; j++) {
+    const a = end(0.343),
+      b = end(0.815)
+    const y = (j - 1) * 0.026
+    rod(body, step ? steel : alloy, [0.301, a[1] + y, a[2]], [0.301, b[1] + y, b[2]], 0.008, 7)
+  }
+  for (const t of [0.318, 0.837]) disk(body, bronze, 0.304, end(t)[1], end(t)[2], 0.011, 0.012)
+  if (step) {
+    // Footboard inserts, apron crest and louvres in the classic pressed-steel shell.
+    for (const s of sides) {
+      for (let i = 0; i < 4; i++)
+        box(body, alloy, s * (0.074 + i * 0.034), 0.358, -0.218, 0.013, 0.009, 0.381)
+      for (let i = 0; i < 4; i++) {
+        const z = 0.273 + i * 0.043
+        rod(body, steel, [s * 0.218, 0.608, z], [s * 0.212, 0.682, z + 0.032], 0.009)
+        rod(body, black, [s * 0.22, 0.614, z - 0.011], [s * 0.214, 0.678, z + 0.019], 0.005)
+      }
+      pipe(
+        body,
+        0xd5b387,
+        0.004,
+        [s * 0.174, 0.789, 0.041],
+        [s * 0.202, 0.831, 0.256],
+        [s * 0.198, 0.861, 0.494],
+        [s * 0.172, 0.856, 0.643],
+      )
+      pipe(
+        body,
+        steel,
+        0.009,
+        [s * 0.149, 0.777, 0.469],
+        [s * 0.201, 0.832, 0.596],
+        [s * 0.157, 0.847, 0.778],
+        [0, 0.846, 0.831],
+      )
+    }
+    loft(body, 0xfff1cc, [
+      [-0.742, 0.798, 0.023, 0.071],
+      [-0.729, 0.784, 0.046, 0.105],
+      [-0.69, 0.761, 0.061, 0.124],
+      [-0.655, 0.758, 0.05, 0.109],
+    ])
+    for (let j = 0; j < 4; j++) box(body, black, 0, 0.757 + j * 0.024, -0.745, 0.057, 0.009, 0.01)
+    egg(body, 0xb82126, 0, 0.868, -0.727, 0.021, 0.022, 0.012)
+    for (let i = 0; i < 7; i++)
+      disk(
+        body,
+        steel,
+        -0.2,
+        0.321 + 0.1 * cos((i * PI * 2) / 7),
+        0.14 + 0.1 * sin((i * PI * 2) / 7),
+        0.007,
+        0.014,
+      )
+  } else if (race) {
+    // Side aero blades, instrument cowl, intake edges and fairing hardware.
+    for (const s of sides) {
+      for (const y of [0.81, 0.766]) {
+        surface(body, black, 5, 7, (u, v) => [
+          s * (0.22 + 0.124 * u),
+          y - 0.047 * u + 0.019 * sin(v * PI),
+          -0.72 + 0.119 * u + 0.163 * v,
+        ])
+        rod(body, trim, [s * 0.344, y - 0.047, -0.602], [s * 0.344, y - 0.047, -0.438], 0.006, 6)
+      }
+      pipe(
+        body,
+        black,
+        0.01,
+        [s * 0.019, 0.83, -1.015],
+        [s * 0.138, 0.834, -0.948],
+        [s * 0.226, 0.861, -0.79],
+      )
+      for (const [x, y, z] of [
+        [0.238, 0.88, -0.647],
+        [0.247, 0.804, -0.218],
+        [0.22, 0.457, -0.121],
+        [0.209, 0.303, 0.155],
+      ])
+        disk(body, steel, x * s, y, z, 0.009, 0.012)
+      pipe(body, black, 0.009, [s * 0.129, 0.721, 0.397], [s * 0.155, 0.784, 0.607], [s * 0.105, 0.824, 0.75])
+      egg(body, black, 0.181 * s, 0.905, -0.085, 0.034, 0.07, 0.123)
+      egg(body, led, s * 0.147, 0.909, -1.008, 0.027, 0.022, 0.023)
+    }
+    box(body, black, 0, 0.795, -0.805, 0.292, 0.069, 0.161, 0.026)
+    for (let k = -3; k <= 3; k++) box(body, alloy, 0.03 * k, 0.798, -0.888, 0.009, 0.057, 0.01)
+  } else {
+    // Cafe-racer side covers, a stitched saddle and a mesh oil cooler.
+    for (const s of sides) {
+      egg(body, black, s * 0.157, 0.63, 0.209, 0.042, 0.114, 0.185)
+      disk(body, 0xffe5aa, s * 0.196, 0.633, 0.207, 0.086, 0.012)
+      const badge = label(body, '82', s * 0.204, 0.631, 0.207, 0.127, 0.066, '#ffe5aa', '#211c2b')
+      badge.rotation.y = (s * PI) / 2
+      pipe(
+        body,
+        bronze,
+        0.009,
+        [s * 0.146, 0.731, 0.074],
+        [s * 0.163, 0.759, 0.381],
+        [s * 0.142, 0.813, 0.669],
+      )
+      rod(body, black, [s * 0.107, 0.725, -0.398], [s * 0.133, 0.463, -0.349], 0.02)
+      for (let k = 0; k < 8; k++)
+        rod(
+          upright,
+          black,
+          [s * 0.11, 0.44 + k * 0.018, -0.658 + k * 0.006],
+          [s * 0.11, 0.45 + k * 0.018, -0.655 + k * 0.006],
+          0.036,
+        )
+    }
+    box(body, black, 0, 0.623, -0.355, 0.322, 0.231, 0.06, 0.015).rotation.x = -0.19
+    for (let i = 0; i < 11; i++)
+      box(body, alloy, 0, 0.523 + i * 0.019, -0.37 - i * 0.0036, 0.297, 0.006, 0.014)
+    for (let j = 0; j < 9; j++) {
+      const z = 0.182 + 0.052 * j
+      pipe(
+        body,
+        0x503129,
+        0.006,
+        [-0.149, 0.819 + (0.053 * j) / 9, z],
+        [0, 0.869 + (0.057 * j) / 9, z],
+        [0.149, 0.819 + (0.053 * j) / 9, z],
+      )
+    }
+  }
+  const tail = step ? 0.726 : race ? 0.913 : 0.798
   box(body, black, 0, tail, 0.812, 0.223, 0.082, 0.097, 0.033)
   box(body, brake, 0, tail, 0.854, 0.229, 0.057, 0.076, 0.023)
   rod(body, black, [0, tail, 0.747], [0, tail - 0.225, 1.039], 0.037)
   box(body, black, 0, tail - 0.25, 1.04, 0.26, 0.123, 0.017, 0.006)
-  label(body, 'AD  2727  NO', 0, tail - 0.25, 1.052, 0.245, 0.093)
+  label(
+    body,
+    step ? 'AD  5182  RA' : race ? 'AD  2727  NO' : 'AD  8282  SO',
+    0,
+    tail - 0.25,
+    1.052,
+    0.245,
+    0.093,
+  )
   for (const s of sides) {
     rod(body, black, [0, tail - 0.177, 0.975], [0.161 * s, tail - 0.177, 0.975], 0.014)
     egg(body, orange, 0.16 * s, tail - 0.177, 0.975, 0.037, 0.022, 0.034)

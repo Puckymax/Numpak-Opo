@@ -13,10 +13,11 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses pintu BST saat terhalang kendaraan parkir sudah tersimpan. Verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat 10 gambar di docs/verifikasi/parkir-padat dan pengujian PARKING_RUSH di bagian 7. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
+Titik simpan terbaru • Penyempurnaan kendaraan dan klakson sebelum Tahap 3 berlangsung. Lihat bagian 7 dan galeri docs/armada. Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses pintu BST saat terhalang kendaraan parkir sudah tersimpan. Verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat 10 gambar di docs/verifikasi/parkir-padat dan pengujian PARKING_RUSH di bagian 7. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- cf0502e • Excavator, rantai dan hidraulik bergerak.
 - 92f3520 • Karoseri dan kabin damkar dan truk tangki, studio serta alat uji armada.
 - 735ced6 • Klakson dan bel rekaman asli untuk 12 moda berkendara.
 - 453af63 • Hasil verifikasi parkir dan sentuhan sesudah 2.5M. Pengguna meminta penyempurnaan kendaraan dan klakson asli sebelum tahap 3.
@@ -491,6 +492,8 @@ MODEL KENDARAAN SEBELUM TAHAP 3
 - MODELS=6,7 node fleet-studio.mjs • Periksa gambar depan dan belakang, batas model serta jumlah roda. Empat gambar diperiksa. Di studio tanpa kota, panggilan render turun dari 324 menjadi 100 untuk damkar dan 216 menjadi 94 untuk tangki. Jumlah segitiga naik menjadi 88.946 dan 80.868. Build dan 58 pemeriksaan otomatis lulus. Periksa FPS sebenarnya di perangkat fisik.
 
 - Excavator • Rantai 66 sepatu tiap sisi mengikuti jarak tempuh. Kabin kaca, jok, tuas, pemberat, silinder hidraulik yang memanjang saat lengan bergerak dan bucket terbuka bergigi lima. Q/E putar kabin, J/K angkat dan turunkan lengan. Belum ada penggalian. Uji MODELS=5 node fleet-studio.mjs memeriksa 21 posisi lengan dan gerak rantai maju mundur. Kedua gambar studio ditinjau, 52 panggilan render dibanding 190 sebelumnya. Build dan 19 tes foot/riders lulus.
+
+- Tiga motor • Jok, ekor, lampu, pelindung knalpot, selang rem, spion dan bodi dibedakan. Gambar kedua sisi dari MODELS=8,1,2 node fleet-studio.mjs sudah diperiksa. Jumlah segitiga model di studio turun menjadi 83.208 untuk Mberr, 75.146 untuk skuter dan 85.834 untuk motor balap.
 
 Prioritas lanjutan sebelum Tahap 3
 

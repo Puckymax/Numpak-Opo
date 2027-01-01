@@ -287,6 +287,9 @@ Di studio **T**, putar kendaraan dan perbesar untuk melihat detail. Pilih **C** 
 
 | Kendaraan | Tampak depan | Tampak belakang |
 | --- | --- | --- |
+| Skuter | [Lampu proyektor dan kisi depan](docs/armada/1-depan.jpg) | [Jok dan pegangan krom](docs/armada/1-belakang.jpg) |
+| Motor balap | [Fairing dan sayap samping](docs/armada/2-depan.jpg) | [Jok bertingkat dan lampu](docs/armada/2-belakang.jpg) |
+| Mberr | [Tangki dan sirip mesin](docs/armada/8-depan.jpg) | [Jok dan knalpot](docs/armada/8-belakang.jpg) |
 | Excavator | [Kabin dan lengan](docs/armada/5-depan.jpg) | [Rantai dan bucket](docs/armada/5-belakang.jpg) |
 | Damkar | [Kabin dan roda](docs/armada/6-depan.jpg) | [Pompa, manometer dan sambungan selang](docs/armada/6-belakang.jpg) |
 | Truk tangki | [Tangki oval dan sabuk pengikat](docs/armada/7-depan.jpg) | [Katup, tangga dan pipa](docs/armada/7-belakang.jpg) |
