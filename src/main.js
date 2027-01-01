@@ -1,5 +1,4 @@
-import { stationPoint } from './solo-kota'
-import { inCity, mapPoint, overview, stationShortcut } from './map.mjs'
+import { inCity, mapPoint, overview, stationPoint, stationShortcut } from './map.mjs'
 import { vehicleShadows } from './mobile-shadows'
 import { renderSize } from './resolution.mjs'
 import { performanceTest } from './performance.mjs'

@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- ba3ef69 • Klik peta memilih akses stasiun, gambar terbaru dari pelataran.
 - ab6fa6a • Model gedung, peron Solo Kota, menu terminal dan uji perjalanan dari Gladag.
 - d60c1ed • Tujuh perhentian, jalan dan rel ke Solo Kota. Build dan 67 tes lulus.
 - b3f6ae5 • HTML dan bukti perjalanan 3A Purwosari–Sriwedari.
@@ -537,6 +538,7 @@ TAHAP 3B • SOLO KOTA, SANGKRAH
 - Gedung Solo Kota di src/solo-kota.js menggunakan sumbu lokal sejajar rel, dua sayap dengan lorong terbuka, ventilasi, papan nama, loket, palem dan parkir. Kanopi baja serta papan jalur 2 di src/railway.js. Lihat foto acuan di README. Peron akhir bisa dikunjungi lewat N → Solo Kota → Jalan kaki di peron. Keberangkatan paling timur dari Gladag.
 - SOLO_KOTA=1 QUALITY=medium SHOTS=screenshots/sk-pass node journey.mjs lulus di Chromium PC. Pemain meninggalkan mobil di pelataran, melewati loket dan tangga, berangkat dari Gladag sebagai masinis, berganti peran, turun di Solo Kota dan berjalan kembali ke jalan. Setelah peninjauan, pohon yang menutup tampak depan dihilangkan, genteng dan batu diperinci, serta arah tulisan papan dalam lorong dibedakan.
 - Peta PC • Klik dekat pintu awalnya memilih jalan lokal di sisi stasiun. stationShortcut di src/map.mjs mengarahkan label, tanda dan akses pendek ke tombol stasiun. Uji otomatis pada empat ukuran peta lulus. Tampak depan terbaru ada di docs/verifikasi/solo-kota/stasiun.jpg. Pemeriksaan mobil dari x 1186 menyeberangi batas x 1210 lulus.
+- Koreksi visual • Marka tepi di sisi gedung dipindah dari sumbu sepur samping ke tepi paving pada jarak lokal 8,2 m. stationPoint dan stationApronEdge di src/map.mjs dipakai bersama model dan tes. Uji 69 pemeriksaan lulus. Klik nama Solo Kota pada peta, pemilihan peron dan pembukaan kabin lulus pada uji offline setelah perbaikan peta.
 - Uji ulang versi akhir, simpan gambar dan terbitkan HTML setelah verifikasi. HTML yang tersimpan masih 3A.
 
 TAHAP 3A • KORIDOR BARAT DAN PURWOSARI

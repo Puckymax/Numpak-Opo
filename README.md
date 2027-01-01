@@ -22,7 +22,7 @@ Bentuk atap, ventilasi bulat, papan SOLO-KOTA, kaki dinding batu dan pepohonan m
 
 Data jalan, tapak stasiun, bangunan sekitar, dan jalur utama timur bersumber dari [OpenStreetMap](https://www.openstreetmap.org/way/329892496), © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Simpan [ekstrak XML](https://api.openstreetmap.org/api/0.6/map?bbox=110.8308,-7.578,110.8400,-7.572) lalu jalankan `python sangkrah.py sk.osm` setelah `extend.py` dengan Shapely 2. Data saat pengembangan memuat way 120068061 v58 dan 1133379807 v5. Ekstrak daring dapat berubah.
 
-Koridor Sangkrah menambah 176 ruas jalan serta 1.347 tapak bangunan sekitar. Tinggi, warna, dan tampak bangunan merupakan interpretasi. Kereta menggunakan jalur tengah. Dua sepur samping ditampilkan secara visual. Sepur selatan digeser untuk memberi ruang bagi peron gim.
+Koridor Sangkrah menambah 176 ruas jalan serta 1.347 tapak bangunan sekitar. Tinggi, warna, dan tampak bangunan merupakan interpretasi. Kereta menggunakan jalur tengah. Dua sepur samping ditampilkan secara visual. Sepur selatan digeser untuk memberi ruang bagi peron gim. Tepi jalur pejalan kaki sisi gedung berada 8,2 meter dari sumbu jalur utama dalam model. Tes geometri memeriksa jarak tepi ini dari sepur samping dan empat titik fasad terhadap tapak stasiun.
 
 ## Tahap 3A • Purwosari
 

@@ -169,7 +169,7 @@ try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
     hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA,
-    deviceScaleFactor: process.env.MOBILE_METRICS ? Number(process.env.TEST_DPR || 1) : 1,
+    deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
   p.on('pageerror', (e) => {
@@ -238,10 +238,16 @@ try {
     const key = k => p.keyboard.press(k)
     const shot = async (name) => {
       console.log(name)
-      if (!screenshots) return
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) return
       await p.evaluate(() => journey.render())
       await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 93 })
     }
+    // Drive through the old boundary on the road parallel to the rail.
+    await p.evaluate(() => journey.spawn(1186, 323.45, .961, .276))
+    await p.keyboard.down('w')
+    const east = await step(3)
+    await p.keyboard.up('w')
+    assert(east.x > 1210 && east.velocity > 0, JSON.stringify(east))
     await key('m')
     await p.locator('#soloKota').click()
     assert(Math.abs((await step(.2)).x - 1816) < 1)
@@ -249,11 +255,15 @@ try {
     await key('x')
     assert((await step(1)).walking)
     const walk = (x,z) => p.evaluate(([x,z]) => journey.walk(journey.stationPoint(x,z)), [x,z])
+    // Pass the front corner of the parked GT before turning towards the door.
+    await walk(3,31)
     await walk(0,30)
+    await walk(0,28)
+    await step(.08)
     await shot('masuk')
     await walk(0,17)
-    await walk(0,8.1)
-    await walk(-29.5,8)
+    await walk(0,8.82)
+    await walk(-29.5,8.82)
     const access = await p.evaluate(() => {
       const j = journey, platform = j.train.platforms.at(-1)
       j.walk(platform.at(-4))
@@ -280,8 +290,10 @@ try {
     assert(arrival.walking && arrival.deck)
     await shot('tiba')
     await p.evaluate(() => journey.walk(journey.train.platforms.at(-1).at(-4)))
-    await walk(-29.5,8)
-    await walk(0,8.1)
+    await walk(-29.5,8.82)
+    await walk(-17,8.82)
+    await shot('sisi-rel')
+    await walk(0,8.82)
     await walk(0,29)
     await shot('keluar')
     assert.deepEqual(errors, [])

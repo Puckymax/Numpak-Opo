@@ -24,3 +24,15 @@ export function stationShortcut(x, z) {
     return 'purwosari'
   return null
 }
+
+// Sangkrah. The through track and centre door define the local frame.
+// Looking at the street facade, +x is right and +z points toward the street.
+const angle = Math.atan2(45.3, 62.1)
+const a = Math.cos(angle),
+  b = Math.sin(angle)
+const baseX = 1795.4,
+  baseZ = 607.6 + ((baseX - 1762.5) * b) / a
+export const stationPoint = (x, z) => [baseX - a * x + b * z, baseZ - b * x - a * z]
+
+export const stationApronEdge = 8.2
+export const stationAxis = [a, b]

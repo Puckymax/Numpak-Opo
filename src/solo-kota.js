@@ -1,12 +1,6 @@
-// Sangkrah. The through track and centre door define the local frame.
-// Looking at the street facade, +x is right and +z points toward the street.
-const angle = Math.atan2(45.3, 62.1)
-const a = Math.cos(angle),
-  b = Math.sin(angle)
-const baseX = 1795.4,
-  baseZ = 607.6 + ((baseX - 1762.5) * b) / a
-export const stationPoint = (x, z) => [baseX - a * x + b * z, baseZ - b * x - a * z]
+import { stationPoint, stationAxis, stationApronEdge } from './map.mjs'
 
+const [a, b] = stationAxis
 export function soloKota({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked }) {
   const point = (x, y, z) => {
     const [u, v] = stationPoint(x, z)
@@ -251,7 +245,9 @@ export function soloKota({ quad, tri, bar, strip, mat, texture, tree, flag, coll
   )
   const sides = [-1, 1]
   ground(0, 23.9, 72, 25, 0.009, 0xfffcf1, 'pavers')
-  ground(0, 8.5, 45, 4.7, 0.021, 0xf5f3e6, 'pavers')
+  const apronWidth = 10.85 - stationApronEdge
+  ground(0, stationApronEdge + apronWidth / 2, 45, apronWidth, 0.021, 0xf5f3e6, 'pavers')
+  ground(0, 3.27, 92, 3.9, 0.018, 0xd8d6ce, 'staBallast')
   ground(0, 17, 3, 15, 0.042, 0xeeeae2)
   // An open passage between two wings. Front portico projects four metres.
   for (const s of sides) {
@@ -358,7 +354,7 @@ export function soloKota({ quad, tri, bar, strip, mat, texture, tree, flag, coll
       furniture.circle(...stationPoint(s * x, z), 0.37, 1.28)
     }
   }
-  for (let i = -36; i < 36; i++) ground(i * 0.5 + 0.25, 6.45, 0.498, 0.32, 0.037, i % 2 ? 0x1d2225 : 0xffce29)
+  for (let i = -36; i < 36; i++) ground(i * 0.5 + 0.25, stationApronEdge + 0.16, 0.498, 0.32, 0.037, i % 2 ? 0x1d2225 : 0xffce29)
   for (const x of [-13, -10.5, -8, 7.5, 10]) ground(x, 29, 0.072, 5, 0.024, 0xece9d7)
   for (const [x, z, c] of [
     [-7.2, 26.9, 0xe6ded1],

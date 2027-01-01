@@ -251,3 +251,15 @@ test('touching a station marker, access road or label always lands on the statio
     }
   }
 })
+
+test('the striped Solo Kota apron clears the siding and follows the mapped building', async () => {
+  const { stationPoint, stationApronEdge } = await import('./src/map.mjs')
+  const { rails, east } = JSON.parse(readFileSync('assets/solo.json'))
+  const siding = track(rails[1])
+  for (let i = -18; i <= 18; i += .5)
+    assert(siding.project(...stationPoint(i, stationApronEdge)).distance > 1.52)
+  for(const [x,z] of [[-17.48,10.82],[17.48,10.82],[-3.98,23.73],[3.98,23.73]]) {
+    const [u,v] = stationPoint(x,z)
+    assert(east.station.some(([a,b]) => Math.hypot(a-u, b-v) < 1))
+  }
+})
