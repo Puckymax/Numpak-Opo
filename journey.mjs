@@ -11,6 +11,7 @@ const control = `
   window.journey={
     world,foot,line,train,bus,busStops,waitingPoint,coachPitch,doorOffset,
     traffic,cam,climate,scene,
+    resetAt,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type],
     parkAcross(){
       spawn(...world.mainAt(210,-3.15))
       angle+=Math.PI/2
@@ -99,13 +100,41 @@ try {
   await p.route('**/game.js', (r) =>
     r.fulfill({ contentType: 'text/javascript', body: bundle.outputFiles[0].text }),
   )
-  await p.goto('http://localhost:3000/')
+  await p.goto('http://localhost:3000/' + (process.env.SHADOWS ? '?shadows=' + process.env.SHADOWS : ''))
   await p.waitForFunction(
     () => !!window.journey?.step || document.querySelector('#load p')?.textContent.includes('Gagal'),
     undefined,
     { polling: 200 },
   )
-  if (process.env.WEATHER) {
+  if (process.env.TREES) {
+    console.log(await p.evaluate(() => journey.gpu))
+    await p.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
+    for (const [i, sky] of ['cerah', 'pagi', 'hujan'].entries()) {
+      if (i && process.env.TREES === 'quick') break
+      for (const [place, X, start] of [['ngarsopuro', 148, 133], ['sriwedari', -729, -725]]) {
+        for (const view of ['mobil', 'tajuk']) {
+          const stats = await p.evaluate(({ X, start, i, view }) => {
+            const { cam, world, climate } = journey
+            climate.choose(i)
+            journey.resetAt(X)
+            journey.step(.04)
+            if (view === 'tajuk') {
+              const [x, z] = world.mainAt(start, -5.6)
+              const [u, v] = world.mainAt(start + 14, -10)
+              cam.position.set(x, 1.64, z)
+              cam.lookAt(u, 5, v)
+              world.show(x, z)
+            }
+            return journey.render()
+          }, { X, start, i, view })
+          const name = [place, view, sky].join('-')
+          console.log(name, stats)
+          if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
+          assert.deepEqual(errors, [])
+        }
+      }
+    }
+  } else if (process.env.WEATHER) {
     const photo = async (name) => {
       if (!screenshots) return
       await p.waitForFunction(() => Number(document.querySelector('#notice').style.opacity) === 0)
