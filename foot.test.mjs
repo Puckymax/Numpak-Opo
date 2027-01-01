@@ -247,3 +247,22 @@ test('a tanker across both doors holds passengers but a menu reset finds clear p
     null,
   )
 })
+
+test('parking at either angle clips the whole crossing, including a grazing corner between samples', () => {
+  const point = [0, 0, 1, 0]
+  for (const sign of [-1, 1]) {
+    // Only the corner of the expanded footprint reaches the crossing, at z=0.125.
+    const width = 0.38,
+      half = 1.35,
+      radius = 0.29
+    const vehicle = {
+      width,
+      half,
+      angle: (sign * Math.PI) / 4,
+      x: sign * ((width + half + 2 * radius) / Math.sqrt(2) - 0.01),
+      z: 0.125 + (half - width) / Math.sqrt(2),
+    }
+    assert.equal(doorClear(point, vehicle), false)
+    assert.equal(doorClear(point, { ...vehicle, x: vehicle.x + sign * 0.02 }), true)
+  }
+})

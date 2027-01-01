@@ -59,6 +59,31 @@ export function clearance(vehicle, x, z) {
     Math.max(0, Math.abs(dx * s + dz * c) - vehicle.half),
   )
 }
+
+// Clip a horizontal segment to the parked footprint in vehicle-local axes.
+// Return the first contact as a fraction of the segment, or Infinity on a miss.
+export function parkingEntry(vehicle, x, z, dx, dz, margin) {
+  const c = Math.cos(vehicle.angle),
+    s = Math.sin(vehicle.angle)
+  const u = x - vehicle.x,
+    v = z - vehicle.z
+  let enter = 0,
+    leave = 1
+  function clip(origin, delta, extent) {
+    const bound = extent + margin
+    if (Math.abs(delta) < 1e-9) return Math.abs(origin) <= bound
+    const start = (-bound - origin) / delta,
+      end = (bound - origin) / delta
+    enter = Math.max(enter, Math.min(start, end))
+    leave = Math.min(leave, Math.max(start, end))
+    return enter <= leave
+  }
+  return clip(u * c - v * s, dx * c - dz * s, vehicle.width) &&
+    clip(u * s + v * c, dx * s + dz * c, vehicle.half)
+    ? enter
+    : Infinity
+}
+
 export function exitPoint(vehicle, free, curbFirst = false) {
   const { x, z, angle, width, half } = vehicle
   const c = Math.cos(angle),

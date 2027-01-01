@@ -34,3 +34,24 @@ test('immediate retraction and frame-rate independent recovery after a tree', ()
     assert.equal(update(20, 0, 0.61, 5), 5)
   }
 })
+
+test('a parked tanker raises the exterior view over its roof, preserving zoom and easing back', () => {
+  const world = { furniture: neighbourhoodIndex(), blocked: () => false }
+  const camera = vehicleCamera(world)
+  const tanker = { x: 3.33, z: 0, angle: 0, half: 4.3, width: 1.26, roof: 3.7 }
+  const aim = new Vector3(0, 1.55, 0)
+  function view(time, parked) {
+    const lens = new Vector3(9, 4.15, 0)
+    const distance = lens.distanceTo(aim)
+    camera(lens, ...aim, time, 4.9, parked)
+    assert(Math.abs(lens.distanceTo(aim) - distance) < 1e-8)
+    return lens
+  }
+  const lifted = view(0, tanker)
+  assert(aim.y + ((lifted.y - aim.y) * (tanker.x - tanker.width)) / lifted.x > tanker.roof)
+  const clear = { ...tanker, z: 15 }
+  const recovery = view(0.05, clear)
+  assert(4.15 < recovery.y && recovery.y < lifted.y)
+  assert.equal(view(1, clear).y, 4.15)
+  assert.equal(view(2, { ...tanker, roof: 1.5 }).y, 4.15)
+})

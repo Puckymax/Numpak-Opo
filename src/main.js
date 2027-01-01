@@ -654,7 +654,10 @@ async function main() {
   world.busAction = (u, v) => {
     const stop = groundStop(u, v)
     if (!stop) return
-    if (stop === busStops.at(-1)) return { label: 'Halte akhir • Pilih rute', type: 'terminalBus' }
+    if (stop === busStops.at(-1)) {
+      const atDoor = accessiblePoints(stop).some(([x, z]) => Math.hypot(x - u, z - v) < 0.75)
+      return { label: 'Halte akhir • Pilih rute', type: 'terminalBus', atDoor }
+    }
     if (!berthFree(stop)) return { label: 'Pindahkan kendaraan dari halte' }
     const points = accessiblePoints(stop)
     const index = nearestDoor(points, u, v)
@@ -883,7 +886,16 @@ async function main() {
   $('#rail').onclick = trainMenu
   $('#railCamera').onclick = camera
   $('#switchDuty').onclick = changeDuty
-  $('#alight').onclick = alight
+  const alightButton = $('#alight')
+  alightButton.onclick = alight
+  // Chromium may suppress the click immediately after an orbit swipe.
+  // Consume touchend so a tap never toggles the stop request twice.
+  alightButton.addEventListener('touchend', (event) => {
+    event.preventDefault()
+    if (event.touches.length || event.changedTouches.length !== 1) return
+    const { clientX, clientY } = event.changedTouches[0]
+    if (document.elementFromPoint(clientX, clientY) === alightButton) alight()
+  }, { passive: false })
   function pause() {
     if (bus.role) return busMenu()
     if (line.role) return trainMenu()
@@ -1453,7 +1465,7 @@ async function main() {
     train.draw(cam, railView, az, el, zoom)
     coach.draw(bus, cam, busView, az, el, zoom)
     if (bus.role && busView === 2) {
-      followBus(cam.position, x, 1.55, z, clock, 4.9)
+      followBus(cam.position, x, 1.55, z, clock, 4.9, foot.parked)
       cam.lookAt(x, 1.55, z)
       cam.rotateX(-el)
     }

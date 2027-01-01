@@ -1,4 +1,4 @@
-import { clearance, footRadius } from './foot.mjs'
+import { clearance, footRadius, parkingEntry } from './foot.mjs'
 import { busLane, curb, doorRange } from './bus-sim.mjs'
 
 // Bearings point to a boarding location. They are not a route or a crossing signal.
@@ -70,11 +70,7 @@ export function landing([x, z, a, b], free) {
 export function doorClear([x, z, a, b], parked) {
   if (!parked) return true
   const gap = busLane - curb - 1.22
-  for (let i = 0; i <= 6; i++) {
-    const d = (gap * i) / 6
-    if (clearance(parked, x - b * d, z + a * d) < footRadius) return false
-  }
-  return true
+  return parkingEntry(parked, x, z, -b * gap, a * gap, footRadius) === Infinity
 }
 
 export function busLanding(points, preferred, free, parked) {

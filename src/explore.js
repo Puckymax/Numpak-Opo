@@ -1,3 +1,4 @@
+import { Box3 } from 'three'
 import { cameraReach, followDistance } from './camera.mjs'
 import { traveller } from './avatar'
 import { clearance, exitPoint, footRadius as radius, stride } from './foot.mjs'
@@ -99,6 +100,8 @@ export function explore(scene, world, train, traffic, trips, soft) {
     model.position.set(x, 0.036, z)
     model.visible = true
     if (parts.rider) parts.rider.visible = false
+    // Read once after parking, including the tank and roof equipment.
+    state.parked.roof = new Box3().setFromObject(model).max.y
   }
   function unpark() {
     state.transition = null
@@ -258,7 +261,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
         sin(yaw) * length,
         rise,
         cos(yaw) * length,
-        (u, h, v) => line.blocks(u, v, 0.14) || (parked && clearance(parked, u, v) < 0.12 && h < 2.1),
+        (u, h, v) => line.blocks(u, v, 0.14) || (parked && h < parked.roof + 0.155 && clearance(parked, u, v) < 0.155),
       )
       const d = follow(x, z, time, length * reach)
       if (d < 1) {
