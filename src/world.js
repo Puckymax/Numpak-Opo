@@ -526,6 +526,8 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     const { panel, tube } = place(X, -8.1)
     tube([0, 0, 0], [0, 3.84, 0], 0.062, 0x586263)
     panel('avenue', -0.072, 3.04, 0, 3.14, 0.82)
+    // Reverse the horizontal UV direction on the far side of the post.
+    panel('avenue', 0.072, 3.04, 0, -3.14, 0.82)
   }
   board('radya', 'RADYA PUSTAKA', '#155052')
   board('ngar', 'NGARSOPURO', '#155052')

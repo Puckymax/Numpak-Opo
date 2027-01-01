@@ -18,6 +18,8 @@ Buka http://localhost:3000. Untuk hosting statis, gunakan isi folder dist. Semua
 
 ## Batik Solo Trans
 
+![Bus melintasi koridor Jalan Slamet Riyadi menuju Pasar Pon](docs/bst-slamet-riyadi.jpg)
+
 Tekan **Y** atau ketuk ikon bus. Pilih halte keberangkatan, lalu pilih **Jalan kaki di halte**, **Naik sebagai penumpang** atau **Jadi pengemudi**. Rute simulasi 01 berjalan satu arah dari Sriwedari melalui Radya Pustaka, Ngarsopuro dan Pasar Pon sampai Gladag. Waktu di menu dihitung dari Sriwedari tanpa antrean. Rute, jadwal dan desain bus merupakan interpretasi untuk permainan.
 
 - Di halte, tekan **X** untuk mempercepat waktu tunggu. Tekan **X** lagi saat pintu terbuka. Titik jingga di peta menandai halte.
@@ -27,6 +29,7 @@ Tekan **Y** atau ketuk ikon bus. Pilih halte keberangkatan, lalu pilih **Jalan k
 - Pastikan kendaraan yang diparkir tidak menutupi halte. Jika jalur tersumbat, buka **Y → Kembali ke halte terakhir**. Kamu kembali ke trotoar dan bus tetap di jalan.
 - Coba turun di Pasar Pon dan berjalan ke peron Batara Kresna. Ikuti petunjuk jarak tangga, tunggu di peron dan dekati pintu terbuka. Tekan **R** saat berjalan untuk kembali ke kendaraan yang diparkir.
 
+![Dari kabin pengemudi di halte Ngarsopuro](docs/bst-kabin.jpg)
 ![Penumpang turun di pintu belakang BST Ngarsopuro](docs/bst-interior.jpg)
 
 [Lihat kamera penumpang dan kontrol sentuh dalam mode potret](docs/bst-ponsel.jpg)

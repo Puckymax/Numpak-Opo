@@ -141,12 +141,13 @@ export function transitBus(soft) {
   rim.rotation.x = -0.751
   rod(g, dark, [0.308, 1.41, -3.331], [0.746, 1.41, -3.331], 0.031)
   const dial = texture(384, 128, () => {})
+  box(g, dark, 0.528, 1.533, -3.738, 0.557, 0.233, 0.064, 0.02).rotation.x = -0.76
   const screen = put(
     g,
     new T.Mesh(new T.PlaneGeometry(0.514, 0.171), new T.MeshBasicMaterial({ map: dial })),
     0.528,
-    1.516,
-    -3.547,
+    1.588,
+    -3.658,
   )
   screen.rotation.x = -0.76
   const driver = commuter(g, 0x306183, true)
@@ -193,7 +194,7 @@ export function transitBus(soft) {
     const [px, py, pz, tx, ty, tz] = [
       [0.533, 1.945, -2.799, 0.53, 1.42, -4.973],
       [-0.18, 2.018, 3.31, 0.05, 1.628, -2.8],
-      [-6.24, 3.16, -7.86, 0, 1.51, 0],
+      [-5.4, 4.15, -7.86, 0, 1.51, 0],
       [-0.82, 1.974, 0.303, -2.82, 1.68, -0.648],
     ][view]
     const target = new T.Vector3(tx, ty, tz)

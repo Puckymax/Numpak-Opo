@@ -145,7 +145,7 @@ try {
   assert((await step(0)).velocity > 0)
   await key('h')
   await key('c')
-  await step(1)
+  await step(3.8)
   await shot('bus-exterior')
   await key('e')
   for (let i = 0; i < 24 && !(await step(0)).walking; i++) await step(4)
