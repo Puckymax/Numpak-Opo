@@ -2,7 +2,7 @@
 
 Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 3F](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (17,18 MB, versi gim dari [`879b2f9`](https://github.com/Puckymax/Numpak-Opo/commit/879b2f97212f7c0bb73be2d5ed49fad5d20e4158)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 3G](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (17,50 MB, versi gim dari [`f4b2424`](https://github.com/Puckymax/Numpak-Opo/commit/f4b24240c37058a617860c1c44520c806c504ef4)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -25,6 +25,10 @@ Dari Jl. Samratulangi menuju barat, ikuti koridor Brigjen Slamet Riyadi dan Jend
 **Pelataran** • Amati selasar lengkung, lampu besi bercabang, pot pakis, bendera Merah Putih, sebelas pengunjung dan tiga mobil klasik pajangan. Jalur tengah tetap bebas untuk berkendara.
 
 **Akses data** • Jalankan `python3 check_osm.py` bila perlu memeriksa API OSM dan Overpass. Skrip membaca sampel kecil Gembongan, memeriksa referensi simpul dan mencari nama lokasi tanpa menulis ke peta. Gim dan build biasa berjalan tanpa permintaan ke kedua API.
+
+**Uji kunjungan 3G** • Di Chromium PC, Sport GT melewati sambungan peta lama. Tes terpisah memeriksa jaringan jalan dengan ruang bebas 1,2 m dari garis tengah, 112 posisi jalur halaman per kendaraan, lima penghalang dan perjalanan kaki ke serambi. [Petunjuk pengujian dan galeri 20 gambar](docs/verifikasi/heritage) mencakup PC dan emulasi sentuh.
+
+**Rilis 3G** • Build dan 82 tes lulus, termasuk 47 MP3. Uji permainan web dan HTML mandiri menghasilkan masing-masing 39 gambar. Perjalanan ke enam lokasi 3A–F dan perpindahan moda lulus. Chromium Cloud memblokir navigasi langsung melalui `file://`. Playwright menguji isi HTML tanpa jaringan. Belum ada uji fisik iPhone 14 Pro untuk versi ini.
 
 **Reproduksi peta** • Setelah `pasar_gede.py`, jalankan `python heritage.py surakarta_drive.graphml` dengan Shapely 2 dan GraphML yang ditautkan di bagian 3F. `heritage-osm.json` menyimpan geometri terpilih dalam meter lokal dari Overpass. Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Untuk memperbarui geometri, simpan hasil kueri berikut sebagai JSON dan masukkan jalurnya sebagai argumen kedua. Periksa ulang bentuk dan sambungan bila data berubah.
 

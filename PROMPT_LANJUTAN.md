@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Tahap 3G The Heritage Palace aktif. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3G di bagian 7.
+Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Prototipe 3G The Heritage Palace dan HTML offline lulus uji Chromium. Prioritas berikutnya 3H Kawasan Kartasura. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3G di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- f4b2424 • Pelataran, gerbang selatan, uji akses OSM dan galeri 3G. Sumber gim HTML offline 3G.
 - cebbed5 • Model pabrik dan perjalanan ke serambi dari peta.
 - f5da31e • Jaringan barat dan geometri OSM Gembongan.
 - ab80534 • HTML 3F dan awal pengerjaan The Heritage Palace.
@@ -562,6 +563,8 @@ TAHAP 3G • THE HERITAGE PALACE
 - Kunjungan • HERITAGE=1 SHOTS=screenshots/heritage node journey.mjs menguji tiga cuplikan berkendara, pintasan M, turun, jalan ke serambi, R lalu X. OFFLINE=1 HERITAGE_ONLY=1 SHOTS=screenshots/heritage-touch node smoke.mjs menguji peta dan naik turun di Chromium sentuh potret dan lanskap. Keduanya lulus pada model awal. Ulangi dengan QUALITY=medium serta QUALITY=ultra untuk PC.
 - Halaman • Selasar, lima pot pakis, lampu bercabang, 11 pengunjung, tiga mobil koleksi, atap, akses selatan dan pepohonan. Pertahankan pemeriksaan benturan Heritage saat menilai batas Manahan. Tes memeriksa 112 posisi bebas dan lima benturan untuk masing-masing dari sepuluh kendaraan. Rute jalan tanpa penghalang diuji terpisah dari tiga cuplikan mengemudi. Uji ulang enam lokasi 3A–F dan perpindahan moda lulus. Lihat docs/verifikasi/heritage.
 - Akses • python3 check_osm.py lulus, HTTP 200 untuk kedua sumber. Sampel OSM berisi 620 simpul, 10 way bertag highway dan 61 bangunan. Overpass menemukan Simpang Empat Gembongan. Pemeriksaan ini opsional dan terpisah dari build serta gim offline.
+- Rilis 3G • Build dan OFFLINE=1 node --test *.test.mjs lulus 82 tes termasuk 47 MP3. npm test dan OFFLINE=1 npm test masing-masing lulus 81 tes dan uji permainan dengan 39 gambar. Isi HTML diuji melalui setContent dengan jaringan dimatikan. Kebijakan Chromium Cloud menolak file://. Emulasi sentuh potret dan lanskap lulus. OFFLINE=1 GRAPHICS_ONLY=1 TEST_DPR=2 node smoke.mjs lulus dengan dokumen dimuat dari disk melalui Playwright, buffer 1080 × 1920 dan 1920 × 1080 serta Ultra otomatis. Uji iPhone fisik tetap ditunda. Salinan HTML di docs cocok dengan dist menurut cmp.
+- Batas • Arsitektur dan dimensi merupakan interpretasi dari foto serta tapak OSM. Ruang berjalan berakhir di serambi. Mobil pajangan dan gerbang merupakan simulasi. Belum ada jalan layang Purwosari. Untuk 3H, gunakan jaringan Gembongan yang sudah ada dan periksa ulang koneksi pada batas barat x = -7780.
 
 TAHAP 3F • PASAR GEDE HARDJONAGORO
 
@@ -620,7 +623,7 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 UNDUHAN HTML OFFLINE PC DAN PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 879b2f9 (17.183.736 byte) dengan Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari f4b2424 (17.501.295 byte) dengan The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - Riwayat versi sebelum Tahap 3 • Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
@@ -753,8 +756,8 @@ TAHAP 3 — PERLUASAN PETA (AKTIF)
 - Manahan • 3D, prototipe kunjungan Stadion Manahan dan HTML offline teruji di Chromium.
 - Keraton Surakarta • 3E, prototipe kunjungan dan HTML offline teruji di Chromium.
 - Pasar Gede • 3F, prototipe kunjungan dan HTML offline teruji di Chromium.
-- The Heritage Palace • 3G aktif, jaringan jalan teruji.
-- Kawasan Kartasura.
+- The Heritage Palace • 3G, prototipe kunjungan dan HTML offline teruji di Chromium.
+- Kawasan Kartasura • 3H berikutnya, perluas jaringan dari Gembongan.
 - Perluasan bertahap menuju Sukoharjo dan Wonogiri.
 - Jalur Batara Kresna yang sesuai geografi sebenarnya.
 
