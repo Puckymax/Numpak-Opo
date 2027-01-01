@@ -1,0 +1,21 @@
+Numpak Opo? — Solo
+
+Geography / Data peta © OpenStreetMap contributors, ODbL 1.0
+https://www.openstreetmap.org/copyright
+
+Sport GT (gt.glb) adapted from Car Concept
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+© 2024 Darmstadt Graphics Group GmbH. Model and textures by Eric Chadwick.
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Based on Unity Fan's CC0 Free Concept Car 004.
+Adaptation: simplified and compressed mesh, removed original license plate, steering emblem
+and color variants, replaced automotive finishes, glass and lighting, added local plate,
+interactive wheel rotations and cockpit camera. No endorsement implied.
+
+Poly Haven (CC0)
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+https://polyhaven.com/a/asphalt_04
+
+Textures ruko.png and trembesi.png generated for Numpak Opo? with OpenAI.
+They illustrate local architectural and botanical styles and are not photographs.

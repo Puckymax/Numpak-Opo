@@ -14,16 +14,35 @@ Gunakan Node.js 22+, npm, Python 3 dan browser dengan WebGL 2.
 
 Buka http://localhost:3000. Untuk hosting statis, gunakan isi folder dist. Semua aset dimuat dari server yang sama.
 
+## Eksplorasi visual
+
+Pilih **Garasi → Lihat 360°** atau tekan **T**. Seret untuk memutar kamera, gulir untuk memperbesar, dan pakai A atau D untuk membandingkan kendaraan. Enter memakai kendaraan yang sedang dilihat. Escape kembali tanpa mengubah pilihan.
+
+![Sport GT di studio](docs/studio.jpg)
+
+Kamera pengemudi Sport GT berada di dalam model kabin. Setir dan layar kecepatan mengikuti masukan dan laju pemain.
+
+![Kabin Sport GT](docs/kabin.jpg)
+
 ## Geografi
 
 [Data jalan, bangunan, taman dan rel © OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Data turunan di [assets/solo.json](assets/solo.json) tersedia berdasarkan [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Format koordinat lokal [timur, selatan] dalam meter, titik acuan 110.82 BT dan 7.57 LS. Cakupan bagian tengah Surakarta. Buat ulang dengan Python 3 dan Shapely 2 dari [ekstrak OSM](https://api.openstreetmap.org/api/0.6/map?bbox=110.81,-7.577,110.831,-7.562) yang disimpan sebagai solo.osm menggunakan `python extract.py solo.osm`. Hasil mengikuti pembaruan OSM.
 
 Bentuk dan posisi mengikuti data yang tersedia. Lebar jalan, sebagian besar tinggi, tampilan toko, vegetasi, rambu, arus lalu lintas dan detail lingkungan adalah interpretasi untuk gim. Medan datar. Tidak untuk navigasi.
 
+Foto di [galeri Jalan Slamet Riyadi](https://id.wikipedia.org/wiki/Jalan_Slamet_Riyadi_(Surakarta)#Galeri) menjadi acuan visual untuk pohon, marka dan rambu. Enam belas tekstur etalase, pepohonan, halte, bangku dan gerobak menggambarkan suasana setempat. Detail ini belum diverifikasi per alamat. Permainan tidak memakai panorama Google Street View.
+
+Tekan **M → Pasar Triwindu** untuk melihat pintu masuk dari Jl. Diponegoro. Bentuk atap pelana, kisi-kisi kayu dan serambi diadaptasi dari [foto Pasar Triwindu](https://commons.wikimedia.org/wiki/File:Pasar_Triwindu_3.jpg). Ukuran, tulisan papan serta isi kios merupakan perkiraan. Model hanya mencakup luar bangunan.
+
+![Tampak depan Pasar Triwindu di dalam gim](docs/triwindu.jpg)
+
 ## Aset
 
-- Poly Haven, CC0, [asphalt_02](https://polyhaven.com/a/asphalt_02) dan [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), diubah ukuran atau warnanya.
-- Three.js (MIT), Lucide (ISC dan MIT), Barlow, Barlow Condensed, Russo One (OFL). Lisensi disalin ke dist/assets saat build.
+- [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) oleh Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mesh dioptimalkan, emblem dan pelat asli dilepas, material diubah dan kontrol, pelat AD, aksesori bodi serta instrumen ditambahkan. Model mobil konsep ini tidak mewakili tipe produksi tertentu.
+- Tekstur ruko dan trembesi dibuat dengan generator gambar OpenAI untuk proyek ini. Lihat [kredit aset](assets/CREDITS.txt).
+
+- Poly Haven, CC0, [asphalt_04](https://polyhaven.com/a/asphalt_04) dan [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), diubah ukuran atau warnanya.
+- Three.js dan meshoptimizer (MIT), Lucide (ISC dan MIT), Barlow, Barlow Condensed, Russo One dan Noto Sans Javanese (OFL). Lisensi disalin ke dist/assets saat build.
 
 ## Bermain
 
@@ -33,6 +52,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | --- | --- |
 | W A S D atau panah | Gas, belok, rem dan mundur |
 | Spasi | Rem tangan |
+| T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari sembilan kendaraan |
 | M | Peta, pilih ruas atau salah satu dari tiga titik mulai |
 | C | Kamera kejar, pengemudi, sinematik dan bebas |
@@ -49,8 +69,8 @@ Perangkat sentuh memiliki tombol kemudi dan pedal. Disarankan memakai browser de
 
 ## Batas prototipe
 
-Cakupan sekitar 2,31 × 1,65 km. Belum mencakup seluruh Solo. Tabrakan, gerak kendaraan, interior dan lalu lintas masih sederhana. Kendaraan lalu lintas bergerak di koridor Slamet Riyadi. Sebagian properti jalan belum memiliki deteksi benturan. Excavator dapat memutar kabin dan mengangkat lengan, belum memindahkan tanah. Crane, Unic crane dan buldoser belum tersedia.
+Cakupan sekitar 2,31 × 1,65 km. Belum mencakup seluruh Solo. Tabrakan, gerak kendaraan, interior selain Sport GT dan lalu lintas masih sederhana. Model selain Sport GT dibangun secara prosedural. Kendaraan lalu lintas bergerak di koridor Slamet Riyadi. Sebagian properti jalan belum memiliki deteksi benturan. Excavator dapat memutar kabin dan mengangkat lengan, belum memindahkan tanah. Crane, Unic crane dan buldoser belum tersedia.
 
 ## Pengujian
 
-Jalankan `npm test` setelah menjalankan server, atau `OFFLINE=1 npm test` untuk menguji isi file HTML mandiri tanpa jaringan. Gunakan variabel lingkungan CHROME bila letak Chromium berbeda dari /usr/bin/chromium. Playwright menjalankan langkah per frame, menguji akselerasi dan pergantian kendaraan, serta menyimpan tangkapan layar untuk pemeriksaan visual. Tes ini tidak mengukur FPS.
+Jalankan `npm test` setelah menjalankan server, atau `OFFLINE=1 npm test` untuk menguji isi file HTML mandiri tanpa jaringan. Gunakan variabel lingkungan CHROME bila letak Chromium berbeda dari /usr/bin/chromium. Playwright menjalankan langkah per frame, menguji akselerasi, kunjungan ke Pasar Triwindu, kamera, penampil 360° dan pergantian kendaraan, serta menyimpan tangkapan layar untuk pemeriksaan visual. Tes ini tidak mengukur FPS.

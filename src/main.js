@@ -1,3 +1,5 @@
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import * as T from 'three'
 import {
   createIcons,
@@ -54,20 +56,43 @@ async function main() {
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(55, 1, 0.05, 460),
     loader = new T.TextureLoader()
-  const [data, sky, asphalt] = await Promise.all([
+  const [data, sky, asphalt, shops, foliage, gt] = await Promise.all([
     fetch(asset('solo.json')).then((r) => r.json()),
     ...['sky', 'road'].map((k) => loader.loadAsync(asset(k + '.jpg'))),
+    loader.loadAsync(asset('ruko.png')),
+    loader.loadAsync(asset('trembesi.png')),
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(asset('gt.glb')),
+    document.fonts.load('32px Jawa'),
   ])
+  shops.colorSpace = foliage.colorSpace = T.SRGBColorSpace
   sky.colorSpace = asphalt.colorSpace = T.SRGBColorSpace
   sky.mapping = T.EquirectangularReflectionMapping
-  const env = texture(256, 128, (c) => c.drawImage(sky.image, 0, 0, 256, 128))
+  const env = texture(1024, 512, (c) => {
+    c.drawImage(sky.image, 0, 0, 1024, 512)
+    c.fillStyle = '#393937'
+    c.fillRect(0, 256, 1024, 256)
+    c.drawImage(
+      shops.image,
+      0,
+      shops.image.height / 2,
+      shops.image.width,
+      shops.image.height / 4,
+      0,
+      163,
+      1024,
+      112,
+    )
+    for (let i = 0; i < 9; i++) c.drawImage(foliage.image, i * 123 - 44, 121, 174, 151)
+    c.fillStyle = '#2b333e80'
+    c.fillRect(0, 157, 1024, 135)
+  })
   env.mapping = T.EquirectangularReflectionMapping
   scene.environment = env
   scene.background = sky
   scene.backgroundRotation.y = -0.4
   scene.environmentIntensity = 0.83
-  scene.fog = new T.FogExp2(0xc6d8e0, 0.0086)
-  const hemi = new T.HemisphereLight(0xd7e7ff, 0xf4d7ac, 1.66),
+  scene.fog = new T.FogExp2(0xd4e0e5, 0.0066)
+  const hemi = new T.HemisphereLight(0xd7e7ff, 0xf4d7ac, 1.52),
     sun = new T.DirectionalLight(0xfff1cf, 2.36)
   scene.add(hemi, sun, sun.target)
   sun.castShadow = true
@@ -76,8 +101,8 @@ async function main() {
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias = -0.00021
   sun.shadow.normalBias = 0.027
-  const world = makeCity(scene, data, asphalt)
-  const vehicles = fleet.map((_, i) => vehicle(i))
+  const world = makeCity(scene, data, asphalt, shops, foliage)
+  const vehicles = fleet.map((_, i) => vehicle(i, undefined, false, gt.scene))
   let id = 0,
     player,
     model,
@@ -177,6 +202,8 @@ async function main() {
   resize()
   resetAt()
   select(0)
+  az = 0.265
+  el = 0.207
   const gauge = []
   for (let i = 0; i < 54; i++) {
     let a = ((-214 + i * 4.66) * PI) / 180,
@@ -255,7 +282,8 @@ async function main() {
       for (let [name, a, b] of [
         ['Sriwedari', -985, -214],
         ['Mangkunegaran', 219, -380],
-        ['Ngarsopuro', 72, -97],
+        ['Ngarsopuro', 55, -65],
+        ['Pasar Triwindu', 302, -123],
         ['Gladag', 895, 355],
         ['Singosaren', 0, 400],
         ['Monumen Pers', -389, -621],
@@ -289,6 +317,7 @@ async function main() {
   }
   function dialog(title, body) {
     keys = {}
+    $('#inspect')?.remove()
     $('h2').textContent = title
     $('#content').innerHTML = body
     if (!modal.open) modal.showModal()
@@ -333,6 +362,7 @@ async function main() {
           ['A D / ← →', 'Belok'],
           ['Spasi', 'Rem tangan'],
           ['C', 'Kejar, pengemudi, sinematik, bebas'],
+          ['T', 'Lihat 360° • A / D untuk memilih'],
           ['Seret / gulir', 'Putar kamera / zoom'],
           ['I J K L / U O', 'Kamera bebas • gerak / tinggi'],
           ['G / M', 'Garasi / peta dan pindah lokasi'],
@@ -348,7 +378,7 @@ async function main() {
   function bigmap() {
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Klik peta untuk pindah ke jalan terdekat.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button></div>',
+      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Klik peta untuk pindah ke jalan terdekat.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button></div>',
     )
     const cv = $('#bigmap')
     mapDraw(cv.getContext('2d'), true)
@@ -369,7 +399,11 @@ async function main() {
     document.querySelectorAll('.row button').forEach(
       (b, i) =>
         (b.onclick = () => {
-          resetAt([-943, 148, 850][i])
+          if (i === 3) {
+            spawn(242, -95, 0.969, 0.247)
+            el = 0.046
+            zoom = 1.19
+          } else resetAt([-943, 148, 850][i])
           close()
         }),
     )
@@ -426,8 +460,14 @@ async function main() {
               ' km/h</small></button>',
           )
           .join('') +
-        '</div>',
+        '</div><p class="credit">Sport GT · Car Concept © 2024 Darmstadt Graphics Group GmbH / Eric Chadwick · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a> · <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank">Model asli</a> · Mesh dan material disesuaikan.</p>',
     )
+    const gallery = document.createElement('button')
+    gallery.id = 'inspect'
+    gallery.textContent = 'Lihat 360°'
+    gallery.className = 'yellow'
+    gallery.onclick = inspect
+    $('.heading h2').after(gallery)
     document.querySelectorAll('.grid button').forEach(
       (b, i) =>
         (b.onclick = () => {
@@ -435,6 +475,105 @@ async function main() {
           close()
         }),
     )
+  }
+  // Reuse the game's renderer, switching to a small studio without reloading the models.
+  const studio = new T.Scene(),
+    studioCam = new T.PerspectiveCamera(35, 1, 0.04, 80)
+  const spotlight = new T.DirectionalLight(0xfff5df, 2.6),
+    rim = new T.DirectionalLight(0xc6dcff, 2.7)
+  spotlight.position.set(-3, 5, -4)
+  rim.position.set(4, 3, 6)
+  studio.add(spotlight, rim, new T.HemisphereLight(0xfffffe, 0x77859b, 1.48))
+  studio.environment = env
+  studio.background = texture(4, 256, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 256)
+    g.addColorStop(0, '#121b27')
+    g.addColorStop(0.26, '#637482')
+    g.addColorStop(0.61, '#637482')
+    g.addColorStop(1, '#1c2832')
+    c.fillStyle = g
+    c.fillRect(0, 0, 4, 256)
+  })
+  const floor = new T.Mesh(
+    new T.PlaneGeometry(160, 160),
+    new T.MeshStandardMaterial({ color: 0x58606a, roughness: 0.46, metalness: 0.28 }),
+  )
+  floor.rotation.x = -PI / 2
+  studio.add(floor)
+  studio.fog = new T.Fog(0x637482, 12, 35)
+  let inspection = false,
+    showIndex = 0,
+    spin = 0,
+    lift = 0,
+    dolly = 1,
+    dirty = false
+  function showVehicle(i) {
+    if (vehicles[showIndex].parts.rider) vehicles[showIndex].parts.rider.visible = true
+    studio.remove(vehicles[showIndex].g)
+    showIndex = (i + fleet.length) % fleet.length
+    const obj = vehicles[showIndex].g
+    if (vehicles[showIndex].parts.rider) vehicles[showIndex].parts.rider.visible = false
+    studio.add(obj)
+    obj.visible = true
+    obj.position.set(0, 0, 0)
+    obj.rotation.set(0, 0, 0)
+    spin = 2.25
+    lift = showIndex === 4 ? 0.56 : 0.215
+    dolly = 1
+    dirty = true
+    $('#showName').textContent = fleet[showIndex][0]
+    $('#count').textContent = '0' + (showIndex + 1) + ' / 09'
+  }
+  function inspect() {
+    close()
+    inspection = true
+    keys = {}
+    drag = false
+    document.body.classList.add('inspect')
+    if (gain) {
+      gain.gain.cancelScheduledValues(ac.currentTime)
+      gain.gain.value = 0
+    }
+    showVehicle(id)
+  }
+  function leaveStudio(use = false) {
+    if (vehicles[showIndex].parts.rider) vehicles[showIndex].parts.rider.visible = true
+    studio.remove(vehicles[showIndex].g)
+    scene.add(model)
+    inspection = false
+    drag = false
+    keys = {}
+    document.body.classList.remove('inspect')
+    if (use) select(showIndex)
+    last = performance.now()
+  }
+  $('#prev').onclick = () => showVehicle(showIndex - 1)
+  $('#next').onclick = () => showVehicle(showIndex + 1)
+  $('#choose').onclick = () => leaveStudio(true)
+  $('#back').onclick = () => leaveStudio()
+  window.addEventListener('resize', () => {
+    dirty = true
+  })
+  function renderStudio() {
+    if (!dirty) return
+    dirty = false
+    const i = showIndex,
+      h = [0.59, 0.636, 0.604, 0.55, 0.115, 2.59, 1.71, 1.71, 0.63][i]
+    const distance = [6.74, 3.12, 3.21, 2.96, 1.39, 14.97, 11.78, 11.78, 3.25][i] * dolly
+    studioCam.aspect = cam.aspect
+    const d = distance * Math.max(1, (i === 0 || [5, 6, 7].includes(i) ? 1.62 : 1.1) / cam.aspect)
+    studioCam.far = Math.max(132, d + 24)
+    studioCam.updateProjectionMatrix()
+    const center = i === 5 ? -1.23 : 0
+    studioCam.position.set(
+      sin(spin) * d * cos(lift),
+      h + d * sin(lift),
+      center + cos(spin) * d * cos(lift),
+    )
+    studioCam.lookAt(0, h, center)
+    studio.fog.near = d + 3
+    studio.fog.far = d + 14
+    renderer.render(studio, studioCam)
   }
   function camera() {
     mode = (mode + 1) % 4
@@ -476,6 +615,16 @@ async function main() {
   onkeydown = (e) => {
     const k = key(e)
     if (e.metaKey || e.ctrlKey || e.altKey) return
+    if (inspection) {
+      if (e.repeat) return
+      if (k === 'a' || k === 'd') showVehicle(showIndex + (k === 'd' ? 1 : -1))
+      if (k === 'escape' || k === 't') leaveStudio()
+      if (k === 'enter') {
+        e.preventDefault()
+        leaveStudio(true)
+      }
+      return
+    }
     if (modal.open) {
       if (!e.repeat && (k === 'm' || k === 'g' || k === 'p')) close()
       return
@@ -485,6 +634,7 @@ async function main() {
     keys[k] = 1
     ;({
       c: camera,
+      t: inspect,
       g: garage,
       r: reset,
       m: bigmap,
@@ -507,10 +657,21 @@ async function main() {
   game.onlostpointercapture = () => (drag = false)
   game.onpointermove = (e) => {
     if (!drag) return
+    if (inspection) {
+      spin -= e.movementX * 0.009
+      lift = clamp(lift + e.movementY * 0.007, 0.015, 1.43)
+      dirty = true
+      return
+    }
     az -= e.movementX * 0.006
     el = clamp(el + e.movementY * 0.006, mode === 3 ? -1.4 : 0.03, 1.4)
   }
   game.onwheel = (e) => {
+    if (inspection) {
+      dolly = clamp(dolly + e.deltaY * 0.001, 0.53, 1.6)
+      dirty = true
+      return
+    }
     zoom = clamp(zoom + e.deltaY * 0.001, 0.68, 2.7)
   }
   const driver = new T.Group()
@@ -540,11 +701,12 @@ async function main() {
         : 0,
       'YXZ',
     )
-    model.visible = mode !== 1
-    driver.visible = mode === 1
+    model.visible = mode !== 1 || id === 0
+    driver.visible = mode === 1 && id !== 0
     if (mode === 1) {
-      cam.position.set(x, h, z)
-      cam.rotation.set(0.11 - el * 0.62, angle + az, 0, 'YXZ')
+      if (id === 0) cam.position.set(x - sin(angle) * 0.4, 0.99, z - cos(angle) * 0.4)
+      else cam.position.set(x, h, z)
+      cam.rotation.set((id === 0 ? 0.067 : 0.11) - el * 0.62, angle + az, 0, 'YXZ')
       const dc = dial.image.getContext('2d')
       dc.fillStyle = '#101922'
       dc.fillRect(0, 0, 256, 128)
@@ -577,7 +739,7 @@ async function main() {
     }
     world.show(cam.position.x, cam.position.z)
     if (Math.hypot(sun.target.position.x - x, sun.target.position.z - z) > 14 || !sun.shadow.map) {
-      sun.position.set(x - 48, 85, z - 57)
+      sun.position.set(x - 34, 85, z - 43)
       sun.target.position.set(x, 0, z)
       sun.shadow.needsUpdate = true
       sun.shadow.autoUpdate = !soft
@@ -588,6 +750,7 @@ async function main() {
     clock += dt
     const [, max, acc, base, r] = fleet[id]
     const gas = input('w', 's')
+    if (mode === 0 && !drag && Math.abs(velocity) > 1) az *= Math.exp(-dt * 3)
     if (mode !== 3) heading += (angle - heading) * (1 - Math.exp(-6 * dt))
     turn += (input('a', 'd') - turn) * (1 - Math.exp(-9 * dt))
     let brake = gas * velocity < 0 || keys[' ']
@@ -619,8 +782,33 @@ async function main() {
       x = u
       z = v
     }
-    player.wheels.forEach((w) => (w.rotation.x -= (dt * velocity) / 0.36))
-    player.brake.emissiveIntensity = brake ? 2.9 : 0.47
+    player.wheels.forEach(
+      (w) =>
+        (w.rotation.x -= (dt * velocity) / (id === 0 ? 0.384 : id === 6 || id === 7 ? 0.54 : 0.326)),
+    )
+    player.brake.emissiveIntensity = brake ? 3.6 : 0.85
+    if (id === 0) {
+      const { steer, steering, neutral, display } = player.parts
+      for (const pivot of steer) pivot.rotation.y = turn * 0.38
+      if (steering) {
+        steering.quaternion.copy(neutral)
+        steering.rotateY(0.26 + turn * 1.65)
+      }
+      const kph = Math.round(Math.abs(velocity) * 3.6)
+      if (display.userData.last !== kph) {
+        const c = display.image.getContext('2d')
+        c.fillStyle = '#25211f'
+        c.fillRect(0, 0, 256, 128)
+        c.fillStyle = '#ffce58'
+        c.font = 'bold 91px Arial'
+        c.textAlign = 'center'
+        c.fillText(kph, 128, 89)
+        c.font = 'bold 22px Arial'
+        c.fillText('KM/H', 128, 117)
+        display.userData.last = kph
+        display.needsUpdate = true
+      }
+    }
     if (id === 5) {
       const { base, boom, stick } = player.parts
       base.rotation.y += dt * input('q', 'e')
@@ -673,7 +861,8 @@ async function main() {
   function animate(now) {
     let dt = Math.min(0.12, (now - last) / 1000)
     last = now
-    if (!modal.open) {
+    if (inspection) renderStudio()
+    else if (!modal.open) {
       while (dt > 0.016) {
         tick(0.016)
         dt -= 0.016

@@ -77,37 +77,8 @@ function facade(style) {
     true,
   )
 }
-function canopy() {
-  return texture(1024, 768, (c) => {
-    for (let k = 0; k < 240; k++) {
-      let ang = rnd() * PI * 2,
-        r = Math.sqrt(rnd()),
-        x = 510 + cos(ang) * r * 375,
-        y = 395 + sin(ang) * r * 255
-      let light = 1 - y / 740 + rnd() * 0.36
-      for (let i = 0; i < 490; i++) {
-        let a = rnd() * PI * 2,
-          b = Math.sqrt(rnd()) * (0.78 + rnd() * 0.22),
-          dx = b * cos(a) * 125,
-          dy = sin(a) * b * 110
-        let br = light - dy * 0.004 + rnd() * 0.36
-        c.fillStyle =
-          'hsl(' +
-          (69 + rnd() * 31) +
-          ', ' +
-          (30 + rnd() * 35) +
-          '%,' +
-          clamp(br * 37 - 3, 12, 65) +
-          '%)'
-        c.beginPath()
-        c.ellipse(x + dx, y + dy, 3 + rnd() * 7, 1 + rnd() * 5, a + 1, 0, PI * 2)
-        c.fill()
-      }
-    }
-  })
-}
 // Static city geometry is batched by material and culled in local blocks.
-export function makeCity(scene, data, asphalt) {
+export function makeCity(scene, data, asphalt, shops, foliage) {
   const mats = {},
     cells = new Map(),
     roads = [],
@@ -119,10 +90,63 @@ export function makeCity(scene, data, asphalt) {
     return key
   }
   asphalt.wrapS = asphalt.wrapT = T.RepeatWrapping
-  asphalt.anisotropy = 2
+  asphalt.anisotropy = 5
   mat('asphalt', asphalt)
   mat('flat')
-  mat('trees', canopy(), { alphaTest: 0.43 })
+  shops.anisotropy = 6
+  mat('shops', shops)
+  mat('trees', foliage, { alphaTest: 0.48 })
+  mat(
+    'pavers',
+    texture(
+      512,
+      512,
+      (c) => {
+        c.fillStyle = '#625f58'
+        c.fillRect(0, 0, 512, 512)
+        for (let j = 0; j < 16; j++)
+          for (let i = -1; i < 8; i++) {
+            const v = 117 + rnd() * 52
+            c.fillStyle = 'rgb(' + v + ',' + (v - 6) + ',' + (v - 14) + ')'
+            c.fillRect(i * 64 + (j % 2) * 32, j * 32, 62, 30)
+          }
+      },
+      true,
+    ),
+  )
+  mat(
+    'roof',
+    texture(
+      256,
+      256,
+      (c) => {
+        for (let j = 0; j < 10; j++)
+          for (let i = 0; i < 8; i++) {
+            const g = c.createLinearGradient(i * 32, 0, i * 32 + 32, 0)
+            g.addColorStop(0, '#787878')
+            g.addColorStop(0.35, '#ffffff')
+            g.addColorStop(1, '#a9a9a9')
+            c.fillStyle = g
+            c.fillRect(i * 32, j * 25.6, 32, 25.6)
+            c.fillStyle = '#0006'
+            c.fillRect(i * 32, j * 25.6, 32, 2)
+          }
+      },
+      true,
+    ),
+  )
+  mat(
+    'paint',
+    texture(512, 64, (c) => {
+      c.fillStyle = '#eeeae1'
+      c.fillRect(0, 0, 512, 64)
+      for (let i = 0; i < 4100; i++) {
+        c.fillStyle = 'rgba(40,39,35,' + rnd() * 0.78 + ')'
+        c.fillRect(rnd() * 512, rnd() * 64, rnd() * 5, 1 + rnd() * 4)
+      }
+    }),
+  )
+
   for (let i = 0; i < 6; i++) mat('b' + i, facade(i))
   const col = new T.Color()
   function tri(m, c, p, q, r, uv = [0, 0, 1, 0, 1, 1]) {
@@ -154,8 +178,8 @@ export function makeCity(scene, data, asphalt) {
       pt(1, 0.5),
       pt(1, -0.5),
       pt(0, -0.5),
-      m === 'asphalt' ? l / 11 : 1,
-      m === 'asphalt' ? w / 11 : 1,
+      m === 'asphalt' ? l / 9 : m === 'pavers' ? l / 3 : 1,
+      m === 'asphalt' ? w / 9 : m === 'pavers' ? w / 3 : 1,
     )
   }
   function wall(x, z, u, v, y, h, c, m = 'flat', w = 1, n = 1) {
@@ -180,22 +204,23 @@ export function makeCity(scene, data, asphalt) {
       quad('flat', c, point(a, i), point(a, i + 1), point(b, i + 1), point(b, i))
   }
   function tree(x, z, h) {
-    const stem = h * 0.62,
-      r = h * 0.53
-    bar([x, 0, z], [x + 0.3, stem, z], h * 0.026, 0x55433a)
-    for (let j = 0; j < 3; j++) {
-      let angle = (j * PI) / 3 + rnd() * 0.28,
-        a = cos(angle),
-        b = sin(angle)
-      bar([x, stem * 0.62, z], [x + a * r * 0.65, stem * 1.18, z + b * r * 0.65], h * 0.014, 0x574737)
+    // Intersect two different elevations at the centre of the trunk.
+    const rot = rnd() * PI,
+      wide = h * (0.54 + rnd() * 0.23)
+    if (x > 222 && x < 270 && z > -111 && z < -78) return
+    for (let i = 0; i < 2; i++) {
+      const theta = rot + (i * PI) / 2,
+        a = cos(theta),
+        b = sin(theta),
+        r = wide * (i ? 0.89 : 1)
       wall(
-        x - a * r,
-        z - b * r,
-        x + a * r,
-        z + b * r,
-        h * (0.365 + j * 0.065),
-        r * 1.45,
-        j === 0 ? 0x879278 : 0xffffff,
+        x - a * r * 0.978,
+        z - b * r * 0.978,
+        x + a * r * 1.022,
+        z + b * r * 1.022,
+        -0.137,
+        h * (i ? 0.944 : 1),
+        i ? 0xcbd6c5 : 0xf1f6df,
         'trees',
       )
     }
@@ -208,7 +233,8 @@ export function makeCity(scene, data, asphalt) {
     }
   }
   for (let x = -1320; x < 1340; x += 100)
-    for (let z = -1100; z < 1160; z += 100) strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xa8a89b)
+    for (let z = -1100; z < 1160; z += 100)
+      strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
 
   for (const p of data.parks) fill(p, -0.015, 0x759749)
   for (const [n, w, p] of data.roads)
@@ -219,16 +245,17 @@ export function makeCity(scene, data, asphalt) {
       const sr = n === 'Jl. Slamet Riyadi' && x < 960
       if (sr) main.push(seg)
       let y = 0.001 * w
-      if (w >= 7) strip(x, z, a, b, -0.3, 0, l + 0.6, sr ? 25 : w + 5, -0.007, 0xb5afa2)
+      if (w >= 7) strip(x, z, a, b, -0.3, 0, l + 0.6, sr ? 28 : w + 5, -0.007, 0xeee9dd, 'pavers')
       if (sr)
         for (let side of [-1, 1]) {
           for (let i = 0; i < l; i += 1.9)
             strip(x, z, a, b, i, side * 9.98, 0.032, 4.9, -0.003, 0x726e65)
-          strip(x, z, a, b, 0, side * 8.55, l, 0.36, -0.002, 0xcca85a)
+          strip(x, z, a, b, 0, side * 8.55, l, 0.36, -0.002, 0xc39f58)
         }
-      strip(x, z, a, b, -0.29, 0, l + 0.58, w, y, w >= 7 ? 0xe3e6eb : 0xe4e1dc, 'asphalt')
+      strip(x, z, a, b, -0.29, 0, l + 0.58, w, y, w >= 7 ? 0x898e94 : 0xa3a5a5, 'asphalt')
       if (w >= 8) {
-        for (const s of [-1, 1]) strip(x, z, a, b, 0, s * (w / 2 - 0.38), l, 0.11, 0.028, 0xf4eddb)
+        for (const s of [-1, 1])
+          strip(x, z, a, b, 0, s * (w / 2 - 0.38), l, 0.11, 0.028, 0xe4ded0, 'paint')
         if (!sr)
           for (let d = 0; d < l; d += 8)
             strip(x, z, a, b, d, 0, Math.min(l - d, 3.5), 0.105, 0.029, 0xf4ebc5)
@@ -247,91 +274,281 @@ export function makeCity(scene, data, asphalt) {
         strip(x, z, a, b, 0, s, l, 0.08, 0.044, 0xbab8ad)
       }
     })
-  const shops = [
-    'BATIK SOLO',
-    'SOTO AYAM',
-    'TOKO MAKMUR',
-    'ES TEH • SOLO',
-    'NASI LIWET',
-    'APOTEK',
-    'SATE AYAM',
-    'KOPI  SEDUH',
-    'BAKSO URAT',
-    'TOKO EMAS',
-    'AYAM GORENG',
-    'BAKPIA SOLO',
-    'WARUNG BU RINI',
-    'BENGKEL',
-    'TOKO BUKU',
-    'ANGKRINGAN',
-  ]
-  function sign(key, text, bg, fg = '#ffffff') {
-    return mat(
-      key,
-      texture(512, 96, (c) => {
-        c.fillStyle = bg
-        c.fillRect(0, 0, 512, 96)
-        c.fillStyle = fg
-        c.font = '900 58px Arial'
-        c.textAlign = 'center'
-        c.fillText(text, 256, 69, 486)
-        c.fillRect(0, 4, 512, 3)
-        c.fillRect(0, 89, 512, 3)
-      }),
-    )
+  // UV windows into a 4 by 4 atlas. Each bay keeps its proportions on long shop rows.
+  function bay(tile, P, Q, R, S) {
+    const a = (tile % 4) * 0.25 + 0.003,
+      b = 0.75 - Math.floor(tile / 4) * 0.25 + 0.003,
+      w = 0.244
+    tri('shops', 0xffffff, P, Q, R, [a, b, a + w, b, a + w, b + w])
+    tri('shops', 0xffffff, R, S, P, [a + w, b + w, a, b + w, a, b])
   }
-  shops.forEach((s, i) =>
-    sign(
-      's' + i,
-      s,
-      pick(['#c32f23', '#164b50', '#235894', '#952f26', '#216242', '#293346', '#be5d1f']),
-    ),
-  )
-  for (const [h, name, p] of data.buildings) {
+  for (const [height, name, p] of data.buildings) {
     const [cx, cz] = p[0],
-      near = Math.abs(cz - 0.306 * cx + 43) < 75
-    let m = 'b' + pick([1, 2, 4, 5, 1, 2, 5, 0, 3])
-    const tint = pick([0xfffbee, 0xffe0bd, 0xe7eee7, 0xe9e2d7, 0xffefdc])
-    let xs = p.map((k) => k[0]),
+      offset = cz - 0.306 * cx + 43
+    const xs = p.map((k) => k[0]),
       zs = p.map((k) => k[1])
     colliders.push({ p, x: Math.min(...xs), u: Math.max(...xs), z: Math.min(...zs), v: Math.max(...zs) })
-    fill(p, h, pick([0x9e573e, 0xc67147, 0x99573e, 0x979596, 0x8c4433]))
+    const h = height,
+      near = Math.abs(offset) < 65
+    const winding = T.ShapeUtils.area(p.map(([x, y]) => new T.Vector2(x, y)))
+    const tint = pick([0xfffbee, 0xffe0bd, 0xe7eee7, 0xe9e2d7, 0xffefdc])
+    const tile = pick([1, 2, 4, 5, 1, 2, 5, 0, 3]),
+      m = 'b' + tile
+    const ridge = Math.min(2.7, Math.sqrt(Math.abs(winding)) * 0.185)
+    if (p.length === 4 && h < 9 && ridge > 1.2) {
+      const corners = p.map(([x, z]) => [x, h, z])
+      const middle = corners.reduce((a, v) => a.add(new V(...v)), new V()).multiplyScalar(0.25)
+      middle.y += ridge
+      const roof = pick([0xb85831, 0x8c4229, 0xbb714a, 0x78605a])
+      for (let i = 0; i < 4; i++)
+        tri('roof', roof, corners[i], corners[(i + 1) % 4], middle.toArray(), [0, 0, 3, 0, 1.5, 2])
+    } else fill(p, h, pick([0x9e573e, 0xc67147, 0x99573e, 0x979596, 0x8c4433]))
     for (let j = 0; j < p.length; j++) {
-      const [x, z] = p[j],
-        [u, v] = p[(j + 1) % p.length],
-        l = Math.hypot(u - x, v - z)
-      wall(
-        x,
-        z,
-        u,
-        v,
-        0,
-        h,
-        tint,
-        m,
-        Math.max(0.5, Math.round(l / 4.5)),
-        Math.max(1, Math.round(h / 3.6)),
-      )
-      if (near && l > 4 && Math.abs((u - x) / l) > 0.81) {
-        const side = z - 0.306 * x + 43 < 0 ? 1 : -1
-        let d = side * 0.16
-        if ((u - x) * side < 0)
-          wall(u, v + d, x, z + d, 2.6, 1.15, 0xffffff, 's' + Math.floor(rnd() * shops.length))
-        else wall(x, z + d, u, v + d, 2.6, 1.15, 0xffffff, 's' + Math.floor(rnd() * shops.length))
+      let [x, z] = p[j],
+        [u, v] = p[(j + 1) % p.length]
+      if (winding > 0) {
+        ;[x, u] = [u, x]
+        ;[z, v] = [v, z]
+      }
+      const l = Math.hypot(u - x, v - z)
+      if (l < 0.01) continue
+      let a = (u - x) / l,
+        b = (v - z) / l
+      const pt = (d, y, n = 0) => [x + a * d - b * n, y, z + b * d + a * n]
+      // Match commercial frontages to their nearest large road, including side streets.
+      const r = l > 3.55 ? nearest((x + u) / 2, (z + v) / 2, major) : null
+      const facing =
+        name !== 'Pasar Triwindu' &&
+        r &&
+        r.dist < 37 &&
+        (r.v - (z + v) / 2) * a - (r.u - (x + u) / 2) * b > r.dist * 0.54
+      if (!facing) {
+        wall(
+          x,
+          z,
+          u,
+          v,
+          0,
+          h,
+          tint,
+          m,
+          Math.max(0.5, Math.round(l / 4.5)),
+          Math.max(1, Math.round(h / 3.6)),
+        )
+        continue
+      }
+      const bh = h >= 6 ? Math.min(7.15, h) : h
+      if (h > bh)
+        wall(
+          x,
+          z,
+          u,
+          v,
+          bh,
+          h - bh,
+          tint,
+          m,
+          Math.max(0.5, Math.round(l / 4.5)),
+          Math.max(1, Math.round((h - bh) / 3.5)),
+        )
+      const bays = clamp(Math.round(l / (bh >= 6 ? 7.6 : 5.1)), 1, 12),
+        width = l / bays
+      let last = -1
+      for (let k = 0; k < bays; k++) {
+        const start = k * width,
+          end = start + width
+        let index = Math.floor(rnd() * 8) + (bh >= 6 ? 8 : 0)
+        if (last === index) index = ((index + 3) % 8) + (bh >= 6 ? 8 : 0)
+        if (near && cx > 129 && cx < 170 && offset < 0) index = bh >= 6 ? 9 : 7
+        last = index
+        bay(index, pt(start, 0), pt(end, 0), pt(end, bh), pt(start, bh))
+        const y = bh * (index >= 12 ? 0.46 : index >= 8 ? 0.35 : 0.605)
+        const ledge = pick([0x674434, 0x813e30, 0x24383c, 0xebe5d9, 0x5d625c])
+        quad('flat', ledge, pt(start, y), pt(end, y), pt(end, y - 0.12, 1.17), pt(start, y - 0.12, 1.17))
+        bar(pt(start, y - 0.17, 1.17), pt(end, y - 0.17, 1.17), 0.083, ledge)
+        for (let d of [start + 0.12, end - 0.12]) {
+          bar(pt(d, 0, 0.04), pt(d, bh, 0.04), 0.115, 0xc0b6a3)
+          bar(pt(d, y - 0.62, 0.04), pt(d, y - 0.15, 1.07), 0.039, 0x4a4942)
+        }
+        if (near && k === 0 && bh > 5.8) {
+          quad(
+            'flat',
+            0xe8e1cc,
+            pt(0.17, 4.24, 0.47),
+            pt(1.09, 4.24, 0.47),
+            pt(1.09, 4.85, 0.47),
+            pt(0.17, 4.85, 0.47),
+          )
+          for (let i = 0; i < 6; i++)
+            bar(pt(0.23, 4.33 + i * 0.072, 0.48), pt(0.83, 4.33 + i * 0.072, 0.48), 0.018, 0x555759)
+        }
+        // Recessed shop entrance apron.
         quad(
           'flat',
-          pick([0x852819, 0xd8d0c0, 0x426957]),
-          [x, 2.7, z],
-          [u, 2.7, v],
-          [u, 2.45, v + side * 1.35],
-          [x, 2.45, z + side * 1.35],
+          0xa39f94,
+          pt(start, 0.033),
+          pt(end, 0.033),
+          pt(end, 0.033, 1.27),
+          pt(start, 0.033, 1.27),
         )
-        wall(x, z, u, v, h, 0.25, 0xf5e5cd)
       }
+      bar(pt(0, h), pt(l, h), 0.135, 0x625143)
     }
   }
   const junctions = [-985, -665, -540, -296, -16, 212, 353, 482, 960]
   const close = (x, r) => junctions.some((j) => Math.abs(j - x) < r)
+  // Signs along the main corridor. The second line uses the local Javanese typeface.
+  function board(id, text, bg, fg = '#ffffff', second = '') {
+    mat(
+      id,
+      texture(768, 204, (c) => {
+        c.fillStyle = bg
+        c.fillRect(0, 0, 768, 204)
+        c.strokeStyle = fg
+        c.lineWidth = 4
+        c.strokeRect(8, 8, 752, 188)
+        c.fillStyle = fg
+        c.textAlign = 'center'
+        c.font = 'bold ' + (second ? 59 : 97) + 'px Arial'
+        c.fillText(text, 384, second ? 76 : 138, 720)
+        if (second) {
+          c.font = '52px Jawa'
+          c.fillText(second, 384, 148, 698)
+        }
+      }),
+    )
+  }
+  board('avenue', 'JL. BRIGJEN SLAMET RIYADI', '#165548', '#f8f7ec', 'ꦗꦭꦤ꧀ꦱ꧀ꦭꦩꦼꦠ꧀ꦫꦶꦪꦢꦶ')
+  board('market', 'PASAR PON', '#155052')
+  board('sri', 'SRIWEDARI', '#155052')
+  board('glad', 'GLADAG', '#155052')
+  board('bst', 'BATIK SOLO TRANS', '#91381b')
+  board('coffee', 'KOPI  •  SOLO', '#523126', '#ffe1ad')
+  board('batik', 'BATIK   SOLO', '#722917', '#ffda79')
+  board('snack', 'ANGKRINGAN', '#e6ab32', '#581514')
+  function place(X, S) {
+    const [x, z, a, b] = mainAt(X, S)
+    const at = (d, y, s) => [x + d * a - b * s, y, z + d * b + a * s]
+    const tube = (p, q, r, c) => bar(at(...p), at(...q), r, c)
+    function panel(id, d, y, s, w, h) {
+      quad(
+        id,
+        0xffffff,
+        at(d, y, s - w / 2),
+        at(d, y, s + w / 2),
+        at(d, y + h, s + w / 2),
+        at(d, y + h, s - w / 2),
+      )
+    }
+    function face(id, d, y, s, w, h) {
+      const f = S < 0 ? 1 : -1
+      quad(
+        id,
+        0xffffff,
+        at(d - (w / 2) * f, y, s),
+        at(d + (w / 2) * f, y, s),
+        at(d + (w / 2) * f, y + h, s),
+        at(d - (w / 2) * f, y + h, s),
+      )
+    }
+    const cap = (d, y, s, w, b, c) =>
+      quad(
+        'flat',
+        c,
+        at(d - w / 2, y, s - b / 2),
+        at(d + w / 2, y, s - b / 2),
+        at(d + w / 2, y, s + b / 2),
+        at(d - w / 2, y, s + b / 2),
+      )
+    return { at, tube, panel, face, cap }
+  }
+  for (let X of [-1000, -570, -320, -44, 160, 323, 450, 913]) {
+    const { panel, tube } = place(X, -8.1)
+    tube([0, 0, 0], [0, 3.84, 0], 0.062, 0x586263)
+    panel('avenue', -0.072, 3.04, 0, 3.14, 0.82)
+  }
+  for (const [X, S, id] of [
+    [-901, -8.95, 'sri'],
+    [-882, 9.5, 'sri'],
+    [-614, -8.95, 'sri'],
+    [298, 9.4, 'market'],
+    [885, -8.95, 'glad'],
+  ]) {
+    const { tube, face, panel, cap } = place(X, S)
+    const dark = 0x364244,
+      orange = 0xc75921
+    for (const d of [-3, 0, 3]) for (const s of [-1, 1]) tube([d, 0.01, s], [d, 3.53, s], 0.097, dark)
+    for (const y of [0.28, 0.52, 0.76, 1])
+      tube([-3, y, Math.sign(S)], [3, y, Math.sign(S)], 0.042, 0x999c99)
+    for (const s of [-1, 1]) tube([-3.26, 3.53, s], [3.26, 3.53, s], 0.21, orange)
+    cap(0, 3.61, 0, 6.65, 2.61, 0x39444c)
+    face('bst', -1.51, 2.69, -Math.sign(S) * 1.08, 2.95, 0.69)
+    face(id, 1.51, 2.69, -Math.sign(S) * 1.08, 2.95, 0.69)
+    panel(id, -3.11, 2.59, 0, 2.06, 0.72)
+    for (let i = 0; i < 3; i++) cap(0, 0.55, i * 0.15 - 0.15, 4, 0.145, 0x9f5e37)
+    for (let d of [-1.7, 1.7]) tube([d, 0, 0], [d, 0.55, 0], 0.09, dark)
+  }
+  for (let X of [-747, -448, -249, -107, 65, 168, 267, 411, 593, 752]) {
+    const { tube, panel, face, cap } = place(X, -13.8)
+    const red = 0xa84220
+    for (let s of [-1, 1]) for (let d of [-1, 1]) tube([d, 0, s], [d, 2.35, s], 0.045, 0x563423)
+    panel('snack', -1.016, 1.8, 0, 2.2, 0.6)
+    face('snack', 0, 0.17, 1.01, 2, 0.77)
+    cap(0, 1.02, 0, 2.2, 2.2, 0x9e5b28)
+    for (let i = -2; i <= 2; i++) cap(i * 0.51, 2.48, 0, 0.51, 2.61, i % 2 ? 0xe9ddb1 : red)
+    const shop = place(X + 5, 12.3)
+    shop.tube([0, 0, 0], [0, 5.2, 0], 0.086, 0x48403a)
+    shop.panel(X % 2 ? 'coffee' : 'batik', -0.1, 4.15, 0, 2.55, 0.89)
+  }
+  for (let X = -1060; X < 945; X += 23) {
+    if (close(X, 14)) continue
+    const { tube } = place(X, 9.68)
+    for (let i = 0; i < 4; i++) tube([-1, 0.52, i * 0.136], [1, 0.52, i * 0.136], 0.084, 0x834021)
+    for (let y of [0.82, 1.03]) tube([-1, y, 0.46], [1, y, 0.46], 0.09, 0x74422a)
+    for (let d of [-0.86, 0.86]) {
+      tube([d, 0.01, 0.41], [d, 1.06, 0.48], 0.05, 0x29312a)
+      tube([d, 0.01, 0], [d, 0.56, 0], 0.05, 0x29312a)
+    }
+  }
+  // Parked scooters, grouped by 130 m city block with the rest of the street furniture.
+  const rimColor = 0x8c8580,
+    black = 0x231f21
+  function parked(X, side, slant, paint) {
+    const [x, z, a, b] = mainAt(X, side)
+    const angle = Math.atan2(b, a) + slant,
+      s = sin(angle),
+      c = cos(angle)
+    const point = (d, y, w) => [x + c * d - s * w, y + 0.03, z + s * d + c * w]
+    const line = (p, q, r, color) => bar(point(...p), point(...q), r, color)
+    for (let j of [-1, 1]) {
+      let d = j * 0.59
+      const wheel = (i, r) => point(d + cos((i * PI) / 7) * r, 0.294 + sin((i * PI) / 7) * r, 0)
+      for (let i = 0; i < 14; i++) {
+        bar(wheel(i, 0.244), wheel(i + 1, 0.244), 0.064, black)
+        if (i % 2 === 0) bar(point(d, 0.294, 0), wheel(i, 0.215), 0.018, rimColor)
+      }
+      line([d, 0.294, 0], [j * 0.37, 0.673, 0], 0.051, black)
+      line([-0.41, 0.92, 0], [-0.44, 1.025, 0.36 * j], 0.024, black)
+      line([-0.44, 1.025, 0.3 * j], [-0.5, 1.2, 0.36 * j], 0.012, black)
+      line([-0.5, 1.2, 0.32 * j], [-0.5, 1.2, 0.4 * j], 0.041, black)
+    }
+    line([-0.43, 0.745, 0], [-0.51, 0.976, 0], 0.144, paint)
+    line([-0.54, 0.9, 0], [-0.607, 0.923, 0], 0.088, 0xeee9d8)
+    line([-0.432, 0.72, 0], [-0.22, 0.384, 0], 0.139, paint)
+    line([-0.29, 0.32, 0], [0.316, 0.361, 0], 0.13, black)
+    line([0.07, 0.525, 0], [0.624, 0.654, 0], 0.207, paint)
+    line([0.037, 0.707, 0], [0.586, 0.8, 0], 0.147, black)
+    line([0.61, 0.68, 0], [0.742, 0.719, 0], 0.087, 0xc22310)
+    line([0.134, 0.244, 0.145], [0.78, 0.355, 0.145], 0.072, 0x625f5f)
+  }
+  for (const X of [
+    -946, -874, -735, -636, -465, -396, -238, -170, -49, 72, 136, 157, 178, 257, 317, 393, 469, 548, 622,
+    733, 824, 899,
+  ]) {
+    const side = X % 2 ? -14.14 : 12.7
+    for (let j = 0; j < 4; j++)
+      parked(X + j * 1.18, side, -1.14 + 0.29 * sin(j + X), [0x293849, 0xb62017, 0xf4f4f4, 0x3a3a3a][j])
+  }
   function pole(x, z, a, b, side) {
     const tip = (d, s, y) => [x + a * d - b * s, y, z + b * d + a * s]
     bar(tip(0, 0, 0), tip(0, 0, 8), 0.126, 0x313e3d)
@@ -367,13 +584,22 @@ export function makeCity(scene, data, asphalt) {
       wall(u, v, q, r, 0.01, 0.5, 0xaaa699)
       wall(u, v, q, r, 0.51, 0.26, 0x406c33)
     }
-    strip(x, z, a, b, 0, 0, 3, 0.76, 0.77, 0x6c9c35)
+    strip(x, z, a, b, 0, 0, 3, 0.76, 0.77, 0x527430)
+    for (let i = 0; i < 7; i++) {
+      const [u, v] = along(x, z, a, b, i * 0.42 + 0.12, 0.19 * cos(i * 3))
+      bar(
+        [u, 0.636, v],
+        [u + a * 0.254, 0.74 + 0.07 * sin(i * 31), v + b * 0.254],
+        0.258,
+        [0x627f26, 0x456e24, 0x567c23][i % 3],
+      )
+    }
   }
   for (let X = -1090; X < 960; X += 4) {
     const [x, z, a, b] = mainAt(X)
     if (!close(X, 10)) {
       for (let s of [-3.5, 0, 3.5])
-        if (X % 8 === -2 || X % 8 === 6) strip(x, z, a, b, 0, s, 3.7, 0.14, 0.034, 0xfff9e4)
+        if (X % 8 === -2 || X % 8 === 6) strip(x, z, a, b, 0, s, 3.7, 0.14, 0.034, 0xefede2, 'paint')
       for (let side of [-1, 1]) {
         for (let j = 0; j < 4; j++) {
           const [u, v] = along(x, z, a, b, j * 1.05, side * 7.34)
@@ -381,10 +607,14 @@ export function makeCity(scene, data, asphalt) {
           strip(u, v, a, b, 0, side * 0.23, 1.055, 0.46, 0.24, j % 2 ? 0xf1eee6 : 0x29292a)
         }
         if ((X + 1090) % 16 === 4) planter(X, side * 8.02)
-        if ((X + 1090) % 16 === 0) flag(...along(x, z, a, b, 0, side * 8.05), a, b)
+        if ((X + 1090) % 48 === 0) flag(...along(x, z, a, b, 0, side * 8.05), a, b)
         if ((X + 1090) % 32 === 8) pole(...along(x, z, a, b, 0, side * 7.8), a, b, side)
-        if ((X + 1090) % 12 === 4 && Math.abs(X - 177) > 9)
-          tree(...along(x, z, a, b, rnd() * 3, side * (side < 0 ? 8.9 : 10)), 9 + rnd() * 6)
+        if (
+          ((X + 1090) % 16 === 8 || (side > 0 && X === 158)) &&
+          Math.abs(X - 167) > 7 &&
+          ![298, -901, -882, -614, 885, 156].some((t) => Math.abs(t - X) < 4)
+        )
+          tree(...along(x, z, a, b, rnd() * 3, side * (side < 0 ? 9.12 : 10.3)), 10 + rnd() * 5.7)
       }
     }
   }
@@ -419,7 +649,7 @@ export function makeCity(scene, data, asphalt) {
   for (const X of junctions) {
     const [x, z, a, b] = mainAt(X),
       pt = (d, s, y) => [x + a * d - b * s, y, z + b * d + a * s]
-    for (let s = -6.25; s <= 6.5; s += 0.96) strip(x, z, a, b, -10, s, 3, 0.51, 0.054, 0xeee9d9)
+    for (let s = -6.25; s <= 6.5; s += 0.96) strip(x, z, a, b, -10, s, 3, 0.51, 0.054, 0xeee9d9, 'paint')
     strip(x, z, a, b, -11, 0, 0.27, 13, 0.054, 0xfdf9ea)
     for (let s of [-7.6, 7.6]) {
       bar(pt(-6, s, 0), pt(-6, s, 5.1), 0.11, 0x424440)
@@ -471,11 +701,118 @@ export function makeCity(scene, data, asphalt) {
       }),
     )
     const face = (s, h) => [x - b * s - a * 0.28, h, z + a * s - b * 0.28]
-    quad(m, 0xffffff, face(-5.10, 5.52), face(2.15, 5.52), face(2.15, 7.95), face(-5.10, 7.95))
+    quad(m, 0xffffff, face(-5.1, 5.52), face(2.15, 5.52), face(2.15, 7.95), face(-5.1, 7.95))
   }
   guide(169, 'Mangkunegaran', 'Gladag')
   guide(-349, 'Gajah Mada', 'Gladag')
   guide(-705, 'Dr. Soepomo', 'Ngarsopuro')
+  // The west entrance to Pasar Triwindu faces Jalan Diponegoro. Its deep eaves
+  // and the timber gable sit in front of the U-shaped market footprint.
+  function triwindu() {
+    const pt = (d, w, h) => [242 + 0.969 * d - 0.247 * w, h, -95 + 0.247 * d + 0.969 * w]
+    const beam = (a, b, r = 0.12, c = 0x583622) => bar(pt(...a), pt(...b), r, c)
+    const panel = (m, d, x1, x2, y1, y2, col = 0xffffff) =>
+      quad(m, col, pt(d, x1, y1), pt(d, x2, y1), pt(d, x2, y2), pt(d, x1, y2))
+    const roof = 0x9b5030
+    mat(
+      'triwindu',
+      texture(1024, 168, (c) => {
+        c.fillStyle = '#382014'
+        c.fillRect(0, 0, 1024, 168)
+        c.lineWidth = 6
+        c.strokeStyle = '#b8964d'
+        c.strokeRect(10, 10, 1004, 148)
+        c.fillStyle = '#f8cb70'
+        c.font = 'bold 94px Georgia'
+        c.textAlign = 'center'
+        c.fillText('PASAR TRIWINDU', 512, 115, 940)
+      }),
+    )
+    for (let side of [-1, 1]) {
+      const edge = side * 6.5
+      quad('roof', roof, pt(14, edge, 7.8), pt(32, edge, 7.8), pt(32, 0, 12.65), pt(14, 0, 12.65), 6, 5)
+      beam([14, edge, 7.8], [14, 0, 12.65], 0.16, 0x412b20)
+      beam([13.9, edge, 7.84], [13.56, edge * 1.06, 8.12], 0.087)
+      const w = side * 5.26
+      for (let d of [16.1, 19.42]) {
+        beam([d, w, 0], [d, w, 7.88], 0.284)
+        beam([d, w, 0], [d, w, 1.24], 0.394, 0x3a332c)
+      }
+      panel('flat', 18.66, side * 5.6, side * 15.7, 0.05, 5.6, 0x725437)
+      quad(
+        'roof',
+        roof,
+        pt(15, side * 5.45, 4.33),
+        pt(15, side * 16, 4.33),
+        pt(20, side * 16, 6.85),
+        pt(20, side * 5.45, 6.85),
+        4,
+        3,
+      )
+      for (let j = 0; j < 3; j++) {
+        const q = side > 0 ? 5.8 + j * 3.23 : -9.03 - j * 3.23
+        bay(
+          [0, 7, 4][j],
+          pt(18.57, q, 0),
+          pt(18.57, q + 3.23, 0),
+          pt(18.57, q + 3.23, 3.88),
+          pt(18.57, q, 3.88),
+        )
+        beam([15.33, q, 0], [15.33, q, 4.58], 0.145)
+      }
+    }
+    panel('flat', 14.57, -5.76, 5.76, 6.89, 7.86, 0x422717)
+    tri('flat', 0x331d16, pt(14.58, -6.38, 7.77), pt(14.58, 6.38, 7.77), pt(14.58, 0, 12.65))
+    for (let w = -6.15; w <= 6.15; w += 0.212) {
+      const y = 12.4 - Math.abs(w) * 0.727
+      beam([14.42, w, 7.67], [14.42, w, y], 0.071, Math.abs(w) < 1.39 ? 0x9f7041 : 0x644024)
+    }
+    beam([14, 0, 12.65], [32, 0, 12.65], 0.171, 0x61331f)
+    beam([14, 0, 12.5], [14, 0, 13.13], 0.107)
+    panel('flat', 16.8, -5.55, 5.55, 3.7, 7.84, 0x63442b)
+    for (let j = 0; j < 24; j++) {
+      let x = j * 0.441 - 5
+      beam([16.71, x, 4.28], [16.71, x, 7.26], 0.034, 0x352114)
+    }
+    panel('triwindu', 15.72, -5.02, 5.02, 4.67, 6.29)
+    for (const [h, e] of [
+      [6.69, 14.3],
+      [3.36, 13.95],
+    ]) {
+      quad(
+        'roof',
+        roof,
+        pt(e, -6.47, h),
+        pt(e, 6.47, h),
+        pt(16.58, 6.47, h + 1.12),
+        pt(16.58, -6.47, h + 1.12),
+        6,
+        1.5,
+      )
+      beam([e, -6.47, h], [e, 6.47, h], 0.148, 0x432b20)
+    }
+    panel('flat', 19.59, -5.3, 5.3, 0, 3.94, 0x251b12)
+    for (let i of [-5, -3, 1, 3]) {
+      bay(0, pt(19.54, i, 0), pt(19.54, i + 2, 0), pt(19.54, i + 2, 3.24), pt(19.54, i, 3.24))
+    }
+    for (let side of [-1, 1]) {
+      for (let d of [8.2, 11.5]) beam([d, side * 5.7, 0], [d, side * 5.7, 1.06], 0.148, 0x363637)
+    }
+    const [fx, , fz] = pt(13, -5.66, 0)
+    flag(fx, fz, -0.247, 0.969)
+    // Keep the annex solid while leaving the front court open.
+    const p = [
+      [16, -15],
+      [19, -15],
+      [19, 15],
+      [16, 15],
+    ].map(([d, w]) => {
+      const [x, y, z] = pt(d, w, 0)
+      return [x, z]
+    })
+    colliders.push({ p, x: 252, z: -108, u: 268, v: -72 })
+  }
+  triwindu()
   let chunks = []
   for (const [key, cell] of cells) {
     let [x, z] = key.split(',').map(Number),

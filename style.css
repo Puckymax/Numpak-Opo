@@ -1,4 +1,8 @@
 @font-face {
+  font-family: Jawa;
+  src: url(assets/jawa.woff2);
+}
+@font-face {
   font-family: B;
   src: url(assets/barlow-latin-600-normal.woff2);
 }
@@ -553,5 +557,77 @@ p {
   header {
     left: 9px;
     right: 9px;
+  }
+}
+.credit {
+  font-size: 11px;
+  margin: 8px 0 0;
+  text-align: center;
+}
+.credit a {
+  margin: 0;
+  text-decoration: underline;
+}
+#studio,
+.inspect > :not(#studio, #game) {
+  display: none !important;
+}
+.inspect #studio {
+  display: block !important;
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse, transparent 54%, #09101a62 99%);
+}
+#studio #back {
+  position: absolute;
+  left: var(--pad);
+  top: var(--pad);
+  padding: 0 18px;
+}
+.studioTitle,
+.studioNav,
+#studio span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+}
+.studioTitle {
+  top: 6%;
+}
+.studioTitle small {
+  font: 16px H;
+  color: var(--y);
+  letter-spacing: 4px;
+}
+.studioTitle h1 {
+  font: clamp(23px, 4vw, 46px) R;
+  transform: skew(-9deg);
+  margin: 4px;
+}
+.studioNav {
+  display: flex;
+  bottom: 8%;
+  gap: 10px;
+}
+#studio span {
+  bottom: 3%;
+  font: 14px B;
+  text-shadow: 0 1px 5px #000;
+}
+#inspect {
+  margin-left: auto;
+  margin-right: 12px;
+  font-size: 14px;
+  height: 39px;
+}
+@media (max-width: 690px) {
+  .studioTitle {
+    top: 15%;
+  }
+  #inspect {
+    padding: 0 9px;
   }
 }
