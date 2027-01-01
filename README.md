@@ -24,7 +24,15 @@ Tekan **Y** atau ketuk ikon bus. Pilih halte keberangkatan, lalu pilih **Jalan k
 - Sebagai penumpang, tekan **E** atau **X** saat bergerak untuk memesan turun di halte berikutnya. Tekan lagi untuk membatalkan. Saat pintu terbuka kamu bisa langsung turun.
 - Tekan **H** untuk berganti peran. Pengemudi dapat menahan **W** untuk berangkat setelah penumpang selesai naik turun. Gunakan **S** untuk mengerem atau **Spasi** untuk rem darurat. Kemudi mengikuti jalur tetap. Bus membatasi laju hingga 40 km/jam dan membantu pengereman menjelang halte, antrean serta penyeberangan.
 - **C** berpindah antara kabin, interior, luar dan jendela. Pada layar sentuh gunakan tombol di bagian bawah layar.
+- Pastikan kendaraan yang diparkir tidak menutupi halte. Jika jalur tersumbat, buka **Y → Kembali ke halte terakhir**. Kamu kembali ke trotoar dan bus tetap di jalan.
 - Coba turun di Pasar Pon dan berjalan ke peron Batara Kresna. Ikuti petunjuk jarak tangga, tunggu di peron dan dekati pintu terbuka. Tekan **R** saat berjalan untuk kembali ke kendaraan yang diparkir.
+
+## Jalan kaki dari Ngarsopuro
+
+Berhenti dengan mobil awal dan tekan **X**. Gunakan **WASD** untuk melangkah, tahan **Shift** untuk berlari dan putar kamera dengan menyeret layar. Dekati pangkalan becak di dekat Ngarsopuro. Saat muncul pilihan **Naik becak**, tekan **X** dan biarkan pengayuh mengantar ke Pasar Pon. Seberangi jalan saat aman, masuk lewat tangga di ujung peron dan dekati pintu kereta. Tekan **X** saat muncul **Naik Batara Kresna**.
+
+![Tokoh berlari dekat simpang Ngarsopuro](docs/lari-ngarsopuro.jpg)
+![Siap naik Batara Kresna di Pasar Pon](docs/peron-pasar-pon.jpg)
 
 ## Naik Becak Solo
 
@@ -179,6 +187,13 @@ Cakupan sekitar 2,31 × 1,65 km. Belum mencakup seluruh Solo. Tabrakan, gerak ke
 ## Pengujian
 
 Jalankan `npm test` setelah menjalankan server, atau `OFFLINE=1 npm test` untuk menguji isi file HTML mandiri tanpa jaringan. Gunakan variabel lingkungan CHROME bila letak Chromium berbeda dari /usr/bin/chromium. Playwright menjalankan langkah per frame, menguji akselerasi, kunjungan ke Pasar Triwindu, kamera, penampil 360°, pergantian kendaraan, kontrol sentuh kereta, perpindahan peran dan lima kamera kereta, serta menyimpan tangkapan layar untuk pemeriksaan visual. Tes ini tidak mengukur FPS.
+
+Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
+
+    SHOTS=screenshots/journey node journey.mjs
+    BUS_ONLY=1 OFFLINE=1 SHOTS=screenshots/mobile node smoke.mjs
+
+Tes pertama menggunakan server lokal dan jam simulasi terkontrol dalam bundle sementara. Rutenya meliputi jalan kaki, lari, becak, tangga Pasar Pon, kereta ke Gladag dan kembali ke mobil. Skenario kedua dalam tes yang sama dimulai melalui menu halte Ngarsopuro lalu menguji bus sampai Pasar Pon. Perintah kedua memeriksa tombol sentuh BST pada HTML mandiri di layar 390 × 780. Untuk menjalankan tes audio, lihat bagian Suara rekaman.
 
 ## Progres koridor Slamet Riyadi
 

@@ -1,6 +1,6 @@
 # Prompt lanjutan Numpak Opo?
 
-> Baca seluruh prompt ini dan lanjutkan dari versi terbaru cabang `main`. Commit [480362e](https://github.com/Puckymax/Numpak-Opo/commit/480362e0998ce6126ae94d6424db4f23bdda4217) adalah acuan progres game saat prompt ini ditulis. Mulai dari bagian 7 untuk daftar pengujian yang masih tertunda.
+> Baca seluruh prompt ini dan lanjutkan dari versi terbaru cabang `main`. Bagian 7 berisi hasil pengujian, keterbatasan dan langkah berikutnya. Lihat riwayat terbaru dengan `git log -5 --oneline`.
 
 ```text
 Halo Codex! Aku ingin melanjutkan pengembangan game "Numpak Opo?" yang sebelumnya dikerjakan bersama Codex di akun lain. Pekerjaan terhenti karena limit penggunaan akun.
@@ -13,17 +13,17 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Commit terakhir: 480362e
-Commit lengkap: 480362e0998ce6126ae94d6424db4f23bdda4217
-
-Judul commit:
-Add walking, running, vehicle and platform transfers, becak rides and recorded vehicle sounds
+Progres di main:
+- 7cb870e • Pengujian rekaman dan suara excavator Volvo EC55B.
+- b891052 • Gerak karakter, transisi dan benturan di koridor.
+- f118851 • Batik Solo Trans dengan dua peran dan lima halte.
+- 50b5120 • Cegah konflik di halte dan sediakan opsi kembali saat bus terhalang.
 
 Silakan gunakan versi terbaru dari GitHub.
 
 Pelajari terlebih dahulu seluruh struktur project, README.md, PROMPT_LANJUTAN.md, source code dan aset.
 
-Perhatikan bahwa sebagian dokumentasi belum diperbarui sesuai commit terakhir. Jadikan source code terbaru sebagai acuan kondisi aktual.
+Gunakan source code terbaru sebagai acuan kondisi aktual, termasuk perubahan setelah daftar commit di atas.
 
 Jangan membuat ulang project dari nol.
 Pertahankan semua fitur yang sudah berfungsi.
@@ -97,6 +97,9 @@ File penting:
 - src/avatar.js
 - src/explore.js
 - src/foot.mjs
+- src/space.mjs
+- src/bus.js
+- src/bus-sim.mjs
 - src/sfx.mjs
 - assets/sfx/
 - assets/solo.json
@@ -105,6 +108,9 @@ File penting:
 - style.css
 - build.mjs
 - smoke.mjs
+- journey.mjs
+- audio.test.mjs
+- bus.test.mjs
 - foot.test.mjs
 - transit.test.mjs
 - README.md
@@ -148,6 +154,7 @@ KENDARAAN YANG SUDAH TERSEDIA
 9. Motor Mberr
 10. Becak Solo
 11. Kereta Batara Kresna melalui menu terpisah
+12. Batik Solo Trans melalui menu Y atau interaksi di halte
 
 Sport GT menggunakan model glTF berlisensi.
 Sebagian besar kendaraan lainnya dibuat secara prosedural.
@@ -210,7 +217,7 @@ Rute sebenarnya menuju Wonogiri belum dikembangkan sepenuhnya.
 
 TAHAP 1 — KARAKTER PEMAIN
 
-Commit terakhir sudah menambahkan:
+Sudah tersedia di main:
 
 - Karakter pemain dengan jaket kuning, topi merah dan tas.
 - Animasi berjalan kaki.
@@ -240,10 +247,11 @@ X = interaksi, masuk dan keluar kendaraan
 C = mengganti kamera
 G = garasi
 M = peta
+Y = menu Batik Solo Trans
 N = menu Batara Kresna
 B = melayani penumpang becak
-E = turun dari kereta
-H = sirene damkar atau berganti peran di kereta
+E = turun atau pesan turun di bus dan kereta
+H = sirene damkar atau berganti peran di kereta atau bus
 V = suara
 T = preview kendaraan
 R = kembali ke kendaraan atau reset
@@ -251,7 +259,7 @@ Esc = jeda
 
 TAHAP AUDIO — SFX REKAMAN NYATA
 
-Commit terakhir juga menambahkan 32 file MP3 di assets/sfx/.
+Saat ini ada 35 file MP3 di assets/sfx/.
 
 Aku ingin menggunakan rekaman suara kendaraan nyata karena suara mesin sintetis sebelumnya terdengar tidak natural.
 
@@ -263,7 +271,8 @@ Rekaman yang sudah ditemukan dan dimasukkan antara lain:
 - Rekaman motor satu silinder dan skuter.
 - Suara mesin dan perjalanan truk.
 - Sirene mobil pemadam kebakaran.
-- Suara mesin industri.
+- Mesin, kerja dan rantai karet excavator Volvo EC55B.
+- Interior bus tingkat London dan pelepasan rem pneumatik. Suara pintu memakai sampel kereta.
 - Suara mundur kendaraan berat.
 - Rantai, roda bebas dan ban sepeda.
 - Suara skateboard.
@@ -289,43 +298,51 @@ Untuk becak gunakan suara kayuhan, rantai, roda dan bel yang sesuai.
 Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-7. PRIORITAS PERTAMA — LANJUTKAN PEKERJAAN YANG BELUM SELESAI
+7. HASIL PENGUJIAN DAN PEKERJAAN TERSISA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Progres sebelumnya disimpan lebih awal karena limit akun hampir habis.
+Progres terbaru:
 
-Status pengujian terakhir:
+- Build web dan HTML mandiri berhasil. Tes simulasi mencakup 28 kasus.
+- Uji Web Audio di Chromium untuk web dan data di HTML mandiri mendekode dan memicu seluruh 35 MP3. Puncak sampel sekitar 0,45 dan sinyal akhir setelah mute nol. Ini belum menilai kualitas suara dengan telinga.
+- Langkah, badan, lutut dan gerak idle diperbarui. Animasi masuk dan keluar kendaraan memakai transisi singkat. Indeks spasial untuk properti jalan digunakan oleh pemain dan kamera. Benturan dengan pejalan kaki terdekat juga diperiksa.
+- journey.mjs menguji keluar dari mobil, berjalan, lari ke pangkalan Ngarsopuro, naik becak, berjalan ke tangga Pasar Pon, menunggu kereta, naik, turun di Gladag, berjalan dan kembali ke mobil yang tetap di lokasi semula. Skenario BST memilih halte Ngarsopuro lewat menu, naik dari trotoar, beralih peran dan turun di Pasar Pon. Kedua skenario berhasil di Chromium. Perpindahan dari kereta ke halte BST memakai menu.
+- Tes perjalanan membuat bundle sementara dengan jam simulasi yang dapat dikendalikan. Build produksi tidak menyertakan pengendali tersebut. Tes ini tidak mengukur FPS perangkat pengguna.
 
-- Build berhasil.
-- 22 tes simulasi lulus.
-- Pengujian awal karakter di Chromium berhasil.
-- Perjalanan becak sebagai penumpang berhasil diuji.
-- Naik kereta dari peron Ngarsopuro dan turun di Pasar Pon berhasil diuji.
-- Pengujian browser penuh setelah integrasi audio terbaru BELUM selesai.
-- Pengujian kualitas audio akhir BELUM selesai.
-- Dokumentasi terbaru BELUM diperbarui sepenuhnya.
-
-Mulailah dengan menjalankan:
+Perintah dari direktori project:
 
 npm ci
 npm run build
 npm start
 
-Kemudian jalankan pada terminal terpisah:
+Di terminal terpisah dengan Chromium tersedia (atur CHROME bila lokasi berbeda):
 
 npm test
-
-Uji juga versi offline:
-
 OFFLINE=1 SHOTS=screenshots/offline npm test
+node audio.test.mjs
+OFFLINE=1 node audio.test.mjs
+SHOTS=screenshots/journey node journey.mjs
+BUS_ONLY=1 OFFLINE=1 SHOTS=screenshots/mobile node smoke.mjs
 
-Periksa seluruh error console, loading aset, rendering WebGL dan tangkapan layar secara langsung.
+Tes simulasi saja:
 
-Lanjutkan pekerjaan berikut:
+node --test crossings.test.mjs riders.test.mjs transit.test.mjs foot.test.mjs bus.test.mjs
+
+Periksa error console, loading aset, rendering WebGL dan screenshot secara langsung.
+Rendering dengan SwiftShader bisa lambat. TEST_DPR dapat dipakai untuk mengurangi resolusi screenshot pada smoke.mjs.
+
+Prioritas berikutnya:
+
+1. Uji perpindahan langsung dengan berjalan kaki dari halte BST ke becak dan tangga peron tanpa menu. Periksa semua halte, tangga dan enam posisi pintu di tiap peron, termasuk saat lalu lintas padat. Periksa kendaraan parkir yang menghalangi jalur bus, akses saat naik/turun dan kamera dekat pohon atau atap halte.
+2. Uji pada ponsel fisik. Ukur waktu muat, FPS dan memori pada beberapa perangkat. Periksa ulang kontrol di layar sempit dan horizontal.
+3. Uji dengar dengan headphone untuk semua kendaraan, idle, akselerasi, deselerasi, perpindahan gigi, volume, sambungan loop, klakson atau sirene, pintu, langkah dan pergantian moda. Pertahankan lisensi serta atribusi aset.
+4. Perbaiki kontinuitas gerakan NPC dari trotoar ke kursi. Saat ini gerak di pintu dan posisi duduk masih terpisah. Cari data rute dan rekaman asli armada BST berlisensi. Lanjutkan perluasan peta setelah stabil.
+
+Pertahankan pengujian regresi berikut:
 
 A. PENGUJIAN DAN PENYEMPURNAAN AUDIO
 
-- Pastikan semua 32 file audio bisa dimuat dan diputar.
+- Pastikan semua 35 file audio bisa dimuat dan diputar.
 - Pastikan versi HTML offline menyertakan audio.
 - Uji suara setiap kendaraan satu per satu.
 - Periksa suara idle, akselerasi, deselerasi dan kecepatan tinggi.
@@ -388,7 +405,12 @@ Keluar dari mobil
 
 Setelah tahap karakter dan audio selesai serta stabil, berikut rencana pengembangan selanjutnya.
 
-TAHAP 2 — BATIK SOLO TRANS
+TAHAP 2 — BATIK SOLO TRANS (PROTOTIPE SUDAH BISA DIMAINKAN)
+
+Menu Y membuka rute satu arah Sriwedari → Radya Pustaka → Ngarsopuro → Pasar Pon → Gladag.
+Jalur, model dan estimasi jadwal adalah simulasi. W dan S mengatur laju, Spasi mengerem darurat, H mengganti peran dan C berpindah kamera. Kemudi mengikuti jalur tetap. X mempercepat waktu tunggu di halte atau naik setelah pintu terbuka. E atau X memesan turun. Ikon bus tersedia pada perangkat sentuh. Pemeriksaan ruang parkir mencegah pemanggilan bus di atas kendaraan sendiri. Menu Y juga bisa mengembalikan pemain ke halte terakhir saat jalur macet.
+
+Cakupan tahap ini:
 
 - Bus kota yang bisa dikendarai.
 - Mode penumpang.
@@ -552,13 +574,9 @@ Berikan laporan singkat mengenai:
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Silakan mulai dengan memeriksa commit 480362e atau versi main yang lebih baru.
+Periksa main terbaru lalu jalankan perintah pada bagian 7. Lanjutkan dari daftar prioritas di bagian tersebut.
 
-Prioritaskan penyelesaian dan pengujian karakter pemain serta sistem SFX rekaman nyata yang terakhir dikerjakan.
-
-Setelah keduanya stabil, commit dan push ke GitHub.
-
-Kemudian lanjutkan ke Tahap 2, yaitu menghadirkan Batik Solo Trans yang bisa dinaiki dan dikendarai, lengkap dengan interior, kabin pengemudi, halte, penumpang NPC dan suara bus nyata.
+Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 
 Kerjakan dengan kualitas terbaik dan tetap perhatikan performa.
 ```
