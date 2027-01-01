@@ -1,4 +1,38 @@
-import { NoColorSpace } from 'three'
+import { NoColorSpace, Vector2 } from 'three'
+
+// Bake tileable tangent-space normals once. Texture Y runs opposite canvas Y.
+function relief(texture, source, strength) {
+  const { width, height } = source.image
+  const map = texture(
+    width,
+    height,
+    (c) => {
+      const image = source.image.getContext('2d').getImageData(0, 0, width, height)
+      const data = image.data
+      const luma = new Uint8Array(width * height)
+      for (let i = 0; i < luma.length; i++) luma[i] = data[i * 4 + 1]
+      for (let y = 0; y < height; y++) {
+        const prev = ((y + height - 1) % height) * width,
+          next = ((y + 1) % height) * width
+        for (let x = 0; x < width; x++) {
+          const j = y * width + x
+          const dx =
+            (luma[x ? j - 1 : j + width - 1] - luma[x === width - 1 ? j - width + 1 : j + 1]) * strength
+          const dy = (luma[next + x] - luma[prev + x]) * strength
+          const k = 127 / Math.sqrt(1 + dx * dx + dy * dy)
+          data[4 * j] = 128 + dx * k
+          data[4 * j + 1] = 128 + dy * k
+          data[4 * j + 2] = 128 + k
+        }
+      }
+      c.putImageData(image, 0, 0)
+    },
+    true,
+  )
+  map.colorSpace = NoColorSpace
+  map.anisotropy = 4
+  return map
+}
 
 // Keep the wear aligned to the four lanes and the tactile path parallel to the curb.
 // Separate seed so changing the asphalt doesn't move buildings or trees.
@@ -33,7 +67,7 @@ export function pavement(mat, texture, asphalt) {
         const y = i * 256
         const tracks = wear.createLinearGradient(0, y, 0, y + 256)
         for (const p of [0, 0.27, 0.5, 0.73, 1])
-          tracks.addColorStop(p, p === 0.27 || p === 0.73 ? '#777777' : '#eeeeee')
+          tracks.addColorStop(p, p === 0.27 || p === 0.73 ? '#a1a1a1' : '#eeeeee')
         wear.fillStyle = tracks
         wear.fillRect(0, y, 2048, 256)
         const g = c.createLinearGradient(0, y, 0, y + 256)
@@ -92,6 +126,46 @@ export function pavement(mat, texture, asphalt) {
         c.lineWidth = 0.8 + random() * 1.3
         c.stroke()
       }
+      // Paired skid marks fade at the end of a braking manoeuvre.
+      for (const y of [327, 441]) {
+        const streak = c.createLinearGradient(478, 0, 875, 0)
+        streak.addColorStop(0, '#13151800')
+        streak.addColorStop(0.76, '#15161960')
+        streak.addColorStop(1, '#13151800')
+        c.fillStyle = streak
+        for (let i = 0; i < 5; i++) c.fillRect(478, y + 3 * i, 397, 2.3)
+      }
+      for (const [x, y, r] of [
+        [150, 124, 26],
+        [745, 640, 16],
+        [1690, 866, 33],
+      ]) {
+        const stain = c.createRadialGradient(x, y, 0, x, y, r)
+        stain.addColorStop(0, '#19191f88')
+        stain.addColorStop(1, '#20202500')
+        c.fillStyle = stain
+        c.fillRect(x - r, y - r, 2 * r, 2 * r)
+        wear.fillStyle = '#858585'
+        wear.fillRect(x - r * 0.4, y - r * 0.3, r * 0.8, r * 0.6)
+      }
+      c.save()
+      c.translate(1440, 920)
+      for (const [r, tone] of [
+        [24, '#292727'],
+        [22, '#888176'],
+        [20, '#333331'],
+        [18, '#605c55'],
+      ]) {
+        c.fillStyle = tone
+        c.beginPath()
+        c.arc(0, 0, r, 0, Math.PI * 2)
+        c.fill()
+      }
+      c.clip()
+      c.rotate(0.6)
+      c.fillStyle = '#282929'
+      for (let j = -20; j < 20; j += 5) for (let k = -20; k < 20; k += 5) c.fillRect(k, j, 3, 3)
+      c.restore()
       for (const side of [0, 1]) {
         c.save()
         if (side) {
@@ -115,7 +189,11 @@ export function pavement(mat, texture, asphalt) {
     true,
   )
   road.anisotropy = 8
-  mat('avenueRoad', road, { roughnessMap: roadWear })
+  mat('avenueRoad', road, {
+    roughnessMap: roadWear,
+    normalMap: relief(texture, road, 0.013),
+    normalScale: new Vector2(0.46, 0.46),
+  })
   const { map: tileWear, ctx: tile } = surface(1536, 768)
   const walk = texture(
     1536,
@@ -166,7 +244,11 @@ export function pavement(mat, texture, asphalt) {
     true,
   )
   walk.anisotropy = 8
-  mat('walk', walk, { roughnessMap: tileWear })
+  mat('walk', walk, {
+    roughnessMap: tileWear,
+    normalMap: relief(texture, walk, 0.007),
+    normalScale: new Vector2(0.55, 0.55),
+  })
   mat(
     'drain',
     texture(256, 128, (c) => {

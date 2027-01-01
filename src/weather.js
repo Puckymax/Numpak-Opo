@@ -139,7 +139,8 @@ function wetSurface(material, pools, rain, time, ripples) {
           vec2 b=texture(ripples,vec3(tile,mod(floor(frame)+1.,${frameCount}.))).rg;
           vec2 n=(mix(a,b,fract(frame))*255.-128.)/127.;
           n*=wet*.82*(1.-smoothstep(5.,18.,length(vViewPosition)));
-          normal=normalize(mat3(viewMatrix)*vec3(n.x,sqrt(max(0.,1.-dot(n,n))),n.y));
+          vec3 surface=mat3(viewMatrix)*vec3(n.x,sqrt(max(0.,1.-dot(n,n))),n.y);
+          normal=normalize(mix(normal,surface,wet));
           // Bright crests scatter a little of the overcast sky into the eye.
           diffuseColor.rgb+=vec3(.36,.45,.55)*length(n);
         }`,

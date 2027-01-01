@@ -167,6 +167,11 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
         c.fillStyle = 'rgba(40,39,35,' + rnd() * 0.78 + ')'
         c.fillRect(rnd() * 512, rnd() * 64, rnd() * 5, 1 + rnd() * 4)
       }
+      for (let i = 1; i <= 240; i++) {
+        c.fillStyle = '#48464495'
+        const y = (i * 71) % 64
+        c.fillRect((i * 199) % 512, y, 1 + 5 * Math.sin(i) ** 2, y < 6 || y > 58 ? 6 : 1.7)
+      }
     }),
   )
 
