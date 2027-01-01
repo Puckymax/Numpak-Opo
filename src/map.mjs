@@ -4,6 +4,7 @@ import { inPasar } from './pasar-layout.mjs'
 // Metres east and south of 110.82 E, 7.57 S. Overlapping rectangles keep
 // collision margins on the outside edge, never across an internal seam.
 export const footprint = [
+  [-10380, -3250, -7400, -660], // Kartasura overlaps the two Ahmad Yani carriageways
   [-7780, -1900, -2700, -720], // overlap the Samratulangi seam
   [-2830, -2160, -980, -210], // Manahan and Purwosari
   [-2830, -1960, 1090, -210], // across to Balapan
@@ -17,7 +18,7 @@ export function inCity(x, z, margin = 5) {
     x >= left + margin && x <= right - margin && z >= top + margin && z <= bottom - margin)
 }
 
-export const overview = { x: -2830, z: -180, width: 10160, height: 4240 }
+export const overview = { x: -4100, z: -720, width: 12960, height: 5440 }
 export function mapPoint(x, y) {
   return [overview.x + (x - 0.5) * overview.width, overview.z + (y - 0.5) * overview.height]
 }
@@ -29,7 +30,12 @@ export function stationShortcut(x, z) {
   if (inHeritage(x,z) || (x >= -7180 && x <= -6510 && z >= -1840 && z <= -1740)) return 'heritage'
   if (inPasar(x,z) || (x >= 1210 && x <= 1675 && z >= -145 && z <= -20)) return 'pasarGede'
   for (const { id, label: [left, bottom] } of palaceStops)
-    if (x >= left - 22 && x <= left + 510 && z >= bottom - 62 && z <= bottom + 22) return id
+    if (x >= left - 26 && x <= left + 510 && z >= bottom - 62 && z <= bottom + 26) return id
+  // On a narrow phone a pixel spans about 50 m, enough to cross the
+  // boundary between the northern square and the palace.
+  const north = palaceStops[0]
+  const [nx,nz] = palacePoint(north.x,north.z)
+  if (Math.hypot(x-nx,z-nz)<36) return north.id
   const area = palaceArea(x, z)
   if (area) return area.id
   if (inStadium(x, z) || (x >= -1710 && x <= -1430 && z >= -1610 && z <= -1540))
@@ -38,7 +44,7 @@ export function stationShortcut(x, z) {
     return 'soloKota'
   if (Math.hypot(x + 2640, z + 925) <= 40 || (x >= -2760 && x <= -2480 && z >= -1052 && z <= -950))
     return 'purwosari'
-  if (Math.hypot(x - 156, z + 1421) <= 47 || (x >= -15 && x <= 360 && z >= -1355 && z <= -1282))
+  if (Math.hypot(x - 156, z + 1421) <= 47 || (x >= -15 && x <= 360 && z >= -1355 && z <= -1272))
     return 'balapan'
   return null
 }

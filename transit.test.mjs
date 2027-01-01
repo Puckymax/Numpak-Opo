@@ -458,7 +458,7 @@ test('Gembongan connects to Samratulangi through the two carriageways and back t
     assert(Math.abs(x-overview.x)<overview.width/2 && Math.abs(z-overview.z)<overview.height/2)
   }
   assert(inCity(-2830,-1077.5,18))
-  assert(!inCity(-7781,-1120,0))
+  assert(inCity(-7781,-1120,18))
 })
 
 test('Heritage service road, vestibule and shortcuts share the factory frame', async () => {
@@ -477,4 +477,23 @@ test('Heritage service road, vestibule and shortcuts share the factory frame', a
       assert.equal(stationShortcut(...mapPoint(i,j)), 'heritage')
     }
   }
+})
+
+test('Kartasura connects both carriageways, roundabout, terminal, market and ruins to Solo', async () => {
+  const { inCity, overview } = await import('./src/map.mjs')
+  const { kartasura, heritage } = JSON.parse(readFileSync('assets/solo.json'))
+  const paths = kartasura.roads.map(r => r[2])
+  const fromWest = connectedPoints(paths, [-7450.2,-1379.3])
+  const fromSolo = connectedPoints([...paths,...heritage.roads.map(r=>r[2])], [-2830,-1077.5])
+  for (const p of [[-7482.6,-1406.2],[-9181.9,-2159.5],[-9204.4,-2168.6],[-8769.2,-1937.2],
+    [-9376.3,-2856.1],[-8981.3,-1173],[-9322.4,-2059.9],[-9404.8,-2802.2]]) {
+    assert(fromWest.has(String(p)),String(p))
+    assert(fromSolo.has(String(p)),String(p))
+  }
+  for (const [x,z] of paths.flat()) {
+    assert(inCity(x,z,0))
+    assert(Math.abs(x-overview.x)<overview.width/2 && Math.abs(z-overview.z)<overview.height/2)
+    if (Math.abs(x+7780)<10 && Math.abs(z+1550)<25) assert(inCity(x,z,18))
+  }
+  assert(!inCity(-10381,-2180,0))
 })

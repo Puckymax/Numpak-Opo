@@ -248,6 +248,7 @@ try {
     }
     for (const [name, start] of [
       ['samratulangi', [-2816, -1084, -0.91, 0.415]],
+      ['batas-barat', [-7763, -1538, -.905, -.428]],
       ['gembongan', [-7307, -1299, -0.87, -0.49]],
       ['akses', [-7123, -1679, -0.97, -0.24]],
     ]) {
@@ -256,6 +257,7 @@ try {
       const s = await step(name === 'akses' ? 1.25 : 2.2)
       await p.keyboard.up('w')
       assert(s.x < start[0] - 5 && s.velocity > 0, JSON.stringify(s))
+      if (name === 'batas-barat') assert(s.x < -7780)
       if (name === 'samratulangi') assert(s.x < -2830)
       await shot(name)
     }
@@ -307,7 +309,10 @@ try {
       }
       const reached = new Set([key(-2830, -1077.5)])
       for (const id of reached) for (const next of network.get(id) || []) reached.add(next)
-      if (!reached.has(key(-7158.2, -1626.2))) throw Error('Road obstruction, reached ' + reached.size)
+      for (const goal of [[-7158.2,-1626.2],[-9181.9,-2159.5],[-9204.4,-2168.6],[-8769.2,-1937.2],
+        [-9376.3,-2856.1],[-8981.3,-1173],[-7482.6,-1406.2],[-9322.4,-2059.9]]) {
+        if (!reached.has(key(...goal))) throw Error('Road obstruction at ' + goal + ', reached ' + reached.size)
+      }
     })
     await p.keyboard.press('x')
     assert((await step(1)).walking)

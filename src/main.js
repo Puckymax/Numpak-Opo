@@ -139,7 +139,7 @@ async function main() {
   sun.shadow.normalBias = 0.027
   const shadowMode = sunlight(renderer, sun, quality.shadow, quality.mobile)
   const pipeline = lighting(renderer, scene, cam, quality)
-  data.roads.push(...data.west.roads, ...data.east.roads, ...data.north.roads, ...data.manahan.roads, ...data.keraton.roads, ...data.pasarGede.roads, ...data.heritage.roads)
+  data.roads.push(...data.west.roads, ...data.east.roads, ...data.north.roads, ...data.manahan.roads, ...data.keraton.roads, ...data.pasarGede.roads, ...data.heritage.roads, ...data.kartasura.roads)
   const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
   const multisample = pipeline.effects ? pipeline.samples > 0 : gl.getContextAttributes().antialias
   for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = multisample
@@ -652,6 +652,9 @@ async function main() {
       c.strokeStyle = '#151d25'
       c.fillStyle = 'white'
       for (let [name, a, b] of [
+        ['Jl. Jogja – Solo', -10270, -1420],
+        ['Jl. Akses Terminal', -10280, -2880],
+        ['Singopuran', -8490, -2680],
         ['Jl. Jenderal Ahmad Yani', -6060, -1280],
         ['The Heritage Palace', -7140, -1765],
         ['Pabelan', -6510, -865],
@@ -2143,7 +2146,7 @@ async function main() {
           : inStadium(x, z) ? 'Stadion Manahan'
           : inHeritage(x,z) ? 'The Heritage Palace'
           : inPasar(x,z) ? 'Pasar Gede'
-          : palaceArea(x, z)?.name || location.n || 'Jalan lokal • Solo')
+          : palaceArea(x, z)?.name || location.n || (x < -7400 ? 'Jalan lokal • Kartasura' : 'Jalan lokal • Solo'))
       mapDraw(ctx, false)
       prevMap = now
     }

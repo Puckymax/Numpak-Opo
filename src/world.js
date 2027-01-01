@@ -341,7 +341,18 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     for (let z = 1200; z <= 2100; z += 100)
       strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
 
+  for (let x = -10620; x < -7120; x += 100)
+    for (let z = -3500; z < -400; z += 100)
+      if (x < -8020 || z < -2200)
+        strip(x,z,1,0,0,0,100.04,100.04,-.033,0xcfcdb4,'pavers')
+
   mat('palaceGrass')
+  for (const p of data.kartasura.green) fill(p,-.024,0x8caa5b,'palaceGrass')
+  for (const p of data.kartasura.river)
+    edges(p, (x,z,a,b,l) => {
+      strip(x,z,a,b,-1,0,l+2,9,-.02,0x607641)
+      strip(x,z,a,b,-.7,0,l+1.4,5,-.018,0x587e7b)
+    })
   for (const p of data.parks) {
     const local = palaceArea(...p[0])
     fill(p, local ? -.022 : -.015, local ? 0x829453 : 0x759749, local ? 'palaceGrass' : 'flat')
@@ -584,6 +595,21 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   shopsOnLots(data.keraton.buildings)
   shopsOnLots(data.pasarGede.buildings)
   shopsOnLots(data.heritage.buildings)
+  shopsOnLots(data.kartasura.buildings)
+  // Preserve the surveyed footprints. Four-sided houses get tiled roofs.
+  for (const [h, id, p] of data.kartasura.nearby) {
+    const xs = p.map(q=>q[0]), zs = p.map(q=>q[1])
+    colliders.push({p,x:Math.min(...xs),u:Math.max(...xs),z:Math.min(...zs),v:Math.max(...zs)})
+    const roof = [0xa65c3c,0x87412c,0xa04729,0x8f7566,0xbf6945][id%5]
+    if (p.length===4) {
+      const apex = [xs.reduce((a,b)=>a+b)/4,h+1.8,zs.reduce((a,b)=>a+b)/4]
+      for (let j=0;j<4;j++){
+        const [x,z]=p[j], [u,v]=p[(j+1)%4]
+        tri('roof',roof,[x,h,z],[u,h,v],apex,[0,0,3,0,1.5,2])
+      }
+    } else fill(p,h,roof)
+    edges([...p,p[0]],(x,z,a,b,l)=>wall(x,z,x+a*l,z+b*l,0,h,0xffefda,'b'+(id%6),Math.max(1,Math.round(l/6)),Math.ceil(h/4)))
+  }
   seed = centreSeed
   const junctions = [-985, -665, -540, -296, -16, 212, 353, 482, 960]
   const close = (x, r) => junctions.some((j) => Math.abs(j - x) < r)
@@ -1131,7 +1157,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   // Keep the crowns off the centre of each carriageway and leave junctions open.
   const westRoads = roads.filter(r => r.x < -2770)
   for (const { x, z, a, b, l, w } of westRoads) {
-    if (x >= -2830 || w < 8) continue
+    if (x >= -2830 || w < 8 || Math.hypot(x+9191,z+2169)<54) continue
     for (const sign of [-1, 1]) {
       for (let d = 7 + rnd()*9; d < l - 4; d += 16 + rnd()*15) {
         const [u,v] = along(x,z,a,b,d,sign*(w/2+1.45))

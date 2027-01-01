@@ -10,6 +10,14 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 3H • Kawasan Kartasura
+
+Jalur barat menyambung di dua titik OSM pada Jl. Jenderal Ahmad Yani, sebelum batas peta lama. Kedua jalur menuju [Bundaran Kartasura](https://www.openstreetmap.org/node/11552906247), dengan cabang ke arah Boyolali dan Jogja. Peta mencakup bagian pusat Kartasura dan sekitarnya.
+
+**Sumber peta** • [Kueri Overpass](kartasura.overpassql) dan [ekstrak OSM dalam meter lokal](kartasura-osm.json.gz) © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Hasilnya memuat 1.259 ruas, 3.683 tapak bangunan sekitar dari OSM, 17 bidang hijau dan aliran sungai. Bentuk 1.231 bidang pelengkap, tinggi bangunan tanpa data tingkat dan lebar jalan adalah perkiraan. Dua ruko simulasi 3G di atas lanjutan jalan telah disingkirkan.
+
+**Regenerasi** • Dengan Shapely 2, jalankan `python3 kartasura.py` setelah `heritage.py`. Untuk memperbarui data, simpan hasil kueri sebagai JSON dan jalankan `python3 kartasura.py hasil.json`. Periksa ulang simpul sambungan, geometri tujuan dan hasil uji bila OSM berubah. Gim tidak memerlukan API saat dimainkan.
+
 ## Tahap 3G • The Heritage Palace
 
 [Galeri 3G](docs/verifikasi/heritage) · [Halaman](docs/verifikasi/heritage/halaman.jpg) · [Cerobong](docs/verifikasi/heritage/pabrik.jpg) · [Tiba dengan Sport GT](docs/verifikasi/heritage/tiba.jpg)
