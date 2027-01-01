@@ -17,6 +17,7 @@ Titik simpan terbaru • Penyempurnaan kendaraan dan klakson sebelum Tahap 3 ber
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- a737ed1 • Studio angkutan umum dan empat gambar tambahan.
 - d530ebc • Detail sepeda, skateboard, becak dan Sport GT. Sepuluh model garasi selesai.
 - 53699b0 • Bodi dan detail tiga motor, enam gambar.
 - cf0502e • Excavator, rantai dan hidraulik bergerak.
@@ -488,6 +489,8 @@ KLAKSON DAN BEL SESUDAH 2.5M
 - Z atau ikon terompet saat mengemudi untuk 10 kendaraan, BST dan kereta. H tetap untuk sirene dan alih peran, Z saat berjalan kaki tetap untuk panduan antarmoda. Bunyi pertama mengaktifkan audio. Satu bunyi per tekanan, dengan jeda minimum 130 ms.
 - Ada 47 MP3 termasuk 12 potongan rekaman. Lihat assets/CREDITS.txt untuk CC0, atribusi MZ ETZ250 dan lisensi CC BY-SA 4.0 khusus potongan CC203. Rekaman mewakili jenis bunyi. Tidak semuanya berasal dari model kendaraan yang ditampilkan. Uji dengar fisik tetap perlu dilakukan.
 - Build dan audio.test.mjs web serta OFFLINE=1 lulus. Seluruh 47 klip dipicu, puncak campuran 0,4495 dan ekor senyap setelah mute.
+
+- HORNS_ONLY=1 TEST_DPR=.6 node smoke.mjs • Lulus di web dan dengan OFFLINE=1. Sebanyak 13 pemutaran klakson atau bel untuk 12 moda terdeteksi, termasuk Sport GT di dua orientasi. Klakson damkar berfungsi bersama sirene. Kontrol klakson disembunyikan saat berjalan dan sebagai penumpang BST atau kereta. Pengecekan lebar bilah tombol memakai sepuluh ukuran layar dari 320 hingga 531 piksel di Chromium. Lihat docs/verifikasi/klakson-potret.jpg dan damkar-sirene.jpg.
 
 MODEL KENDARAAN SEBELUM TAHAP 3
 

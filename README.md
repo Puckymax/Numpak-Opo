@@ -454,6 +454,8 @@ Untuk menguji siklus lampu, jarak berhenti, penyeberangan, kayuhan, kemudi, perj
 
 Tekan **Z** atau ketuk ikon terompet untuk membunyikan klakson sekali. Tombol ini tersedia saat mengemudi, termasuk sebagai pengemudi BST dan masinis. Ketukan pertama mengaktifkan audio bila sedang mati. Sirene damkar tetap memakai **H** dan bisa digunakan bersamaan. Saat berjalan kaki, **Z** tetap mengatur panduan antarmoda.
 
+Jalankan `HORNS_ONLY=1 TEST_DPR=.6 node smoke.mjs` dan ulangi dengan `OFFLINE=1`. Tes ini mengamati sumber audio yang diputar oleh gim setelah tombol disentuh atau Z ditekan, termasuk [Sport GT di layar potret](docs/verifikasi/klakson-potret.jpg) dan [klakson damkar saat sirene aktif](docs/verifikasi/damkar-sirene.jpg). Pada layar hingga 420 piksel, bilah kontrol memakai lebar penuh.
+
 Ada 47 file MP3 termasuk 12 potongan rekaman klakson dan bel. Ketiga motor menggunakan potongan berbeda dari klakson MZ ETZ250. Sepeda, becak dan skateboard memakai bel sepeda. Excavator menggunakan klakson industri, damkar memakai Whelen, BST memakai klakson bus sekolah dan Batara Kresna memakai rekaman lokomotif CC203. Ini pendekatan bunyi untuk gim. Atribusi dan lisensi tiap berkas ada di [kredit rekaman](assets/CREDITS.txt).
 
 Suara bus berasal dari rekaman bus tingkat London, pelepasan tekanan udara kendaraan lain dan pintu kereta.

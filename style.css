@@ -1182,8 +1182,14 @@ body:not(.manualRail) #railControls .manual {
 
 #horn[hidden] { display: none; }
 #horn:active { color: #111820; background: var(--y); }
-@media (max-width: 389px) {
+/* Keep all eight touch actions accessible after adding the horn. */
+nav button { transition-property: color, background, transform; }
+@media (max-width: 530px) {
+  .city { white-space: nowrap; letter-spacing: 1px; }
+  nav button, nav button.yellow { min-width: 32px; }
+}
+@media (max-width: 420px) {
   header .brand { display: none; }
   nav { width: 100%; justify-content: space-between; }
-  nav button, nav button.yellow { min-width: min(41px, 11vw); }
+  nav button, nav button.yellow { min-width: 0; flex: 1; height: 41px; }
 }

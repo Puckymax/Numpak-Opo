@@ -163,6 +163,125 @@ async function run() {
     assert.deepEqual(errors, [])
     return
   }
+  if (process.env.HORNS_ONLY) {
+    // Observe the actual decoded buffers passed to Web Audio, including the
+    // standalone build's data URLs. No playback or game methods are stubbed.
+    await p.evaluate(() => {
+      const names = new WeakMap()
+      window.played = []
+      const assets = new Map(Object.entries(window.localAssets || {}).map(([file, url]) => [url, file]))
+      const bytes = Response.prototype.arrayBuffer
+      Response.prototype.arrayBuffer = async function () {
+        const data = await bytes.call(this)
+        names.set(
+          data,
+          (assets.get(this.url) || this.url)
+            .split('/')
+            .at(-1)
+            .replace(/\.mp3$/, ''),
+        )
+        return data
+      }
+      const decode = AudioContext.prototype.decodeAudioData
+      AudioContext.prototype.decodeAudioData = async function (data) {
+        const buffer = await decode.call(this, data)
+        names.set(buffer, names.get(data))
+        return buffer
+      }
+      const start = AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        start.apply(this, args)
+        window.played.push(names.get(this.buffer))
+      }
+    })
+    const horns = () => p.evaluate(() => played.filter((x) => x?.startsWith('klakson-')))
+    const honk = async (name, keyboard = false) => {
+      const count = (await horns()).length
+      assert(await p.locator('#horn').isVisible())
+      if (keyboard) await p.keyboard.press('z')
+      else await tap('#horn')
+      await p.waitForFunction((n) => played.filter((x) => x?.startsWith('klakson-')).length > n, count, {
+        polling: 50,
+        timeout: 15000,
+      })
+      assert.equal((await horns()).at(-1), 'klakson-' + name)
+      console.log('OK', name)
+    }
+    const hidden = async () => {
+      assert(await p.locator('#horn').isHidden())
+      const before = await horns()
+      await p.keyboard.press('z')
+      await step()
+      assert.deepEqual(await horns(), before)
+    }
+    for (const width of [320, 360, 375, 412, 421, 431, 499, 530, 531, 390]) {
+      await resize(width, 780)
+      const fits = await p.evaluate(() => {
+        const brand = document.querySelector('.brand').getBoundingClientRect()
+        const buttons = [...document.querySelectorAll('nav button')].filter((b) => b.offsetWidth)
+        return buttons.every((b) => {
+          const box = b.getBoundingClientRect()
+          return box.left >= brand.right && box.right <= innerWidth && box.width >= 30
+        })
+      })
+      assert(fits, 'header width ' + width)
+    }
+    await step()
+    await honk('gt')
+    await shot('klakson-potret')
+    await resize(780, 390)
+    await step()
+    await honk('gt')
+    await shot('klakson-lanskap')
+    for (const [i, name] of [
+      'gt',
+      'matic',
+      'sport',
+      'sepeda',
+      'papan',
+      'exc',
+      'damkar',
+      'tangki',
+      'mberr',
+      'becak',
+    ].entries()) {
+      if (!i) continue
+      await p.keyboard.press('g')
+      await click('.grid button:nth-child(' + (i + 1) + ')')
+      if (i === 6) await p.keyboard.press('h')
+      await step()
+      if (i === 6) await p.waitForFunction(() => played.includes('siren'), undefined, { polling: 100 })
+      await honk(name, i % 2)
+      if (i === 6) {
+        assert.equal(await p.getAttribute('#siren', 'aria-pressed'), 'true')
+        await shot('damkar-sirene')
+      }
+    }
+    await tap('#bus')
+    await click('[data-bst="2"]')
+    await click('#rideBus')
+    await step()
+    await hidden()
+    await tap('#switchDuty')
+    await step()
+    await honk('bst')
+    await tap('#bus')
+    await click('#backToStop')
+    await step()
+    await hidden()
+    await p.keyboard.press('n')
+    await click('[data-stop="2"]')
+    await click('#ride')
+    await step()
+    await hidden()
+    await p.keyboard.press('h')
+    await step()
+    await honk('rel')
+    assert.equal(new Set(await horns()).size, 12)
+    assert.equal((await horns()).length, 13)
+    assert.deepEqual(errors, [])
+    return
+  }
   if (process.env.GRAPHICS_ONLY) {
     await tap('#pause')
     await p.evaluate(() => {
