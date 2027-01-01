@@ -307,6 +307,7 @@ Progres terbaru:
 - Uji Web Audio di Chromium untuk web dan data di HTML mandiri mendekode dan memicu seluruh 35 MP3. Puncak sampel sekitar 0,45 dan sinyal akhir setelah mute nol. Ini belum menilai kualitas suara dengan telinga.
 - Langkah, badan, lutut dan gerak idle diperbarui. Animasi masuk dan keluar kendaraan memakai transisi singkat. Indeks spasial untuk properti jalan digunakan oleh pemain dan kamera. Benturan dengan pejalan kaki terdekat juga diperiksa.
 - journey.mjs menguji keluar dari mobil, berjalan, lari ke pangkalan Ngarsopuro, naik becak, berjalan ke tangga Pasar Pon, menunggu kereta, naik, turun di Gladag, berjalan dan kembali ke mobil yang tetap di lokasi semula. Skenario BST memilih halte Ngarsopuro lewat menu, naik dari trotoar, beralih peran dan turun di Pasar Pon. Kedua skenario berhasil di Chromium. Perpindahan dari kereta ke halte BST memakai menu.
+- Uji HTML mandiri dengan jaringan dinonaktifkan pada emulasi sentuh 390 × 780 berhasil membuka menu, memilih Ngarsopuro, masuk sebagai pengemudi, beralih ke penumpang dan memesan turun. Screenshot di docs/bst-ponsel.jpg.
 - Tes perjalanan membuat bundle sementara dengan jam simulasi yang dapat dikendalikan. Build produksi tidak menyertakan pengendali tersebut. Tes ini tidak mengukur FPS perangkat pengguna.
 
 Perintah dari direktori project:

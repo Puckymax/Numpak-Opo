@@ -27,6 +27,10 @@ Tekan **Y** atau ketuk ikon bus. Pilih halte keberangkatan, lalu pilih **Jalan k
 - Pastikan kendaraan yang diparkir tidak menutupi halte. Jika jalur tersumbat, buka **Y → Kembali ke halte terakhir**. Kamu kembali ke trotoar dan bus tetap di jalan.
 - Coba turun di Pasar Pon dan berjalan ke peron Batara Kresna. Ikuti petunjuk jarak tangga, tunggu di peron dan dekati pintu terbuka. Tekan **R** saat berjalan untuk kembali ke kendaraan yang diparkir.
 
+![Penumpang turun di pintu belakang BST Ngarsopuro](docs/bst-interior.jpg)
+
+[Lihat kamera penumpang dan kontrol sentuh dalam mode potret](docs/bst-ponsel.jpg)
+
 ## Jalan kaki dari Ngarsopuro
 
 Berhenti dengan mobil awal dan tekan **X**. Gunakan **WASD** untuk melangkah, tahan **Shift** untuk berlari dan putar kamera dengan menyeret layar. Dekati pangkalan becak di dekat Ngarsopuro. Saat muncul pilihan **Naik becak**, tekan **X** dan biarkan pengayuh mengantar ke Pasar Pon. Seberangi jalan saat aman, masuk lewat tangga di ujung peron dan dekati pintu kereta. Tekan **X** saat muncul **Naik Batara Kresna**.

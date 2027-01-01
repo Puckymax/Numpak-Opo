@@ -1043,16 +1043,30 @@ body:not(.manualRail) #railControls .manual {
   display: block;
   margin-top: 4px;
   font-variant-numeric: tabular-nums;
-  opacity: .8;
+  opacity: 0.8;
 }
 .route.bst button {
-  height:auto;
+  height: auto;
   padding-block: 9px;
 }
-.route.bst button:disabled { opacity:.68; cursor:default }
-#visitBus { margin-bottom:10px }
-@media(max-width:385px){
-  nav button,nav button.yellow {min-width:30px; height:34px}
-  .logo {font-size:16px}
-  nav svg {width:17px}
+.route.bst button:disabled {
+  opacity: 0.68;
+  cursor: default;
+}
+#visitBus {
+  width: 100%;
+  margin-bottom: 10px;
+}
+@media (max-width: 385px) {
+  nav button,
+  nav button.yellow {
+    min-width: 30px;
+    height: 34px;
+  }
+  .logo {
+    font-size: 16px;
+  }
+  nav svg {
+    width: 17px;
+  }
 }
