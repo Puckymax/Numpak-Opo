@@ -2,7 +2,7 @@
 
 Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 3E](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (16,98 MB, versi gim dari [`a278ce0`](https://github.com/Puckymax/Numpak-Opo/commit/a278ce0bf7fbe382b7d8375338dc7918ceaae27f)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 3F](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (17,18 MB, versi gim dari [`879b2f9`](https://github.com/Puckymax/Numpak-Opo/commit/879b2f97212f7c0bb73be2d5ed49fad5d20e4158)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -27,6 +27,8 @@ Dari Gladag, ikuti Jl. Jenderal Sudirman hingga simpang Balai Kota, lalu belok k
 Fasad mengacu pada [foto tampak depan](https://github.com/OctaviaCesa/Persebaran-Pasar-Kota-Surakarta/blob/40ad16ee09d06820e59b71528580fa1789cb16d8/qgis2web_2024_03_16-11_59_25_422490/images/C__Users_octav_Downloads_Pasar%20Gede%20Hardjonagoro.jpg) dan [foto dari samping](https://github.com/mibnusofyan/explore-solo/blob/54544333ddb612da1eab1ff05e69b53c4adcaf1c/frontend/public/images/pasar-gede-1.jpg). Perhatikan sembilan jendela lengkung, ventilasi bundar, pita merah dan atap bersusun. Model dibuat dengan geometri dan tekstur prosedural. Bentuk blok barat, dimensi bangunan, lorong dan Tugu Jam merupakan interpretasi visual. Jarum jam dekoratif menunjukkan pukul 10.10.
 
 **Uji kunjungan 3F** • Di Chromium PC, Sport GT melintasi dua sambungan jalan dan pemain bisa menjelajahi gedung utama lalu kembali ke mobil. Pemeriksaan benturan menguji 209 titik per kendaraan di bundaran dan 647 titik di tiga lorong. Kamera [potret](docs/verifikasi/pasar-gede/potret.jpg) lebih tinggi agar taman bundaran tidak menghalangi pandangan. Lihat juga [lanskap](docs/verifikasi/pasar-gede/lanskap.jpg). Kedua orientasi lulus uji sentuh pada HTML mandiri di Chromium tanpa jaringan. Pengujian fisik iPhone masih tertunda.
+
+**Rilis 3F** • Build dan 80 tes lulus, termasuk pemutaran 47 rekaman kendaraan. Uji permainan web dan HTML mandiri masing-masing menghasilkan 39 gambar di Chromium. Perjalanan ke tiga stasiun, Manahan, Keraton serta perpindahan moda juga lulus. Salinan HTML di awal halaman identik dengan hasil build yang diuji. Tujuan berikutnya dalam roadmap Tahap 3 adalah The Heritage Palace.
 
 ## Tahap 3E • Keraton Surakarta Hadiningrat
 
