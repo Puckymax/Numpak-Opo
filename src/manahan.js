@@ -1,3 +1,5 @@
+import { sportsPark } from './manahan-park'
+import { halfStraight, innerRadius, laneWidth } from './manahan-track.mjs'
 import { stadiumPoint as at, stadiumAxis } from './map.mjs'
 import { stationKit } from './station-kit'
 
@@ -13,8 +15,8 @@ function turf(c) {
   c.fillRect(-49, -91, 98, 182)
   const oval = (r) => {
     c.beginPath()
-    c.arc(0, -42.195, r, Math.PI, tau)
-    c.arc(0, 42.195, r, 0, Math.PI)
+    c.arc(0, -halfStraight, r, Math.PI, tau)
+    c.arc(0, halfStraight, r, 0, Math.PI)
     c.closePath()
   }
   oval(47)
@@ -23,11 +25,11 @@ function turf(c) {
   c.strokeStyle = '#fff5dc'
   c.lineWidth = .07
   for (let i = 0; i <= 8; i++) {
-    oval(36.5 + i * 1.22)
+    oval(innerRadius + i * laneWidth)
     c.stroke()
   }
   c.fillStyle = '#377e44'
-  oval(36.5)
+  oval(innerRadius)
   c.fill()
   for (let j = -8; j < 8; j++) {
     c.fillStyle = j % 2 ? '#5c9a4c' : '#509248'
@@ -54,13 +56,13 @@ function turf(c) {
       c.fill()
     }
     for (const x of [-1, 1]) {
-      c.fillRect(36.5 * x, 38, 9.76 * x, .09)
+      c.fillRect(innerRadius * x, 38, 9.76 * x, .09)
       c.save()
       c.translate(41.38 * x, 39.5)
       c.rotate(x > 0 ? Math.PI : 0)
       c.font = 'bold 1px sans-serif'
       c.textAlign = 'center'
-      for (let n = 1; n <= 8; n++) c.fillText(n, (4.5 - n) * 1.22, .3)
+      for (let n = 1; n <= 8; n++) c.fillText(n, (4.5 - n) * laneWidth, .3)
       c.restore()
     }
     c.rotate(Math.PI)
@@ -117,6 +119,7 @@ export function manahan(kit) {
       c.fillRect(0, i, 64, 1)
     }
   }, true), { alphaTest: .35 })
+  sportsPark(kit)
   for (const side of [-1, 1]) {
     const z = side * 52.5, back = side * 54.6
     beam([-3.66, 2.44, z], [3.66, 2.44, z], .085, white)
@@ -201,8 +204,8 @@ export function manahan(kit) {
   }
   sign('stadiumName', 'STADION MANAHAN', '#9e1e26', '#fff9e8', 95)
   sign('stadiumGate', 'A    •    AKSES LAPANGAN', '#172f3e', '#fff2ce', 75)
-  block(0, 8, 119, 37, 4, 3.2, red)
-  face(0, 8, 120.65, 37, 4, 0xffffff, 'stadiumName')
+  block(0, 8, 119, 31, 4, 3.2, red)
+  face(0, 8, 120.65, 31, 4, 0xffffff, 'stadiumName')
   block(0, 5.6, 114, 19, .54, 8, steel)
   face(0, 4.5, 116.5, 9, 1.52, 0xffffff, 'stadiumGate')
   for (const side of [-1, 1]) {

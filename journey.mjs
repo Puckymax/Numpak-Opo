@@ -1,3 +1,4 @@
+import { runnerAt, lapLength } from './src/manahan-track.mjs'
 import { seatRows, walkingLanes } from './src/balapan-layout.mjs'
 import { parkingRush } from './parking-rush.mjs'
 import { blockedDoors } from './blocked-doors.mjs'
@@ -268,6 +269,31 @@ try {
       return world.blocked(...at(0, -101), .29) && world.blocked(...at(1, 123), .29)
     })
     assert(gate)
+    const lanes = []
+    for (let lane = 1; lane <= 8; lane++)
+      for (let i = 0; i < 512; i++) lanes.push(runnerAt(lane, lapLength(lane) * i / 512).slice(0, 2))
+    const checks = await p.evaluate(lanes => {
+      const { world, clipsShelter, stadiumPoint: at } = journey
+      const clear = (x, z, r) => !world.blocked(x, z, r) && !world.furniture.blocked(x, z, r)
+      let samples = 0
+      for (const road of world.roads.filter(r => r.n === 'Stadion Manahan')) {
+        const {x, z, a, b, l, w} = road
+        for (let d = 0; d < l; d += .5) {
+          const u = x + d * a, v = z + d * b
+          if (!clear(u, v, w / 2) || clipsShelter(u, v, Math.atan2(-a, -b), 7))
+            throw Error('Blocked service road ' + [u, v])
+          samples++
+        }
+      }
+      for (const [x, z] of lanes) if (!clear(x, z, .4)) throw Error('Blocked running lane ' + [x, z])
+      for (let x = 18; x <= 50; x += .25)
+        for (const sign of [-1, 1])
+          if (!clear(...at(sign * x, 141), .4)) throw Error('Blocked promenade ' + sign * x)
+      for (const [x,z] of [[14,133],[57.65,138],[-60.25,138],[36,121],[103,0]])
+        if (!clipsShelter(...at(x,z), 0, 0)) throw Error('Missing collision ' + [x,z])
+      return samples
+    }, lanes)
+    console.log(checks, 'service road samples and', lanes.length, 'runner positions clear')
     await p.keyboard.press('x')
     assert((await step(1)).walking)
     const walk = (x, z) => p.evaluate(([x,z]) => journey.walk(journey.stadiumPoint(x,z)), [x,z])
@@ -287,9 +313,26 @@ try {
     await p.keyboard.press('x')
     assert(!(await step(1)).walking)
     if (screenshots) await p.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
+    if (screenshots && (!process.env.VIEWS || process.env.VIEWS.split(',').includes('pelari'))) {
+      // Put the camera a few metres inside lane 1, looking back towards the pack.
+      const time = await p.evaluate(() => journey.state.clock)
+      const [x,z,u,v] = runnerAt(1, 53 + time * 2.75)
+      await p.evaluate(([x,z,u,v]) => {
+        const { cam, world, activity, state } = journey
+        cam.position.set(x + 5*u + 3*v, 1.4, z + 5*v - 3*u)
+        cam.lookAt(x, 1.1, z)
+        world.show(x,z)
+        activity(state.clock, x, z, cam)
+      }, [x,z,u,v])
+      await shot('pelari')
+    }
     for (const [name,eye,target] of [
       ['fasad', [-42, 6, 160], [8, 9, 100]],
       ['tribun', [-24, 2, -16], [50, 9, 22]],
+      ['taman', [18, 2, 142], [13, 1.9, 130]],
+      ['parkir', [55, 2.5, 145], [64, 1, 138]],
+      ['latihan', [-195, 16, 71], [-215, 0, 29]],
+      ['jalan', [67, 4, 189], [42, 3, 167]],
       ['udara', [-39, 88, 62], [0, 0, 5]],
       ['gawang', [14, 1.7, 48], [0, 3, 53]],
     ]) {

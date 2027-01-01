@@ -347,3 +347,20 @@ test('Manahan connects the stadium loop to both stations and opens the old map s
     assert(inCity(x, z, 18))
   for (const [x, z] of [[-1525, -2159], [-979, -1970], [-2830, -1500]]) assert(!inCity(x, z))
 })
+
+test('Manahan runners stay centred on all eight lanes through both bends and the lap seam', async () => {
+  const { runnerAt, laneRadius, lapLength, halfStraight } = await import('./src/manahan-track.mjs')
+  const { stadiumLocal } = await import('./src/map.mjs')
+  for (let lane = 1; lane <= 8; lane++) {
+    const lap = lapLength(lane)
+    for (let i = 0; i <= 512; i++) {
+      const d = lap * i / 512
+      const [x, z, a, b] = runnerAt(lane, d)
+      const [u, v] = stadiumLocal(x, z)
+      const [nextX, nextZ] = runnerAt(lane, d + .01)
+      assert(Math.abs(Math.hypot(u, Math.max(0, Math.abs(v) - halfStraight)) - laneRadius(lane)) < 1e-7)
+      assert(Math.hypot(nextX - x - .01 * a, nextZ - z - .01 * b) < .000002)
+    }
+    assert.deepEqual(runnerAt(lane, 0), runnerAt(lane, lap))
+  }
+})

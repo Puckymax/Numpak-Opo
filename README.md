@@ -14,7 +14,16 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Peta kini tersambung dari Purwosari melalui Jl. Samratulangi dan dari Solo Balapan melalui Jl. Mayor Jenderal MT. Haryono. Jl. Adi Sucipto dan Jl. Menteri Supeno mengapit kompleks olahraga. Gunakan **M → Stadion Manahan** atau ketuk oval hijau di peta. Tekan **X** untuk turun, ikuti garis kuning melewati gerbang A dan lintasan, lalu lewati sisi gawang untuk mencapai lapangan. **R → X** mengembalikan pemain ke kendaraan. Di layar sentuh, buka peta dan pilih **Kendaraan saya**, lalu ketuk **Masuk**.
 
-Stadion dibuat sebagai interpretasi visual dengan fasad kawung, atap terbuka, tribun, lintasan delapan lajur, lapangan dan dua gawang. Pengunjung bisa berjalan ke lapangan melalui lorong selatan. Tribun hanya untuk tampilan. Unduhan HTML di atas masih versi 3C.
+Stadion dibuat sebagai interpretasi visual dengan fasad kawung, atap terbuka, tribun, lintasan delapan lajur, lapangan dan dua gawang. Pengunjung bisa berjalan ke lapangan melalui lorong selatan. Tribun hanya untuk tampilan. Delapan pelari mengelilingi lintasan. Di luar gerbang ada dua loket, taman, bangku dan parkir motor. Ikuti jalan lingkar ke barat untuk melihat lapangan latihan dan dua lapangan tenis. Unduhan HTML di atas masih versi 3C.
+
+Uji PC mencakup kedua batas peta lama, lebar jalan di kompleks, gerbang untuk sepuluh jenis kendaraan, jalur pelari, perjalanan ke titik tengah dan kembali ke mobil. Uji sentuh memakai HTML mandiri di Chromium tanpa jaringan dan memeriksa pintasan, turun, serta kembali ke mobil pada layar 393 × 793 dan 793 × 393. Sesudah `npm run build` dan `npm start`, jalankan perintah berikut di terminal lain.
+
+```sh
+OFFLINE=1 node --test *.test.mjs
+MANAHAN=1 QUALITY=medium SHOTS=screenshots/manahan node journey.mjs
+OFFLINE=1 MANAHAN_ONLY=1 SHOTS=screenshots/manahan-off node smoke.mjs
+```
+
 
 Setelah `balapan.py`, jalankan `python manahan.py surakarta_drive.graphml` dengan Shapely 2 dan [ekstrak OSMnx Surakarta yang sama dengan Purwosari](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) oleh Gardasvara Mistortoify. Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Bagian `manahan` menambah 613 ruas jalan permukaan. Jalan lingkar stadion, dua akses dan 2.909 tapak bangunan dibuat untuk simulasi. Jalan layang belum dimodelkan.
 
@@ -469,7 +478,7 @@ Kamera pengemudi Sport GT berada di dalam model kabin. Setir dan layar kecepatan
 
 ## Geografi
 
-[Data jalan, bangunan, taman dan rel © OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Data turunan di [assets/solo.json](assets/solo.json) tersedia berdasarkan [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Format koordinat lokal [timur, selatan] dalam meter, titik acuan 110.82 BT dan 7.57 LS. Cakupan pusat dan sebagian barat Surakarta. Buat ulang area pusat dengan Python 3 dan Shapely 2 dari [ekstrak OSM](https://api.openstreetmap.org/api/0.6/map?bbox=110.81,-7.577,110.831,-7.562) yang disimpan sebagai solo.osm menggunakan `python extract.py solo.osm`. Hasil mengikuti pembaruan OSM.
+[Data jalan, bangunan, taman dan rel © OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Data turunan di [assets/solo.json](assets/solo.json) tersedia berdasarkan [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Format koordinat lokal [timur, selatan] dalam meter, titik acuan 110.82 BT dan 7.57 LS. Peta mencakup pusat Solo, koridor barat hingga Purwosari, Solo Kota di timur serta Solo Balapan dan Manahan di utara. Buat ulang area pusat dengan Python 3 dan Shapely 2 dari [ekstrak OSM](https://api.openstreetmap.org/api/0.6/map?bbox=110.81,-7.577,110.831,-7.562) yang disimpan sebagai solo.osm menggunakan `python extract.py solo.osm`. Hasil mengikuti pembaruan OSM.
 
 Untuk perluasan barat, unduh [surakarta_drive.graphml](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) dari ekstrak OSMnx oleh Gardasvara Mistortoify, 5 Februari 2026. Jalankan `python extend.py surakarta_drive.graphml` setelah `extract.py` atau langsung pada peta yang disertakan. Data jalan © OpenStreetMap contributors, ODbL 1.0. Area barat memakai 563 ruas jalan permukaan dari ekstrak serta satu akses pelataran simulasi. Jalan layang tidak dimodelkan. Geometri rel tambahan, letak peron, bangunan dan 2.836 bidang bangunan prosedural adalah perkiraan untuk permainan.
 

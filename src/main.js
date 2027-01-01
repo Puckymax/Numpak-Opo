@@ -360,6 +360,16 @@ async function main() {
     if (u < -1200 && v < -1200) {
       const [along, across] = stadiumLocal(u, v)
       if (Math.abs(along) < 8 + width && Math.abs(across - 116) < 7.2 + half) return true
+      if (along > -300 && along < 160 && Math.abs(across) < 180) {
+        // Cover the vehicle length with overlapping discs, including parked
+        // motorbikes, tree trunks and low planters along the stadium loop.
+        const count = Math.ceil(half / width)
+        for (let j = -count; j <= count; j++) {
+          const d = j * (half - width * .5) / count
+          const x = u + sin(yaw) * d, z = v + cos(yaw) * d
+          if (world.furniture.blocked(x, z, width + .12) || world.blocked(x, z, width + .12)) return true
+        }
+      }
     }
     if (i !== 5) return world.shelterBlocked(u, v, yaw, half, width + 0.17)
     const arm = yaw + swivel
@@ -1145,7 +1155,7 @@ async function main() {
       const [a, b] = stadiumAxis
       spawn(...stadiumPoint(0, 154), b, -a)
       el = .045
-      zoom = 1.4
+      zoom = cam.aspect < 1 ? 2.48 : 1.4
       close()
     }
     if (atBalapan(x, z)) $('#platform').textContent = 'Peron Solo Balapan'

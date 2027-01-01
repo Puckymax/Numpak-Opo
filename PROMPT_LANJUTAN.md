@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- fe1d0d6 • Stadion, gerbang A, akses lapangan, pintasan peta dan uji kontrol sentuh.
 - 7e91765 • Jaringan jalan, batas kota, tapak dan uji akses Manahan.
 - 808eba8 • Rilis HTML 3C Solo Balapan, titik awal Manahan.
 - fd4f77e • Panduan dari pelataran ke peron 1 dan kontrol peta lanskap. Sumber gim HTML offline 3C.
@@ -207,7 +208,7 @@ LINGKUNGAN KOTA
 
 - Peta nyata sebagian pusat Kota Solo.
 - Cakupan pusat 2,31 × 1,65 km ditambah koridor barat 1,73 × 0,90 km, timur 0,90 × 0,64 km dan utara 2,07 × 1,08 km.
-- Pusat 7.680 tapak bangunan, barat 2.836 bidang bangunan simulasi dan timur 1.347 tapak di sekitar Solo Kota. Ekstrak utara mencakup 3.428 bangunan dan 615 ruas jalan di sekitar Solo Balapan.
+- Pusat 7.680 tapak bangunan, barat 2.836 bidang bangunan simulasi dan timur 1.347 tapak di sekitar Solo Kota. Ekstrak utara mencakup 3.428 bangunan dan 615 ruas jalan di sekitar Solo Balapan. Di barat laut terdapat 2.909 tapak simulasi, 613 ruas dari ekstrak jalan dan tiga ruas kompleks Manahan.
 - Jalan Slamet Riyadi.
 - Jalan Diponegoro.
 - Pasar Triwindu.
@@ -545,7 +546,8 @@ TAHAP 3D • MANAHAN
 
 - Kunci manahan di assets/solo.json diperoleh lewat manahan.py dan sumber GraphML Purwosari. 613 ruas dari ekstrak OSMnx, tiga ruas simulasi kompleks dan 2.909 tapak simulasi. Batas x −2830…−980 dan z −2160…−1110 ditambah celah di antara tiga kawasan lama. Jalan layang belum dimodelkan. Uji graf mencapai Purwosari dan Solo Balapan dari pelataran. Build, 75 tes dan uji mobil melintasi kedua batas lama lulus. Ulangi perjalanan PC dengan MANAHAN=1 SHOTS=screenshots/manahan node journey.mjs setelah build dan npm start.
 - Stadion Manahan • M → Stadion Manahan, X untuk turun, gerbang A lalu ke tengah lapangan lewat sisi gawang, R → X untuk kembali. Stadion adalah interpretasi di sekitar pusat (−1525, −1584), sisi positif z menuju Adi Sucipto. Fasad kawung, atap dan tribun visual, gerbang A hanya untuk pejalan kaki. Uji perjalanan PC dan kontrol sentuh potret/lanskap lulus di Chromium. Untuk uji HTML pakai OFFLINE=1 MANAHAN_ONLY=1 SHOTS=screenshots/m-off node smoke.mjs.
-- TITIK LANJUT 3D • Lengkapi pelataran, vegetasi, parkir, warga dan fasilitas olahraga sekitar. Periksa papan nama di layar potret. Uji ulang tiga stasiun dan perpindahan moda. HTML di docs masih 3C.
+- Lingkungan • Dua loket, taman, lampu, bangku, parkir motor, lapangan latihan dan dua lapangan tenis. Delapan pelari di src/activity.js memakai jarak tempuh dan arah singgung di src/manahan-track.mjs. Kamera potret diperlebar. Build, 76 tes dan pemeriksaan 2.082 titik jalan kompleks serta 4.096 posisi pelari lulus. Bentuk fasilitas dan tapak bangunan masih perkiraan. Periksa kembali lokasi bila tersedia ekstrak tapak dari OpenStreetMap.
+- TITIK LANJUT 3D • Perjalanan tiga stasiun dan perpindahan moda lulus di Chromium. Hasil akhir PC dan sentuh sudah ditinjau. Perbarui galeri serta HTML di docs yang masih 3C, cocokkan hasil build dengan cmp. Berikutnya Keraton Surakarta sesuai urutan roadmap.
 
 TAHAP 3C • SOLO BALAPAN
 

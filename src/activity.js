@@ -1,5 +1,6 @@
 import { seatRows, walkingLanes } from './balapan-layout.mjs'
-import { balapanPoint, balapanAxis } from './map.mjs'
+import { runnerAt } from './manahan-track.mjs'
+import { balapanPoint, balapanAxis, stadiumPoint, stadiumAxis } from './map.mjs'
 import { atPlatform } from './transit-sim.mjs'
 import * as T from 'three'
 
@@ -73,6 +74,22 @@ export function neighbourhood(scene, world) {
     station(side * 2.7, -11, 'talk', side < 0 ? Math.PI : 0)
     station(side * 3, 5.4, 'talk', side < 0 ? 0 : Math.PI)
   }
+  // Keep the centre aisle and both car exits clear. Runners each have a lane.
+  function visitor(x, z, job, yaw, speed = 0, lane = 0) {
+    add(x, z, job, yaw, speed)
+    Object.assign(people.at(-1), { manahan: true, lane })
+  }
+  for (let lane = 1; lane <= 8; lane++)
+    visitor(lane * 53, 0, 'run', 0, 2.4 + (lane % 4) * .35, lane)
+  for (const side of [-1, 1]) {
+    visitor(10 * side, 126, 'talk', side < 0 ? 0 : Math.PI)
+    visitor(8.9 * side, 126, 'talk', side < 0 ? Math.PI : 0)
+    visitor(34 * side, 141, 'walk', 0, 1.16)
+    visitor(14 * side, 133, 'sit', Math.PI / 2)
+    visitor(14.9 * side, 133, 'phone', Math.PI / 2)
+    visitor(32 * side, 18, 'talk', side > 0 ? Math.PI : 0)
+    visitor(32 * side, -7, 'talk', side > 0 ? Math.PI : 0)
+  }
   const fabric = [
     0xae4132, 0xe2b346, 0x497674, 0x263c55, 0xe2d5bb, 0x297d52, 0x842f3d, 0x35414c, 0x6286a2, 0xd17b41,
     0x51405c,
@@ -131,16 +148,19 @@ export function neighbourhood(scene, world) {
     }
     nearby.length = 0
     closePeople.count = farPeople.count = shadows.count = 0
-    for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker, balapan } of people) {
-      if (balapan ? cz > -1290 : Math.abs(cx - X) > 124) continue
+    for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker, balapan, manahan, lane } of people) {
+      if (manahan ? cx > -1200 || cz > -1200 : balapan ? cz > -1290 : Math.abs(cx - X) > 124) continue
       const run = job === 'run',
         sit = job === 'sit' || job === 'phone',
         talk = job === 'talk' || job === 'serve'
       const t = time * speed + (X === 155 || X === 162 || X === 181 || X === -734 ? 0 : id * 7)
       const travel = (t + 16) % 64
       const x0 = X + (speed ? (travel < 32 ? travel - 16 : 48 - travel) : 0)
-      if (!balapan && !walker && S > 0 && atPlatform(x0)) continue
-      const [x, z, a, b] = balapan ? [...balapanPoint(x0, S), ...balapanAxis] : walker ? crossing.at(walker.d, walker.s) : mainAt(x0, S)
+      if (!manahan && !balapan && !walker && S > 0 && atPlatform(x0)) continue
+      const [x, z, a, b] = lane ? runnerAt(lane, X + time * speed)
+        : manahan ? [...stadiumPoint(x0, S), ...stadiumAxis]
+        : balapan ? [...balapanPoint(x0, S), ...balapanAxis]
+        : walker ? crossing.at(walker.d, walker.s) : mainAt(x0, S)
       const distance2 = (cx - x) ** 2 + (cz - z) ** 2
       if (distance2 > 10000 || shadows.count >= shadows.instanceMatrix.count) continue
       sphere = distance2 < 24 * 24 ? closePeople : farPeople
@@ -151,7 +171,7 @@ export function neighbourhood(scene, world) {
         bounds.center.set(x, 1, z)
         if (!frustum.intersectsSphere(bounds)) continue
       }
-      const turn = speed
+      const turn = speed && !lane
         ? Math.PI * (T.MathUtils.smoothstep(travel, 31.45, 32.55) + T.MathUtils.smoothstep(travel, 63, 64))
         : 0
       const theta = Math.atan2(b, a) + yaw + turn + (walker ? (walker.dir * Math.PI) / 2 : 0)

@@ -66,7 +66,6 @@ export function onBalapanApron(x, z) {
   return along >= -155 && along <= 96 && across >= -26.4 && across <= -23.8
 }
 
-
 // Manahan. The pitch and the two access roads share the frame in manahan.py.
 export const stadiumAxis = [Math.cos(.557), Math.sin(.557)]
 export function stadiumPoint(x, z) {
