@@ -17,6 +17,7 @@ Titik simpan terbaru • Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 0fe3c9e • Galeri parkir Sport GT di lima halte dengan tampilan potret.
 - e0e418d • PARKING_RUSH menguji 30 manuver di lima halte dengan kontrol sentuh, antrean dan penumpang bergerak.
 - 801d266 • Perlindungan jalur penumpang dan verifikasi ulang 60 manuver. Lihat PERLINDUNGAN PENUMPANG BST SETELAH 2.5M.
 - 406748f • Aturan tetap laporan akhir lintas akun di AGENTS.md dan bagian 10. Selalu sertakan pekerjaan yang selesai dan status roadmap.
@@ -462,9 +463,14 @@ PERLINDUNGAN PENUMPANG BST SETELAH 2.5M
 
 - Pemeriksaan visual potret • Lima gambar *-390-0.jpg di docs/verifikasi/parkir-padat diambil saat detik ke-3,9 dengan kamera uji di tepi jalan. Sport GT tidak mengenai bangku, tiang, warga di halte maupun penumpang yang sedang melintas. Lanjutkan tinjauan lanskap damkar dan truk tangki.
 
+CATATAN UJI PERFORMA LOKAL
+
+- Uji 30 detik kini menyertakan perubahan kondisi di berkas teks unduhan agar hasil antarsesi bisa dibandingkan. Catatan diambil dari permainan saat detik aktif berubah dan tetap lokal.
+- Build, node --test *.test.mjs (58 pemeriksaan) dan PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus. Laporan di Chromium web memuat perpindahan potret ke lanskap, kamera Kejar ke Pengemudi dan Cerah ke Pagi. Jam dikendalikan untuk menguji unduhan, jangan gunakan hasil ini sebagai FPS ponsel.
+
 Prioritas lanjutan sebelum Tahap 3
 
-1. Uji pada ponsel fisik melalui Jeda → Uji performa → Mulai uji 30 dtk. Buka Jeda → Hasil uji → Unduh hasil sebelum memuat ulang. Catat model ponsel, browser, orientasi, rute, cuaca dan kamera. Gunakan kondisi yang sama saat membandingkan kualitas grafis. Heap JS hanya perkiraan memori JavaScript jika tersedia. Periksa juga kontrol sentuh dan pembukaan langsung HTML mandiri.
+1. Uji pada ponsel fisik melalui Jeda → Uji performa → Mulai uji 30 dtk. Buka Jeda → Hasil uji → Unduh hasil sebelum memuat ulang. Catat model ponsel dan browser. File unduhan kini menyertakan riwayat orientasi, resolusi render, moda, jalan atau halte, kamera, cuaca dan status suara saat detik aktif berubah. Perubahan singkat di antara sampel dapat terlewat. Gunakan kondisi yang sama saat membandingkan kualitas grafis. Heap JS hanya perkiraan memori JavaScript jika tersedia. Periksa juga kontrol sentuh dan pembukaan langsung HTML mandiri.
 2. Lanjutkan verifikasi visual di Sriwedari dan halte lainnya setelah 5238cf0. Periksa NPC saat pertukaran penumpang dan jaga agar kendaraan tidak menutup lintasan mereka. Uji BLOCKED_DOORS=all menempatkan kendaraan secara langsung dan beberapa model dapat bertumpang tindih, terutama di Sriwedari. Ulangi dengan parkir manual di perangkat fisik.
 3. Uji dengar dengan headphone untuk semua kendaraan, idle, akselerasi, deselerasi, perpindahan gigi, volume, sambungan loop, klakson atau sirene, pintu, langkah dan pergantian moda. Pertahankan lisensi serta atribusi aset.
 4. Cari data rute dan rekaman asli armada BST berlisensi. Lanjutkan perluasan peta setelah stabil.

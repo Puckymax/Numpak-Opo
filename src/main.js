@@ -607,7 +607,22 @@ async function main() {
   const titles = ['Rendah', 'Sedang', 'Tinggi', 'Ultra']
   const graphicsLabel =
     titles[quality.level] + ' · ' + shadowMode.toUpperCase() + (pipeline.effects ? ' · SSAO + Bloom' : '')
-  const benchmark = performanceTest({ dialog, close, toast, graphics: graphicsLabel, canvas: game })
+  function testContext() {
+    let vehicle = fleet[id][0], camera = names[mode], route = location?.n || 'Jalan lokal'
+    if (bus.role || line.role) {
+      const service = bus.role ? bus : line
+      vehicle = bus.role ? 'BST 01' : 'Batara Kresna'
+      camera = bus.role ? busViews[busView] : views[railView]
+      route = service.current?.name ?? (service.next ? 'Menuju ' + service.next.name : 'Akhir rute')
+    } else if (foot.active || foot.taxi) {
+      vehicle = foot.taxi ? 'Becak pangkalan' : 'Jalan kaki'
+      camera = foot.first ? 'Orang pertama' : 'Orang ketiga'
+    }
+    return [vehicle, route, camera, climate.names[climate.current], sound ? 'Suara aktif' : 'Suara mati']
+  }
+  const benchmark = performanceTest({
+    dialog, close, toast, graphics: graphicsLabel, canvas: game, context: testContext,
+  })
   $('#close').onclick = close
   modal.oncancel = (e) => {
     e.preventDefault()

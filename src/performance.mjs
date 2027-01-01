@@ -29,12 +29,22 @@ export function frameSample() {
   }
 }
 
-export function performanceTest({ dialog, close, toast, graphics, canvas }) {
+export function performanceTest({ dialog, close, toast, graphics, canvas, context }) {
   const find = (id) => document.getElementById(id)
   const pause = find('pause')
   let load, sample, report, countdown
   function resolution() {
     return canvas.width + ' × ' + canvas.height
+  }
+  // Only sample while benchmarking. Keep text out of the dialog HTML because
+  // street names can come from map data. No device identifiers or network calls.
+  let changes, previousContext
+  function record(second) {
+    const view = canvas.width > canvas.height ? 'Lanskap' : canvas.width < canvas.height ? 'Potret' : 'Persegi'
+    const value = [view, resolution(), ...context()].join(' • ')
+    if (value === previousContext) return
+    changes.push(second + ' dtk • ' + value)
+    previousContext = value
   }
   let startSize
   function finish() {
@@ -72,6 +82,8 @@ export function performanceTest({ dialog, close, toast, graphics, canvas }) {
     )
     find('startTest').onclick = () => {
       startSize = resolution()
+      changes = []
+      previousContext = undefined
       report = null
       sample = frameSample()
       countdown = undefined
@@ -81,6 +93,7 @@ export function performanceTest({ dialog, close, toast, graphics, canvas }) {
       find('saveTest').onclick = () => {
         const file = document.createElement('a')
         const lines = report.map(([name, value]) => name + ' • ' + value)
+        lines.push('', 'Kondisi selama uji (waktu aktif)', 'Waktu • Orientasi • Render • Moda • Lokasi • Kamera • Cuaca • Audio', ...changes)
         file.href = URL.createObjectURL(
           new Blob(['Numpak Opo? • Solo\n' + lines.join('\n')], { type: 'text/plain;charset=utf-8' }),
         )
@@ -104,6 +117,7 @@ export function performanceTest({ dialog, close, toast, graphics, canvas }) {
       load ??= (performance.now() / 1000).toFixed(2) + ' dtk'
       if (!sample || document.hidden) return
       const left = sample.frame(now)
+      if (left !== countdown) record(30 - left)
       if (!left) return finish()
       if (left !== countdown) {
         countdown = left

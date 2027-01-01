@@ -132,7 +132,11 @@ async function run() {
       nextFrame((window.testClock += 10000))
     })
     assert.equal(await p.getAttribute('#pause', 'data-seconds'), '20s')
+    await resize(780, 390)
+    await tap('#weather')
+    await tap('#cam')
     await p.evaluate(() => nextFrame((window.testClock += 20000)))
+    await resize(390, 780)
     assert.equal(await p.getAttribute('#pause', 'data-seconds'), null)
     await tap('#pause')
     await tap('#performance')
@@ -144,6 +148,9 @@ async function run() {
     for (const label of ['FPS rata-rata', 'P95', 'Heap JS akhir', 'Muat awal', 'Grafis']) {
       assert(report.includes(label))
     }
+    assert.match(report, /0 dtk • Potret .*Sport GT .*Kejar • Cerah/)
+    assert.match(report, /30 dtk • Lanskap .*Sport GT .*Pengemudi • Pagi/)
+    assert.equal(report.split(' dtk • Potret').length, 2)
     await resize(780, 390)
     await p.locator('#startTest').scrollIntoViewIfNeeded()
     await shot('hasil-lanskap')

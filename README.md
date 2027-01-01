@@ -14,6 +14,8 @@ Buka **Jeda → Uji performa → Mulai uji 30 dtk**. Mainkan rute yang ingin diu
 
 Laporan menampilkan waktu sejak awal navigasi hingga pemanggilan render pertama selesai, FPS rata-rata, waktu antarframe persentil ke-95, durasi aktif, jumlah interval, resolusi render dan kualitas grafis. Perkiraan heap JavaScript akhir hanya tersedia di sebagian browser dan tidak mencakup seluruh memori perangkat atau GPU. Hasil tetap lokal. Bandingkan rute, kamera, cuaca dan orientasi yang sama di tiap perangkat.
 
+File teks unduhan juga memuat riwayat kondisi saat pengujian. Sekali tiap pergantian detik aktif, permainan mencatat perubahan orientasi, resolusi render, moda, jalan atau halte, kamera, cuaca dan status suara. Perubahan singkat di antara sampel bisa terlewat. Lokasi berasal dari peta gim. Catat model perangkat dan browser secara terpisah.
+
 Jalankan `PERF_ONLY=1 node smoke.mjs` di Chromium setelah build dan server aktif. Tambahkan `OFFLINE=1` untuk HTML mandiri. Tes ini memakai waktu simulasi untuk memeriksa tombol, jeda, perhitungan dan unduhan. Pengukuran pada ponsel fisik masih perlu dilakukan.
 
 ## Tahap 2.5 — Realisme Jalan Slamet Riyadi
