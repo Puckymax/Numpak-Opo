@@ -1,3 +1,4 @@
+import { sunlight } from './shadows'
 import { weather } from './weather'
 import { transitBus } from './bus'
 import {
@@ -76,8 +77,6 @@ async function main() {
   const gl = renderer.getContext(),
     dbg = gl.getExtension('WEBGL_debug_renderer_info')
   const soft = dbg && /SwiftShader|llvmpipe|software/i.test(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = soft ? T.BasicShadowMap : T.PCFShadowMap
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(55, 1, 0.05, 460),
     loader = new T.TextureLoader()
@@ -123,6 +122,7 @@ async function main() {
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias = -0.00021
   sun.shadow.normalBias = 0.027
+  const shadowMode = sunlight(renderer, sun, soft)
   const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
   for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = gl.getContextAttributes().antialias
   const activity = neighbourhood(scene, world)

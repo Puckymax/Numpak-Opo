@@ -11,7 +11,7 @@ const control = `
   window.journey={
     world,foot,line,train,bus,busStops,waitingPoint,coachPitch,doorOffset,
     traffic,cam,climate,scene,
-    resetAt,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type],
+    resetAt,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode],
     parkAcross(){
       spawn(...world.mainAt(210,-3.15))
       angle+=Math.PI/2
@@ -107,7 +107,9 @@ try {
     { polling: 200 },
   )
   if (process.env.TREES) {
-    console.log(await p.evaluate(() => journey.gpu))
+    const gpu = await p.evaluate(() => journey.gpu)
+    console.log(gpu)
+    if (process.env.SHADOWS) assert.equal(gpu[2], process.env.SHADOWS)
     await p.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
     for (const [i, sky] of ['cerah', 'pagi', 'hujan'].entries()) {
       if (i && process.env.TREES === 'quick') break
@@ -136,7 +138,7 @@ try {
     }
     // Inspect branch silhouettes in motion and the shadow at the southern kerb.
     for (const [name,start,side,height,end,offset,y] of [
-      ['bayangan',-722,2,3.6,-710,8,0],
+      ['bayangan',-716,1,5,-706,8,0],
       ['dekat',-721,-5.1,1.65,-711,-10,7],
       ['geser',-720.8,-5.1,1.65,-711,-10,7],
     ]) {

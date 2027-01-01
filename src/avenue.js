@@ -32,7 +32,7 @@ export function avenue({ mat, texture, quad, strip, mainAt }) {
       }
     }
   })
-  mat('shade', shade, { transparent: true, depthWrite: false, opacity: 0.53 })
+  mat('shade', shade, { transparent: true, depthWrite: false, opacity: 0.43 })
   function shadeTree(x, z, r, rot) {
     const a = Math.cos(rot),
       b = Math.sin(rot)

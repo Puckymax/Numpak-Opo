@@ -163,6 +163,17 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
   for (const key of ['avenueRoad', 'walk', 'flat', 'plaster', 'shops', 'asphalt'])
     lightShafts(materials[key], haze, compact)
   for (const key of ['avenueRoad', 'walk']) wetSurface(materials[key], pools, rain, time, ripples)
+  // Fade in the proxy only beyond the local directional shadow coverage.
+  materials.shade.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      #ifdef USE_FOG
+        diffuseColor.a *= smoothstep(42., 70., vFogDepth);
+      #endif
+      #include <opaque_fragment>`,
+    )
+  }
   for (const key of ['trees', 'canopy']) {
     materials[key].onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
