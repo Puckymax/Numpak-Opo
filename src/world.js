@@ -105,7 +105,9 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     major = [],
     colliders = []
   function mat(key, map = null, opts = {}) {
-    mats[key] = new T.MeshLambertMaterial({ map, side: T.DoubleSide, vertexColors: true, ...opts })
+    const Material =
+      opts.roughnessMap || opts.roughness != null ? T.MeshStandardMaterial : T.MeshLambertMaterial
+    mats[key] = new Material({ map, side: T.DoubleSide, vertexColors: true, ...opts })
     return key
   }
   asphalt.wrapS = asphalt.wrapT = T.RepeatWrapping
@@ -326,7 +328,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     tri('shops', 0xffffff, R, S, P, [a + w, b + w, a, b + w, a, b])
   }
   const details = sideWalls({ mat, texture, quad, bar })
-  const dress = shopfronts({ quad, bar, mat, texture, foliage })
+  const dress = shopfronts({ quad, bar, mat, texture })
   const facadeAt = corridor({ mat, texture, quad, bar, mainAt, tri, interiors })
   for (const [height, name, p] of data.buildings) {
     const establishment = frontage(p)

@@ -1,6 +1,6 @@
 // Detail the shop atlas in world units. The openings and signs in the source
 // tiles remain visible between the posts and below the projecting canopies.
-export function shopfronts({ quad, bar, mat, texture, foliage }) {
+export function shopfronts({ quad, bar, mat, texture }) {
   mat(
     'threshold',
     texture(512, 128, (c) => {
@@ -42,27 +42,17 @@ export function shopfronts({ quad, bar, mat, texture, foliage }) {
         }
     }),
   )
-  const glass = texture(512, 256, (c) => {
-    const sky = c.createLinearGradient(0, 0, 0, 256)
-    sky.addColorStop(0, '#c8e5ff96')
-    sky.addColorStop(0.62, '#91b3c222')
-    sky.addColorStop(1, '#382f2959')
-    c.fillStyle = sky
-    c.fillRect(0, 0, 512, 256)
-    c.globalAlpha = 0.33
-    c.drawImage(foliage.image, -108, -90, 344, 336)
-    c.drawImage(foliage.image, 304, -106, 348, 363)
-    c.fillStyle = '#e6fbff85'
-    for (const x of [117, 157, 429]) {
-      c.beginPath()
-      c.moveTo(x, 0)
-      c.lineTo(x + 27, 0)
-      c.lineTo(x - 70, 256)
-      c.lineTo(x - 96, 256)
-      c.fill()
-    }
+  // Thin panes share the existing street environment. MeshStandardMaterial
+  // applies Fresnel to its specular lobe, including at grazing angles.
+  mat('shopGlass', null, {
+    color: 0x455c68,
+    roughness: 0.16,
+    envMapIntensity: 1.45,
+    transparent: true,
+    depthWrite: false,
+    forceSinglePass: true,
+    opacity: 0.29,
   })
-  mat('shopGlass', glass, { transparent: true, depthWrite: false, opacity: 0.52 })
   const iron = 0x293632,
     ivory = 0xf8e5be,
     timber = 0x673d25

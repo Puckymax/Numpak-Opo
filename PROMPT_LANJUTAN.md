@@ -17,7 +17,8 @@ Titik simpan terbaru • Uji antrean Tahap 2.5E selesai. Verifikasi perangkat fi
 Pengguna menyetujui tahap ini sebelum perluasan peta. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
-- Tahap 2.5D • Lihat hasil pengujian di bagian 7 dan perintah METRICS di bagian 8.
+- 97349d9 • Tahap 2.5E lulus uji RUSH. Material koridor ditingkatkan sesudah pengujian tersebut.
+- 8a529fb • Tahap 2.5D • Lihat hasil pengujian di bagian 7 dan perintah METRICS di bagian 8.
 - 311e5f6 • Tahap 2.5C selesai, termasuk pengukuran geometri dan panggilan render.
 - 1d2ffc4 • Tahap 2.5B selesai, termasuk pemeriksaan web dan offline serta kolisi pelataran museum.
 - ef483fc • Tahap 2.5A selesai. Tajuk trembesi, bayangan, tekstur aspal, kerb, papan nama Latin dan Jawa serta kamera tengara. Build, 28 tes simulasi dan pengambilan delapan tampilan koridor lulus.
@@ -349,6 +350,8 @@ Periksa error console, loading aset, rendering WebGL dan screenshot secara langs
 Rendering dengan SwiftShader bisa lambat. TEST_DPR dapat dipakai untuk mengurangi resolusi screenshot pada smoke.mjs.
 
 2.5E • Di Ngarsopuro, uji RUSH menempatkan 24 kendaraan di tiga antrean. Setelah 18 detik parkir melintang dan 105 detik pemulihan, semua kendaraan sudah melintas. Jarak minimum satu lajur 1,10 m. Tidak terdeteksi kendaraan berhenti di zebra cross atau melintas bersamaan dengan warga dalam sampel 0,1 detik. Lihat docs/antrean-25e.jpg. Posisi awal diatur oleh pengujian.
+
+Material • SURFACES=1 SHOTS=screenshots/material node journey.mjs mengambil empat tampilan. Aspal dan paving memakai roughness map linear. Kaca memakai Fresnel MeshStandardMaterial dengan panorama statis. METRICS sebelum dan sesudah perubahan menunjukkan 559 → 554 panggilan render di Ngarsopuro dan 519 → 515 di zebra cross. Shader lebih kompleks, periksa FPS di perangkat.
 
 Prioritas berikutnya:
 

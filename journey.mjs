@@ -105,7 +105,31 @@ try {
     undefined,
     { polling: 200 },
   )
-  if (process.env.RUSH) {
+  if (process.env.SURFACES) {
+    // Fixed eye-level positions make the same light and geometry reproducible.
+    for (const [name, from, to] of [
+      ['road', [165, -2.1, 0.92], [210, -2, 2.5]],
+      ['shop', [163, -9.5, 1.6], [172, -15, 1.9]],
+      ['walk', [174, -10, 1.5], [157, -12, 1.75]],
+      ['glass', [166, -16, 1.67], [181, -24, 2.15]],
+    ]) {
+      const stats = await p.evaluate(
+        ([from, to]) => {
+          const { cam, world } = journey
+          const [x, z] = world.mainAt(...from)
+          const [u, v] = world.mainAt(...to)
+          cam.position.set(x, from[2], z)
+          cam.lookAt(u, to[2], v)
+          journey.render()
+          return journey.render()
+        },
+        [from, to],
+      )
+      console.log(name, stats)
+      if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
+    }
+    assert.deepEqual(errors, [])
+  } else if (process.env.RUSH) {
     await rush(p, screenshots)
     assert.deepEqual(errors, [])
   } else if (process.env.METRICS) {

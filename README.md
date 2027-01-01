@@ -41,6 +41,12 @@ Angka ini menggambarkan dua sudut kamera di lingkungan pengujian. FPS, penggunaa
 
 ![Antrean BST, motor, becak dan mobil di Ngarsopuro](docs/antrean-25e.jpg)
 
+**Material Slamet Riyadi.** Dua roughness map 512 × 256 membedakan bekas roda, tambalan jalan, paving dan ubin pemandu. Kaca etalase memakai Fresnel bawaan Three.js dengan panorama lingkungan statis. Kendaraan bergerak tidak ikut terpantul. Jalankan `SURFACES=1 SHOTS=screenshots/material node journey.mjs` untuk mengambil empat sudut kamera tetap.
+
+![Aspal setelah penerapan roughness map](docs/aspal-25e.jpg)
+
+[Lihat trotoar dari dekat](docs/trotoar-25e.jpg)
+
 ## Menjalankan prototipe
 
 Gunakan Node.js 22+, npm, Python 3 dan browser dengan WebGL 2.
