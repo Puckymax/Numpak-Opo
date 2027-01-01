@@ -32,7 +32,11 @@ Tekstur ruko dan trembesi menggunakan WebP kualitas 90 pada dimensi asli. Kanal 
 
 Pada satu pengukuran Chromium lokal dengan Sport GT, Ultra dan layar 393 × 793 (DPR 1), jumlah `decodedBodySize` dari Resource Timing saat adegan siap turun dari 14,48 MB ke 9,58 MB. Ini ukuran sumber daya yang dimuat, bukan ukuran memori GPU. Bandingkan [sebelum](docs/verifikasi/ponsel/awal.jpg) dan [sesudah](docs/verifikasi/ponsel/ringan.jpg).
 
-Spidometer memperbarui bagian yang berubah. Gim juga menghindari penghitungan ulang matriks bangunan statis dan membuat objek hasil pencarian jalan hanya untuk ruas terdekat. Perlu pengukuran ulang di perangkat fisik untuk menilai perubahan FPS dan waktu muat.
+Spidometer memperbarui bagian yang berubah. Gim juga menghindari penghitungan ulang matriks bangunan statis dan membuat objek hasil pencarian jalan hanya untuk ruas terdekat. Peta kecil menyimpan latar jalan, taman, dan rel dengan margin 128 piksel. Penanda tetap bergerak dan latar diperbarui ketika pemain melewati margin atau berpindah jauh. [Contoh setelah pindah ke Sriwedari](docs/verifikasi/ponsel/radar-sriwedari.jpg).
+
+Pada kualitas Tinggi dan Ultra, shader melewati empat pembacaan kedalaman untuk menghitung normal permukaan di luar jangkauan SSAO (55 meter). Jumlah sampel dan pencahayaan di area dekat tetap sama. Perlu pengukuran ulang di perangkat fisik untuk menilai perubahan FPS dan waktu muat.
+
+Untuk memeriksa peta kecil, jalankan `RADAR_ONLY=1 node smoke.mjs` setelah build dan server aktif. Tes memeriksa pemakaian ulang latar serta perpindahan ke Sriwedari. Tambahkan `OFFLINE=1` untuk versi HTML mandiri.
 
 ## Uji performa di perangkat
 

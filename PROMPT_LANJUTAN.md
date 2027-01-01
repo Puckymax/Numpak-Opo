@@ -17,6 +17,7 @@ Titik simpan terbaru • Optimasi ponsel berlangsung setelah uji fisik pertama p
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- e0861c0 • HD dan Full HD, orientasi otomatis untuk kedua resolusi serta rincian muat awal.
 - 0084674 • Kompresi WebP, pemuatan aset dan pengurangan kerja per frame di ponsel.
 - 8a98eeb • Versi unduhan awal sebelum optimasi ponsel.
 - 975d130 • Galeri armada offline dan versi sumber untuk unduhan gim lengkap di docs/Numpak-Opo.html.
@@ -364,13 +365,13 @@ Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 
 Progres terbaru:
 
-- Build web dan HTML mandiri berhasil. Rangkaian terbaru mencakup 58 tes simulasi serta audio.test.mjs.
+- Build web dan HTML mandiri berhasil. Rangkaian terbaru mencakup 60 tes simulasi dan resolusi serta audio.test.mjs.
 - Uji Web Audio di Chromium untuk web dan data di HTML mandiri mendekode dan memicu seluruh 47 MP3. Puncak sampel sekitar 0,45 dan sinyal akhir setelah mute nol. Ini belum menilai kualitas suara dengan telinga.
 - Langkah, badan, lutut dan gerak idle diperbarui. Animasi masuk dan keluar kendaraan memakai transisi singkat. Indeks spasial untuk properti jalan digunakan oleh pemain dan kamera. Benturan dengan pejalan kaki terdekat juga diperiksa.
 - journey.mjs lulus di Chromium. Skenario pertama menguji keluar dari mobil, lari, naik becak, berjalan ke peron Pasar Pon, naik kereta ke Gladag, turun dan kembali ke mobil. Skenario kedua mulai lewat menu BST Ngarsopuro. Sesudah turun di Pasar Pon, pemain berjalan ke pangkalan becak lalu tangga dan peron tanpa menu. Lihat docs/bst-becak-25d.jpg.
 - Fungsi gerak pejalan kaki diuji di lima titik tunggu bus, sepuluh tangga dan 30 posisi pintu peron. Uji DOORS di bawah melengkapi pemeriksaan ini dengan interaksi melalui setiap pintu. Di City Walk, sepeda berhenti saat terhalang dan melaju kembali saat mobil di depan bergerak. Tes akselerasi terpisah di Triwindu tetap dipertahankan.
 - Uji sentuh BST offline lulus di 390 × 780 dan 780 × 390, termasuk pesan dan batal turun serta ganti peran. Lihat docs/bst-horizontal-25d.jpg.
-- npm test dan OFFLINE=1 npm test lulus penuh dari awal dengan TEST_DPR=0.45 di Chromium, masing-masing 58 tes dan 39 tangkapan layar. Pengecekan mencakup lima kamera kereta, becak, sepeda dan sirene damkar. Uji terpisah node audio.test.mjs pada web dan HTML mandiri lulus. Uji fisik awal sudah diterima, lihat OPTIMASI PONSEL.
+- npm test dan OFFLINE=1 npm test lulus penuh dari awal dengan TEST_DPR=0.45 di Chromium, masing-masing 60 tes dan 39 tangkapan layar. Pengecekan mencakup lima kamera kereta, becak, sepeda dan sirene damkar. Uji terpisah node audio.test.mjs pada web dan HTML mandiri lulus. Uji fisik awal sudah diterima, lihat OPTIMASI PONSEL.
 - Tes perjalanan membuat bundle sementara dengan jam simulasi yang dapat dikendalikan. Build produksi tidak menyertakan pengendali tersebut. Tes ini tidak mengukur FPS perangkat pengguna.
 
 Perintah dari direktori project:
@@ -526,6 +527,8 @@ OPTIMASI PONSEL
 - GRAPHICS_ONLY=1 node smoke.mjs dan versi OFFLINE=1 TEST_DPR=2 lulus di Chromium. Uji memeriksa drawingBufferWidth dan drawingBufferHeight WebGL untuk potret 1080 × 1920 dan lanskap 1920 × 1080. Empat tangkapan layar versi offline di docs/verifikasi/ponsel. Regresi web 60 tes dan 39 gambar lulus.
 - Laporan awal 30 detik di ponsel fisik diterima sebelum optimasi. Simpan laporan pengguna dan tautan pratinjau pribadi di luar repositori publik.
 - Kompresi WebP untuk ruko dan trembesi dari 6.192.417 ke 1.287.976 byte. Muat awal aset penting dimajukan untuk web. Optimasi pencarian ruas, matriks statis, indikator dan tekstur panel. Di Chromium lokal 393 × 793 DPR 1 Ultra, satu langkah Sport GT saat berhenti menghasilkan 0 perubahan DOM dibanding 61 sebelumnya (MutationObserver). Bukti visual di docs/verifikasi/ponsel. Lulus 59 tes termasuk audio dan PERF_ONLY=1 OFFLINE=1 TEST_DPR=.5 node smoke.mjs.
+- Regresi web dan offline pada versi Full HD lulus 60 tes dan 39 gambar per versi. PERF_ONLY web dan offline memeriksa pembagian waktu muat dalam unduhan. Setelah optimasi lanjutan, node --test *.test.mjs lulus 61 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3.
+- Latar peta kecil disimpan dengan margin 128 piksel. RADAR_ONLY=1 node smoke.mjs memeriksa bahwa penanda diperbarui tanpa menggambar ulang jalan saat diam, latar berubah setelah pindah ke Sriwedari lalu digunakan lagi. Rendering SSAO di atas 55 meter melewati empat pembacaan kedalaman untuk normal. Tampilan Ultra dan peta sudah diperiksa di Chromium.
 - Ulangi perjalanan yang sama dengan orientasi, grafis, kamera, cuaca dan suara yang sama sebelum menyimpulkan perubahan FPS. Bedakan hasil pertama kali memuat gim dan saat aset sudah tersimpan di browser.
 
 Prioritas lanjutan sebelum Tahap 3

@@ -67,14 +67,21 @@ export function lighting(renderer, scene, cam, level) {
         float occlusion=0.;
         vec3 glow=vec3(0.);
         const int N=${level === 3 ? 16 : 10};
-        vec3 normal=cross(tangentAt(p,vec2(pixel.x,0.)),tangentAt(p,vec2(0.,pixel.y)));
-        normal/=max(length(normal),.00000001);
-        float radius=clamp(.29*resolution.y/(-p.z*unproject[1][1]),2.,34.);
+        // Occlusion already fades to zero at 55 m. Avoid four neighbouring
+        // depth reads and normal reconstruction for distant surfaces and sky.
+        bool nearby=-p.z<55.;
+        vec3 normal=vec3(0.);
+        float radius=0.;
+        if(nearby){
+          normal=cross(tangentAt(p,vec2(pixel.x,0.)),tangentAt(p,vec2(0.,pixel.y)));
+          normal/=max(length(normal),.00000001);
+          radius=clamp(.29*resolution.y/(-p.z*unproject[1][1]),2.,34.);
+        }
         for(int i=0;i<N;i++){
           float a=float(i)*2.399963;
           vec2 axis=vec2(cos(a),sin(a))*pixel;
           float t=(float(i)+.5)/float(N);
-          if(-p.z<55.){
+          if(nearby){
             vec3 delta=viewAt(vUv+axis*(1.+radius*t))-p;
             float d=length(delta);
             occlusion+=max(0.,(dot(normal,delta)-.009)/max(d,.001)-.08)*(1.-smoothstep(.08,.64,d));

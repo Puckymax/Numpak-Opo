@@ -14,7 +14,7 @@ async function run() {
     hasTouch: !process.env.AVENUE,
     deviceScaleFactor: Number(process.env.TEST_DPR || 1),
     viewport:
-      process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY
+      process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
         ? { width: 390, height: 780 }
         : { width: 1360, height: 790 },
   })
@@ -117,6 +117,42 @@ async function run() {
       selector,
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  if (process.env.RADAR_ONLY) {
+    // Count actual 2D drawing calls while the 3D scene advances. Only the
+    // static map layer should redraw its streets when the location jumps.
+    await p.evaluate(() => {
+      const proto = CanvasRenderingContext2D.prototype
+      const draw = proto.drawImage, line = proto.lineTo
+      window.mapCounts = { copies: 0, segments: 0 }
+      proto.drawImage = function (source, ...args) {
+        if (this.canvas.id === 'radar') {
+          window.baseLayer = source
+          mapCounts.copies++
+        }
+        return draw.call(this, source, ...args)
+      }
+      proto.lineTo = function (...args) {
+        if (this.canvas === window.baseLayer) mapCounts.segments++
+        return line.apply(this, args)
+      }
+    })
+    await step()
+    await step()
+    const counts = () => p.evaluate(() => window.mapCounts)
+    assert.deepEqual(await counts(), { copies: 2, segments: 0 })
+    await p.keyboard.press('m')
+    await shot('peta')
+    await click('.row button:nth-child(1)')
+    await step()
+    const moved = await counts()
+    assert.equal(moved.copies, 3)
+    assert(moved.segments > 1000)
+    await step()
+    assert.deepEqual(await counts(), { copies: 4, segments: moved.segments })
+    await shot('radar-sriwedari')
+    assert.deepEqual(errors, [])
+    return
   }
   if (process.env.PERF_ONLY) {
     // Synthetic timestamps exercise the UI and report format, not device throughput.

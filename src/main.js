@@ -491,42 +491,69 @@ async function main() {
     toast(siren ? 'Sirene damkar aktif' : 'Sirene damkar mati')
   }
   $('#siren').onclick = toggleSiren
-  function mapDraw(c, full) {
-    const W = c.canvas.width,
-      H = c.canvas.height,
-      s = full ? W / 2390 : 1.46,
-      X = full ? 54 : x,
-      Z = full ? -50 : z
-    c.fillStyle = '#19232c'
-    c.fillRect(0, 0, W, H)
+  function trace(c, points) {
+    points.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b)))
+  }
+  function mapFrame(c, scale, X, Z, background = true) {
+    if (background) {
+      c.fillStyle = '#19232c'
+      c.fillRect(0, 0, c.canvas.width, c.canvas.height)
+    }
     c.save()
-    c.translate(W / 2, H / 2)
-    c.scale(s, s)
+    c.translate(c.canvas.width / 2, c.canvas.height / 2)
+    c.scale(scale, scale)
     c.translate(-X, -Z)
     c.lineJoin = c.lineCap = 'round'
-    const path = (p) => {
-      p.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b)))
-    }
+  }
+  function streets(c, full) {
     c.fillStyle = '#284e41'
     c.beginPath()
-    for (let p of data.parks) path(p)
+    for (let p of data.parks) trace(c, p)
     c.fill()
     for (let w of [0, 7, 10]) {
       c.lineWidth = full ? [1.6, 3, 6][[0, 7, 10].indexOf(w)] : w === 10 ? 11 : w === 7 ? 7 : 3.2
       c.strokeStyle = w === 0 ? '#495762' : w === 7 ? '#75818b' : '#abb5ba'
       c.beginPath()
-      for (let [n, width, p] of data.roads)
-        if (width >= w && (full || p.some(([a, b]) => Math.abs(a - X) < 400 && Math.abs(b - Z) < 300)))
-          path(p)
+      for (const [, width, points] of data.roads) {
+        if (width >= w) trace(c, points)
+      }
       c.stroke()
     }
     c.strokeStyle = '#101c24'
     c.lineWidth = 2
     c.setLineDash([4, 5])
     c.beginPath()
-    for (let p of data.rails) path(p)
+    for (let p of data.rails) trace(c, p)
     c.stroke()
     c.setLineDash([])
+  }
+  // Cache only the static base. The extra border lets the player move about
+  // 88 metres before retracing the city's roads. Markers remain live.
+  const radarBase = document.createElement('canvas')
+  const margin = 128
+  radarBase.width = ctx.canvas.width + 2 * margin
+  radarBase.height = ctx.canvas.height + 2 * margin
+  const radarContext = radarBase.getContext('2d')
+  let centerX = Infinity, centerZ = Infinity
+  function mapDraw(c, full) {
+    if (full) {
+      mapFrame(c, c.canvas.width / 2390, 54, -50)
+      streets(c, true)
+    } else {
+      const scale = 1.46
+      if (Math.max(Math.abs(x - centerX), Math.abs(z - centerZ)) * scale > margin) {
+        centerX = x
+        centerZ = z
+        mapFrame(radarContext, scale, x, z)
+        streets(radarContext, false)
+        radarContext.restore()
+      }
+      const left = margin + Math.round((x - centerX) * scale)
+      const top = margin + Math.round((z - centerZ) * scale)
+      const { width, height } = c.canvas
+      c.drawImage(radarBase, left, top, width, height, 0, 0, width, height)
+      mapFrame(c, scale, x, z, false)
+    }
     if (full) {
       c.font = 'bold 33px Arial'
       c.lineWidth = 8
@@ -597,7 +624,7 @@ async function main() {
     c.arc(0, 0, 24, 0, 2 * PI)
     c.fill()
     c.beginPath()
-    path([
+    trace(c, [
       [0, -20],
       [14, 15],
       [0, 9],
