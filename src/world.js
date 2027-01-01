@@ -1,3 +1,4 @@
+import { pasarGede } from './pasar-gede'
 import { keraton } from './keraton'
 import { palaceArea } from './map.mjs'
 import { manahan } from './manahan'
@@ -1113,6 +1114,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   manahan({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked: parkBike })
   placePalace = true
   keraton({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture })
+  pasarGede({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked: parkBike })
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []

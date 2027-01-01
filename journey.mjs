@@ -16,7 +16,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
 
   window.journey={
-    showCabs,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
+    showCabs,pasarPoint,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     activity,traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     approachShelter(stop,i,deg){
@@ -172,7 +172,7 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON,
+    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE,
     deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
@@ -237,6 +237,90 @@ try {
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
     assert.deepEqual(errors, [])
+  } else if (process.env.PASAR_GEDE) {
+    const step = (dt) => p.evaluate((t) => journey.step(t), dt)
+    const shot = async (name) => {
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) return
+      await p.evaluate(() => journey.render())
+      await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 94 })
+      console.log(name)
+    }
+    for (const [name, start, crossed] of [
+      ['dari-balaikota', [1194, -65.6, 0.98, -0.195], (s) => s.x > 1210],
+      ['dari-sangkrah', [1438, 244, 0.15, -0.989], (s) => s.z < 230],
+    ]) {
+      await p.evaluate((start) => journey.spawn(...start), start)
+      await p.keyboard.down('w')
+      const s = await step(2.12)
+      await p.keyboard.up('w')
+      assert(crossed(s) && s.velocity > 0, JSON.stringify(s))
+      await shot(name)
+    }
+    await p.keyboard.press('m')
+    await shot('peta')
+    await p.locator('#pasarGede').click()
+    await step(0.31)
+    assert.equal(await p.innerText('#road'), 'Pasar Gede')
+    await shot('pasar')
+    await p.evaluate(() => {
+      const { world, clipsShelter, pasarPoint: at, fleet, state } = journey
+      for (let i = 0; i < fleet.length; i++) {
+        if (clipsShelter(state.x, state.z, state.angle, i)) throw Error('Blocked arrival ' + i)
+        if (!clipsShelter(...at(0, -34), state.angle, i)) throw Error('Unprotected entrance ' + i)
+      }
+      if (!world.blocked(...at(0, 0), 0.29)) throw Error('Missing tower')
+    })
+    await p.keyboard.press('x')
+    assert((await step(1)).walking)
+    const walk = (x, z) => p.evaluate(([x, z]) => journey.walk(journey.pasarPoint(x, z)), [x, z])
+    await walk(5.5, -23)
+    await walk(0, -30)
+    await shot('pintu')
+    await walk(0, -44)
+    assert.match(await p.innerText('#interact'), /Los buah/)
+    await shot('lorong')
+    await walk(0, -76)
+    assert.match(await p.innerText('#interact'), /Jajanan Solo/)
+    await shot('jajanan')
+    await walk(0, -88)
+    await walk(0, -48)
+    await walk(0, -29)
+    await p.keyboard.press('r')
+    assert.equal((await step(0.2)).action, 'enter')
+    await p.keyboard.press('x')
+    assert(!(await step(1)).walking)
+    await p.evaluate(() => journey.resetAt(148))
+    await step(0.2)
+    if (screenshots) await p.addStyleTag({ content: 'body > :not(#game) {display:none!important}' })
+    for (const [name, eye, target] of [
+      ['fasad', [2, 2.7, -11], [0, 8, -40]],
+      ['atap', [-21, 6, -15], [1, 8, -46]],
+      ['tugu', [18, 2.3, 16], [-4, 5, -13]],
+      ['udara', [19, 69, -9], [0, 0, -54]],
+      ['pasar-barat', [-11, 3, -36], [-46, 4, -34]],
+      ['los', [-1.3, 1.7, -44], [0.7, 2, -60]],
+    ]) {
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) continue
+      await p.evaluate(
+        ([eye, target]) => {
+          const { cam, world, pasarPoint } = journey
+          const pt = ([x, y, z]) => {
+            const [u, v] = pasarPoint(x, z)
+            return [u, y, v]
+          }
+          const [x, y, z] = pt(eye)
+          cam.position.set(x, y, z)
+          cam.lookAt(...pt(target))
+          world.show(x, z)
+          journey.showCabs(x, z)
+          journey.activity(journey.state.clock, x, z, cam)
+        },
+        [eye, target],
+      )
+      await shot(name)
+    }
+    assert.deepEqual(errors, [])
+    console.log('Pasar Gede OK')
   } else if (process.env.KERATON) {
     const step = (dt) => p.evaluate((t) => journey.step(t), dt)
     const shot = async (name) => {

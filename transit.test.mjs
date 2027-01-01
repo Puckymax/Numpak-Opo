@@ -420,3 +420,24 @@ test('Pasar Gede joins Gladag to Sangkrah around the market and across both old 
     if (x === 1210 || z === 230) assert(inCity(x,z,18))
   }
 })
+
+test('Pasar Gede market point, clock, map marker and shortcuts use one local frame', async () => {
+  const { pasarPoint, pasarLocal, pasarHint, inPasar, pasarArrival } = await import('./src/pasar-layout.mjs')
+  const { overview, mapPoint, stationShortcut } = await import('./src/map.mjs')
+  const market = [1302.3, -95.2] // independent point from the municipal market distribution map
+  assert.match(pasarHint(...market), /Jajanan Solo/)
+  assert.equal(pasarHint(...pasarPoint(0,0)), 'Tugu Jam')
+  for (const p of [market, pasarPoint(...pasarArrival), pasarPoint(0,0), pasarPoint(0,-89)]) {
+    assert(inPasar(...p))
+    const [x,z] = pasarPoint(...pasarLocal(...p))
+    assert(Math.hypot(x-p[0],z-p[1]) < 1e-6)
+  }
+  for (const [x,z] of [market, pasarPoint(...pasarArrival), [1325,-58], [1630,-88]]) {
+    for (const width of [260, 310, 500]) {
+      const height = width * overview.height / overview.width
+      const u = Math.round((.5 + (x - overview.x) / overview.width) * width) / width
+      const v = Math.round((.5 + (z - overview.z) / overview.height) * height) / height
+      assert.equal(stationShortcut(...mapPoint(u,v)), 'pasarGede')
+    }
+  }
+})

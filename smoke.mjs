@@ -121,21 +121,23 @@ async function run() {
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
-  if (process.env.MANAHAN_ONLY || process.env.KERATON_ONLY) {
+  if (process.env.MANAHAN_ONLY || process.env.KERATON_ONLY || process.env.PASAR_GEDE_ONLY) {
     const palace = process.env.KERATON_ONLY
-    const stops = palace ? palaceStops : [{ id: 'manahan', name: 'Stadion Manahan' }]
+    const pasar = process.env.PASAR_GEDE_ONLY
+    const stops = palace ? palaceStops : pasar ? [{ id: 'pasarGede', name: 'Pasar Gede' }] : [{ id: 'manahan', name: 'Stadion Manahan' }]
+    const [u,v] = palace ? [879,900] : pasar ? [1380,-77] : [-1525,-1584]
     await p.keyboard.press('m')
     const box = await p.locator('#bigmap').boundingBox()
-    await p.mouse.click(box.x + box.width * mapX(palace ? 879 : -1525), box.y + box.height * mapY(palace ? 900 : -1584))
+    await p.mouse.click(box.x + box.width * mapX(u), box.y + box.height * mapY(v))
     await step()
-    assert.equal(await p.innerText('#road'), palace ? 'Keraton Surakarta' : 'Stadion Manahan')
+    assert.equal(await p.innerText('#road'), palace ? 'Keraton Surakarta' : stops[0].name)
     await shot('offline')
     for (const [w, h, label] of [[393, 793, 'potret'], [793, 393, 'lanskap']]) {
       await resize(w, h)
       for (const {id, name} of stops) {
         await tap('#map')
         await p.locator('#' + id).scrollIntoViewIfNeeded()
-        if (id === 'manahan' || id === 'keraton') await shot('peta-' + label)
+        if (id === 'manahan' || id === 'keraton' || pasar) await shot('peta-' + label)
         await tap('#' + id)
         await step()
         assert.equal(await p.innerText('#road'), name)

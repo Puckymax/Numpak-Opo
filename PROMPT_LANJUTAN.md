@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- c313d6e • Jaringan Pasar Gede dan sambungan Sangkrah.
 - 4949ef8 • Rilis HTML 3E dan titik awal Pasar Gede.
 - a278ce0 • Lingkungan Keraton, petunjuk jalan kaki dan galeri. Sumber gim HTML offline 3E.
 - 0547529 • Keraton, dua alun-alun, gerbang, pintasan peta dan pengujian kunjungan.
@@ -551,7 +552,8 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 TAHAP 3F • PASAR GEDE HARDJONAGORO
 
 - Jaringan • API OSM masih ditolak proxy dengan HTTP 403. Gunakan pasar_gede.py setelah keraton.py dengan GraphML Surakarta di README. Kunci pasarGede meliputi x 1210…2110 dan z −880…230. Ada 283 ruas OSMnx dan 1.739 tapak simulasi. Sisakan dua blok pasar di sekitar bundaran Urip Sumoharjo. Build dan 79 tes lulus, termasuk koneksi dari bundaran ke Gladag, Solo Kota dan Gading. Titik pasar sekitar (1302, −95) divalidasi terhadap data peta pasar Surakarta.
-- Berikutnya • Fasad dan atap berdasarkan foto, Tugu Jam, ruang dalam, warga, pintasan peta, perjalanan dan HTML mandiri.
+- Kunjungan • Fasad berdasar dua foto di README, sembilan jendela lengkung, atap bertingkat dan Tugu Jam statis. Titik nol pasarPoint di pusat bundaran (1235,45, −69,8), arah −Z lokal masuk pasar. M → Pasar Gede, X turun, jalan ke dalam, R lalu X kembali. Build dan 80 tes lulus. PASAR_GEDE=1 QUALITY=medium SHOTS=screenshots/pg node journey.mjs untuk uji PC dan OFFLINE=1 PASAR_GEDE_ONLY=1 SHOTS=screenshots/pg-off node smoke.mjs untuk emulasi sentuh potret serta lanskap.
+- Berikutnya • Blok barat, pelataran, aktivitas dan dagangan, galeri dan rilis HTML mandiri.
 
 TAHAP 3E • KERATON SURAKARTA
 

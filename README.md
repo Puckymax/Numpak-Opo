@@ -12,9 +12,13 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3F • Pasar Gede Hardjonagoro
 
+Tekan **M → Pasar Gede** untuk tiba menghadap pintu utama. Turun dengan **X**, lewati patok hijau, lalu masuk ke lorong tengah. **R** mengembalikanmu ke kendaraan. Tekan **X** untuk naik. Di layar sentuh, gunakan tombol peta dan tombol aksi.
+
 Dari Gladag, ikuti Jl. Jenderal Sudirman hingga simpang Balai Kota, lalu belok ke timur menuju bundaran Tugu Jam. Jl. Jendral Urip Sumoharjo dan Jl. R.E. Martadinata mengapit blok pasar. Dari Jl. R.E. Martadinata kamu bisa menuju Sangkrah lewat Jl. Kapten Mulyadi.
 
 **Sumber dan batas akurasi** • Setelah `keraton.py`, jalankan `python pasar_gede.py surakarta_drive.graphml` dengan Shapely 2 dan [GraphML OSMnx Surakarta](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml). Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Kunci `pasarGede` di `assets/solo.json` memuat 283 ruas jalan dan 1.739 bidang bangunan simulasi. Posisi pasar dicocokkan dengan [titik Pasar Gede dalam peta pasar Surakarta](https://github.com/OctaviaCesa/Persebaran-Pasar-Kota-Surakarta/blob/40ad16ee09d06820e59b71528580fa1789cb16d8/qgis2web_2024_03_16-11_59_25_422490/data/KotaSurakarta_2.js) sekitar 7,56914° LS dan 110,83180° BT. Sumber titik ini tidak memuat batas dinding bangunan.
+
+Fasad mengacu pada [foto tampak depan](https://github.com/OctaviaCesa/Persebaran-Pasar-Kota-Surakarta/blob/40ad16ee09d06820e59b71528580fa1789cb16d8/qgis2web_2024_03_16-11_59_25_422490/images/C__Users_octav_Downloads_Pasar%20Gede%20Hardjonagoro.jpg) dan [foto dari samping](https://github.com/mibnusofyan/explore-solo/blob/54544333ddb612da1eab1ff05e69b53c4adcaf1c/frontend/public/images/pasar-gede-1.jpg). Perhatikan sembilan jendela lengkung, ventilasi bundar, pita merah dan atap bersusun. Model dibuat dengan geometri dan tekstur prosedural. Dimensi bangunan, lorong dan Tugu Jam merupakan interpretasi visual. Jarum jam dekoratif menunjukkan pukul 10.10.
 
 ## Tahap 3E • Keraton Surakarta Hadiningrat
 

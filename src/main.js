@@ -1,3 +1,4 @@
+import { inPasar, pasarPoint, pasarAxis, pasarArrival, pasarLocal } from './pasar-layout.mjs'
 import { palaceAxis, palacePoint, palaceArea, palaceStops } from './map.mjs'
 import { atBalapan, onBalapanApron, balapanAxis, balapanPoint, footprint, inCity, inStadium, stadiumAxis, stadiumPoint, stadiumLocal, mapPoint, overview, stationPoint, stationShortcut } from './map.mjs'
 import { vehicleShadows } from './mobile-shadows'
@@ -359,7 +360,13 @@ async function main() {
     const [, , , half, width] = fleet[i]
     // Gate A is pedestrian only. Stop even the narrowest vehicle before
     // the bollards, using its front overhang rather than just its centre.
-    let checkObstacles = !!palaceArea(u, v)
+    const market = inPasar(u,v)
+    if (market) {
+      const [across,depth] = pasarLocal(u,v)
+      // The middle passage between the bollards is only for pedestrians.
+      if (Math.abs(across) < 4 + width && Math.abs(depth + 34) < .2 + half) return true
+    }
+    let checkObstacles = market || !!palaceArea(u, v)
     if (u < -1200 && v < -1200) {
       const [along, across] = stadiumLocal(u, v)
       if (Math.abs(along) < 8 + width && Math.abs(across - 116) < 7.2 + half) return true
@@ -535,6 +542,18 @@ async function main() {
     for (let p of data.parks) trace(c, p)
     c.fill()
     c.save()
+    c.translate(...pasarPoint(0, 0))
+    c.rotate(Math.atan2(pasarAxis[1], pasarAxis[0]))
+    c.fillStyle = '#bb8654'
+    c.fillRect(-11, -93, 22, 54)
+    c.fillRect(-24, -83, 48, 32)
+    c.fillRect(-52, -40, 12, 26)
+    c.fillStyle = '#ecd6a1'
+    c.beginPath()
+    c.arc(0, 0, 9, 0, 2*PI)
+    c.fill()
+    c.restore()
+    c.save()
     c.translate(...palacePoint(0, 0))
     c.rotate(Math.atan2(palaceAxis[1], palaceAxis[0]))
     c.fillStyle = '#518763'
@@ -639,6 +658,7 @@ async function main() {
         ['Ngarsopuro', -192, -104],
         ['Pasar Triwindu', 291, -171],
         ['Gladag', 895, 355],
+        ['Pasar Gede', 1325, -58],
         ...palaceStops.map(stop => [stop.name, ...stop.label]),
         ['Solo Kota', 1660, 757],
         ['Sangkrah', 1600, 366],
@@ -660,6 +680,7 @@ async function main() {
       c.stroke()
     }
     for (const stop of palaceStops) dot(palacePoint(stop.x, stop.z), '#ffdc82', full ? 16 : 4)
+    dot(pasarPoint(...pasarArrival), '#ffdc82', full ? 16 : 4)
     dot(balapanPoint(0, 0), '#ffedd3', full ? 16 : 4)
     for (const platform of train.platforms) dot(platform.center, '#ffedd3', full ? 15 : 4)
     for (const stop of busStops) dot(waitingPoint(stop), '#f29843', full ? 10 : 4)
@@ -1188,6 +1209,18 @@ async function main() {
       }
       $('.stations').append(button)
     }
+    const pasarButton = document.createElement('button')
+    pasarButton.id = 'pasarGede'
+    pasarButton.className = 'yellow'
+    pasarButton.textContent = 'Pasar Gede'
+    pasarButton.onclick = () => {
+      const [a,b] = pasarAxis
+      spawn(...pasarPoint(...pasarArrival), b, -a)
+      el = .032
+      zoom = cam.aspect < 1 ? 2.65 : 1.76
+      close()
+    }
+    $('.stations').append(pasarButton)
     if (atBalapan(x, z)) $('#platform').textContent = 'Peron Solo Balapan'
     $('#platform').onclick = () => {
       if (atBalapan(x, z)) {
@@ -2083,6 +2116,7 @@ async function main() {
           ? 'Lintas Solo • Solo Kota'
           : Math.hypot(x - 156, z + 1421) < 32 ? 'Stasiun Solo Balapan'
           : inStadium(x, z) ? 'Stadion Manahan'
+          : inPasar(x,z) ? 'Pasar Gede'
           : palaceArea(x, z)?.name || location.n || 'Jalan lokal • Solo')
       mapDraw(ctx, false)
       prevMap = now
