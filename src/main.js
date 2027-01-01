@@ -136,7 +136,7 @@ async function main() {
   sun.shadow.normalBias = 0.027
   const shadowMode = sunlight(renderer, sun, quality.shadow, quality.mobile)
   const pipeline = lighting(renderer, scene, cam, quality)
-  data.roads.push(...data.west.roads)
+  data.roads.push(...data.west.roads, ...data.east.roads)
   const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
   const multisample = pipeline.effects ? pipeline.samples > 0 : gl.getContextAttributes().antialias
   for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = multisample
@@ -546,6 +546,7 @@ async function main() {
       c.fillStyle = '#23323e'
       c.fillRect(-2830, -1110, 1730, 900)
       c.fillRect(-1100, -880, 2310, 1650)
+      c.fillRect(1210, 230, 900, 640)
       streets(c, true)
       // The lower left is outside the playable area.
       c.fillStyle = '#ffcc28'
@@ -553,7 +554,7 @@ async function main() {
       c.fillText('SOLO', -2710, 320)
       c.fillStyle = '#c1d2df'
       c.font = 'bold 50px Arial'
-      c.fillText('Purwosari  →  Gladag', -2710, 405)
+      c.fillText('Purwosari  →  Solo Kota', -2710, 405)
       c.fillRect(-2710, 535, 500, 9)
       c.fillText('500 m', -2170, 559)
     } else {
@@ -585,6 +586,8 @@ async function main() {
         ['Ngarsopuro', -192, -104],
         ['Pasar Triwindu', 291, -171],
         ['Gladag', 895, 355],
+        ['Solo Kota', 1660, 757],
+        ['Sangkrah', 1600, 366],
         ['Singosaren', 0, 400],
         ['Monumen Pers', -389, -621],
       ]) {
@@ -904,9 +907,9 @@ async function main() {
     dialog(
       'Batara Kresna',
       `
-      <div class="railIntro">LINTAS KOTA &nbsp; / &nbsp; PURWOSARI &nbsp; → &nbsp; GLADAG</div>
-      <p>Pilih stasiun awal untuk langsung naik. Dari Purwosari, kereta melewati lima perhentian simulasi di Jl. Slamet Riyadi.</p>
-      <div class="route">${line.stations.map((p, i) => (i === starts.length ? '<span>Gladag</span>' : '<button data-stop="' + i + '" aria-pressed="' + (p === nearest) + '">' + p.name + '</button>')).join('')}</div>
+      <div class="railIntro">LINTAS KOTA &nbsp; / &nbsp; PURWOSARI &nbsp; → &nbsp; SOLO KOTA</div>
+      <p>Pilih stasiun awal untuk langsung naik. Dari Purwosari, kereta melewati lima perhentian simulasi di Jl. Slamet Riyadi dan berakhir di Solo Kota, Sangkrah.</p>
+      <div class="route">${line.stations.map((p, i) => (i === starts.length ? '<span>' + p.name + '</span>' : '<button data-stop="' + i + '" aria-pressed="' + (p === nearest) + '">' + p.name + '</button>')).join('')}</div>
       <button id="visitPlatform">Jalan kaki di peron</button>
       <div class="roles">
       <button id="ride"><strong>Naik sebagai penumpang</strong><small>Perjalanan otomatis • C ganti kamera</small></button>
@@ -1083,12 +1086,18 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="2100" height="1025"></canvas><button id="purwosari" class="yellow">Stasiun Purwosari</button><p>Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="2550" height="1075"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button></div><p>Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
     $('#purwosari').onclick = () => {
       spawn(-2640, -898, 0, -1)
       el = 0.036
       zoom = 1.32
+      close()
+    }
+    $('#soloKota').onclick = () => {
+      spawn(1816, 602, -0.589, 0.808)
+      el = 0.056
+      zoom = 1.35
       close()
     }
     $('#platform').onclick = () => {
@@ -1970,7 +1979,7 @@ async function main() {
       writeText('#road', bus.role
         ? 'BST 01 • Gladag'
         : line.role
-          ? 'Lintas Solo • Gladag'
+          ? 'Lintas Solo • Solo Kota'
           : location.n || 'Jalan lokal • Solo')
       mapDraw(ctx, false)
       prevMap = now

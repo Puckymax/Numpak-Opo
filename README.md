@@ -10,11 +10,19 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 3B • Solo Kota, Sangkrah
+
+**M → Stasiun Solo Kota** membuka akses dari sisi jalan. **N → Gladag → Naik sebagai penumpang** menempuh 1,07 km terakhir. Pilih **Jadi masinis** untuk mengemudi. Batara Kresna menempuh 4,76 km dari Purwosari di dalam simulasi. Solo Kota menjadi tujuan akhir kereta. Terminal BST tetap Gladag.
+
+Data jalan, tapak stasiun, bangunan sekitar, dan jalur utama timur bersumber dari [OpenStreetMap](https://www.openstreetmap.org/way/329892496), © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Simpan [ekstrak XML](https://api.openstreetmap.org/api/0.6/map?bbox=110.8308,-7.578,110.8400,-7.572) lalu jalankan `python sangkrah.py sk.osm` setelah `extend.py` dengan Shapely 2. Data saat pengembangan memuat way 120068061 v58 dan 1133379807 v5. Ekstrak daring dapat berubah.
+
+Koridor Sangkrah menambah 176 ruas jalan serta 1.347 tapak bangunan sekitar. Tinggi, warna, dan tampak bangunan merupakan interpretasi. Kereta menggunakan jalur tengah. Dua sepur samping ditampilkan secara visual. Sepur selatan digeser untuk memberi ruang bagi peron gim.
+
 ## Tahap 3A • Purwosari
 
 Buka **M → Stasiun Purwosari** untuk memulai di pelataran. Tekan **X** untuk turun, ikuti petunjuk **Kereta** ke tangga, lalu tekan **X** di dekat pintu untuk menunggu dan naik. Untuk langsung berangkat, gunakan **N → Purwosari**. Tekan **E** selama perjalanan untuk turun di Sriwedari.
 
-Perluasan barat terhubung ke Jl. Slamet Riyadi. Jalur kendaraan, akses pejalan kaki, peta, radar dan enam peron kereta memakai sistem koordinat yang sama. Uji perjalanan di Chromium dengan `PURWOSARI=1 SHOTS=screenshots/purwosari node journey.mjs` setelah build dan server aktif.
+Perluasan barat terhubung ke Jl. Slamet Riyadi. Jalur kendaraan, akses pejalan kaki, peta, radar dan tujuh peron kereta memakai sistem koordinat yang sama. Uji perjalanan di Chromium dengan `PURWOSARI=1 SHOTS=screenshots/purwosari node journey.mjs` setelah build dan server aktif.
 
 ![Purwosari dari pelataran stasiun di browser PC](docs/verifikasi/purwosari/ultra/stasiun.jpg)
 
@@ -307,9 +315,9 @@ Gerakan pedal sepeda dan becak mengikuti jarak tempuh. Lutut menekuk mengikuti p
 
 Tekan **N** atau ketuk ikon kereta di bagian atas. Pilih stasiun awal, lalu **Naik sebagai penumpang** untuk perjalanan otomatis atau **Jadi masinis** untuk mengendalikan kereta. Coba **Ngarsopuro → Pasar Pon** untuk perjalanan pendek. Naik kereta membatalkan perjalanan becak aktif.
 
-**Purwosari → Sriwedari → Danar Hadi → Ngarsopuro → Pasar Pon → Gladag**
+**Purwosari → Sriwedari → Danar Hadi → Ngarsopuro → Pasar Pon → Gladag → Solo Kota**
 
-Purwosari terinspirasi stasiun nyata. Lima perhentian berikutnya fiktif. Rute permainan satu arah dan berakhir di Gladag. Peta baru mencakup sebagian lintasan Solo–Wonogiri. Nama stasiun, model kereta dan waktu perjalanan merupakan interpretasi untuk gim.
+Purwosari dan Solo Kota terinspirasi stasiun nyata. Lima perhentian di antaranya fiktif. Kereta berjalan satu arah ke Solo Kota. Peta baru mencakup sebagian lintasan Solo–Wonogiri. Nama stasiun, model kereta dan waktu perjalanan merupakan interpretasi untuk gim.
 
 ![Panel instrumen dan pandangan ke Slamet Riyadi dari kabin masinis](docs/batara-kabin.jpg)
 
@@ -465,7 +473,7 @@ Perangkat sentuh memiliki tombol kemudi dan pedal. Disarankan memakai browser de
 
 ## Batas prototipe
 
-Area pusat berukuran sekitar 2,31 × 1,65 km, ditambah koridor barat 1,73 × 0,90 km. Belum mencakup seluruh Solo. Tabrakan, gerak kendaraan, interior selain Sport GT dan lalu lintas masih sederhana. Model selain Sport GT dibangun secara prosedural. Kendaraan NPC di jalan masih beroperasi di koridor lama Slamet Riyadi. Sebagian properti jalan belum memiliki deteksi benturan. Excavator dapat memutar kabin dan mengangkat lengan, belum memindahkan tanah. Crane, Unic crane dan buldoser belum tersedia.
+Area pusat berukuran sekitar 2,31 × 1,65 km, ditambah koridor barat 1,73 × 0,90 km dan timur 0,90 × 0,64 km. Belum mencakup seluruh Solo. Tabrakan, gerak kendaraan, interior selain Sport GT dan lalu lintas masih sederhana. Model selain Sport GT dibangun secara prosedural. Kendaraan NPC di jalan masih beroperasi di koridor lama Slamet Riyadi. Sebagian properti jalan belum memiliki deteksi benturan. Excavator dapat memutar kabin dan mengangkat lengan, belum memindahkan tanah. Crane, Unic crane dan buldoser belum tersedia.
 
 ## Pengujian
 

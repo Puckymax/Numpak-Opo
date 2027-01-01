@@ -415,9 +415,16 @@ h2 {
 p {
   color: #b6c1cd;
 }
-#purwosari {
-  width: 100%;
+.stations {
+  display: flex;
+  flex-wrap: wrap;
   margin-top: 8px;
+  gap: 8px;
+}
+.stations button {
+  flex: 1;
+  min-width: 128px;
+  padding: 0 6px;
 }
 #bigmap {
   width: 100%;

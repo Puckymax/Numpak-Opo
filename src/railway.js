@@ -182,7 +182,7 @@ export function instrumentPanel(g) {
     c.textAlign = 'left'
     c.fillStyle = '#ffcf51'
     c.font = 'bold 44px Arial'
-    c.fillText(motion.next?.name.toUpperCase() ?? 'GLADAG', 291, 76, 460)
+    c.fillText(motion.next?.name.toUpperCase() ?? 'SOLO KOTA', 291, 76, 460)
     c.fillStyle = '#f6f6ed'
     c.font = 'bold 40px Arial'
     c.fillText(meters + ' m', 291, 141)

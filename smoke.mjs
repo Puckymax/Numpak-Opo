@@ -126,7 +126,7 @@ async function run() {
     const pick = (x, z) => p.mouse.click(bounds.x + bounds.width * x, bounds.y + bounds.height * z)
     await pick(.08, .8)
     assert.match(await p.textContent('#content p'), /Di luar area/)
-    await pick(270 / 4200, 297 / 2050)
+    await pick(270 / 5100, 297 / 2150)
     await step()
     assert.equal(await p.innerText('#road'), 'Stasiun Purwosari')
     await p.keyboard.press('m')

@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari selesai di Chromium, berikutnya 3B Solo Kota. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3A di bagian 7.
+Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari selesai di Chromium, 3B Solo Kota sedang dikerjakan. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3A di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- b3f6ae5 • HTML dan bukti perjalanan 3A Purwosari–Sriwedari.
 - fb33896 • Gedung, pelataran, petunjuk berjalan kaki dan peta Purwosari. Sumber HTML offline Tahap 3A.
 - 29fc4f6 • Sambungan jalan barat, batas peta, Purwosari dan perjalanan Batara Kresna ke pusat Solo.
 - 1103461 • HTML offline dan laporan terakhir sebelum perluasan peta.
@@ -263,7 +264,7 @@ Fitur yang tersedia:
 - Panel instrumen kecepatan dan jarak.
 - Pintu geser otomatis.
 - Penumpang NPC naik dan turun.
-- Enam peron stasiun.
+- Tujuh peron stasiun.
 - Mode penumpang otomatis.
 - Mode masinis manual.
 - Bantuan pengereman.
@@ -278,8 +279,9 @@ Purwosari
 → Ngarsopuro
 → Pasar Pon
 → Gladag
+→ Solo Kota
 
-Purwosari terinspirasi stasiun nyata. Lima perhentian lain fiktif.
+Purwosari dan Solo Kota terinspirasi stasiun nyata. Lima perhentian di antaranya fiktif.
 
 Rute sebenarnya menuju Wonogiri belum dikembangkan sepenuhnya.
 
@@ -527,6 +529,11 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 - npm run build lalu node gallery/check.mjs • Lulus di Chromium tanpa jaringan dengan isi HTML lewat setContent. Semua 24 gambar dan 25 rekaman diuji. Lebar layar 320, 390, 780 dan 1280 piksel diperiksa. Empat gambar hasil uji ditinjau di docs/verifikasi/galeri.jpg, banding.jpg, banding-ponsel.jpg dan kereta-ponsel.jpg. Setelah perubahan galeri, perbarui juga unduhan dari dist/Galeri-Armada.html seperti di README.
 - Regresi gim • 58 tes dan 39 gambar per versi web dan offline, BUS_ONLY offline lulus. Uji ulang node --test *.test.mjs lulus 59 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. Uji perangkat fisik dan pendengaran masih terbuka.
 
+TAHAP 3B • SOLO KOTA, SANGKRAH
+
+- Sambungan timur selesai untuk sumber gim. M → Stasiun Solo Kota atau N → Gladag untuk perjalanan terakhir. Tujuh perhentian simulasi, enam asal, Solo Kota terminal kereta. BST tetap berakhir di Gladag. Indeks lama dipertahankan. Uji transit memeriksa konektivitas jalan dari batas lama x = 1210, posisi ketiga jalur, semua peron dan perjalanan otomatis. Rujukan data dan regenerasi sangkrah.py ada di README.
+- Lanjutkan gedung sesuai foto stasiun, akses menuju peron, uji PC dan publikasi HTML setelah verifikasi. HTML yang tersimpan masih 3A.
+
 TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 - M → Stasiun Purwosari membawa kendaraan ke pelataran. N → Purwosari untuk langsung naik atau jalan kaki di peron. Enam perhentian simulasi satu arah hingga Gladag. Indeks Ngarsopuro kini 3. Tahap berikutnya setelah area stasiun adalah Solo Kota.
@@ -535,7 +542,7 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 - node --test *.test.mjs lulus 66 tes, OFFLINE=1 node audio.test.mjs lulus 47 MP3. Regenerasi extend.py menghasilkan data identik. OFFLINE=1 PURWOSARI_ONLY=1 SHOTS=screenshots/stasiun-pc node smoke.mjs lulus di Chromium PC untuk klik peta, batas area, reset, pintasan, kabin masinis dan ganti peran. Lihat docs/verifikasi/purwosari/. TRANSFER=1 node journey.mjs lulus, termasuk 5 halte BST, 12 tangga, 36 posisi pintu kereta dan perjalanan antarmoda ke Gladag.
 - PURWOSARI=1 QUALITY=ultra SHOTS=screenshots/purwosari node journey.mjs lulus di Chromium PC. Uji juga mengemudikan Sport GT melewati batas lama x = −1100, memeriksa petunjuk saat melewati loket dan mengikuti Batara Kresna di koridor barat hingga turun di Sriwedari. Gambar Ultra di docs/verifikasi/purwosari/ultra.
 - Regresi fb33896 lulus di Chromium. TEST_DPR=.45 npm test dan OFFLINE=1 TEST_DPR=.45 npm test masing-masing 65 tes dan 39 tangkapan layar. DOORS=1 node journey.mjs lulus 8 kombinasi pintu BST dan 24 pintu kereta pada empat ruas lama dalam antrean padat. Purwosari → Sriwedari diuji terpisah melalui PURWOSARI=1.
-- TITIK LANJUT • Tahap 3B disarankan menuju Stasiun Solo Kota. Validasi geometri jalur dan lokasi stasiun dengan data berlisensi sebelum menyebutnya akurat. Pertahankan akses Purwosari dan rute lama. Perbarui pengujian yang memakai indeks saat menambah stasiun. Pengukuran iPhone tetap ditunda atas arahan pemilik.
+- Catatan akhir 3A • Tahap 3B menuju Stasiun Solo Kota. Validasi geometri jalur dan lokasi stasiun dengan data berlisensi sebelum menyebutnya akurat. Pertahankan akses Purwosari dan rute lama. Perbarui pengujian yang memakai indeks saat menambah stasiun. Pengukuran iPhone tetap ditunda atas arahan pemilik.
 
 UNDUHAN HTML OFFLINE PC DAN PONSEL
 
@@ -667,7 +674,7 @@ TAHAP 2.5 — REALISME VISUAL JALAN SLAMET RIYADI (AKTIF)
 TAHAP 3 — PERLUASAN PETA (AKTIF)
 
 - Stasiun Purwosari • 3A, prototipe dapat dimainkan dari peta dan menu kereta.
-- Stasiun Solo Kota.
+- Stasiun Solo Kota • 3B aktif, jalan dan rel tersambung.
 - Stasiun Solo Balapan.
 - Manahan.
 - Keraton Surakarta.

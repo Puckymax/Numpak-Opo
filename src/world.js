@@ -324,6 +324,10 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     for (let z = -1300; z < -1100; z += 100)
       strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
 
+  for (let x = 1380; x < 2380; x += 100)
+    for (let z = 0; z < 1160; z += 100)
+      strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
+
   for (const p of data.parks) fill(p, -0.015, 0x759749)
   for (const [n, w, p] of data.roads)
     edges(p, (x, z, a, b, l) => {
@@ -533,6 +537,16 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       if (base) bay(pick([0, 1, 2, 3, 4, 6, 7]), [x, 0, z], [u, 0, v], [u, base, v], [x, base, z])
       if (base < h) wall(x, z, u, v, base, h - base, tint, tile, 2, Math.ceil((h - base) / 4))
     }
+  }
+  // Eastern OSM outlines include concave houses, unlike the generated western rectangles.
+  for (const [h, , p] of data.east.buildings) {
+    const xs = p.map(([x]) => x), zs = p.map(([, z]) => z)
+    colliders.push({ p, x: Math.min(...xs), u: Math.max(...xs), z: Math.min(...zs), v: Math.max(...zs) })
+    const tint = pick([0xfffbee, 0xffe0bd, 0xedf2de, 0xefefe9])
+    const tile = 'b' + pick([0, 1, 3, 4, 5])
+    fill(p, h, pick([0x924329, 0xc37652, 0x884b35, 0x84685a]))
+    edges([...p, p[0]], (x, z, a, b, l) =>
+      wall(x, z, x + a * l, z + b * l, 0, h, tint, tile, Math.max(1, Math.round(l / 6)), Math.ceil(h / 4)))
   }
   seed = centreSeed
   const junctions = [-985, -665, -540, -296, -16, 212, 353, 482, 960]

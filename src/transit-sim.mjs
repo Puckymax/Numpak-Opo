@@ -87,7 +87,7 @@ export function track(points) {
 export const coachPitch = 17,
   trainLength = 3 * coachPitch
 
-// The stops are fictional, keyed to the east coordinate of the leading cab.
+// The simulated stopping positions are keyed to the east coordinate of the leading cab.
 // Use straight stretches with room for all three carriages between crossings.
 export const platforms = [
   ['Purwosari', -2614.5],
@@ -96,6 +96,7 @@ export const platforms = [
   ['Ngarsopuro', 153],
   ['Pasar Pon', 274],
   ['Gladag', 850],
+  ['Solo Kota', 1816],
 ]
 export const atPlatform = (x) => platforms.some(([, end]) => x >= end - 58 && x <= end + 6)
 export function stationsOn(rail) {

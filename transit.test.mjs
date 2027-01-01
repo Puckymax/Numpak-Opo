@@ -133,7 +133,7 @@ test('automatic ride serves each Solo platform and waits at the terminal', () =>
     railSeconds(t, 0.1, -2)
     if (t.current) seen.add(t.current.name)
   }
-  assert.deepEqual([...seen], ['Purwosari', 'Sriwedari', 'Danar Hadi', 'Ngarsopuro', 'Pasar Pon', 'Gladag'])
+  assert.deepEqual([...seen], ['Purwosari', 'Sriwedari', 'Danar Hadi', 'Ngarsopuro', 'Pasar Pon', 'Gladag', 'Solo Kota'])
   assert.equal(t.phase, 'Stasiun akhir')
   assert.equal(t.speed, 0)
   assert.equal(t.door, 1)
@@ -205,11 +205,33 @@ test('Purwosari surface streets connect to the original avenue at the western se
 
 test('the full map projection and playable footprint agree on both sides of the join', async () => {
   const { inCity, overview, mapPoint } = await import('./src/map.mjs')
-  for (const [x, z] of [[-2640, -898], [-1105, -385], [-1100, -383.4], [-1095, -380], [148, 0], [850, 300]]) {
+  for (const [x, z] of [[-2640, -898], [-1105, -385], [-1100, -383.4], [-1095, -380], [148, 0], [850, 300], [1210, 332.5], [1816, 602], [2050, 838]]) {
     const [u, v] = mapPoint(.5 + (x - overview.x) / overview.width, .5 + (z - overview.z) / overview.height)
     assert(Math.hypot(x - u, z - v) < 1e-6)
     assert(inCity(u, v))
   }
-  for (const [x, z] of [[-2000, 0], [-700, -980], [-2900, -500], [-1101, -880]])
+  for (const [x, z] of [[-2000, 0], [-700, -980], [-2900, -500], [-1101, -880], [1210, 229], [1210, 790], [2111, 640]])
     assert(!inCity(x, z))
+})
+
+test('Sangkrah has street access from the old seam and a through track between two sidings', () => {
+  const { east, rails } = JSON.parse(readFileSync('assets/solo.json'))
+  const neighbours = new Map()
+  for (const [, , points] of east.roads) {
+    for (const p of points) {
+      if (!neighbours.has(String(p))) neighbours.set(String(p), new Set())
+      for (const q of points) neighbours.get(String(p)).add(String(q))
+    }
+  }
+  const reached = new Set(['1210,332.5'])
+  for (const p of reached) for (const q of neighbours.get(p) ?? []) reached.add(q)
+  assert(reached.has('1812.7,606.6'))
+  const [rail, north, south] = rails.map(track)
+  const terminal = stationsOn(rail).at(-1)
+  assert.equal(terminal.name, 'Solo Kota')
+  for (let back = -3; back <= trainLength + 3; back++) {
+    const point = rail.at(terminal.s - back)
+    assert(north.project(...point).distance > 5.5)
+    assert(south.project(...point).distance > 6.2)
+  }
 })

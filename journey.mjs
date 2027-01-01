@@ -747,7 +747,7 @@ try {
       return failures
     })
     assert.deepEqual(access, [])
-    console.log('5 shelters, 12 stairways, 36 doors OK')
+    console.log('5 shelters, 14 stairways, 42 doors OK')
     const step = (t) => p.evaluate((t) => journey.step(t), t)
     const shot = async (name) => {
       console.log(name, await p.evaluate(() => document.querySelector('#interact span').textContent))
