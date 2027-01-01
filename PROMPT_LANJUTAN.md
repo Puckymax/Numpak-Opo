@@ -13,10 +13,15 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Tahap visual 2.5H–2.5M selesai dan lulus pengujian Chromium. Lihat docs/visual/ dan README.md. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
+Titik simpan terbaru • Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses dua pintu BST sudah tersimpan. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 48eb0a0 • Pemain bisa memakai kedua pintu BST. DOORS menguji 8 perjalanan BST dan 24 perjalanan kereta dengan antrean di dua lajur.
+- d57e131 • Uji performa 30 detik dari menu Jeda dan laporan lokal yang bisa diunduh.
+- b2c403f • Kamera di dekat atap, papan dan pohon. Uji 546 posisi.
+- e20feae • Satu karakter NPC bergerak antara trotoar atau peron, pintu, lorong dan kursi di BST serta Batara Kresna.
+- e9dd1f2 • Dokumentasi 2.5H–2.5M dan batas verifikasi Chromium.
 - 9aa65fd • Uji pilihan grafis dan kokpit Sport GT di layar sempit.
 - c813b1d • 2.5M • Awan bergerak, bendera, wiper, percikan ban dan jalan mengering.
 - fa579bf • 2.5L • Kendaraan, lampu, pakaian dan gerak warga.
@@ -336,13 +341,13 @@ Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 
 Progres terbaru:
 
-- Build web dan HTML mandiri berhasil. Tes simulasi dan geometri mencakup 38 kasus.
+- Build web dan HTML mandiri berhasil. Rangkaian terbaru mencakup 50 tes otomatis.
 - Uji Web Audio di Chromium untuk web dan data di HTML mandiri mendekode dan memicu seluruh 35 MP3. Puncak sampel sekitar 0,45 dan sinyal akhir setelah mute nol. Ini belum menilai kualitas suara dengan telinga.
 - Langkah, badan, lutut dan gerak idle diperbarui. Animasi masuk dan keluar kendaraan memakai transisi singkat. Indeks spasial untuk properti jalan digunakan oleh pemain dan kamera. Benturan dengan pejalan kaki terdekat juga diperiksa.
 - journey.mjs lulus di Chromium. Skenario pertama menguji keluar dari mobil, lari, naik becak, berjalan ke peron Pasar Pon, naik kereta ke Gladag, turun dan kembali ke mobil. Skenario kedua mulai lewat menu BST Ngarsopuro. Sesudah turun di Pasar Pon, pemain berjalan ke pangkalan becak lalu tangga dan peron tanpa menu. Lihat docs/bst-becak-25d.jpg.
-- Fungsi gerak pejalan kaki diuji di lima titik tunggu bus, sepuluh tangga dan 30 posisi pintu peron. Ini bukan uji naik kereta dari semua pintu. Di City Walk, sepeda berhenti saat terhalang dan melaju kembali saat mobil di depan bergerak. Tes akselerasi terpisah di Triwindu tetap dipertahankan.
+- Fungsi gerak pejalan kaki diuji di lima titik tunggu bus, sepuluh tangga dan 30 posisi pintu peron. Uji DOORS di bawah melengkapi pemeriksaan ini dengan interaksi melalui setiap pintu. Di City Walk, sepeda berhenti saat terhalang dan melaju kembali saat mobil di depan bergerak. Tes akselerasi terpisah di Triwindu tetap dipertahankan.
 - Uji sentuh BST offline lulus di 390 × 780 dan 780 × 390, termasuk pesan dan batal turun serta ganti peran. Lihat docs/bst-horizontal-25d.jpg.
-- npm test dan OFFLINE=1 npm test lulus penuh dari awal dengan TEST_DPR=0.45 di Chromium, masing-masing 29 tes simulasi dan 39 tangkapan layar. Pengecekan mencakup lima kamera kereta, becak, sepeda dan sirene damkar. Uji terpisah node audio.test.mjs pada web dan HTML mandiri lulus. Belum ada pengukuran pada perangkat fisik.
+- npm test dan OFFLINE=1 npm test lulus penuh dari awal dengan TEST_DPR=0.45 di Chromium, masing-masing 50 tes dan 39 tangkapan layar. Pengecekan mencakup lima kamera kereta, becak, sepeda dan sirene damkar. Uji terpisah node audio.test.mjs pada web dan HTML mandiri lulus. Belum ada pengukuran pada perangkat fisik.
 - Tes perjalanan membuat bundle sementara dengan jam simulasi yang dapat dikendalikan. Build produksi tidak menyertakan pengendali tersebut. Tes ini tidak mengukur FPS perangkat pengguna.
 
 Perintah dari direktori project:
@@ -413,12 +418,23 @@ PENYEMPURNAAN VISUAL TAHAP 2.5H–2.5M
 - Build, npm test dan OFFLINE=1 npm test dengan TEST_DPR=.45 lulus, masing-masing 38 tes simulasi dan 39 screenshot Chromium. Kedua uji Web Audio mengaktifkan 35 MP3 dengan puncak 0,449 dan sinyal akhir nol. WEATHER dengan kualitas Tinggi, SHELTERS, RUSH, TRANSFER dan perjalanan biasa lulus.
 - GRAPHICS_ONLY di web dan HTML mandiri lulus pada 390 × 780 lalu 780 × 390. BUS_ONLY offline lulus dalam kedua orientasi. Kebijakan Chromium di lingkungan ini memblokir file://. Playwright memuat isi HTML mandiri dengan jaringan dimatikan. Saat menguji muat ulang menu grafis, Playwright menyajikan HTML dari disk untuk URL dokumen tersebut. Ulangi pembukaan file langsung di perangkat fisik.
 
+VERIFIKASI SETELAH 2.5M
+
+Jalankan setelah npm run build dan npm start. Foto tersedia di docs/verifikasi/.
+
+- EXCHANGE=1 SHOTS=screenshots/penumpang node journey.mjs • Enam tampilan penumpang BST dan Batara Kresna lulus. Periksa src/exchange.mjs dan exchange.test.mjs jika gerak terputus.
+- CAMERAS=1 SHOTS=screenshots/kamera node journey.mjs • 91 posisi per lokasi di lima halte dan satu trembesi, tanpa penghalang yang terdeteksi antara pemain dan kamera.
+- DOORS=1 SHOTS=screenshots/doors node journey.mjs • Seluruh 32 perjalanan satu ruas lulus. Dua pintu BST dan enam pintu Batara Kresna diuji pada empat keberangkatan masing-masing sampai turun di pemberhentian berikutnya dan berjalan lagi. Simulasi menata ulang 16 kendaraan saat naik dan menjelang tiba. Pemain BST turun di sisi pintu yang dipakai naik. Jika area pintu terhalang, bus mencari ruang di sisi pintu lain atau menunggu. Lihat src/bus-sim.mjs, src/transfer.mjs, src/main.js dan rush.mjs.
+- TRANSFER=1 node journey.mjs • Radya Pustaka → Ngarsopuro → Pasar Pon → Gladag lulus, termasuk jalan kaki, becak, BST, kereta dan pemeriksaan sepeda City Walk.
+- PERF_ONLY=1 node smoke.mjs dan OFFLINE=1 PERF_ONLY=1 node smoke.mjs • Uji potret dan lanskap lulus. Jam tes dikendalikan untuk memeriksa jeda, laporan dan unduhan. Uji terpisah dengan jam asli di Chromium cloud berhasil menyelesaikan pengukuran 30 detik. SwiftShader di cloud tidak mewakili performa ponsel.
+- Regresi web dan HTML mandiri di Chromium dengan TEST_DPR=.45 lulus, masing-masing 50 tes dan 39 gambar. Web Audio mengaktifkan semua 35 MP3 pada keduanya. BUS_ONLY offline dan GRAPHICS_ONLY web lulus di dua orientasi.
+
 Prioritas lanjutan sebelum Tahap 3
 
-1. Periksa akses naik dan turun melalui pintu berbeda dalam lalu lintas padat. SHELTERS memeriksa antrean di lima halte, bukan seluruh kombinasi pintu dan kepadatan. Lanjutkan uji kamera bergerak di bawah pohon dan dekat atap halte.
-2. Uji pada ponsel fisik. Ukur waktu muat, FPS dan memori pada beberapa perangkat. Periksa ulang kontrol di layar sempit dan horizontal.
+1. Uji pada ponsel fisik melalui Jeda → Uji performa → Mulai uji 30 dtk. Buka Jeda → Hasil uji → Unduh hasil sebelum memuat ulang. Catat model ponsel, browser, orientasi, rute, cuaca dan kamera. Gunakan kondisi yang sama saat membandingkan kualitas grafis. Heap JS hanya perkiraan memori JavaScript jika tersedia. Periksa juga kontrol sentuh dan pembukaan langsung HTML mandiri.
+2. Jika akses perangkat terbatas, lanjutkan pengujian antrean dengan kendaraan parkir yang menghalangi satu pintu BST, lalu kedua pintu. Saat ini pengalihan dan menunggu sudah diuji secara terpisah di tes unit. Uji interaksi dengan kontrol sentuh pada kondisi tersebut.
 3. Uji dengar dengan headphone untuk semua kendaraan, idle, akselerasi, deselerasi, perpindahan gigi, volume, sambungan loop, klakson atau sirene, pintu, langkah dan pergantian moda. Pertahankan lisensi serta atribusi aset.
-4. Perbaiki kontinuitas gerakan NPC dari trotoar ke kursi. Saat ini gerak di pintu dan posisi duduk masih terpisah. Cari data rute dan rekaman asli armada BST berlisensi. Lanjutkan perluasan peta setelah stabil.
+4. Cari data rute dan rekaman asli armada BST berlisensi. Lanjutkan perluasan peta setelah stabil.
 
 Pertahankan pengujian regresi berikut:
 
@@ -667,7 +683,7 @@ Berikan laporan singkat mengenai:
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru dan hasil 2.5H–2.5M di bagian 7. Lanjutkan verifikasi lapangan dan uji perpindahan moda dalam lalu lintas padat sesuai prioritas bagian 7 sebelum masuk Tahap 3. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru dan bagian VERIFIKASI SETELAH 2.5M di bagian 7. Ikuti prioritas verifikasi perangkat, hambatan pintu BST dan audio sebelum masuk Tahap 3. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 
