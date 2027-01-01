@@ -1,3 +1,4 @@
+import { motor } from './motor'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { PI, V, texture } from './world'
@@ -128,29 +129,6 @@ function ring(g, c, x, y, z, r, t, axis = 'x') {
   return o
 }
 // Cross sections for bodywork and fairings. Values give depth, height, half width and half thickness.
-function shell(g, c, rows) {
-  const pos = [],
-    idx = [],
-    segments = 18
-  rows.forEach(([z, y, w, h], j) => {
-    for (let i = 0; i < segments; i++) {
-      const a = (i * PI * 2) / segments
-      pos.push(Math.cos(a) * w, y + Math.sin(a) * h, z)
-      if (j > 0) {
-        const m = j * segments + i,
-          n = j * segments + ((i + 1) % segments)
-        idx.push(m - segments, n - segments, m, m, n - segments, n)
-      }
-    }
-  })
-  const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-  geo.setIndex(idx)
-  geo.computeVertexNormals()
-  const o = part(g, geo, c, 0, 0, 0)
-  o.material.side = T.DoubleSide
-  return o
-}
 function industrial(g, id, { base, boom, stick }) {
   if (id === 5) {
     for (const s of [-1, 1]) {
@@ -285,9 +263,7 @@ function industrial(g, id, { base, boom, stick }) {
     pipe(g, 0x18769b, 0.079, [0, 1.05, 3.42], [0, 1.32, 3.89], [-0.67, 1.35, 3.887], [-0.91, 0.83, 3.85])
   }
 }
-function twoWheels(g, id, c, brake) {
-  const race = id === 2,
-    bike = id === 3
+function pedalOrBoard(g, id, c) {
   if (id === 4) {
     for (const d of [-1, 1]) {
       box(g, 0x332a29, 0, 0.169, d * 0.459, 0.251, 0.036, 0.145, 0.017).rotation.x = -d * 0.28
@@ -299,103 +275,23 @@ function twoWheels(g, id, c, brake) {
     return
   }
   for (const s of [-1, 1]) {
-    const end = bike ? 0.567 : 0.688,
-      dx = s * (bike ? 0.045 : race ? 0.115 : 0.088)
-    rod(g, chrome, [dx, 0.329, -end], [dx, 0.712, -0.51], bike ? 0.012 : 0.024)
-    rod(g, bike ? c : 0xb98d36, [dx, 0.615, -0.534], [dx, 0.992, -0.441], bike ? 0.017 : 0.035)
-    rod(g, dark, [dx, 0.328, end], [dx, 0.367, 0.006], bike ? 0.012 : 0.039)
+    const end = 0.567,
+      dx = s * 0.045
+    rod(g, chrome, [dx, 0.329, -end], [dx, 0.712, -0.51], 0.012)
+    rod(g, c, [dx, 0.615, -0.534], [dx, 0.992, -0.441], 0.017)
+    rod(g, dark, [dx, 0.328, end], [dx, 0.367, 0.006], 0.012)
     rod(g, rubber, [0.301 * s, 1.032, -0.442], [0.407 * s, 1.032, -0.442], 0.035)
     rod(g, chrome, [s * 0.268, 1.052, -0.486], [s * 0.394, 1.016, -0.508], 0.009)
-    if (bike) {
-      rod(g, c, [dx, 0.329, end], [0, 0.865, 0.131], 0.014)
-      rod(g, dark, [0, 0.332, 0], [dx * 2.12, 0.332 + s * 0.158, 0], 0.016)
-      box(g, chrome, dx * 2.12, 0.332 + s * 0.158, 0, 0.095, 0.017, 0.074)
-    } else {
-      for (const z of [-end, end]) {
-        ring(g, chrome, dx, 0.326, z, 0.136, 0.013)
-        ring(g, race ? 0xf84d37 : chrome, dx * 0.72, 0.326, z, 0.23, 0.008)
-        box(g, 0xd44c23, dx, 0.422, z + 0.087, 0.042, 0.104, 0.042, 0.012)
-      }
-      pipe(g, rubber, 0.016, [dx, 0.315, end], [dx, 0.614, 0.384], [dx, 0.717, 0.204])
-      for (let i = 0; i < 9; i++)
-        ring(g, race ? amber : chrome, dx, 0.373 + i * 0.025, 0.614 - i * 0.023, 0.033, 0.008, 'y')
-      rod(g, dark, [s * 0.151, 0.552, 0.827], [s * 0.235, 0.557, 0.834], 0.013)
-      egg(g, 0xff7324, s * 0.236, 0.562, 0.837, 0.043, 0.026, 0.028)
-      pipe(g, 0x424443, 0.013, [dx, 0.37, -0.646], [dx, 0.697, -0.571], [dx, 1.016, -0.456])
-    }
+
+    rod(g, c, [dx, 0.329, end], [0, 0.865, 0.131], 0.014)
+    rod(g, dark, [0, 0.332, 0], [dx * 2.12, 0.332 + s * 0.158, 0], 0.016)
+    box(g, chrome, dx * 2.12, 0.332 + s * 0.158, 0, 0.095, 0.017, 0.074)
   }
-  if (bike) {
-    ring(g, chrome, 0.065, 0.337, 0, 0.101, 0.01)
-    for (const y of [0.248, 0.416])
-      rod(g, 0x444444, [0.055, y, 0], [0.055, 0.327 + (y - 0.333) * 0.49, 0.575], 0.005)
-    box(g, dark, 0, 0.958, 0.121, 0.135, 0.044, 0.261, 0.021)
-    pipe(g, 0x353b42, 0.01, [0.32, 1.027, -0.433], [0.06, 0.709, -0.581], [-0.052, 0.493, -0.559])
-    return
-  }
-  const finish = new T.MeshPhysicalMaterial({
-    color: c,
-    roughness: 0.24,
-    metalness: 0.24,
-    clearcoat: 0.75,
-  })
-  if (!race)
-    shell(g, finish, [
-      [-0.52, 0.572, 0.01, 0.061],
-      [-0.246, 0.612, 0.17, 0.196],
-      [0.039, 0.624, 0.207, 0.178],
-      [0.375, 0.689, 0.246, 0.139],
-      [0.622, 0.756, 0.201, 0.11],
-      [0.812, 0.792, 0.108, 0.054],
-      [0.848, 0.795, 0.004, 0.012],
-    ])
-  shell(g, finish, [
-    [-0.989, 0.537, 0.012, 0.01],
-    [-0.861, 0.652, 0.111, 0.028],
-    [-0.684, 0.686, 0.116, 0.024],
-    [-0.512, 0.645, 0.097, 0.019],
-    [-0.497, 0.619, 0.02, 0.003],
-  ])
-  if (race) {
-    shell(g, finish, [
-      [-0.691, 0.794, 0.146, 0.161],
-      [-0.469, 0.819, 0.272, 0.264],
-      [-0.219, 0.911, 0.245, 0.199],
-      [-0.079, 0.907, 0.173, 0.117],
-      [0.034, 0.891, 0.052, 0.029],
-    ])
-    shell(g, finish, [
-      [-0.19, 0.769, 0.085, 0.068],
-      [0.094, 0.754, 0.214, 0.133],
-      [0.473, 0.883, 0.193, 0.098],
-      [0.784, 0.972, 0.097, 0.043],
-      [0.841, 0.993, 0.009, 0.009],
-    ])
-    for (const s of [-1, 1]) {
-      for (let n = 0; n < 3; n++)
-        pipe(
-          g,
-          0x1a181a,
-          0.013,
-          [s * 0.243, 0.68 - n * 0.042, -0.413],
-          [s * 0.25, 0.64 - n * 0.042, -0.348],
-          [s * 0.239, 0.59 - n * 0.042, -0.254],
-        )
-      rod(g, chrome, [0.18 * s, 0.339, -0.29], [0.18 * s, 0.276, 0.275], 0.027)
-    }
-    box(g, brake, 0, 0.947, 0.796, 0.184, 0.038, 0.045, 0.014)
-  } else {
-    shell(g, finish, [
-      [-0.781, 0.89, 0.055, 0.121],
-      [-0.64, 0.842, 0.199, 0.173],
-      [-0.507, 0.718, 0.202, 0.274],
-      [-0.363, 0.48, 0.18, 0.167],
-      [-0.173, 0.344, 0.153, 0.041],
-    ])
-    box(g, rubber, 0, 0.336, -0.084, 0.376, 0.05, 0.49, 0.02)
-  }
-  const tail = id === 8 ? 1.33 : 0.91
-  rod(g, 0x16181a, [0.226, 0.442, tail], [0.226, 0.455, tail + 0.043], id === 8 ? 0.091 : 0.059)
-  ring(g, chrome, 0.226, 0.455, tail + 0.043, id === 8 ? 0.086 : 0.056, 0.006, 'z')
+  ring(g, chrome, 0.065, 0.337, 0, 0.101, 0.01)
+  for (const y of [0.248, 0.416])
+    rod(g, 0x444444, [0.055, y, 0], [0.055, 0.327 + (y - 0.333) * 0.49, 0.575], 0.005)
+  box(g, dark, 0, 0.958, 0.121, 0.135, 0.044, 0.261, 0.021)
+  pipe(g, 0x353b42, 0.01, [0.32, 1.027, -0.433], [0.06, 0.709, -0.581], [-0.052, 0.493, -0.559])
 }
 export function vehicle(id, color, low = false, gt) {
   const g = new T.Group(),
@@ -612,103 +508,23 @@ export function vehicle(id, color, low = false, gt) {
       skate = id === 4,
       racing = id === 2
     let c = color || [0, 0x39aea5, 0xe2201d, 0xeda51e, 0xfe7d22, 0, 0, 0, 0x795dc5][id]
-    if (skate) {
-      box(g, c, 0, 0.13, 0, 0.25, 0.061, 0.89, 0.04)
-      for (let s of [-1, 1]) rod(g, chrome, [0, 0.068, 0.3 * s], [0, 0.13, 0.3 * s], 0.037)
-    } else {
-      for (let s of [-1, 1]) {
-        wheel(0, 0.326, s * (bike ? 0.568 : 0.688), 0.324, bike ? 0.045 : racing ? 0.195 : 0.135, bike)
-        rod(g, chrome, [0, 0.33, s * 0.637], [0, 0.718, s * 0.3], 0.034)
-      }
-      rod(g, dark, [0, 0.33, -0.66], [0, 1.046, -0.434], 0.038)
-      rod(g, dark, [-0.4, 1.035, -0.44], [0.4, 1.035, -0.44], 0.027)
-      if (bike) {
+    if (skate || bike) {
+      if (skate) {
+        box(g, c, 0, 0.13, 0, 0.25, 0.061, 0.89, 0.04)
+        for (let s of [-1, 1]) rod(g, chrome, [0, 0.068, 0.3 * s], [0, 0.13, 0.3 * s], 0.037)
+      } else {
+        for (let s of [-1, 1]) {
+          wheel(0, 0.326, s * 0.568, 0.324, 0.045, true)
+          rod(g, chrome, [0, 0.33, s * 0.637], [0, 0.718, s * 0.3], 0.034)
+        }
+        rod(g, dark, [0, 0.33, -0.66], [0, 1.046, -0.434], 0.038)
+        rod(g, dark, [-0.4, 1.035, -0.44], [0.4, 1.035, -0.44], 0.027)
         rod(g, c, [0, 0.34, 0], [0, 0.93, -0.436], 0.032)
         rod(g, c, [0, 0.33, 0], [0, 0.96, 0.136], 0.031)
         rod(g, c, [0, 0.74, 0.1], [0, 0.855, -0.46], 0.024)
-      } else {
-        if (!racing) box(g, c, 0, 0.62, 0.087, 0.413, 0.34, 1.38, 0.153)
-        if (racing) {
-          egg(g, rubber, 0, 0.865, 0.167, 0.186, 0.047, 0.254)
-          rod(g, dark, [0, 0.919, 0.71], [0, 0.558, 0.92], 0.041)
-          box(g, 0x343238, 0, 0.523, -0.052, 0.385, 0.387, 0.471, 0.094)
-          for (const side of [-1, 1]) {
-            rod(g, chrome, [side * 0.194, 0.463, 0.019], [side * 0.22, 0.463, 0.019], 0.117, 24)
-            rod(g, 0x3f3c3a, [side * 0.219, 0.463, 0.019], [side * 0.226, 0.463, 0.019], 0.098, 24)
-            pipe(
-              g,
-              rubber,
-              0.044,
-              [side * 0.128, 0.764, 0.556],
-              [side * 0.104, 0.633, 0.17],
-              [side * 0.155, 0.726, -0.39],
-            )
-            pipe(
-              g,
-              chrome,
-              0.026,
-              [side * 0.1, 0.547, -0.287],
-              [side * 0.103, 0.243, -0.236],
-              [side * 0.135, 0.201, 0.191],
-              [side * 0.182, 0.317, 0.346],
-            )
-          }
-        } else box(g, rubber, 0, 0.8, 0.22, 0.436, 0.144, 0.87, 0.066)
-        if (racing) {
-          shell(g, c, [
-            [-0.639, 0.813, 0.065, 0.048],
-            [-0.485, 0.714, 0.22, 0.155],
-            [-0.37, 0.59, 0.252, 0.33],
-            [-0.29, 0.554, 0.244, 0.336],
-            [-0.153, 0.466, 0.218, 0.256],
-            [-0.06, 0.34, 0.128, 0.134],
-            [0.052, 0.252, 0.041, 0.023],
-          ])
-          shell(
-            g,
-            new T.MeshPhysicalMaterial({ color: c, metalness: 0.32, roughness: 0.19, clearcoat: 1 }),
-            [
-              [-1.017, 0.856, 0.014, 0.017],
-              [-0.95, 0.882, 0.166, 0.075],
-              [-0.852, 0.904, 0.244, 0.122],
-              [-0.661, 0.95, 0.27, 0.165],
-              [-0.389, 0.871, 0.243, 0.123],
-              [-0.31, 0.835, 0.091, 0.036],
-            ],
-          )
-          for (let s of [-1, 1]) {
-            pipe(
-              g,
-              white,
-              0.018,
-              [s * 0.047, 0.893, -0.989],
-              [s * 0.146, 0.918, -0.945],
-              [s * 0.233, 0.979, -0.837],
-            )
-            rod(g, dark, [0.115 * s, 0.932, -0.927], [0.122 * s, 0.949, -0.931], 0.038)
-          }
-          box(g, windowMat, 0, 1.095, -0.681, 0.362, 0.057, 0.406, 0.025).rotation.x = 0.63
-        } else {
-          egg(g, c, 0, 0.829, -0.486, 0.259, 0.309, 0.232)
-          egg(g, white, 0, 0.961, -0.661, 0.13, 0.089, 0.052)
-        }
-        if (!racing) box(g, brake, 0, 0.736, 0.774, 0.302, 0.097, 0.047, 0.02)
-        box(g, rubber, 0, 0.49, 0.92, 0.28, 0.385, 0.035)
-        label(g, 'AD 2027', 0, 0.56, 0.946, 0.277, 0.1)
-        rod(
-          g,
-          chrome,
-          [0.226, 0.26, 0.25],
-          [0.226, 0.438, id === 8 ? 1.33 : 0.91],
-          id === 8 ? 0.114 : 0.073,
-        )
-        for (let s of [-1, 1]) {
-          rod(g, dark, [0.29 * s, 1.046, -0.43], [0.414 * s, 1.21, -0.49], 0.012)
-          egg(g, chrome, 0.43 * s, 1.21, -0.49, 0.079, 0.054, 0.024)
-        }
       }
-    }
-    twoWheels(g, id, c, brake)
+      pedalOrBoard(g, id, c)
+    } else motor(g, id, c, brake, wheels, parts, { part, put, rod, ring, pipe, egg, box, label })
     const riderStart = g.children.length
     let y = skate ? 0.996 : bike ? 0.995 : 0.94
     let shirt = id === 1 ? 0x12614d : id === 2 ? 0xaf201b : 0x252532
@@ -716,8 +532,28 @@ export function vehicle(id, color, low = false, gt) {
     for (let s of [-1, 1]) {
       let k = skate ? [s * 0.137, 0.55, s * 0.14] : [s * 0.21, 0.593, -0.157]
       rod(g, 0x293441, [s * 0.13, y, 0.082], k, 0.106)
-      rod(g, 0x263342, k, [s * (skate ? 0.05 : 0.18), skate ? 0.219 : 0.341, s * 0.187], 0.083)
-      box(g, white, s * (skate ? 0.05 : 0.18), skate ? 0.2 : 0.302, s * 0.187, 0.15, 0.109, 0.264, 0.04)
+      rod(
+        g,
+        0x263342,
+        k,
+        [
+          s * (skate ? 0.05 : bike ? 0.18 : 0.22),
+          skate ? 0.219 : 0.341,
+          bike || skate ? s * 0.187 : id === 1 ? -0.124 : 0.221,
+        ],
+        0.083,
+      )
+      box(
+        g,
+        white,
+        s * (skate ? 0.05 : bike ? 0.18 : 0.22),
+        skate ? 0.2 : bike ? 0.302 : 0.389,
+        bike || skate ? s * 0.187 : id === 1 ? -0.124 : 0.221,
+        0.15,
+        0.109,
+        0.264,
+        0.04,
+      )
       let elbow = skate ? [s * 0.34, y + 0.25, 0.011] : [s * 0.31, y + 0.2, -0.073]
       rod(g, shirt, [s * 0.154, y + 0.384, 0], elbow, 0.088)
       rod(g, shirt, elbow, skate ? [s * 0.525, 1.164, 0.082] : [s * 0.351, 1.054, -0.45], 0.066)
@@ -752,6 +588,32 @@ export function vehicle(id, color, low = false, gt) {
     egg(g, dark, 0, y + 0.49, racing ? -0.17 : -0.079, 0.11, 0.136, 0.12)
     egg(g, id === 1 ? amber : white, 0, y + 0.668, racing ? -0.243 : -0.109, 0.173, 0.201, 0.184)
     egg(g, glass, 0, y + 0.673, racing ? -0.318 : -0.188, 0.176, 0.128, 0.16)
+    if (!bike && !skate) {
+      for (const s of [-1, 1]) {
+        pipe(
+          g,
+          id === 1 ? dark : c,
+          0.019,
+          [s * 0.055, y + 0.56, helmetZ + 0.139],
+          [s * 0.063, y + 0.678, helmetZ + 0.171],
+          [s * 0.059, y + 0.804, helmetZ + 0.119],
+          [s * 0.045, y + 0.861, helmetZ],
+          [s * 0.045, y + 0.822, helmetZ - 0.117],
+        )
+        pipe(
+          g,
+          white,
+          0.014,
+          [s * 0.245, y + 0.391, -0.058],
+          [s * 0.223, y + 0.351, 0.094],
+          [s * 0.139, y + 0.329, 0.175],
+          [s * 0.023, y + 0.288, 0.208],
+        )
+        egg(g, dark, s * 0.115, y + 0.377, 0.13, 0.072, 0.031, 0.039)
+      }
+      ring(g, dark, 0, y + 0.614, helmetZ, 0.166, 0.009, 'y')
+      box(g, dark, 0, y + 0.606, helmetZ + 0.172, 0.097, 0.036, 0.019, 0.008)
+    }
     const rider = (parts.rider = new T.Group())
     for (const mesh of g.children.slice(riderStart)) rider.add(mesh)
     g.add(rider)
@@ -759,3 +621,47 @@ export function vehicle(id, color, low = false, gt) {
   if ([5, 6, 7].includes(id)) industrial(g, id, parts)
   return { g, wheels, parts, brake }
 }
+
+// Short city bus for the two curb lanes. The stop sequence is simulated.
+export function cityBus() {
+  const g = new T.Group(),
+    red = 0xb52524
+  box(g, white, 0, 1.69, 0, 2.27, 2.58, 7.78, 0.185)
+  box(g, red, 0, 0.841, 0, 2.305, 0.973, 7.83, 0.15)
+  box(g, windowMat, 0, 2.075, 0, 2.315, 1.386, 7.848, 0.144)
+  box(g, white, 0, 3.04, 0.28, 1.62, 0.232, 2.81, 0.079)
+  for (const s of [-1, 1]) {
+    const x = s * 1.163
+    for (const z of [-2.36, 2.35]) {
+      rod(g, rubber, [x * 0.69, 0.454, z], [x, 0.454, z], 0.45, 24)
+      rod(g, chrome, [x, 0.454, z], [x * 1.021, 0.454, z], 0.255, 24)
+      rod(g, dark, [x * 1.021, 0.454, z], [x * 1.04, 0.454, z], 0.107, 16)
+    }
+    box(g, amber, x, 1.346, 0, 0.018, 0.073, 7.5)
+    for (let i = -3; i <= 3; i++) {
+      box(g, dark, x, 2.046, i * 1.03, 0.021, 1.32, 0.076)
+      box(g, 0x60717a, x, 2.47, i * 1.03 + 0.482, 0.018, 0.043, 0.96)
+    }
+    for (let z of [-3.27, 0.48]) {
+      box(g, rubber, x, 0.974, z, 0.04, 1.274, 0.963, 0.018)
+      for (const d of [-1, 1]) box(g, glass, x * 1.023, 1.24, z + d * 0.225, 0.013, 0.735, 0.38)
+    }
+    label(g, 'BATIK SOLO TRANS', x * 1.01, 1.036, -1.486, 2.37, 0.423, '#b52524').rotation.y =
+      (s * PI) / 2
+    rod(g, dark, [x * 0.81, 2.618, -3.811], [x * 1.131, 2.582, -4.157], 0.046)
+    box(g, dark, x * 1.13, 2.302, -4.13, 0.169, 0.565, 0.201, 0.067)
+    box(g, white, x * 0.74, 0.915, -3.924, 0.423, 0.189, 0.051, 0.025)
+    box(g, brakeBus, x * 0.83, 1.082, 3.91, 0.147, 0.54, 0.057, 0.018)
+  }
+  label(g, 'BATIK SOLO TRANS', 0, 1.119, 3.93, 1.58, 0.338, '#b52524')
+  label(g, 'SLAMET RIYADI', 0, 2.549, -3.944, 1.813, 0.34, '#0f171b', '#ffb744').rotation.y = PI
+  for (const s of [-1, 1]) box(g, 0xedb516, 0, 0.603, s * 3.937, 0.427, 0.131, 0.02)
+  const shade = put(g, new T.Mesh(new T.PlaneGeometry(3.62, 9.18), blob), 0, 0.031, 0)
+  shade.rotation.x = -PI / 2
+  return g
+}
+const brakeBus = new T.MeshStandardMaterial({
+  color: 0x9e1017,
+  emissive: 0xfb2920,
+  emissiveIntensity: 0.61,
+})

@@ -11,7 +11,7 @@ const browser = await chromium.launch({
 const errors = []
 try {
   const p = await browser.newPage({ viewport: { width: 1360, height: 790 } })
-  p.setDefaultTimeout(120000)
+  p.setDefaultTimeout(240000)
   p.on('pageerror', (e) => {
     errors.push(e)
     console.error(e)
@@ -43,6 +43,18 @@ try {
   await shot('cockpit')
   await p.keyboard.press('r')
   await step()
+  for (const [i, place] of [
+    [1, 'sriwedari'],
+    [5, 'radya-pustaka'],
+    [6, 'danar-hadi'],
+    [7, 'pasar-pon'],
+  ]) {
+    await p.keyboard.press('m')
+    assert.equal(await p.locator('.row button').count(), 7)
+    await click('.row button:nth-child(' + i + ')')
+    await step()
+    await shot(place)
+  }
   await p.keyboard.press('m')
   await click('.row button:nth-child(4)')
   await step()
@@ -60,10 +72,15 @@ try {
   for (let i = 1; i <= 8; i++) {
     await click('#next')
     await step()
-    if ([2, 5, 6, 7].includes(i)) await shot('vehicle-' + i)
+    if ([1, 2, 5, 6, 7, 8].includes(i)) await shot('vehicle-' + i)
   }
   await click('#choose')
   assert.match(await p.locator('#current').textContent(), /Mberr/)
+  await step()
+  await shot('mberr')
+  await p.keyboard.press('c')
+  await step()
+  await shot('mberr-cockpit')
   await p.keyboard.press('g')
   await click('.grid button:nth-child(6)')
   await p.keyboard.down('j')

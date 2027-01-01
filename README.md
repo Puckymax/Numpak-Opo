@@ -54,7 +54,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | Spasi | Rem tangan |
 | T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari sembilan kendaraan |
-| M | Peta, pilih ruas atau salah satu dari tiga titik mulai |
+| M | Peta, pilih ruas atau salah satu dari tujuh titik mulai |
 | C | Kamera kejar, pengemudi, sinematik dan bebas |
 | Seret dan gulir | Putar kamera dan atur jarak |
 | I J K L dan U O | Bergerak dan mengatur tinggi kamera bebas |
@@ -74,3 +74,11 @@ Cakupan sekitar 2,31 × 1,65 km. Belum mencakup seluruh Solo. Tabrakan, gerak ke
 ## Pengujian
 
 Jalankan `npm test` setelah menjalankan server, atau `OFFLINE=1 npm test` untuk menguji isi file HTML mandiri tanpa jaringan. Gunakan variabel lingkungan CHROME bila letak Chromium berbeda dari /usr/bin/chromium. Playwright menjalankan langkah per frame, menguji akselerasi, kunjungan ke Pasar Triwindu, kamera, penampil 360° dan pergantian kendaraan, serta menyimpan tangkapan layar untuk pemeriksaan visual. Tes ini tidak mengukur FPS.
+
+## Progres koridor Slamet Riyadi
+
+Tekan **M** untuk langsung melihat gerbang Sriwedari, Museum Radya Pustaka, Danar Hadi atau Pasar Pon. Model gerbang dan teras menggunakan referensi visual dari [Sriwedari](https://id.wikipedia.org/wiki/Taman_Sriwedari), [Radya Pustaka](https://id.wikipedia.org/wiki/Museum_Radya_Pustaka) dan [Danar Hadi](https://id.wikipedia.org/wiki/Museum_Batik_Danar_Hadi). Nama serta posisi usaha mengacu pada OpenStreetMap. Sebagian titik ditempatkan di fasad terdekat. Bentuk, papan nama, ukuran, gerakan warga dan perjalanan bus merupakan perkiraan.
+
+Coba **T** untuk melihat Motor Matic, Motor Balap dan Motor Mberr. Ketiganya memakai model prosedural dengan suspensi, rem cakram, panel instrumen dan kemudi. Tekan **C** saat berkendara untuk melihat dari posisi pengemudi.
+
+Pengujian lanjutan mencakup tampilan tujuh lokasi, tiga motor, kamera pengemudi, perangkat seluler dan versi offline.

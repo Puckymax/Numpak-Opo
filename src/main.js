@@ -1,3 +1,4 @@
+import { neighbourhood } from './activity'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import * as T from 'three'
@@ -16,7 +17,7 @@ import {
   ChevronUp,
 } from 'lucide'
 import { PI, V, sin, cos, clamp, texture, nearest, makeCity } from './world'
-import { vehicle, fleet } from './vehicles'
+import { vehicle, fleet, cityBus } from './vehicles'
 const $ = (s) => document.querySelector(s),
   game = $('#game'),
   modal = $('dialog'),
@@ -102,6 +103,7 @@ async function main() {
   sun.shadow.bias = -0.00021
   sun.shadow.normalBias = 0.027
   const world = makeCity(scene, data, asphalt, shops, foliage)
+  const activity = neighbourhood(scene, world)
   const vehicles = fleet.map((_, i) => vehicle(i, undefined, false, gt.scene))
   let id = 0,
     player,
@@ -141,6 +143,24 @@ async function main() {
       X: i === 1 ? 179 : i === 2 ? 191 : i === 3 ? 219 : -1080 + i * 71,
       offset: dir < 0 ? 5.15 : bike ? -5.22 : i % 2 ? -1.75 : 1.75,
       spd: dir * (6 + Math.random() * 5),
+    })
+  }
+  for (const dir of [-1, 1]) {
+    const g = cityBus()
+    if (soft) g.traverse((o) => (o.castShadow = false))
+    scene.add(g)
+    const stops = world.stops
+      .filter(([, s]) => s * dir < 0)
+      .map(([X]) => X)
+      .sort((a, b) => dir * (a - b))
+    traffic.push({
+      g,
+      X: dir > 0 ? -652 : 197,
+      offset: -dir * 5.15,
+      spd: dir * 9.6,
+      stops,
+      pause: 0,
+      served: null,
     })
   }
   function resetAt(X = 148) {
@@ -202,8 +222,8 @@ async function main() {
   resize()
   resetAt()
   select(0)
-  az = 0.265
-  el = 0.207
+  az = -0.069
+  el = 0.181
   const gauge = []
   for (let i = 0; i < 54; i++) {
     let a = ((-214 + i * 4.66) * PI) / 180,
@@ -378,7 +398,7 @@ async function main() {
   function bigmap() {
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Klik peta untuk pindah ke jalan terdekat.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button></div>',
+      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Klik peta untuk pindah ke jalan terdekat.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button></div>',
     )
     const cv = $('#bigmap')
     mapDraw(cv.getContext('2d'), true)
@@ -403,7 +423,16 @@ async function main() {
             spawn(242, -95, 0.969, 0.247)
             el = 0.046
             zoom = 1.19
-          } else resetAt([-943, 148, 850][i])
+          } else if (i === 0 || i === 4 || i === 5) {
+            resetAt(i === 0 ? -729 : i === 4 ? -595 : -394)
+            az = -PI / 2
+            el = 0.058
+            zoom = 1.14
+          } else if (i === 6) {
+            resetAt(264)
+            az = 0.85
+            el = 0.093
+          } else resetAt(i === 1 ? 148 : 850)
           close()
         }),
     )
@@ -423,12 +452,13 @@ async function main() {
       l.position.set(4, 6, -2)
       renderer.setPixelRatio(1)
       renderer.setSize(360, 198, false)
-      photos = vehicles.map(({ g }, i) => {
+      photos = vehicles.map(({ g, parts }, i) => {
+        if (parts.rider) parts.rider.visible = false
         s.add(g)
         g.visible = true
         g.position.set(0, 0, 0)
         g.rotation.set(0, 0, 0)
-        const h = i === 5 ? 2.35 : i > 5 && i < 8 ? 1.66 : i === 0 ? 0.72 : 1
+        const h = i === 5 ? 2.35 : i > 5 && i < 8 ? 1.66 : i === 0 ? 0.72 : parts.fork ? 0.62 : 1
         let d = [5.65, 3.88, 3.8, 3.9, 3.94, 12.6, 9.3, 9.4, 3.9][i]
         c.position.set(d * 0.78, h + d * 0.32, -d * 0.63)
         c.lookAt(0, h, i === 5 ? -1 : 0)
@@ -436,6 +466,7 @@ async function main() {
         can.getContext('2d').clearRect(0, 0, 360, 198)
         can.getContext('2d').drawImage(game, 0, 0)
         s.remove(g)
+        if (parts.rider) parts.rider.visible = true
         return can.toDataURL()
       })
       scene.add(model)
@@ -701,12 +732,21 @@ async function main() {
         : 0,
       'YXZ',
     )
-    model.visible = mode !== 1 || id === 0
-    driver.visible = mode === 1 && id !== 0
+    const motorcycle = Boolean(player.parts.fork)
+    if (player.parts.rider) player.parts.rider.visible = mode !== 1
+    model.visible = mode !== 1 || id === 0 || motorcycle
+    driver.visible = mode === 1 && id !== 0 && !motorcycle
     if (mode === 1) {
       if (id === 0) cam.position.set(x - sin(angle) * 0.4, 0.99, z - cos(angle) * 0.4)
-      else cam.position.set(x, h, z)
-      cam.rotation.set((id === 0 ? 0.067 : 0.11) - el * 0.62, angle + az, 0, 'YXZ')
+      else if (motorcycle) {
+        cam.position.set(0, 1.424, 0.184).applyQuaternion(model.quaternion).add(model.position)
+      } else cam.position.set(x, h, z)
+      cam.rotation.set(
+        (motorcycle ? -0.067 : id === 0 ? 0.067 : 0.11) - el * 0.62,
+        angle + az,
+        motorcycle ? model.rotation.z : 0,
+        'YXZ',
+      )
       const dc = dial.image.getContext('2d')
       dc.fillStyle = '#101922'
       dc.fillRect(0, 0, 256, 128)
@@ -738,6 +778,7 @@ async function main() {
       cam.lookAt(x, h * 1.36, z)
     }
     world.show(cam.position.x, cam.position.z)
+    activity(clock, cam.position.x, cam.position.z)
     if (Math.hypot(sun.target.position.x - x, sun.target.position.z - z) > 14 || !sun.shadow.map) {
       sun.position.set(x - 34, 85, z - 43)
       sun.target.position.set(x, 0, z)
@@ -784,16 +825,22 @@ async function main() {
     }
     player.wheels.forEach(
       (w) =>
-        (w.rotation.x -= (dt * velocity) / (id === 0 ? 0.384 : id === 6 || id === 7 ? 0.54 : 0.326)),
+        (w.rotation.x -=
+          (dt * velocity) /
+          (id === 0 ? 0.384 : id === 6 || id === 7 ? 0.54 : player.parts.radius || 0.326)),
     )
     player.brake.emissiveIntensity = brake ? 3.6 : 0.85
     if (id === 0) {
-      const { steer, steering, neutral, display } = player.parts
+      const { steer, steering, neutral } = player.parts
       for (const pivot of steer) pivot.rotation.y = turn * 0.38
       if (steering) {
         steering.quaternion.copy(neutral)
         steering.rotateY(0.26 + turn * 1.65)
       }
+    }
+    if (player.parts.fork) player.parts.fork.rotation.y = turn * 0.226
+    const display = player.parts.display
+    if (display) {
       const kph = Math.round(Math.abs(velocity) * 3.6)
       if (display.userData.last !== kph) {
         const c = display.image.getContext('2d')
@@ -819,7 +866,29 @@ async function main() {
     for (const car of traffic) {
       const ahead = (x - car.g.position.x) * Math.sign(car.spd)
       const space = Math.hypot(car.g.position.x - x, car.g.position.z - z)
-      if (ahead < 0 || space > fleet[id][4] + 4.8) car.X += car.spd * dt
+      const dir = Math.sign(car.spd)
+      let step = Math.abs(car.spd) * dt
+      if (car.stops) {
+        const stop = car.stops.find((X) => X !== car.served && (X - car.X) * dir >= 0)
+        const distance = Math.abs(stop - car.X)
+        if (car.pause > 0) {
+          car.pause -= dt
+          step = 0
+        } else if (distance < 0.065) {
+          car.served = stop
+          car.pause = 5
+          step = 0
+        } else if (distance < 19) step = Math.min(step, dt * Math.sqrt(4.8 * distance), distance)
+      }
+      const clear = traffic.every((other) => {
+        const gap = (other.X - car.X) * dir
+        return (
+          gap <= 0 ||
+          Math.abs(car.offset - other.offset) > 0.6 ||
+          gap > (other.stops || car.stops ? 7.4 : 4.7)
+        )
+      })
+      if (clear && (ahead < 0 || space > fleet[id][4] + (car.stops ? 6.4 : 4.8))) car.X += dir * step
       if (car.X > 949) car.X = -1075
       if (car.X < -1080) car.X = 945
       let [u, v, a, b] = world.mainAt(car.X, car.offset)

@@ -1,0 +1,177 @@
+import * as T from 'three'
+
+// Tread, converse, serve or wait. All figures share two instanced geometries.
+// Person local X points forward, Y up and Z to the right.
+export function neighbourhood(scene, world) {
+  const { mainAt, benches, stalls, stops } = world
+  const people = []
+  const add = (X, S, job, yaw = 0, speed = 0) => {
+    const id = people.length
+    people.push({ id, X, S, job, yaw, speed, scale: 0.93 + 0.095 * (0.5 + 0.5 * Math.sin(id * 123)) })
+  }
+  for (const X of stalls) {
+    add(X, -14.22, 'serve', Math.PI / 2)
+    add(X - 0.42, -12.1, 'talk', -1.28)
+    add(X + 0.61, -12, 'eat', -1.97)
+  }
+  for (const [X, S] of stops) {
+    const yaw = (-Math.sign(S) * Math.PI) / 2
+    add(X - 1, S, 'sit', yaw)
+    add(X + 1, S, 'phone', yaw)
+    add(X + 2.24, S, 'talk', yaw + 0.3)
+  }
+  for (let i = 1; i < benches.length; i += 3) {
+    add(benches[i] - 0.32, 9.81, 'sit', -1.12)
+    add(benches[i] + 0.41, 9.81, 'phone', -2.01)
+  }
+  // Short local routes stay on one block. Keep opposite flows on separate tracks.
+  for (let X = -1055; X < 930; X += 38) {
+    for (const side of [-1, 1]) {
+      const n = people.length,
+        run = n % 7 === 2
+      add(
+        X + side * 7,
+        side < 0 ? -10.54 : 11.37,
+        run ? 'run' : 'walk',
+        0,
+        run ? 2.45 : 1.22 + 0.17 * Math.sin(n),
+      )
+    }
+  }
+  add(162, -10.54, 'walk', 0, 1.25)
+  add(155, 11.14, 'walk', 0, 1.31)
+  add(181, -11.39, 'run', 0, 2.33)
+  add(-734, 10.98, 'walk', 0, 1.09)
+  const fabric = [
+    0xae4132, 0xe2b346, 0x497674, 0x263c55, 0xe2d5bb, 0x297d52, 0x842f3d, 0x35414c, 0x6286a2, 0xd17b41,
+    0x51405c,
+  ]
+  const sphere = new T.InstancedMesh(new T.SphereGeometry(1, 10, 8), new T.MeshLambertMaterial(), 2304)
+  const shadows = new T.InstancedMesh(
+    new T.CircleGeometry(1, 12),
+    new T.MeshBasicMaterial({ color: 0x241b17, transparent: true, opacity: 0.34, depthWrite: false }),
+    80,
+  )
+  for (const mesh of [sphere, shadows]) {
+    mesh.frustumCulled = false
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    scene.add(mesh)
+  }
+  sphere.receiveShadow = true
+  const col = new T.Color(),
+    base = new T.Matrix4(),
+    m = new T.Matrix4(),
+    pos = new T.Vector3(),
+    scale = new T.Vector3(),
+    rot = new T.Quaternion(),
+    axis = new T.Vector3(0, 1, 0),
+    dir = new T.Vector3()
+  function shape(c, x, y, z, rx, ry, rz, q) {
+    m.compose(pos.set(x, y, z), q || rot.identity(), scale.set(rx, ry, rz)).premultiply(base)
+    sphere.setMatrixAt(sphere.count, m)
+    sphere.setColorAt(sphere.count++, col.set(c))
+  }
+  function limb(c, x, y, z, u, v, w, r) {
+    dir.set(u - x, v - y, w - z)
+    const h = dir.length() * 0.5
+    shape(
+      c,
+      (x + u) / 2,
+      (y + v) / 2,
+      (z + w) / 2,
+      r,
+      h + 0.033,
+      r,
+      rot.setFromUnitVectors(axis, dir.normalize()),
+    )
+  }
+  return (time, cx, cz) => {
+    sphere.count = shadows.count = 0
+    for (const { id, X, S, job, yaw, speed, scale: size } of people) {
+      if (Math.abs(cx - X) > 124) continue
+      const run = job === 'run',
+        sit = job === 'sit' || job === 'phone',
+        talk = job === 'talk' || job === 'serve'
+      const t = time * speed + (X === 155 || X === 162 || X === 181 || X === -734 ? 0 : id * 7)
+      const travel = (t + 16) % 64
+      const x0 = X + (speed ? (travel < 32 ? travel - 16 : 48 - travel) : 0)
+      const [x, z, a, b] = mainAt(x0, S)
+      if ((cx - x) ** 2 + (cz - z) ** 2 > 10000 || sphere.count > 2250) continue
+      const turn = speed
+        ? Math.PI *
+          (T.MathUtils.smoothstep(travel, 31.45, 32.55) + T.MathUtils.smoothstep(travel, 63, 64))
+        : 0
+      const theta = Math.atan2(b, a) + yaw + turn
+      const phase = t * (run ? 3.91 : 4.86),
+        swing = speed ? Math.sin(phase) : 0
+      const idle = Math.sin(time * 3 + id)
+      base.makeRotationY(-theta).scale(scale.setScalar(size)).setPosition(x, 0.035, z)
+      m.makeRotationX(-Math.PI / 2)
+        .scale(scale.set(0.38, 0.215, 1))
+        .setPosition(x + 0.09, 0.042, z + 0.07)
+      shadows.setMatrixAt(shadows.count++, m)
+      const skin = [0xc48660, 0x9d5e3f, 0xd1a076, 0xb77551][id % 4],
+        hair = 0x231d1b
+      const shirt = fabric[id % fabric.length],
+        pants = [0x25272d, 0x313e50, 0x594838][id % 3],
+        scarf = !run && id % 5 === 1
+      const hip = sit ? 0.627 : 0.91 + (run ? 0.078 : 0.033) * swing * swing,
+        lean = run ? 0.13 : sit ? 0.062 : 0.026
+      const head = hip + 0.657 + 0.009 * idle
+      for (const side of [-1, 1]) {
+        const step = swing * side,
+          lift = speed ? Math.max(0, side * Math.cos(phase)) : 0
+        const foot = sit ? 0.441 : step * (run ? 0.439 : 0.316),
+          level = 0.082 + lift * (run ? 0.347 : 0.144)
+        const knee = sit ? 0.433 : foot * 0.52 + lift * 0.235,
+          ky = sit ? 0.562 : 0.481 + lift * 0.08
+        const k = side * 0.101
+        limb(pants, 0, hip, k, knee, ky, k, 0.102)
+        limb(pants, knee, ky, k, foot, level, k, 0.076)
+        shape(run ? 0xf6e8c4 : hair, foot + 0.053, level, k, 0.148, 0.071, 0.076)
+        shape(0xcac1b3, foot + 0.054, level - 0.043, k, 0.139, 0.021, 0.072)
+        const l = side * 0.199
+        const elbow = lean - step * 0.178 - (run ? 0.09 : 0),
+          ey = hip + 0.2
+        const hand = sit
+          ? 0.366
+          : talk
+            ? 0.255 + 0.072 * idle
+            : job === 'eat'
+              ? 0.239 - 0.124 * idle
+              : elbow + 0.084 - step * 0.145 + (run ? 0.184 : 0)
+        const hy = sit
+          ? hip + 0.18
+          : talk
+            ? hip + 0.32 + 0.102 * idle
+            : job === 'eat'
+              ? hip + 0.389 + 0.204 * idle
+              : ey + (run ? 0.09 : -0.234) + 0.066 * step * step
+        limb(shirt, lean, hip + 0.485, l, elbow, ey, l * 1.19, 0.073)
+        limb(scarf ? shirt : skin, elbow, ey, l * 1.19, hand, hy, l * 0.76, 0.052)
+        shape(skin, hand, hy, l * 0.76, 0.059, 0.069, 0.052)
+      }
+      shape(pants, 0, hip, 0, 0.14, 0.129, 0.201)
+      limb(shirt, 0, hip + 0.054, 0, lean, hip + 0.454, 0, 0.177)
+      shape(shirt, lean * 0.5, hip + 0.28, 0, 0.161, 0.304, 0.213)
+      shape(shirt, lean, hip + 0.456, 0, 0.135, 0.099, 0.249)
+      shape(skin, lean, hip + 0.529, 0, 0.079, 0.119, 0.083)
+      shape(skin, lean + 0.037, head, 0, 0.117, 0.15, 0.116)
+      shape(scarf ? 0xd9b79c : hair, lean, head + 0.055, 0, 0.134, 0.127, 0.128)
+      if (scarf) shape(0xd9b79c, lean - 0.063, head - 0.061, 0, 0.115, 0.192, 0.165)
+      else if (run || id % 4 === 0) {
+        shape(shirt, lean + 0.018, head + 0.11, 0, 0.154, 0.091, 0.139)
+        shape(shirt, lean + 0.163, head + 0.082, 0, 0.114, 0.016, 0.132)
+      }
+      if (job === 'phone' || job === 'sit')
+        shape(job === 'sit' ? 0xd0b694 : 0x242933, 0.385, hip + 0.196, 0, 0.06, 0.019, 0.155)
+      if (job === 'walk' && id % 2 === 0) {
+        shape(0x693f24, -0.156, hip + 0.263, 0, 0.12, 0.216, 0.174)
+        for (let side of [-1, 1])
+          limb(0x6c4931, -0.113, hip + 0.481, 0.119 * side, 0.121, hip + 0.39, 0.14 * side, 0.019)
+      }
+    }
+    for (const mesh of [sphere, shadows]) mesh.instanceMatrix.needsUpdate = true
+    if (sphere.instanceColor) sphere.instanceColor.needsUpdate = true
+  }
+}

@@ -1,3 +1,4 @@
+import { corridor, frontage } from './corridor'
 import * as T from 'three'
 export const PI = Math.PI,
   sin = Math.sin,
@@ -282,13 +283,15 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     tri('shops', 0xffffff, P, Q, R, [a, b, a + w, b, a + w, b + w])
     tri('shops', 0xffffff, R, S, P, [a + w, b + w, a, b + w, a, b])
   }
+  const facadeAt = corridor({ mat, texture, quad, bar, mainAt, tri })
   for (const [height, name, p] of data.buildings) {
+    const establishment = frontage(p)
     const [cx, cz] = p[0],
       offset = cz - 0.306 * cx + 43
     const xs = p.map((k) => k[0]),
       zs = p.map((k) => k[1])
     colliders.push({ p, x: Math.min(...xs), u: Math.max(...xs), z: Math.min(...zs), v: Math.max(...zs) })
-    const h = height,
+    const h = establishment?.[5] === 'batik' ? 5.83 : name === 'Museum Radya Pustaka' ? 5.12 : height,
       near = Math.abs(offset) < 65
     const winding = T.ShapeUtils.area(p.map(([x, y]) => new T.Vector2(x, y)))
     const tint = pick([0xfffbee, 0xffe0bd, 0xe7eee7, 0xe9e2d7, 0xffefdc])
@@ -315,10 +318,17 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       let a = (u - x) / l,
         b = (v - z) / l
       const pt = (d, y, n = 0) => [x + a * d - b * n, y, z + b * d + a * n]
+      if (establishment?.[0] === j) {
+        facadeAt(establishment, pt, l, h)
+        continue
+      }
       // Match commercial frontages to their nearest large road, including side streets.
       const r = l > 3.55 ? nearest((x + u) / 2, (z + v) / 2, major) : null
       const facing =
+        !establishment &&
         name !== 'Pasar Triwindu' &&
+        !(cx > 745 && cx < 827 && offset < 0) &&
+        !(cx < -550 && cx > -800 && offset > 0) &&
         r &&
         r.dist < 37 &&
         (r.v - (z + v) / 2) * a - (r.u - (x + u) / 2) * b > r.dist * 0.54
@@ -359,7 +369,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
           end = start + width
         let index = Math.floor(rnd() * 8) + (bh >= 6 ? 8 : 0)
         if (last === index) index = ((index + 3) % 8) + (bh >= 6 ? 8 : 0)
-        if (near && cx > 129 && cx < 170 && offset < 0) index = bh >= 6 ? 9 : 7
+        if (near && cx > 129 && cx < 170 && offset < 0) index = bh >= 6 ? 8 + ((k * 3 + 1) % 8) : 7
         last = index
         bay(index, pt(start, 0), pt(end, 0), pt(end, bh), pt(start, bh))
         const y = bh * (index >= 12 ? 0.46 : index >= 8 ? 0.35 : 0.605)
@@ -467,13 +477,14 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     tube([0, 0, 0], [0, 3.84, 0], 0.062, 0x586263)
     panel('avenue', -0.072, 3.04, 0, 3.14, 0.82)
   }
-  for (const [X, S, id] of [
+  const stops = [
     [-901, -8.95, 'sri'],
     [-882, 9.5, 'sri'],
     [-614, -8.95, 'sri'],
     [298, 9.4, 'market'],
     [885, -8.95, 'glad'],
-  ]) {
+  ]
+  for (const [X, S, id] of stops) {
     const { tube, face, panel, cap } = place(X, S)
     const dark = 0x364244,
       orange = 0xc75921
@@ -488,20 +499,41 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     for (let i = 0; i < 3; i++) cap(0, 0.55, i * 0.15 - 0.15, 4, 0.145, 0x9f5e37)
     for (let d of [-1.7, 1.7]) tube([d, 0, 0], [d, 0.55, 0], 0.09, dark)
   }
-  for (let X of [-747, -448, -249, -107, 65, 168, 267, 411, 593, 752]) {
+  const stalls = [-747, -448, -249, -107, 65, 168, 267, 411, 593, 752],
+    benches = []
+  for (let X of stalls) {
     const { tube, panel, face, cap } = place(X, -13.8)
     const red = 0xa84220
     for (let s of [-1, 1]) for (let d of [-1, 1]) tube([d, 0, s], [d, 2.35, s], 0.045, 0x563423)
     panel('snack', -1.016, 1.8, 0, 2.2, 0.6)
     face('snack', 0, 0.17, 1.01, 2, 0.77)
-    cap(0, 1.02, 0, 2.2, 2.2, 0x9e5b28)
-    for (let i = -2; i <= 2; i++) cap(i * 0.51, 2.48, 0, 0.51, 2.61, i % 2 ? 0xe9ddb1 : red)
+    cap(0, 1.02, 0.6, 2.2, 0.83, 0x9e5b28)
+    for (let i = -3; i <= 3; i++) {
+      tube([i * 0.266, 1.02, 0.62], [i * 0.266, 1.11, 0.62], 0.153, 0xe6dbc4)
+      for (let j = -1; j <= 1; j++)
+        tube(
+          [i * 0.266 + 0.054 * j, 1.11, 0.56],
+          [i * 0.266 + 0.054 * j, 1.16, 0.7],
+          0.056,
+          i < 0 ? 0xac5623 : 0xc5a456,
+        )
+    }
+    for (let i = -1; i < 2; i++)
+      tube([0.89, 1.02, 0.48 + i * 0.144], [0.89, 1.28, 0.48 + i * 0.144], 0.066, 0x8c3121)
+    face('snack', 0, 1.91, 1.05, 2, 0.45)
+    for (let i = -2; i <= 2; i++) {
+      const col = i % 2 ? 0xe9ddb1 : red
+      cap(i * 0.51, 2.48, 0, 0.51, 2.61, col)
+      tube([i * 0.51 - 0.255, 2.38, 1.29], [i * 0.51 + 0.255, 2.38, 1.29], 0.117, col)
+    }
+    if ([-747, 168, 267, 411].includes(X)) continue
     const shop = place(X + 5, 12.3)
     shop.tube([0, 0, 0], [0, 5.2, 0], 0.086, 0x48403a)
     shop.panel(X % 2 ? 'coffee' : 'batik', -0.1, 4.15, 0, 2.55, 0.89)
   }
   for (let X = -1060; X < 945; X += 23) {
-    if (close(X, 14)) continue
+    if (close(X, 14) || [-729, -394, -595].some((t) => Math.abs(t - X) < 7)) continue
+    benches.push(X)
     const { tube } = place(X, 9.68)
     for (let i = 0; i < 4; i++) tube([-1, 0.52, i * 0.136], [1, 0.52, i * 0.136], 0.084, 0x834021)
     for (let y of [0.82, 1.03]) tube([-1, y, 0.46], [1, y, 0.46], 0.09, 0x74422a)
@@ -542,7 +574,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     line([0.134, 0.244, 0.145], [0.78, 0.355, 0.145], 0.072, 0x625f5f)
   }
   for (const X of [
-    -946, -874, -735, -636, -465, -396, -238, -170, -49, 72, 136, 157, 178, 257, 317, 393, 469, 548, 622,
+    -946, -874, -735, -636, -465, -377, -238, -170, -49, 72, 136, 157, 178, 257, 317, 393, 469, 548, 622,
     733, 824, 899,
   ]) {
     const side = X % 2 ? -14.14 : 12.7
@@ -595,6 +627,13 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       )
     }
   }
+  for (const center of [-729, -595, -394]) {
+    for (const s of [-1, 1])
+      for (const d of [13.2, 20, 28, 35]) {
+        const [u, v] = mainAt(center + d * s, 16 + 0.55 * d)
+        tree(u, v, 12 + rnd() * 5)
+      }
+  }
   for (let X = -1090; X < 960; X += 4) {
     const [x, z, a, b] = mainAt(X)
     if (!close(X, 10)) {
@@ -608,10 +647,12 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
         }
         if ((X + 1090) % 16 === 4) planter(X, side * 8.02)
         if ((X + 1090) % 48 === 0) flag(...along(x, z, a, b, 0, side * 8.05), a, b)
-        if ((X + 1090) % 32 === 8) pole(...along(x, z, a, b, 0, side * 7.8), a, b, side)
+        if ((X + 1090) % 32 === 8 && !(side > 0 && Math.abs(X + 729) < 10))
+          pole(...along(x, z, a, b, 0, side * 7.8), a, b, side)
         if (
-          ((X + 1090) % 16 === 8 || (side > 0 && X === 158)) &&
-          Math.abs(X - 167) > 7 &&
+          (X + 1090) % 16 === 8 &&
+          Math.abs(X - 167) > 9 &&
+          ![-729, -595, -394].some((t) => Math.abs(t - X) < (side > 0 ? 12 : 6)) &&
           ![298, -901, -882, -614, 885, 156].some((t) => Math.abs(t - X) < 4)
         )
           tree(...along(x, z, a, b, rnd() * 3, side * (side < 0 ? 9.12 : 10.3)), 10 + rnd() * 5.7)
@@ -632,7 +673,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   }
   for (let X = -1080; X < 920; X += 38) {
     const [x, z, a, b] = mainAt(X, 12)
-    if (!close(X, 8)) {
+    if (!close(X, 8) && ![-729, -394, -595].some((t) => Math.abs(t - X) < 11)) {
       bar([x, 0, z], [x, 10, z], 0.17, 0x534b45)
       bar([x - b * 1.3, 9.8, z + a * 1.3], [x + b * 1.3, 9.8, z - a * 1.3], 0.1, 0x3c3330)
     }
@@ -853,6 +894,9 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   return {
     roads,
     mainAt,
+    stops,
+    stalls,
+    benches,
     blocked,
     show(x, z) {
       for (let c of chunks) c.group.visible = (c.x - x) ** 2 + (c.z - z) ** 2 < 345 ** 2
