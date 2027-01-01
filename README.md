@@ -355,6 +355,7 @@ Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
     SHELTERS=1 SHOTS=screenshots/halte node journey.mjs
     DOORS=1 SHOTS=screenshots/doors node journey.mjs
     BLOCKED_DOORS=1 SHOTS=screenshots/parking node journey.mjs
+    PARKING=1 node journey.mjs
     BLOCKED_DOORS=all SHOTS=screenshots/angle-all node journey.mjs
     CAMERAS=1 SHOTS=screenshots/kamera node journey.mjs
     EXCHANGE=1 SHOTS=screenshots/penumpang node journey.mjs
@@ -377,6 +378,8 @@ Uji `BLOCKED_DOORS=1` menjalankan empat skenario Ngarsopuro → Pasar Pon di Chr
 Kedelapan skenario lulus, termasuk menahan dan melepas tombol jalan sesudah turun serta menggeser kamera luar saat bus tertahan. Lihat [enam tangkapan layar potret dan lanskap](docs/verifikasi/parkir-bst). Hasil ini berasal dari emulasi sentuh Chromium. Uji ulang di ponsel fisik masih diperlukan.
 
 ### Parkir menyudut di lima halte
+
+Saat berkendara, kendaraan berhenti sebelum bodinya memasuki area tunggu halte. Uji `PARKING=1` menjalankan 60 pendekatan maju dan mundur pada sudut 18° dan 34° dengan Sport GT, damkar dan truk tangki. Pengujian mengosongkan lalu lintas untuk memeriksa batas halte dan memastikan pemain bisa turun.
 
 `BLOCKED_DOORS=all` menjalankan empat skenario per halte pada masing-masing orientasi. Sport GT diparkir 18° terhadap trotoar. Truk tangki pada layar potret dan damkar pada layar lanskap diparkir 8° hingga menutup kedua pintu. Pengujian mengatur posisi kendaraan dan menggeser truk untuk membuka satu pintu. Kendaraan uji bisa bertumpang tindih dengan properti halte atau warga.
 

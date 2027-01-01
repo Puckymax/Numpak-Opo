@@ -17,6 +17,7 @@ Titik simpan terbaru • Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 5238cf0 • Perlindungan area tunggu, bangku, tiang dan jalur pejalan kaki dari bodi kendaraan menyudut. Build dan 15 tes foot.test.mjs lulus. PARKING=1 node journey.mjs lulus 60 pendekatan di lima halte (Sport GT, damkar, truk tangki, maju dan mundur 18° dan 34°). Pengujian ini mengisolasi halte dari lalu lintas. Periksa juga dengan antrean dan cek visual NPC saat naik turun.
 - 0011a6c • Deteksi sudut kendaraan parkir di jalur pintu, kamera BST melewati atap kendaraan tinggi, prioritas menu Gladag dan perbaikan tombol turun setelah geser kamera.
 - f78debf • Uji sentuh di Pasar Pon saat satu atau dua pintu terhalang kendaraan yang parkir sejajar.
 - 309f515 • Cek jalur keluar BST sampai trotoar, prioritas tombol di pintu yang bebas, status saat bus tertahan dan titik aman untuk pintasan halte. Uji sentuh BLOCKED_DOORS dijelaskan di bagian 7.
@@ -450,7 +451,7 @@ PARKIR MENYUDUT DAN KAMERA BST DI LIMA HALTE
 Prioritas lanjutan sebelum Tahap 3
 
 1. Uji pada ponsel fisik melalui Jeda → Uji performa → Mulai uji 30 dtk. Buka Jeda → Hasil uji → Unduh hasil sebelum memuat ulang. Catat model ponsel, browser, orientasi, rute, cuaca dan kamera. Gunakan kondisi yang sama saat membandingkan kualitas grafis. Heap JS hanya perkiraan memori JavaScript jika tersedia. Periksa juga kontrol sentuh dan pembukaan langsung HTML mandiri.
-2. Periksa penempatan kendaraan dan warga di dekat bangku atau tiang saat parkir menyudut. Uji BLOCKED_DOORS=all menempatkan kendaraan secara langsung dan beberapa model dapat bertumpang tindih, terutama di Sriwedari. Ulangi dengan parkir manual di perangkat fisik.
+2. Lanjutkan verifikasi visual di Sriwedari dan halte lainnya setelah 5238cf0. Periksa NPC saat pertukaran penumpang dan jaga agar kendaraan tidak menutup lintasan mereka. Uji BLOCKED_DOORS=all menempatkan kendaraan secara langsung dan beberapa model dapat bertumpang tindih, terutama di Sriwedari. Ulangi dengan parkir manual di perangkat fisik.
 3. Uji dengar dengan headphone untuk semua kendaraan, idle, akselerasi, deselerasi, perpindahan gigi, volume, sambungan loop, klakson atau sirene, pintu, langkah dan pergantian moda. Pertahankan lisensi serta atribusi aset.
 4. Cari data rute dan rekaman asli armada BST berlisensi. Lanjutkan perluasan peta setelah stabil.
 

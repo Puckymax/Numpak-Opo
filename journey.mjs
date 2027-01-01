@@ -13,6 +13,25 @@ const control = `
     world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     traffic,cam,climate,scene,mist,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
+    approachShelter(stop,i,deg){
+      select(i)
+      const [u,v,a,b]=world.mainAt(stop.X,-8.95)
+      const yaw=Math.atan2(-a,-b)+deg*Math.PI/180
+      const dir=Math.sign(deg)
+      const d=(8.95-3.4)/Math.abs(Math.sin(deg*Math.PI/180))
+      spawn(u+dir*sin(yaw)*d,v+dir*cos(yaw)*d,-sin(yaw),-cos(yaw))
+      const start=[x,z]
+      keys=dir>0?{w:1}:{s:1}
+      this.step(6)
+      keys={}
+      const travel=Math.hypot(x-start[0],z-start[1])
+      const stopped=velocity===0 && travel>0.5 && travel<d
+      const blocked=clipsShelter(x-dir*sin(yaw)*.1,z-dir*cos(yaw)*.1,yaw)
+      const clear=!clipsShelter(x,z,yaw)
+      interact()
+      this.step(.6)
+      return {stopped,blocked,clear,exited:!!foot.parked && foot.active}
+    },
     parkAtDoor(stop,door,degrees=0,heavy=7){
       // Recess angled parking enough to keep the bus lane free.
       const points=waitingPoints(busStops[stop])
@@ -148,7 +167,18 @@ try {
     undefined,
     { polling: 200 },
   )
-  if (process.env.BLOCKED_DOORS) {
+  if (process.env.PARKING) {
+    const results = await p.evaluate(() => {
+      // Isolate the shelter from unrelated traffic. Use the regular driving and exit controls.
+      journey.traffic.length = 0
+      return journey.busStops.flatMap(stop => [0, 6, 7].flatMap(i =>
+        [18,-18,34,-34].map(deg => [stop.name,i,deg,journey.approachShelter(stop,i,deg)])))
+    })
+    const failures = results.filter(([, , , checks]) => !Object.values(checks).every(Boolean))
+    console.log(results.length, 'parking approaches', failures)
+    assert.equal(failures.length, 0)
+    assert.deepEqual(errors, [])
+  } else if (process.env.BLOCKED_DOORS) {
     await blockedDoors(p, screenshots, process.env.BLOCKED_DOORS === 'all')
     assert.deepEqual(errors, [])
   } else if (process.env.CAMERAS) {
