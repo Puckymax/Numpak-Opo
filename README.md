@@ -63,6 +63,12 @@ Langit HDR prosedural menggabungkan panorama JPEG yang sudah ada, matahari sinte
 
 Tekstur prosedural memberi variasi pada plester dan permukaan basah. Saat hujan, perhatikan genangan, riak dan butir air yang tertiup angin. Cuaca hanya memengaruhi tampilan. Jalankan `WEATHER=1 SHOTS=screenshots/cuaca node journey.mjs` untuk membandingkan ketiga suasana.
 
+**Riak saat hujan.** Normal map prosedural 128 × 128 memakai 24 frame berulang selama 1,6 detik. Shader menggabungkan dua frame berdekatan agar gerak tetap halus. Kamera rendah memperlihatkan perubahan pantulan di aspal dan paving yang basah. Posisi riak disimulasikan terpisah dari partikel yang jatuh.
+
+![Riak hujan di permukaan jalan](docs/riak-25g.jpg)
+
+[Sudut sama 0,12 detik kemudian](docs/riak-lanjut-25g.jpg) · [Tampilan saat berkendara](docs/hujan-25g.jpg) · [Kabin BST](docs/bst-hujan-25g.jpg)
+
 ## Menjalankan prototipe
 
 Gunakan Node.js 22+, npm, Python 3 dan browser dengan WebGL 2.
@@ -275,7 +281,7 @@ Di studio, perhatikan garis dekoratif di bodi Motor Matic, tangki bergaris pada 
 
 ![Motor Mberr di studio](docs/mberr-studio.jpg)
 
-Untuk menguji siklus lampu, jarak berhenti, penyeberangan, kayuhan, kemudi, perjalanan becak dan kereta tanpa membuka browser, jalankan `node --test crossings.test.mjs riders.test.mjs transit.test.mjs foot.test.mjs bus.test.mjs`. Perintah `npm test` menjalankan pengujian ini sebelum Playwright. Gunakan `OFFLINE=1 SHOTS=screenshots/offline npm test` agar hasil offline tersimpan terpisah.
+Untuk menguji siklus lampu, jarak berhenti, penyeberangan, kayuhan, kemudi, perjalanan becak dan kereta tanpa membuka browser, jalankan `node --test crossings.test.mjs riders.test.mjs transit.test.mjs foot.test.mjs bus.test.mjs ripples.test.mjs`. Perintah `npm test` menjalankan pengujian ini sebelum Playwright. Gunakan `OFFLINE=1 SHOTS=screenshots/offline npm test` agar hasil offline tersimpan terpisah.
 
 ## Suara rekaman
 

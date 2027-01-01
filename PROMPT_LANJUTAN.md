@@ -13,11 +13,13 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Tahap 2.5F lulus di Chromium. Verifikasi perangkat fisik dan uji dengar masih terbuka.
+Titik simpan terbaru • Tahap 2.5G • cuaca dan ripple normal map sudah tersimpan. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
 Pengguna menyetujui tahap ini sebelum perluasan peta. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
-- 2.5F • Saat berjalan, tombol BST, Becak dan Kereta atau Z untuk arah. Periksa bagian 7.
+- 90212f4 • Ripple normal map dan perlindungan hujan di kabin. Lihat bagian 7.
+- 9e82750 • Langit HDR prosedural, awan, cahaya volumetrik, daun tembus cahaya, tekstur plester dan gradasi warna. Tekan 1, 2, 3 atau ikon cuaca.
+- 63b1358 • 2.5F • Saat berjalan, tombol BST, Becak dan Kereta atau Z untuk arah. Periksa bagian 7.
 - dbea517 • Roughness map jalan dan paving, Fresnel etalase.
 - 97349d9 • Tahap 2.5E lulus uji RUSH. Material koridor ditingkatkan sesudah pengujian tersebut.
 - 8a529fb • Tahap 2.5D • Lihat hasil pengujian di bagian 7 dan perintah METRICS di bagian 8.
@@ -319,7 +321,7 @@ Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 
 Progres terbaru:
 
-- Build web dan HTML mandiri berhasil. Tes simulasi mencakup 35 kasus.
+- Build web dan HTML mandiri berhasil. Tes simulasi mencakup 36 kasus.
 - Uji Web Audio di Chromium untuk web dan data di HTML mandiri mendekode dan memicu seluruh 35 MP3. Puncak sampel sekitar 0,45 dan sinyal akhir setelah mute nol. Ini belum menilai kualitas suara dengan telinga.
 - Langkah, badan, lutut dan gerak idle diperbarui. Animasi masuk dan keluar kendaraan memakai transisi singkat. Indeks spasial untuk properti jalan digunakan oleh pemain dan kamera. Benturan dengan pejalan kaki terdekat juga diperiksa.
 - journey.mjs lulus di Chromium. Skenario pertama menguji keluar dari mobil, lari, naik becak, berjalan ke peron Pasar Pon, naik kereta ke Gladag, turun dan kembali ke mobil. Skenario kedua mulai lewat menu BST Ngarsopuro. Sesudah turun di Pasar Pon, pemain berjalan ke pangkalan becak lalu tangga dan peron tanpa menu. Lihat docs/bst-becak-25d.jpg.
@@ -343,11 +345,12 @@ OFFLINE=1 node audio.test.mjs
 SHOTS=screenshots/journey node journey.mjs
 RUSH=1 SHOTS=screenshots/rush node journey.mjs
 TRANSFER=1 SHOTS=screenshots/transfer node journey.mjs
+WEATHER=1 SHOTS=screenshots/cuaca node journey.mjs
 BUS_ONLY=1 OFFLINE=1 SHOTS=screenshots/mobile node smoke.mjs
 
 Tes simulasi saja:
 
-node --test crossings.test.mjs riders.test.mjs transit.test.mjs foot.test.mjs bus.test.mjs
+node --test crossings.test.mjs riders.test.mjs transit.test.mjs foot.test.mjs bus.test.mjs ripples.test.mjs
 
 Periksa error console, loading aset, rendering WebGL dan screenshot secara langsung.
 Rendering dengan SwiftShader bisa lambat. TEST_DPR dapat dipakai untuk mengurangi resolusi screenshot pada smoke.mjs.
@@ -357,6 +360,10 @@ Rendering dengan SwiftShader bisa lambat. TEST_DPR dapat dipakai untuk mengurang
 Material • SURFACES=1 SHOTS=screenshots/material node journey.mjs mengambil empat tampilan. Aspal dan paving memakai roughness map linear. Kaca memakai Fresnel MeshStandardMaterial dengan panorama statis. METRICS sebelum dan sesudah perubahan menunjukkan 559 → 554 panggilan render di Ngarsopuro dan 519 → 515 di zebra cross. Shader lebih kompleks, periksa FPS di perangkat.
 
 2.5F • TRANSFER lulus. Mulai dari BST Radya Pustaka. Pesan turun di Ngarsopuro, atur antrean mobil di lajur sebelah, jalan ke becak, naik sampai Pasar Pon, jalan ke pintu kedua kereta dan turun di Gladag. Lihat docs/transfer-25f.jpg dan docs/pintu-25f.jpg. Uji sentuh offline memeriksa pilihan arah dalam kedua orientasi. Arah memakai jarak lurus, belum ada perutean pejalan kaki. Bila titik turun bus terhalang, coba posisi lain di tepi halte atau tunggu sambil menjaga pintu terbuka.
+
+2.5G • Cerah, Pagi dan Hujan. src/sky.js menggunakan panorama JPEG CC0 di repo, matahari sintetis dan integrasi volume 12 sampel. Unduhan HDRI asli Poly Haven mendapat HTTP 403. Cubemap dihitung saat cuaca dipilih, dengan HalfFloatType bila didukung. Awan diam di antara pergantian cuaca. src/weather.js menangani kabut, hamburan dengan peta bayangan, transmisi daun, warna dan partikel. src/surfaces.js menyiapkan pola plester dan genangan. src/ripples.mjs menghasilkan normal map 24 lapis 128 × 128. Riak tidak terikat satu per satu pada partikel hujan. Lihat docs/pagi-25g.jpg, docs/hujan-25g.jpg dan docs/riak-25g.jpg.
+
+Pengujian 2.5G • Regresi awal Chromium di web dan HTML mandiri dengan TEST_DPR=.45 lulus, masing-masing 35 tes dan 39 screenshot sebelum penyempurnaan riak. Web Audio 35 MP3 lulus untuk keduanya. Pada 90212f4, build dan 36 tes simulasi lulus. WEATHER=1 RIPPLES=1 SHOTS=screenshots/rain node journey.mjs menguji ulang hujan dan dua foto berjarak 0,12 detik. Uji sentuh offline lulus pada 390 × 780 dan 780 × 390 dengan pergantian cuaca di BST dan panduan antarmoda. Lihat docs/bst-hujan-25g.jpg. Periksa performa nyata saat pergantian cuaca dan ulangi regresi penuh saat melanjutkan.
 
 Prioritas berikutnya:
 
