@@ -25,6 +25,8 @@ OSM menjadi acuan posisi, jaringan jalan dan batas tapak. Bentuk visual tugu, ge
 
 Jalur barat menyambung di dua titik OSM pada Jl. Jenderal Ahmad Yani, sebelum batas peta lama. Kedua jalur menuju [Bundaran Kartasura](https://www.openstreetmap.org/node/11552906247), dengan cabang ke arah Boyolali dan Jogja. Peta mencakup bagian pusat Kartasura dan sekitarnya.
 
+**Uji 3H** • Build dan 84 tes otomatis lulus. Di Chromium, sepuluh kendaraan melewati pemeriksaan 180 posisi per kendaraan di bundaran. Uji PC mencakup lorong pasar, ruang tunggu dan gapura. Uji sentuh di dua orientasi memakai emulasi Chromium. Versi HTML di bagian atas tetap 3G sampai pengujian rilis selesai.
+
 **Sumber peta** • [Kueri Overpass](kartasura.overpassql) dan [ekstrak OSM dalam meter lokal](kartasura-osm.json.gz) © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Hasilnya memuat 1.259 ruas, 3.683 tapak bangunan sekitar dari OSM, 17 bidang hijau dan aliran sungai. Bentuk 1.227 bidang pelengkap, tinggi bangunan tanpa data tingkat dan lebar jalan adalah perkiraan. Dua ruko simulasi 3G di atas lanjutan jalan telah disingkirkan.
 
 **Regenerasi** • Dengan Shapely 2, jalankan `python3 kartasura.py` setelah `heritage.py`. Untuk memperbarui data, simpan hasil kueri sebagai JSON dan jalankan `python3 kartasura.py hasil.json`. Periksa ulang simpul sambungan, geometri tujuan dan hasil uji bila OSM berubah. Gim tidak memerlukan API saat dimainkan.

@@ -1168,7 +1168,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       }
     }
   }
-  kartasura(data.kartasura, { quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, edges, fill, roads, nearest, parked: parkBike })
+  const kartasuraSignals = kartasura(data.kartasura, { mats, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, edges, fill, roads, nearest, parked: parkBike })
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []
@@ -1240,7 +1240,8 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     stalls,
     benches,
     blocked,
-    show(x, z) {
+    show(x, z, clock = 0) {
+      if (x < -7800) kartasuraSignals(clock)
       showTrees(x, z)
       for (let c of chunks) c.group.visible = (c.x - x) ** 2 + (c.z - z) ** 2 < 345 ** 2
     },

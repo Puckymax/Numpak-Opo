@@ -1824,7 +1824,7 @@ async function main() {
       beam.target.position.set(x - sin(angle) * (nose + 8), 0, z - cos(angle) * (nose + 8))
     }
     showStands(clock, cam)
-    world.show(cam.position.x, cam.position.z)
+    world.show(cam.position.x, cam.position.z, clock)
     showCabs(cam.position.x, cam.position.z)
     activity(clock, cam.position.x, cam.position.z, quality.mobile ? cam : null)
     if (Math.hypot(sun.target.position.x - x, sun.target.position.z - z) > 14 || !sun.shadow.map) {

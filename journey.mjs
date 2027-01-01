@@ -238,7 +238,7 @@ try {
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
     assert.deepEqual(errors, [])
-  } else if(process.env.KARTASURA){
+  } else if (process.env.KARTASURA) {
     const step = (t = 0.3) => p.evaluate((dt) => journey.step(dt), t)
     const shot = async (name) => {
       if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) return
@@ -248,6 +248,18 @@ try {
     }
     const { tugu, pasar, petilasan, terminal, kartasuraStops } = await import('./src/kartasura-layout.mjs')
     const walk = (site, x, z) => p.evaluate((q) => journey.walk(q), site.at(x, z))
+    await p.evaluate(() => {
+      const { fleet, clipsShelter, world } = journey
+      for (let j=0;j<180;j++) {
+        const a=j*Math.PI/90
+        const x=-9191.1+13.3*Math.cos(a), z=-2169.2+13.3*Math.sin(a)
+        for(let i=0;i<fleet.length;i++)
+          if(clipsShelter(x,z,-a,i)) throw Error('Roundabout '+[i,j])
+      }
+      for (const [x,z] of [[-9191.1,-2169.2],[-9195,-2169.2]]) {
+        if(!world.furniture.blocked(x,z,.35)) throw Error('Missing island')
+      }
+    })
     for (const site of kartasuraStops) {
       await p.keyboard.press('m')
       if (site === tugu) await shot('peta')
@@ -294,7 +306,8 @@ try {
       ['gerbang', petilasan, [-7, 2, 23], [0, 3, 0]],
       ['tembok', petilasan, [19, 3, 9], [-22, 2, 0]],
       ['terminal', terminal, [-13, 2.4, 38], [0, 4, 1]],
-      ['peron', terminal, [25, 1.74, 29], [2, 2, 9]],
+      ['peron', terminal, [17, 1.74, 34], [7, 1.94, 14]],
+      ['simpang', tugu, [-113, 2.65, 691], [-94, 3.4, 622]],
     ]) {
       if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) continue
       const pt = ([x, y, z]) => {

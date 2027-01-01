@@ -26,7 +26,7 @@ function limasan(local, kit, x, y, z, w, d, h, ridge, color = clay) {
   if (ridge > 0) beam([x - ridge / 2 - 0.4, y + h, z], [x + ridge / 2 + 0.4, y + h, z], 0.21, 0xd67443)
 }
 
-function island(local, { furniture, quad, tri }) {
+function island(local, { furniture, quad, tri, tree, roads, nearest, flag }) {
   const { block, beam, point: p, face, sign, ground } = local
   const ring = (j, r, y) => p(r * Math.sin((j * tau) / 48), y, r * Math.cos((j * tau) / 48))
   furniture.circle(...tugu.at(0, 0), 8.1, 0.7)
@@ -59,6 +59,34 @@ function island(local, { furniture, quad, tri }) {
         ring(u + 0.14, r, 0.68),
         ring(u, r + 0.09, 0.84),
       )
+    }
+  }
+  for (let j = 0; j < 96; j++) {
+    const k = j / 2
+    for (const r of j % 4 === 0 ? [8.55, 13.3] : [8.55])
+      quad(
+        'paint',
+        ivory,
+        ring(k, r, 0.035),
+        ring(k + 0.5, r, 0.035),
+        ring(k + 0.5, r + 0.13, 0.035),
+        ring(k, r + 0.13, 0.035),
+      )
+  }
+  for (let j = 0; j < 36; j++) {
+    const angle = (tau * j) / 36,
+      a = Math.cos(angle),
+      b = Math.sin(angle)
+    const [x, z] = tugu.at(20.2 * a, 20.2 * b)
+    if (b > 0.94 || nearest(x, z, roads).dist < 6) continue
+    if (j % 3 === 0) tree(x, z, 9.4, 6.7, true)
+    else if (j % 3 === 1) flag(x, z, ...tugu.axis)
+    else {
+      const post = (d, y) => [a * d, y, b * d]
+      beam(post(20.2, 0), post(20.2, 8.2), 0.089, coal)
+      beam(post(20.2, 7.7), post(18.1, 8.7), 0.076, coal)
+      beam(post(18.5, 8.7), post(17.42, 8.7), 0.192, ivory)
+      furniture.circle(x, z, 0.13, 8.2)
     }
   }
   // Tiered masonry pedestal and four tapering faces.
@@ -115,6 +143,7 @@ function island(local, { furniture, quad, tri }) {
   ]) {
     sign(m, text, '#075639', '#ffffff', 117)
     block(x, 5.91, 69, 7.22, 1.85, 0.16, ivory)
+    face(x, 6.04, 69.09, 7.01, 1.59, 0x075639)
     face(x + 0.48, 6.08, 69.1, 5.92, 1.51, 0xffffff, m)
     const u = x - 2.88,
       v = x < 0 ? -0.34 : 0
@@ -270,6 +299,17 @@ function busStation(local, kit, sites) {
   sign('ksWait', 'RUANG TUNGGU', '#183858', '#ffffff', 146)
   face(0, 3.77, 11.25, 6.5, 1.11, 0xffffff, 'ksWait')
   for (const x of [-2, 0, 2]) ground(x, 21, 1.21, 14, 0.023, ivory)
+  sign('ksCoach', 'KARTASURA', '#0f191a', '#ffb832', 147)
+  for (const s of [-1, 1]) {
+    for (const z of [1, 5, 9]) {
+      block(s * 5.62, 0, z, 0.49, 4.78, 0.49, teal)
+      solid(s * 5.62, z, 0.5, 0.5)
+      block(s * 4.46, 0.45, z, 1.71, 0.13, 3.14, wood)
+      block(s * 5.25, 0.48, z, 0.16, 0.61, 3.14, wood)
+      for (const d of [-1, 1]) block(s * 4.46, 0, z + d, 1.43, 0.44, 0.13, coal)
+      furniture.rectangle(...terminal.at(s * 4.46, z), ...terminal.axis, 0.89, 1.6, 1.15)
+    }
+  }
   // Static intercity coaches. Do not register them as active BST services.
   for (const [x, c] of [
     [-22.68, 0x204f62],
@@ -305,6 +345,15 @@ function busStation(local, kit, sites) {
       block(x + s * 0.91, 0.69, z + 5.86, 0.54, 0.22, 0.1, 0xfff5cd)
     }
     block(x, 1.36, z + 5.81, 2.42, 1.94, 0.06, 0x1a2c37)
+    face(x, 2.91, z + 5.86, 2.18, 0.32, 0xffffff, 'ksCoach')
+    block(x, 1.26, z + 5.84, 2.46, 0.08, 0.07, ivory)
+    for (const s of [-1, 1]) {
+      for (const y of [0.65, 1.24, 1.47]) block(x + s * 1.289, y, z, 0.035, 0.074, 11.43, ivory)
+      for (const d of [-1.91, -0.65, 0.61, 1.87]) block(x + s * 1.31, 0.97, z + d, 0.05, 0.09, 0.29, coal)
+      for (let j = 0; j < 8; j++) block(x + s * 1.296, 2.91, z - 5 + j * 1.416, 0.04, 0.075, 1.38, 0x7a98a4)
+      beam([x + s, 3.31, z + 5.8], [x + s * 1.37, 3.06, z + 5.92], 0.068, coal)
+      beam([x + s * 1.37, 3.06, z + 5.92], [x + s * 1.35, 2.43, z + 5.78], 0.056, coal)
+    }
     face(x, 1.74, z + 5.85, 2.23, 1.15, 0x364851)
     for (const s of [-1, 1]) beam([x + 0.15 * s, 1.55, z + 5.87], [x + s, 1.82, z + 5.87], 0.029, coal)
     for (let j = 0; j < 4; j++) block(x, 0.81 + j * 0.092, z + 5.84, 1.19, 0.061, 0.059, coal)
@@ -411,12 +460,75 @@ function ruins(local, kit, sites) {
   block(0, 4.14, 1.38, 8.6, 1.15, 0.74, wood)
   face(0, 4.21, 1.78, 6.91, 0.99, 0xffffff, 'ksPalace')
   limasan(local, kit, 0, 5.3, 1.38, 10.01, 2.53, 1.44, 7.5)
-  ground(-12, 9, 9, 11, -0.006, 0x879446, 'palaceGrass')
+  for (const side of [-1, 1]) {
+    ground(side * 16, 7, 19, 9, -0.017, 0x81914d, 'palaceGrass')
+    for (let j = 0; j < 110; j++) {
+      const x = side * (6.8 + j * 0.16),
+        z = 3.26 + Math.sin(j * 5) * 0.4
+      for (let k = -2; k <= 2; k++) {
+        const c = [0x62812e, 0x3d6122, 0x989e31][j % 3]
+        kit.tri(
+          'flat',
+          c,
+          local.point(x - 0.088, 0, z),
+          local.point(x + 0.088, 0, z + 0.12),
+          local.point(x + 0.15 * k, 0.37 + 0.22 * Math.cos(j * k), z + 0.31 * Math.cos(k * 5)),
+        )
+      }
+    }
+  }
   for (let j = 0; j < 42; j++) {
     const u = -54 + ((j * 53) % 92),
       v = -21 - ((j * 87) % 149)
     if (kit.nearest(...petilasan.at(u, v), lanes).dist > 6)
       kit.tree(...petilasan.at(u, v), 10 + (j % 8), 10, j < 10)
+  }
+}
+
+// A signal node is on the travel lane. Offset its post to the kerb while
+// keeping the overhead housing aligned with the OSM approach.
+function signals(nodes, { roads, nearest, bar, tri, mat, mats, furniture }) {
+  const grid = roads.filter((r) => r.x < -8000),
+    arterial = grid.filter((r) => r.w >= 8)
+  const colors = [0x38ed91, 0xffad25, 0xf02818]
+  for (let i = 0; i < 6; i++) mat('ksLens' + i)
+  for (const [x, z] of nodes) {
+    const group = nodes.filter(([u, v]) => Math.hypot(u - x, v - z) < 65)
+    const dx = x - group.reduce((s, q) => s + q[0], 0) / group.length
+    const dz = z - group.reduce((s, q) => s + q[1], 0) / group.length
+    const r = nearest(x, z, arterial),
+      dir = dx * r.a + dz * r.b > 0 ? 1 : -1
+    const a = r.a * dir,
+      b = r.b * dir
+    const pt = (w, h, d = 0) => [x - b * w + a * d, h, z + a * w + b * d]
+    let offset = r.w / 2 + 1.03
+    const room = (w) => nearest(x - b * w, z + a * w, grid).dist
+    if (room(-offset) > room(offset)) offset = -offset
+    if (room(offset) < 2) continue
+    furniture.circle(x - b * offset, z + a * offset, 0.17, 7.2)
+    bar(pt(offset, 0), pt(offset, 7.1), 0.139, coal)
+    for (let j = 0; j < 5; j++) bar(pt(offset, 0.18 + j * 0.43), pt(offset, 0.39 + j * 0.43), 0.147, ochre)
+    bar(pt(offset, 7), pt(0, 7), 0.12, coal)
+    bar(pt(offset, 5.1), pt(offset * 0.56, 7), 0.08, coal)
+    bar(pt(0, 5.08), pt(0, 7.12), 0.52, coal)
+    const phase = Math.abs(a) > Math.abs(b) ? 0 : 3
+    for (let j = 0; j < 3; j++) {
+      const y = 5.46 + j * 0.56
+      bar(pt(-0.32, y + 0.24, 0.42), pt(0.32, y + 0.24, 0.42), 0.08, coal)
+      const rim = (k) => pt(0.193 * Math.cos((k * tau) / 12), y + 0.193 * Math.sin((k * tau) / 12), 0.54)
+      for (let k = 0; k < 12; k++) tri('ksLens' + (phase + j), 0x17191c, pt(0, y, 0.54), rim(k), rim(k + 1))
+    }
+  }
+  let last = -1
+  return (clock) => {
+    const t = clock % 42
+    const state = t < 17 ? 0 : t < 20 ? 1 : t < 21 ? 2 : t < 38 ? 3 : t < 41 ? 4 : 5
+    if (state === last) return
+    last = state
+    for (let i = 0; i < 6; i++) {
+      const active = state < 3 ? (i < 3 ? state : 2) : i < 3 ? 2 : state - 3
+      mats['ksLens' + i].emissive.set(i % 3 === active ? colors[active] : 0)
+    }
   }
 }
 
@@ -426,4 +538,5 @@ export function kartasura(data, kit) {
   market(local(pasar), kit, data.sites)
   busStation(local(terminal), kit, data.sites)
   ruins(local(petilasan), kit, data.sites)
+  return signals(data.signals, kit)
 }
