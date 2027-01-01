@@ -39,15 +39,20 @@ export function edges(p, cb) {
 }
 export const along = (x, z, a, b, d, s) => [x + a * d - b * s, z + b * d + a * s]
 export function nearest(x, z, list) {
-  let best = { dist: Infinity }
+  let best, bestD, bestU, bestV, squared = Infinity
   for (const r of list) {
-    let d = clamp((x - r.x) * r.a + (z - r.z) * r.b, 0, r.l),
-      u = r.x + r.a * d,
-      v = r.z + r.b * d,
-      dist = Math.hypot(x - u, z - v)
-    if (dist < best.dist) best = { ...r, dist, u, v, d }
+    const d = clamp((x - r.x) * r.a + (z - r.z) * r.b, 0, r.l)
+    const u = r.x + r.a * d, v = r.z + r.b * d
+    const distance = (x - u) ** 2 + (z - v) ** 2
+    if (distance < squared) {
+      squared = distance
+      best = r
+      bestD = d
+      bestU = u
+      bestV = v
+    }
   }
-  return best
+  return best ? { ...best, dist: Math.sqrt(squared), u: bestU, v: bestV, d: bestD } : { dist: Infinity }
 }
 function facade(style) {
   return texture(
@@ -1047,6 +1052,11 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       mesh.receiveShadow = !['trees', 'shade'].includes(m)
       group.add(mesh)
     }
+    // Cell vertices are in world coordinates. Wind runs in the shaders.
+    group.traverse((object) => {
+      object.matrixAutoUpdate = false
+      object.matrixWorldAutoUpdate = false
+    })
     scene.add(group)
     chunks.push({ x: x * 130 + 65, z: z * 130 + 65, group })
   }

@@ -10,6 +10,14 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Optimasi ponsel sebelum Tahap 3
+
+Tekstur ruko dan trembesi menggunakan WebP kualitas 90 pada dimensi asli. Kanal alfa daun tetap identik. Sumber PNG tetap tersedia di `assets/`. Versi web mulai memuat peta, Sport GT dan kedua tekstur saat browser membaca halaman. HTML mandiri tetap menanam aset di dalam berkas.
+
+Pada satu pengukuran Chromium lokal dengan Sport GT, Ultra dan layar 393 × 793 (DPR 1), jumlah `decodedBodySize` dari Resource Timing saat adegan siap turun dari 14,48 MB ke 9,58 MB. Ini ukuran sumber daya yang dimuat, bukan ukuran memori GPU. Bandingkan [sebelum](docs/verifikasi/ponsel/awal.jpg) dan [sesudah](docs/verifikasi/ponsel/ringan.jpg).
+
+Spidometer memperbarui bagian yang berubah. Gim juga menghindari penghitungan ulang matriks bangunan statis dan membuat objek hasil pencarian jalan hanya untuk ruas terdekat. Perlu pengukuran ulang di perangkat fisik untuk menilai perubahan FPS dan waktu muat.
+
 ## Uji performa di perangkat
 
 Buka **Jeda → Uji performa → Mulai uji 30 dtk**. Mainkan rute yang ingin diukur. Angka pada ikon jeda menunjukkan sisa waktu. Menu, studio kendaraan dan tab tersembunyi menghentikan penghitung sementara. Buka **Jeda → Hasil uji → Unduh hasil** untuk menyimpan laporan teks sebelum memuat ulang. Tombol **Akhiri uji** menyelesaikan pengukuran lebih awal.

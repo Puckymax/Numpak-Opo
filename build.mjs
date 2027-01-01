@@ -2,7 +2,13 @@ import { build } from 'esbuild'
 import { mkdirSync, cpSync, copyFileSync } from 'node:fs'
 mkdirSync('dist', { recursive: true })
 cpSync('assets', 'dist/assets', { recursive: true })
-for (const name of ['index.html', 'style.css']) copyFileSync(name, 'dist/' + name)
+copyFileSync('style.css', 'dist/style.css')
+// Start fetching the largest resources while the browser parses the game bundle.
+// The standalone HTML below reads the original template, with no network hints.
+const preloads = ['gt.glb', 'solo.json', 'ruko.webp', 'trembesi.webp']
+  .map((file) => `<link rel="preload" href="assets/${file}" as="${file.endsWith('.webp') ? 'image' : 'fetch'}" crossorigin>`)
+  .join('\n    ')
+writeFileSync('dist/index.html', readFileSync('index.html', 'utf8').replace('</head>', preloads + '\n  </head>'))
 for (const [family, weights] of [
   ['barlow', [500, 600, 700, 800, 900]],
   ['barlow-condensed', [600, 700, 800, 900]],
@@ -29,8 +35,8 @@ const dataURI = (name, mime) =>
 const localAssets = {
   'gt.glb': dataURI('gt.glb', 'model/gltf-binary'),
   'etalase.webp': dataURI('etalase.webp', 'image/webp'),
-  'ruko.png': dataURI('ruko.png', 'image/png'),
-  'trembesi.png': dataURI('trembesi.png', 'image/png'),
+  'ruko.webp': dataURI('ruko.webp', 'image/webp'),
+  'trembesi.webp': dataURI('trembesi.webp', 'image/webp'),
   'solo.json': dataURI('solo.json', 'application/json'),
 }
 for (const name of ['road.jpg', 'sky.jpg']) localAssets[name] = dataURI(name, 'image/jpeg')

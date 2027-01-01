@@ -13,10 +13,11 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat bagian 7 dan docs/armada/Galeri-Armada.html. Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses pintu BST saat terhalang kendaraan parkir sudah tersimpan. Verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat 10 gambar di docs/verifikasi/parkir-padat dan pengujian PARKING_RUSH di bagian 7. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
+Titik simpan terbaru • Optimasi ponsel berlangsung setelah uji fisik pertama pada Ultra. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat bagian 7 dan docs/armada/Galeri-Armada.html. Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses pintu BST saat terhalang kendaraan parkir sudah tersimpan. Verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat 10 gambar di docs/verifikasi/parkir-padat dan pengujian PARKING_RUSH di bagian 7. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Uji ulang perangkat fisik setelah optimasi dan uji dengar masih terbuka.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 8a98eeb • Versi unduhan awal sebelum optimasi ponsel.
 - 975d130 • Galeri armada offline dan versi sumber untuk unduhan gim lengkap di docs/Numpak-Opo.html.
 - 83ffe0a • Klakson 12 moda diuji di web dan offline. Bilah tombol dirapikan pada layar kecil.
 - a737ed1 • Studio angkutan umum dan empat gambar tambahan.
@@ -368,7 +369,7 @@ Progres terbaru:
 - journey.mjs lulus di Chromium. Skenario pertama menguji keluar dari mobil, lari, naik becak, berjalan ke peron Pasar Pon, naik kereta ke Gladag, turun dan kembali ke mobil. Skenario kedua mulai lewat menu BST Ngarsopuro. Sesudah turun di Pasar Pon, pemain berjalan ke pangkalan becak lalu tangga dan peron tanpa menu. Lihat docs/bst-becak-25d.jpg.
 - Fungsi gerak pejalan kaki diuji di lima titik tunggu bus, sepuluh tangga dan 30 posisi pintu peron. Uji DOORS di bawah melengkapi pemeriksaan ini dengan interaksi melalui setiap pintu. Di City Walk, sepeda berhenti saat terhalang dan melaju kembali saat mobil di depan bergerak. Tes akselerasi terpisah di Triwindu tetap dipertahankan.
 - Uji sentuh BST offline lulus di 390 × 780 dan 780 × 390, termasuk pesan dan batal turun serta ganti peran. Lihat docs/bst-horizontal-25d.jpg.
-- npm test dan OFFLINE=1 npm test lulus penuh dari awal dengan TEST_DPR=0.45 di Chromium, masing-masing 58 tes dan 39 tangkapan layar. Pengecekan mencakup lima kamera kereta, becak, sepeda dan sirene damkar. Uji terpisah node audio.test.mjs pada web dan HTML mandiri lulus. Belum ada pengukuran pada perangkat fisik.
+- npm test dan OFFLINE=1 npm test lulus penuh dari awal dengan TEST_DPR=0.45 di Chromium, masing-masing 58 tes dan 39 tangkapan layar. Pengecekan mencakup lima kamera kereta, becak, sepeda dan sirene damkar. Uji terpisah node audio.test.mjs pada web dan HTML mandiri lulus. Uji fisik awal sudah diterima, lihat OPTIMASI PONSEL.
 - Tes perjalanan membuat bundle sementara dengan jam simulasi yang dapat dikendalikan. Build produksi tidak menyertakan pengendali tersebut. Tes ini tidak mengukur FPS perangkat pengguna.
 
 Perintah dari direktori project:
@@ -518,9 +519,15 @@ UNDUHAN UJI PONSEL
 - Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 975d130 yang berisi peta dan aset. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
+OPTIMASI PONSEL
+
+- Laporan awal 30 detik di ponsel fisik diterima sebelum optimasi. Simpan laporan pengguna dan tautan pratinjau pribadi di luar repositori publik.
+- Kompresi WebP untuk ruko dan trembesi dari 6.192.417 ke 1.287.976 byte. Muat awal aset penting dimajukan untuk web. Optimasi pencarian ruas, matriks statis, indikator dan tekstur panel. Di Chromium lokal 393 × 793 DPR 1 Ultra, satu langkah Sport GT saat berhenti menghasilkan 0 perubahan DOM dibanding 61 sebelumnya (MutationObserver). Bukti visual di docs/verifikasi/ponsel. Lulus 59 tes termasuk audio dan PERF_ONLY=1 OFFLINE=1 TEST_DPR=.5 node smoke.mjs.
+- Ulangi perjalanan yang sama dengan orientasi, grafis, kamera, cuaca dan suara yang sama sebelum menyimpulkan perubahan FPS. Bedakan hasil pertama kali memuat gim dan saat aset sudah tersimpan di browser.
+
 Prioritas lanjutan sebelum Tahap 3
 
-1. Uji pada ponsel fisik melalui Jeda → Uji performa → Mulai uji 30 dtk. Buka Jeda → Hasil uji → Unduh hasil sebelum memuat ulang. Catat model ponsel dan browser. File unduhan kini menyertakan riwayat orientasi, resolusi render, moda, jalan atau halte, kamera, cuaca dan status suara saat detik aktif berubah. Perubahan singkat di antara sampel dapat terlewat. Gunakan kondisi yang sama saat membandingkan kualitas grafis. Heap JS hanya perkiraan memori JavaScript jika tersedia. Periksa juga kontrol sentuh dan pembukaan langsung Numpak-Opo.html serta Galeri-Armada.html dari penyimpanan ponsel.
+1. Uji ulang pada ponsel fisik melalui Jeda → Uji performa → Mulai uji 30 dtk. Buka Jeda → Hasil uji → Unduh hasil sebelum memuat ulang. Catat model ponsel dan browser. File unduhan kini menyertakan riwayat orientasi, resolusi render, moda, jalan atau halte, kamera, cuaca dan status suara saat detik aktif berubah. Perubahan singkat di antara sampel dapat terlewat. Gunakan kondisi yang sama saat membandingkan kualitas grafis. Heap JS hanya perkiraan memori JavaScript jika tersedia. Periksa juga kontrol sentuh dan pembukaan langsung Numpak-Opo.html serta Galeri-Armada.html dari penyimpanan ponsel.
 2. Verifikasi potret dan lanskap lima halte dengan antrean selesai di Chromium. Untuk pemeriksaan lanjutan gunakan PARKING_RUSH dan bandingkan dengan parkir manual di ponsel, terutama Sriwedari. Uji BLOCKED_DOORS=all menempatkan kendaraan secara langsung dan beberapa model dapat bertumpang tindih, terutama di Sriwedari. Uji ini khusus memaksa kondisi pintu tertutup dan melewati pemeriksaan posisi berkendara.
 3. Uji dengar dengan headphone untuk semua kendaraan, idle, akselerasi, deselerasi, perpindahan gigi, volume, sambungan loop, klakson atau sirene, pintu, langkah dan pergantian moda. Pertahankan lisensi serta atribusi aset.
 4. Cari data rute dan rekaman asli armada BST berlisensi. Lanjutkan perluasan peta setelah stabil.

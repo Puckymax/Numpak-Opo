@@ -89,8 +89,8 @@ async function main() {
   const [data, sky, asphalt, shops, foliage, gt, interiors] = await Promise.all([
     fetch(asset('solo.json')).then((r) => r.json()),
     ...['sky', 'road'].map((k) => loader.loadAsync(asset(k + '.jpg'))),
-    loader.loadAsync(asset('ruko.png')),
-    loader.loadAsync(asset('trembesi.png')),
+    loader.loadAsync(asset('ruko.webp')),
+    loader.loadAsync(asset('trembesi.webp')),
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(asset('gt.glb')),
     loader.loadAsync(asset('etalase.webp')),
     document.fonts.load('32px Jawa'),
@@ -451,6 +451,7 @@ async function main() {
     ])
       line.setAttribute(k, n)
     $('#ticks').append(line)
+    line.setAttribute('stroke', i > 46 ? '#ff6748' : '#ffffffe0')
     gauge.push(line)
   }
   function audio() {
@@ -1481,14 +1482,18 @@ async function main() {
         motorcycle ? model.rotation.z : 0,
         'YXZ',
       )
-      const dc = dial.image.getContext('2d')
-      dc.fillStyle = '#101922'
-      dc.fillRect(0, 0, 256, 128)
-      dc.fillStyle = '#ffcf21'
-      dc.font = 'bold 54px Arial'
-      dc.textAlign = 'center'
-      dc.fillText(Math.round(Math.abs(velocity) * 3.6) + ' km/h', 128, 84)
-      dial.needsUpdate = true
+      const kph = Math.round(Math.abs(velocity) * 3.6)
+      if (dial.userData.last !== kph) {
+        const dc = dial.image.getContext('2d')
+        dc.fillStyle = '#101922'
+        dc.fillRect(0, 0, 256, 128)
+        dc.fillStyle = '#ffcf21'
+        dc.font = 'bold 54px Arial'
+        dc.textAlign = 'center'
+        dc.fillText(kph + ' km/h', 128, 84)
+        dial.needsUpdate = true
+        dial.userData.last = kph
+      }
       dash.visible = steering.visible = id === 0 || id === 5 || id === 6 || id === 7
     } else if (mode === 3) {
       const fw = ((keys.i || 0) - (keys.k || 0)) * dt * 14,
@@ -1774,6 +1779,11 @@ async function main() {
       car.g.rotation.y = Math.atan2(-a, -b) + (car.spd < 0 ? PI : 0)
     }
   }
+  let lastLit = 0
+  function writeText(selector, value) {
+    const element = $(selector)
+    if (element.textContent !== String(value)) element.textContent = value
+  }
   function hud(now) {
     const speed = Math.round(Math.abs(velocity) * 3.6),
       ratio = speed / (bus.role ? 40 : line.role ? 48 : fleet[id][1])
@@ -1803,11 +1813,11 @@ async function main() {
         : foot.active
           ? (action.label ?? 'Masuk ' + fleet[id][0])
           : 'Turun'
-      $('#interact span').textContent = foot.transition
+      writeText('#interact span', foot.transition
         ? foot.transition.done
           ? 'Naik…'
           : 'Turun…'
-        : label
+        : label)
       $('#interact').classList.toggle('ready', !!action?.type || !!cab)
       $('#interact kbd').hidden = foot.active && !action.type
       $('#interact').disabled = !!foot.transition || !!(foot.active && !action.type)
@@ -1847,19 +1857,17 @@ async function main() {
       $('#switchDuty').textContent = manual ? 'Jadi penumpang' : 'Jadi masinis'
       $('#alight').textContent = requestedStop ? 'Batal turun' : line.current ? 'Turun' : 'Pesan turun'
     }
-    $('#speed').textContent = speed
-    $('#gear').textContent = speed
-      ? velocity < 0
-        ? 'R'
-        : id === 5
-          ? 'D'
-          : Math.min(6, 1 + Math.floor(ratio * 6))
-      : 'N'
-    if (bus.role) $('#gear').textContent = bus.speed ? 'D' : 'N'
-    if (line.role) $('#gear').textContent = line.speed ? 'D' : 'N'
-    gauge.forEach((line, i) =>
-      line.setAttribute('stroke', i < ratio * 52 + 2 ? '#ffcd23' : i > 46 ? '#ff6748' : '#ffffffe0'),
-    )
+    const gear = bus.role || line.role
+      ? (bus.role ? bus.speed : line.speed) ? 'D' : 'N'
+      : !speed ? 'N' : velocity < 0 ? 'R' : id === 5 ? 'D' : Math.min(6, 1 + Math.floor(ratio * 6))
+    writeText('#speed', speed)
+    writeText('#gear', gear)
+    const lit = Math.min(gauge.length, Math.ceil(ratio * 52 + 2))
+    if (lit !== lastLit) {
+      for (let i = Math.min(lastLit, lit); i < Math.max(lastLit, lit); i++)
+        gauge[i].setAttribute('stroke', i < lit ? '#ffcd23' : i > 46 ? '#ff6748' : '#ffffffe0')
+      lastLit = lit
+    }
     if (!line.role && !bus.role && !foot.active && !foot.taxi && id === 9) {
       const { count, label, distance } = trips.status(x, z, clock)
       const action = trips.ride ? 'Antar' : 'Jemput'
@@ -1879,17 +1887,18 @@ async function main() {
     }
     if (now - prevMap > 95) {
       location = nearest(x, z, world.roads)
-      $('#road').textContent = bus.role
+      writeText('#road', bus.role
         ? 'BST 01 • Gladag'
         : line.role
           ? 'Lintas Solo • Gladag'
-          : location.n || 'Jalan lokal • Solo'
+          : location.n || 'Jalan lokal • Solo')
       mapDraw(ctx, false)
       prevMap = now
     }
-    $('#horn').hidden = hornVehicle() == null
-    $('#siren').hidden = id !== 6 || !!foot.parked
-    $('#siren').setAttribute('aria-pressed', String(siren))
+    const hideHorn = hornVehicle() == null, hideSiren = id !== 6 || !!foot.parked
+    if ($('#horn').hidden !== hideHorn) $('#horn').hidden = hideHorn
+    if ($('#siren').hidden !== hideSiren) $('#siren').hidden = hideSiren
+    if ($('#siren').getAttribute('aria-pressed') !== String(siren)) $('#siren').setAttribute('aria-pressed', String(siren))
     if (sound && !document.hidden) {
       const source = bus.role ? 'bus' : line.role ? 'rail' : foot.active ? 'foot' : foot.taxi ? 9 : id
       const throttle = !!(keys.w || foot.taxi || (id === 5 && (keys.j || keys.k || keys.q || keys.e)))
@@ -1922,7 +1931,7 @@ async function main() {
       view(dt)
       hud(now)
       pipeline.draw()
-      $('#load').hidden = true
+      if (!$('#load').hidden) $('#load').hidden = true
       benchmark.frame(now)
     }
     requestAnimationFrame(animate)
