@@ -460,3 +460,21 @@ test('Gembongan connects to Samratulangi through the two carriageways and back t
   assert(inCity(-2830,-1077.5,18))
   assert(!inCity(-7781,-1120,0))
 })
+
+test('Heritage service road, vestibule and shortcuts share the factory frame', async () => {
+  const { heritagePoint, heritageLocal, heritageArrival, heritageHint } = await import('./src/heritage-layout.mjs')
+  const { overview, mapPoint, stationShortcut } = await import('./src/map.mjs')
+  const [u,v] = heritageLocal(-7158.2,-1626.2)
+  assert(Math.hypot(u,v-12.5)<.1)
+  assert.match(heritageHint(...heritagePoint(0,-4)), /Serambi/)
+  for (const [x,z] of [heritagePoint(...heritageArrival), [-7158.2,-1626.2], heritagePoint(26,33)]) {
+    const [a,b] = heritagePoint(...heritageLocal(x,z))
+    assert(Math.hypot(x-a,z-b)<1e-6)
+    for (const width of [260,310,500]) {
+      const height = width*overview.height/overview.width
+      const i = Math.round((.5+(x-overview.x)/overview.width)*width)/width
+      const j = Math.round((.5+(z-overview.z)/overview.height)*height)/height
+      assert.equal(stationShortcut(...mapPoint(i,j)), 'heritage')
+    }
+  }
+})

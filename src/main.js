@@ -1,3 +1,4 @@
+import { heritagePoint, heritageAxis, heritageArrival, inHeritage } from './heritage-layout.mjs'
 import { inPasar, pasarPoint, pasarAxis, pasarArrival, pasarLocal, westHalls } from './pasar-layout.mjs'
 import { palaceAxis, palacePoint, palaceArea, palaceStops } from './map.mjs'
 import { atBalapan, onBalapanApron, balapanAxis, balapanPoint, footprint, inCity, inStadium, stadiumAxis, stadiumPoint, stadiumLocal, mapPoint, overview, stationPoint, stationShortcut } from './map.mjs'
@@ -364,7 +365,7 @@ async function main() {
       // The middle passage between the bollards is only for pedestrians.
       if (Math.abs(across) < 4 + width && Math.abs(depth + 34) < .2 + half) return true
     }
-    let checkObstacles = market || !!palaceArea(u, v)
+    let checkObstacles = inHeritage(u, v) || market || !!palaceArea(u, v)
     // Gate A at Manahan is also pedestrian only.
     if (u < -1200 && v < -1200) {
       const [along, across] = stadiumLocal(u, v)
@@ -541,6 +542,13 @@ async function main() {
     for (let p of data.parks) trace(c, p)
     c.fill()
     c.save()
+    for (const [id, path] of Object.entries(data.heritage.factory)) {
+      c.beginPath()
+      trace(c, path)
+      c.closePath()
+      c.fillStyle = id === '327001630' ? '#425942' : '#c3a982'
+      c.fill()
+    }
     c.translate(...pasarPoint(0, 0))
     c.rotate(Math.atan2(pasarAxis[1], pasarAxis[0]))
     c.fillStyle = '#bb8654'
@@ -646,6 +654,7 @@ async function main() {
       c.fillStyle = 'white'
       for (let [name, a, b] of [
         ['Jl. Jenderal Ahmad Yani', -6060, -1280],
+        ['The Heritage Palace', -7140, -1765],
         ['Pabelan', -6510, -865],
         ['Jl. Samratulangi', -3830, -838],
         ['Manahan', -1700, -1550],
@@ -682,6 +691,7 @@ async function main() {
       c.stroke()
     }
     for (const stop of palaceStops) dot(palacePoint(stop.x, stop.z), '#ffdc82', full ? 16 : 4)
+    dot(heritagePoint(...heritageArrival), '#ffdc82', full ? 23 : 4)
     dot(pasarPoint(...pasarArrival), '#ffdc82', full ? 16 : 4)
     dot(balapanPoint(0, 0), '#ffedd3', full ? 16 : 4)
     for (const platform of train.platforms) dot(platform.center, '#ffedd3', full ? 15 : 4)
@@ -1224,6 +1234,18 @@ async function main() {
       close()
     }
     $('.stations').append(pasarButton)
+    const heritageButton = document.createElement('button')
+    heritageButton.id = 'heritage'
+    heritageButton.className = 'yellow'
+    heritageButton.textContent = 'The Heritage Palace'
+    heritageButton.onclick = () => {
+      const [a,b] = heritageAxis
+      spawn(...heritagePoint(...heritageArrival), b, -a)
+      el = cam.aspect < 1 ? .134 : .058
+      zoom = cam.aspect < 1 ? 2.62 : 1.52
+      close()
+    }
+    $('.stations').append(heritageButton)
     if (atBalapan(x, z)) $('#platform').textContent = 'Peron Solo Balapan'
     $('#platform').onclick = () => {
       if (atBalapan(x, z)) {
@@ -2119,6 +2141,7 @@ async function main() {
           ? 'Lintas Solo • Solo Kota'
           : Math.hypot(x - 156, z + 1421) < 32 ? 'Stasiun Solo Balapan'
           : inStadium(x, z) ? 'Stadion Manahan'
+          : inHeritage(x,z) ? 'The Heritage Palace'
           : inPasar(x,z) ? 'Pasar Gede'
           : palaceArea(x, z)?.name || location.n || 'Jalan lokal • Solo')
       mapDraw(ctx, false)

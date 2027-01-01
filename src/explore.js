@@ -1,3 +1,4 @@
+import { heritageHint, inHeritage } from './heritage-layout.mjs'
 import { inPasar, pasarHint } from './pasar-layout.mjs'
 import { inCity, palaceArea, palaceLocal } from './map.mjs'
 import { Box3 } from 'three'
@@ -187,6 +188,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
     const stopDist = distance(x, z, s.target)
     if (stopDist < 36)
       return { hint: true, label: 'Tangga ' + s.station.name + ' • ' + Math.ceil(stopDist) + ' m' }
+    if (!state.guide && inHeritage(x,z)) return {hint: true, label: heritageHint(x,z)}
     if (!state.guide && inPasar(x,z)) return {hint: true, label: pasarHint(x,z)}
     const area = !state.guide && palaceArea(x,z)
     if (area) {

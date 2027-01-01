@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- f5da31e • Jaringan barat dan geometri OSM Gembongan.
 - ab80534 • HTML 3F dan awal pengerjaan The Heritage Palace.
 - 879b2f9 • Kamera potret dan taman bundaran. Sumber gim HTML offline 3F.
 - 2b76a0e • Pelataran, blok barat, aktivitas pasar, los dan galeri 3F.
@@ -556,7 +557,8 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 TAHAP 3G • THE HERITAGE PALACE
 
 - Jaringan • Akses api.openstreetmap.org dan overpass-api.de berhasil dengan HTTP 200 setelah perubahan izin Cloud. Way 327001636 versi 2 bernama The Heritage Palace, versi 3 Rasamadu Heritage. Gunakan heritage.py setelah pasar_gede.py. Snapshot geometri OSM dan langkah regenerasi ada di README. Ada 1.830 ruas, 54 tapak sekitar dari OSM, enam gedung pabrik dan 1.374 bidang simulasi. API tidak dibutuhkan saat bermain.
-- Verifikasi awal • Build dan 81 tes lulus, termasuk sambungan dari jalan servis timur melalui Gembongan dan Samratulangi ke peta lama. Berikutnya model pabrik, kunjungan, galeri dan HTML mandiri.
+- Verifikasi awal • Build dan 81 tes lulus, termasuk sambungan dari jalan servis timur melalui Gembongan dan Samratulangi ke peta lama. Model kini memakai koordinat lokal searah way 814825993, enam tapak dan serambi terbuka. Lihat sumber foto di README.
+- Kunjungan • HERITAGE=1 SHOTS=screenshots/heritage node journey.mjs menguji tiga cuplikan berkendara, pintasan M, turun, jalan ke serambi, R lalu X. OFFLINE=1 HERITAGE_ONLY=1 SHOTS=screenshots/heritage-touch node smoke.mjs menguji peta dan naik turun di Chromium sentuh potret dan lanskap. Keduanya lulus pada model awal. Lanjutkan penataan halaman, galeri dan HTML mandiri.
 
 TAHAP 3F • PASAR GEDE HARDJONAGORO
 

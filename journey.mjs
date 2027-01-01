@@ -17,7 +17,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
 
   window.journey={
-    sun,showCabs,pasarPoint,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
+    sun,showCabs,heritagePoint,pasarPoint,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     activity,traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     approachShelter(stop,i,deg){
@@ -173,7 +173,7 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE,
+    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE,
     deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
@@ -238,6 +238,89 @@ try {
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
     assert.deepEqual(errors, [])
+  } else if (process.env.HERITAGE) {
+    const step = (dt) => p.evaluate((t) => journey.step(t), dt)
+    const shot = async (name) => {
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) return
+      await p.evaluate(() => journey.render())
+      await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
+      console.log(name)
+    }
+    for (const [name, start] of [
+      ['samratulangi', [-2816, -1084, -0.91, 0.415]],
+      ['gembongan', [-7307, -1299, -0.87, -0.49]],
+      ['akses', [-7123, -1679, -0.97, -0.24]],
+    ]) {
+      await p.evaluate((s) => journey.spawn(...s), start)
+      await p.keyboard.down('w')
+      const s = await step(name === 'akses' ? 1.25 : 2.2)
+      await p.keyboard.up('w')
+      assert(s.x < start[0] - 5 && s.velocity > 0, JSON.stringify(s))
+      if (name === 'samratulangi') assert(s.x < -2830)
+      await shot(name)
+    }
+    await p.keyboard.press('m')
+    await shot('peta')
+    await p.locator('#heritage').click()
+    await step(0.3)
+    assert.equal(await p.innerText('#road'), 'The Heritage Palace')
+    await shot('tiba')
+    await p.evaluate(() => {
+      const { state, clipsShelter, fleet } = journey
+      for (let i = 0; i < fleet.length; i++)
+        if (clipsShelter(state.x, state.z, state.angle, i)) throw Error('Arrival ' + i)
+    })
+    await p.keyboard.press('x')
+    assert((await step(1)).walking)
+    const walk = (x, z) => p.evaluate(([x, z]) => journey.walk(journey.heritagePoint(x, z)), [x, z])
+    await walk(2, 25)
+    await walk(0, 14)
+    assert.match(await p.innerText('#interact'), /The Heritage Palace/)
+    await shot('berjalan')
+    await walk(0, -4)
+    assert.match(await p.innerText('#interact'), /Serambi/)
+    await shot('serambi')
+    await walk(0, 22)
+    await p.keyboard.press('r')
+    assert.equal((await step(0.2)).action, 'enter')
+    await p.keyboard.press('x')
+    assert(!(await step(1)).walking)
+    await p.evaluate(() => journey.resetAt(148))
+    await step(0.2)
+    if (screenshots) await p.addStyleTag({ content: 'body > :not(#game) {display:none!important}' })
+    for (const [name, eye, target] of [
+      ['fasad', [-1, 2, 29], [0, 7, 0]],
+      ['halaman', [-10, 6, 47], [5, 6, 12]],
+      ['pabrik', [-8, 2.4, 20], [18, 10, 37]],
+      ['pintu', [8, 1.67, 15], [0, 5, 0]],
+      ['udara', [-32, 94, 92], [38, 0, 32]],
+      ['jalan', [80, 3, -36], [57, 7, 7]],
+      ['selasar', [-10, 1.7, 55], [-11, 2, 12]],
+      ['mobil', [4, 1.4, 32], [11, 1.72, 21]],
+    ]) {
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) continue
+      await p.evaluate(
+        ([eye, target]) => {
+          const { cam, world, heritagePoint, sun, climate } = journey
+          const pt = ([x, y, z]) => {
+            const [u, v] = heritagePoint(x, z)
+            return [u, y, v]
+          }
+          const [x, y, z] = pt(eye)
+          cam.position.set(x, y, z)
+          cam.lookAt(...pt(target))
+          sun.target.position.set(...pt(target))
+          sun.position.copy(sun.target.position).add(climate.direction)
+          sun.shadow.needsUpdate = true
+          world.show(x, z)
+          journey.activity(journey.state.clock, x, z, cam)
+        },
+        [eye, target],
+      )
+      await shot(name)
+    }
+    assert.deepEqual(errors, [])
+    console.log('Heritage OK')
   } else if (process.env.PASAR_GEDE) {
     const step = (dt) => p.evaluate((t) => journey.step(t), dt)
     const shot = async (name) => {

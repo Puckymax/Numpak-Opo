@@ -1,3 +1,4 @@
+import { heritage } from './heritage'
 import { clockArc } from './pasar-layout.mjs'
 import { pasarGede } from './pasar-gede'
 import { keraton } from './keraton'
@@ -1120,6 +1121,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   placePalace = true
   keraton({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture })
   pasarGede({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked: parkBike })
+  heritage(data.heritage, { quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, edges, fill })
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []
