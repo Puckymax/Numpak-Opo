@@ -145,11 +145,14 @@ export function busService(car) {
     change() {
       if (role) role = role === 'driver' ? 'passenger' : 'driver'
     },
+    get lastStop() {
+      return current ?? busStops[busStops.indexOf(next) - 1]
+    },
     // Explicit menu reset. The bus stays in traffic and resumes automatic service.
     returnToStop() {
       if (!role) return null
       role = null
-      return current ?? busStops[busStops.indexOf(next) - 1]
+      return this.lastStop
     },
     leave() {
       if (!role || !this.ready) return false

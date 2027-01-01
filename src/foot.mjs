@@ -36,6 +36,7 @@ export function platformAt(rail, station) {
   return { station, at, sample, heading: Math.atan2(-a, -b), center: at(center, 3) }
 }
 
+export const footRadius = 0.29
 export const walkSpeed = 1.85,
   runSpeed = 4.85
 export function stride(forward, right, yaw, run) {

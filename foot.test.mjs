@@ -1,4 +1,4 @@
-import { transferGuide, landing, busLanding } from './src/transfer.mjs'
+import { transferGuide, landing, busLanding, doorClear, shelterPoint } from './src/transfer.mjs'
 import { neighbourhoodIndex, museumCourtyard } from './src/space.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -198,4 +198,52 @@ test('BST tries the other door when the preferred kerb is completely blocked', (
       null,
     )
   }
+})
+
+test('a parked vehicle across the door blocks access even with open space behind it', () => {
+  const points = [
+    [0, 0, 1, 0],
+    [-4.1, 0, 1, 0],
+  ]
+  for (const i of [0, 1]) {
+    const car = { x: points[i][0], z: 0.25, angle: -Math.PI / 2, half: 2.63, width: 1.02 }
+    const free = (x, z) => clearance(car, x, z) >= 0.29
+    assert(free(car.x, -1.4))
+    assert.equal(doorClear(points[i], car), false)
+    assert.equal(busLanding(points, i, free, car)[0], points[1 - i][0])
+    assert.equal(shelterPoint(points, free, car)[0], points[1 - i][0])
+  }
+})
+
+test('a scooter between the step and kerb blocks the passage on a diagonal road', () => {
+  const point = [8, 6, 0.8, 0.6]
+  const scooter = {
+    x: 8 - 0.6 * 0.8,
+    z: 6 + 0.8 * 0.8,
+    angle: Math.atan2(-0.8, -0.6),
+    half: 1.35,
+    width: 0.38,
+  }
+  assert(clearance(scooter, 8, 6) > 0.29)
+  assert.equal(doorClear(point, scooter), false)
+  assert.equal(doorClear(point, { ...scooter, x: 8 + 0.6, z: 6 - 0.8 }), true)
+})
+
+test('a tanker across both doors holds passengers but a menu reset finds clear pavement', () => {
+  const points = [
+    [0, 0, 1, 0],
+    [-4.1, 0, 1, 0],
+  ]
+  const tanker = { x: -2.05, z: -0.1, angle: -Math.PI / 2, half: 4.3, width: 1.26 }
+  for (const i of [0, 1])
+    assert.equal(
+      busLanding(points, i, () => true, tanker),
+      null,
+    )
+  const [x, z] = shelterPoint(points, () => true, tanker)
+  assert(clearance(tanker, x, z) >= 0.29)
+  assert.equal(
+    shelterPoint(points, () => false, tanker),
+    null,
+  )
 })

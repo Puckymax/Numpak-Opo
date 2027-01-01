@@ -1,12 +1,11 @@
 import { cameraReach, followDistance } from './camera.mjs'
 import { traveller } from './avatar'
-import { clearance, exitPoint, stride } from './foot.mjs'
+import { clearance, exitPoint, footRadius as radius, stride } from './foot.mjs'
 import { vehicle, fleet, modelling } from './vehicles'
 
 const { sin, cos, hypot } = Math
 const distance = (x, z, p) => hypot(p[0] - x, p[1] - z)
 const closest = (list, dist) => list.reduce((a, b) => (dist(a) < dist(b) ? a : b))
-const radius = 0.29
 const curb = -6.98
 
 export function explore(scene, world, train, traffic, trips, soft) {
@@ -176,8 +175,9 @@ export function explore(scene, world, train, traffic, trips, soft) {
     const cab = nearestRank(x, z)
     if (!cab.returnIn && clearance(position(cab), x, z) < 1.7)
       return { label: 'Naik becak → ' + cab.point.end, type: 'cab', cab }
-    if (state.parked && clearance(state.parked, x, z) < 1.59) return { type: 'enter' }
     const boarding = world.busAction?.(x, z)
+    // The end of a parked car can be within reach of the other, open door.
+    if (!boarding?.atDoor && state.parked && clearance(state.parked, x, z) < 1.59) return { type: 'enter' }
     if (boarding) return boarding
     const stopDist = distance(x, z, s.target)
     if (stopDist < 36)

@@ -18,7 +18,7 @@ import {
 } from './bus-sim.mjs'
 import { soundscape } from './sfx.mjs'
 import { explore } from './explore'
-import { transferGuide, busLanding } from './transfer.mjs'
+import { transferGuide, busLanding, doorClear, shelterPoint } from './transfer.mjs'
 import { doorOffset } from './foot.mjs'
 import { coachPitch, service } from './transit-sim.mjs'
 import { bataraKresna, stands, becakTraffic } from './transit'
@@ -614,13 +614,14 @@ async function main() {
   const waitingPoints = (stop) => berths.get(stop)
   const waitingPoint = (stop) => waitingPoints(stop)[0]
   let busDoor = 0
+  const parkedVehicle = () => foot.parked ?? { x, z, angle, half: fleet[id][3], width: fleet[id][4] }
   function berthFree(stop) {
-    const parked = foot.parked ?? { x, z, angle, half: fleet[id][3], width: fleet[id][4] }
-    return !blockedBerth(world.mainAt(stopCenter(stop), busLane), parked)
+    return !blockedBerth(world.mainAt(stopCenter(stop), busLane), parkedVehicle())
   }
+  const accessiblePoints = (stop) => waitingPoints(stop).filter((p) => doorClear(p, foot.parked))
   const guide = transferGuide({
     stops: busStops,
-    waitingPoints,
+    waitingPoints: accessiblePoints,
     berthFree,
     ranks: foot.ranks,
     mainAt: world.mainAt,
@@ -655,10 +656,15 @@ async function main() {
     if (!stop) return
     if (stop === busStops.at(-1)) return { label: 'Halte akhir • Pilih rute', type: 'terminalBus' }
     if (!berthFree(stop)) return { label: 'Pindahkan kendaraan dari halte' }
-    if (bus.current !== stop) return { label: 'Tunggu BST • ' + stop.name, type: 'waitBus', stop }
+    const points = accessiblePoints(stop)
+    const index = nearestDoor(points, u, v)
+    if (index < 0) return { label: points.length ? 'Dekati pintu lain' : 'Kedua pintu terhalang' }
+    const [dx, dz] = points[index]
+    const atDoor = Math.hypot(dx - u, dz - v) < 0.75
+    if (bus.current !== stop) return { label: 'Tunggu BST • ' + stop.name, type: 'waitBus', stop, atDoor }
     if (!bus.ready) return { label: bus.phase }
-    const door = nearestDoor(waitingPoints(stop), u, v)
-    return { label: 'Naik BST • Pintu ' + (door ? 'tengah' : 'depan'), type: 'rideBus', stop, door }
+    const door = waitingPoints(stop).indexOf(points[index])
+    return { label: 'Naik BST • Pintu ' + (door ? 'tengah' : 'depan'), type: 'rideBus', stop, door, atDoor }
   }
   function changeBusView(i) {
     busView = i
@@ -683,7 +689,7 @@ async function main() {
       stopRequested = !stopRequested
       return
     }
-    const point = busLanding(waitingPoints(bus.current), busDoor, foot.free)
+    const point = busLanding(waitingPoints(bus.current), busDoor, foot.free, foot.parked)
     if (!point) {
       if (!retry) toast('Menunggu ruang kosong di halte')
       stopRequested = true
@@ -706,9 +712,12 @@ async function main() {
       $('#exitBus').textContent = stopRequested ? 'Batal turun' : 'Turun di halte'
       $('#backToStop').onclick = () => {
         close()
-        const stop = bus.returnToStop()
-        const [u, v, a, b] = waitingPoint(stop)
-        onFoot(u, v, Math.atan2(-a, -b))
+        const stop = bus.lastStop
+        const point = shelterPoint(waitingPoints(stop), foot.free, foot.parked)
+        if (!point) return toast('Belum ada ruang aman di halte')
+        bus.returnToStop()
+        stopRequested = false
+        onFoot(...point)
         toast('Kembali ke halte ' + stop.name)
       }
       $('#exitBus').onclick = () => {
@@ -739,8 +748,9 @@ async function main() {
     )
     $('#visitBus').onclick = () => {
       close()
-      const [u, v, a, b] = waitingPoint(start)
-      onFoot(u, v, Math.atan2(-a, -b) - PI / 2)
+      const point = shelterPoint(waitingPoints(start), foot.free, parkedVehicle())
+      if (!point) return toast('Belum ada ruang aman di halte')
+      onFoot(point[0], point[1], point[2] - PI / 2)
     }
     for (const [button, role] of [
       ['#rideBus', 'passenger'],
@@ -1688,11 +1698,13 @@ async function main() {
       $('#station').textContent =
         bus.current?.name ??
         '→ ' + bus.next.name + ' · ' + Math.ceil(stopCenter(bus.next) - bus.car.X) + ' m'
-      $('#boarding').textContent = bus.current
-        ? bus.phase + (bus.next ? ' · ' + bus.next.name : '')
-        : manual
-          ? 'W maju · S rem · Spasi darurat'
-          : 'Perjalanan otomatis'
+      $('#boarding').textContent = stopRequested && bus.ready
+        ? 'Jalur turun terhalang · Menunggu'
+        : bus.current
+          ? bus.phase + (bus.next ? ' · ' + bus.next.name : '')
+          : manual
+            ? 'W maju · S rem · Spasi darurat'
+            : 'Perjalanan otomatis'
       $('#railProgress').value = bus.progress
       $('#switchDuty').textContent = manual ? 'Jadi penumpang' : 'Jadi pengemudi'
       $('#alight').textContent = stopRequested ? 'Batal turun' : bus.ready ? 'Turun' : 'Pesan turun'

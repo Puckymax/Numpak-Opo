@@ -1,4 +1,5 @@
-import { doorRange } from './bus-sim.mjs'
+import { clearance, footRadius } from './foot.mjs'
+import { busLane, curb, doorRange } from './bus-sim.mjs'
 
 // Bearings point to a boarding location. They are not a route or a crossing signal.
 export function transferGuide({ stops, waitingPoints, berthFree, ranks, mainAt, platforms }) {
@@ -64,6 +65,37 @@ export function landing([x, z, a, b], free) {
   return null
 }
 
-export function busLanding(points, preferred, free) {
-  return landing(points[preferred], free) ?? landing(points[1 - preferred], free)
+// A free spot behind a vehicle is not reachable through it. Check the gap
+// from the kerb to the bus side, including scooters narrower than the gap.
+export function doorClear([x, z, a, b], parked) {
+  if (!parked) return true
+  const gap = busLane - curb - 1.22
+  for (let i = 0; i <= 6; i++) {
+    const d = (gap * i) / 6
+    if (clearance(parked, x - b * d, z + a * d) < footRadius) return false
+  }
+  return true
+}
+
+export function busLanding(points, preferred, free, parked) {
+  for (const door of [preferred, 1 - preferred]) {
+    if (!doorClear(points[door], parked)) continue
+    const point = landing(points[door], free)
+    if (point) return point
+  }
+  return null
+}
+
+// Only explicit map/menu shortcuts may place the player beyond a blocked
+// shelter. Ordinary stop requests must wait for a clear door instead.
+export function shelterPoint(points, free, parked) {
+  const safe = (x, z) => (!parked || clearance(parked, x, z) >= footRadius) && free(x, z)
+  const point = busLanding(points, 0, safe, parked)
+  if (point) return point
+  for (const [i, [x, z, a, b]] of points.entries()) {
+    const offset = i ? -5 : 5
+    const beyond = landing([x + a * offset, z + b * offset, a, b], safe)
+    if (beyond) return beyond
+  }
+  return null
 }
