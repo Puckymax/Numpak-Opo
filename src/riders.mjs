@@ -71,8 +71,9 @@ export function poseRider(rider, torso, head, parts, { rod, egg }, shirt, hipY, 
     arms.push(() => {
       shoulder.set(s * 0.179, 0.38, racing ? -0.065 : 0).applyMatrix4(torso.matrix)
       const hand = glove.position.set(s * 0.35, 1.041, -0.442)
-      if (parts.fork) {
-        hand.sub(parts.fork.position).applyQuaternion(parts.fork.quaternion).add(parts.fork.position)
+      const fork = parts.fork ?? parts.bikeFork
+      if (fork) {
+        hand.sub(fork.position).applyQuaternion(fork.quaternion).add(fork.position)
       }
       elbow.copy(shoulder).lerp(hand, 0.52)
       elbow.y -= 0.109

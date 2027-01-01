@@ -17,6 +17,7 @@ Titik simpan terbaru • Penyempurnaan kendaraan dan klakson sebelum Tahap 3 ber
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 53699b0 • Bodi dan detail tiga motor, enam gambar.
 - cf0502e • Excavator, rantai dan hidraulik bergerak.
 - 92f3520 • Karoseri dan kabin damkar dan truk tangki, studio serta alat uji armada.
 - 735ced6 • Klakson dan bel rekaman asli untuk 12 moda berkendara.
@@ -494,6 +495,8 @@ MODEL KENDARAAN SEBELUM TAHAP 3
 - Excavator • Rantai 66 sepatu tiap sisi mengikuti jarak tempuh. Kabin kaca, jok, tuas, pemberat, silinder hidraulik yang memanjang saat lengan bergerak dan bucket terbuka bergigi lima. Q/E putar kabin, J/K angkat dan turunkan lengan. Belum ada penggalian. Uji MODELS=5 node fleet-studio.mjs memeriksa 21 posisi lengan dan gerak rantai maju mundur. Kedua gambar studio ditinjau, 52 panggilan render dibanding 190 sebelumnya. Build dan 19 tes foot/riders lulus.
 
 - Tiga motor • Jok, ekor, lampu, pelindung knalpot, selang rem, spion dan bodi dibedakan. Gambar kedua sisi dari MODELS=8,1,2 node fleet-studio.mjs sudah diperiksa. Jumlah segitiga model di studio turun menjadi 83.208 untuk Mberr, 75.146 untuk skuter dan 85.834 untuk motor balap.
+
+- Sepeda, skateboard, becak dan Sport GT • Garpu depan dan tangan pesepeda mengikuti kemudi. Roda sepeda dan becak memakai 32 jari-jari silang. Papan berlapis, empat roda berputar. Detail sayap belakang Sport GT, lampu rem, karbon dan ujung knalpot diperbarui. MODELS=3,4,9,0 node fleet-studio.mjs lulus. Total 20 gambar dari sepuluh kendaraan di docs/armada sudah diperiksa. Build, 58 pemeriksaan otomatis, uji tambahan tangan pesepeda serta uji audio offline 47 MP3 lulus.
 
 Prioritas lanjutan sebelum Tahap 3
 

@@ -1670,6 +1670,7 @@ async function main() {
       player.parts.truckWheel.rotation.z = turn * 1.45
       for (const axle of player.parts.steer) axle.rotation.y = turn * .27
     }
+    if (player.parts.bikeFork) player.parts.bikeFork.rotation.y = turn * .29
     if (player.parts.fork) player.parts.fork.rotation.y = turn * 0.226
     const cycle = player.parts.pedal?.(dt * velocity) ?? 0
     player.parts.pose?.(dt, velocity, turn, brake, cycle)

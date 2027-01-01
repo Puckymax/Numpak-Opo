@@ -99,7 +99,7 @@ export function becak(g, wheels, parts, tools) {
     const parent = side ? cab : body,
       x = side * 0.651,
       z = side ? -0.56 : 1.19
-    const wheel = tire(parent, x, parts.radius, z, parts.radius, 0.061, true)
+    const wheel = tire(parent, x, parts.radius, z, parts.radius, 0.061)
     ring(wheel, cream, side * 0.031, 0, 0, 0.313, 0.009)
     batch(wheel)
     wheels.push(wheel)
@@ -184,6 +184,7 @@ export function becak(g, wheels, parts, tools) {
       pivot,
     )
     box(cab, iron, s * 0.548, 0.87, -0.54, 0.08, 0.064, 0.402, 0.03)
+    rod(cab, chrome, [s * .584, .853, -.717], [s * .584, .853, -.364], .009)
     egg(cab, gold, ...pivot, 0.04, 0.041, 0.04)
     rod(cab, green, [s * 0.54, 0.38, -0.15], [0, 0.419, 0], 0.041)
     rod(cab, chrome, [0, 1.154, 0.037], [s * 0.418, 1.173, 0.119], 0.019)
@@ -191,6 +192,11 @@ export function becak(g, wheels, parts, tools) {
     egg(cab, cream, s * 0.545, 0.57, -1.243, 0.047, 0.047, 0.043)
     rod(body, green, [0, 0.339, 0.548], [s * 0.052, 0.352, 1.19], 0.024)
     rod(body, green, [0, 0.935, 0.795], [s * 0.052, 0.352, 1.19], 0.019)
+  }
+  egg(cab, gold, -.231, 1.207, .081, .037, .033, .037)
+  rod(cab, iron, [-.231, 1.197, .08], [-.258, 1.204, .125], .006)
+  for (const t of [.32, .64]) {
+    pipe(cab, cream, .004, ...Array.from({ length: 17 }, (_, i) => hood(i / 16, t)))
   }
   label(cab, 'B E C A K   •   S O L O', 0, 0.938, -0.093, 0.935, 0.199, '#134331', '#ffe49c')
   rod(cab, green, [0, 0.344, 0], [0, 1.177, 0.036], 0.049)

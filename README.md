@@ -283,10 +283,14 @@ Tiang lampu berornamen dan umbul-umbul bermotif kawung menghiasi kedua sisi jala
 
 ## Armada Solo
 
-Di studio **T**, putar kendaraan dan perbesar untuk melihat detail. Pilih **C** saat mengemudi untuk melihat kabin dari balik kemudi sebelah kanan. Model ini merupakan rancangan orisinal untuk gim.
+Di studio **T**, putar kendaraan dan perbesar untuk melihat detail. Pilih **C** saat mengemudi untuk melihat kabin dari balik kemudi sebelah kanan. Sport GT memakai model dasar CarConcept yang dimodifikasi. Sembilan model lain dibuat secara prosedural.
 
 | Kendaraan | Tampak depan | Tampak belakang |
 | --- | --- | --- |
+| Sport GT | [Profil mobil](docs/armada/0-depan.jpg) | [Sayap, lampu rem dan knalpot](docs/armada/0-belakang.jpg) |
+| Sepeda | [Garpu depan, bel dan kabel rem](docs/armada/3-depan.jpg) | [Rantai dan gir](docs/armada/3-belakang.jpg) |
+| Skateboard | [Papan cekung dan baut](docs/armada/4-depan.jpg) | [Lapisan kayu dan roda](docs/armada/4-belakang.jpg) |
+| Becak Solo | [Jari-jari dan jahitan kap](docs/armada/9-depan.jpg) | [Bel dan setang](docs/armada/9-belakang.jpg) |
 | Skuter | [Lampu proyektor dan kisi depan](docs/armada/1-depan.jpg) | [Jok dan pegangan krom](docs/armada/1-belakang.jpg) |
 | Motor balap | [Fairing dan sayap samping](docs/armada/2-depan.jpg) | [Jok bertingkat dan lampu](docs/armada/2-belakang.jpg) |
 | Mberr | [Tangki dan sirip mesin](docs/armada/8-depan.jpg) | [Jok dan knalpot](docs/armada/8-belakang.jpg) |

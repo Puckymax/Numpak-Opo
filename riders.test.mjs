@@ -46,3 +46,21 @@ test('steering moves the grip and eases the head back to neutral', () => {
   parts.pose(0.016, 8, 0, false, 0)
   assert.ok(head.rotation.y > 0 && head.rotation.y < angle)
 })
+
+test('both bicycle gloves stay on the grips while the fork turns', () => {
+  const rider = new Group(), fork = new Group()
+  fork.position.z = -0.568
+  const parts = { bikeFork: fork }
+  poseRider(rider, new Group(), new Group(), parts, tools, 0, 0.995, false, true)
+  const grips = [rider.children[2], rider.children[5]].map((glove) => {
+    const grip = make(fork)
+    grip.position.copy(glove.position).sub(fork.position)
+    return { glove, grip }
+  })
+  for (const turn of [-1, 0, 1]) {
+    fork.rotation.y = turn * 0.29
+    parts.pose(0.05, 6, turn, false, 0.8)
+    for (const { glove, grip } of grips)
+      assert.ok(glove.position.distanceTo(grip.getWorldPosition(glove.position.clone())) < 1e-6)
+  }
+})

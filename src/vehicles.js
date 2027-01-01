@@ -1,4 +1,5 @@
-import { truck, excavator } from './coachwork'
+import { board, bicycle } from './cycles'
+import { truck, excavator, fittings } from './coachwork'
 import { becak } from './becak'
 import { pedals, poseRider } from './riders.mjs'
 import { motor } from './motor'
@@ -90,30 +91,21 @@ function label(p, text, x, y, z, w, h, bg = '#101318', fg = 'white') {
   })
   return part(p, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map }), x, y, z)
 }
-function tire(p, x, y, z, r, w, spoke = false) {
+// Alternate flanges and leading/trailing spokes around the rim.
+function tire(p, x, y, z, r, w) {
   const g = put(p, new T.Group(), x, y, z)
-  const tor = (R, W, c) => {
-    const t = part(g, new T.TorusGeometry(R, W, 10, 32), c, 0, 0, 0)
-    t.rotation.y = PI / 2
-    return t
-  }
-  tor(r - w * 0.44, w * 0.44, rubber)
-  if (!spoke) rod(g, 0x242429, [-w / 2, 0, 0], [w / 2, 0, 0], r * 0.81, 28)
-  rod(g, chrome, [-w * 0.53, 0, 0], [w * 0.53, 0, 0], r * 0.12, 16)
+  part(g, new T.TorusGeometry(r - w * .49, w * .49, 10, 48), rubber, 0, 0, 0).rotation.y = PI / 2
+  rod(g, chrome, [-w * .9, 0, 0], [w * .9, 0, 0], .023, 16)
+  const rim = r - w * .94
   for (const s of [-1, 1]) {
-    let X = w * 0.48 * s
-    tor(r * (spoke ? 0.86 : 0.66), r * 0.041, chrome).position.x = X
-    for (let i = 0; i < (spoke ? 9 : 5); i++)
-      box(
-        g,
-        spoke ? chrome : 0x59606a,
-        X,
-        0,
-        0,
-        w * 0.12,
-        spoke ? 0.012 : 0.043,
-        r * (spoke ? 1.7 : 1.34),
-      ).rotation.x = (PI * i) / (spoke ? 9 : 5)
+    ring(g, chrome, s * w * .305, 0, 0, rim, .005)
+    rod(g, dark, [s * w * .58, 0, 0], [s * w * .72, 0, 0], .033, 16)
+  }
+  for (let j = 0; j < 32; j++) {
+    const s = j % 2 ? 1 : -1
+    const a = j * PI / 16, b = a + (j & 2 ? 1 : -1) * PI / 3
+    rod(g, chrome, [s * w * .64, .027 * Math.cos(b), .027 * Math.sin(b)],
+      [s * w * .305, rim * Math.cos(a), rim * Math.sin(a)], .0017, 5)
   }
   return g
 }
@@ -132,34 +124,6 @@ function ring(g, c, x, y, z, r, t, axis = 'x') {
   if (axis === 'x') o.rotation.y = PI / 2
   if (axis === 'y') o.rotation.x = PI / 2
   return o
-}
-function pedalOrBoard(g, id, c) {
-  if (id === 4) {
-    for (const d of [-1, 1]) {
-      box(g, 0x332a29, 0, 0.169, d * 0.459, 0.251, 0.036, 0.145, 0.017).rotation.x = -d * 0.28
-      box(g, 0x25242a, 0, 0.166, 0, 0.241, 0.011, 0.826)
-      rod(g, chrome, [-0.128, 0.076, d * 0.303], [0.128, 0.076, d * 0.303], 0.018)
-      for (const s of [-1, 1])
-        rod(g, 0xffce6a, [s * 0.09, 0.069, d * 0.303], [s * 0.137, 0.069, d * 0.303], 0.061, 20)
-    }
-    return
-  }
-  for (const s of [-1, 1]) {
-    const end = 0.567,
-      dx = s * 0.045
-    rod(g, chrome, [dx, 0.329, -end], [dx, 0.712, -0.51], 0.012)
-    rod(g, c, [dx, 0.615, -0.534], [dx, 0.992, -0.441], 0.017)
-    rod(g, dark, [dx, 0.328, end], [dx, 0.367, 0.006], 0.012)
-    rod(g, rubber, [0.301 * s, 1.032, -0.442], [0.407 * s, 1.032, -0.442], 0.035)
-    rod(g, chrome, [s * 0.268, 1.052, -0.486], [s * 0.394, 1.016, -0.508], 0.009)
-
-    rod(g, c, [dx, 0.329, end], [0, 0.865, 0.131], 0.014)
-  }
-  ring(g, chrome, 0.065, 0.337, 0, 0.101, 0.01)
-  for (const y of [0.248, 0.416])
-    rod(g, 0x444444, [0.055, y, 0], [0.055, 0.327 + (y - 0.333) * 0.49, 0.575], 0.005)
-  box(g, dark, 0, 0.958, 0.121, 0.135, 0.044, 0.261, 0.021)
-  pipe(g, 0x353b42, 0.01, [0.32, 1.027, -0.433], [0.06, 0.709, -0.581], [-0.052, 0.493, -0.559])
 }
 export function vehicle(id, color, low = false, gt) {
   const g = new T.Group(),
@@ -184,11 +148,6 @@ export function vehicle(id, color, low = false, gt) {
       contact.scale.set(width,width * 1.52,1)
       g.add(contact)
     }
-  }
-  const wheel = (...a) => {
-    let o = tire(g, ...a)
-    wheels.push(o)
-    return o
   }
   const paint = new T.MeshPhysicalMaterial({
     clearcoat: 0.72,
@@ -316,7 +275,16 @@ export function vehicle(id, color, low = false, gt) {
       if (front) parts.steer.push(pivot)
       wheels.push(hub)
     }
-    const carbon = new T.MeshStandardMaterial({ color: 0x161a20, metalness: 0.38, roughness: 0.31 })
+    const { profile } = fittings({ part, box, rod })
+    const twill = texture(64, 64, (ctx) => {
+      for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) {
+        ctx.fillStyle = (i + j) % 4 < 2 ? '#181a21' : '#343944'
+        ctx.fillRect(i * 4, j * 4, 4, 4)
+      }
+    })
+    twill.wrapS = twill.wrapT = T.RepeatWrapping
+    twill.repeat.set(12, 12)
+    const carbon = new T.MeshStandardMaterial({ map: twill, metalness: 0.38, roughness: 0.31 })
     for (const s of [-1, 1]) {
       // Curved upper lip, diffuser, vents and lamps follow the body contours.
       const tail = new T.CatmullRomCurve3([
@@ -333,13 +301,21 @@ export function vehicle(id, color, low = false, gt) {
       box(g, carbon, 0.747 * s, 0.232, 1.861, 0.379, 0.156, 0.144, 0.047).rotation.y = s * 0.15
       for (const d of [0.67, 0.82]) {
         rod(g, chrome, [s * d, 0.238, 1.84], [s * d, 0.238, 1.992], 0.065, 24)
+        ring(g, chrome, s * d, .238, 1.997, .06, .006, 'z')
         rod(g, rubber, [s * d, 0.238, 1.992], [s * d, 0.238, 1.998], 0.053, 24)
       }
       rod(g, carbon, [0.57 * s, 0.897, 1.645], [0.63 * s, 1.076, 1.746], 0.023)
-      box(g, carbon, 0.856 * s, 1.084, 1.735, 0.026, 0.103, 0.217, 0.012)
+      profile(g, carbon, s * .856, .015, [
+        [1.61, 1.085], [1.68, 1.025], [1.863, 1.045], [1.863, 1.157], [1.683, 1.132],
+      ], .004)
+      for (const [z, y] of [[1.69, 1.071], [1.811, 1.104]])
+        rod(g, chrome, [s * .863, y, z], [s * .869, y, z], .008, 6)
     }
     for (let j = -3; j <= 3; j++) box(g, carbon, j * 0.137, 0.166, 1.815, 0.024, 0.146, 0.286)
-    box(g, carbon, 0, 1.072, 1.735, 1.724, 0.034, 0.196, 0.016).rotation.x = -0.098
+    profile(g, carbon, 0, 1.696, [
+      [1.635, 1.078], [1.69, 1.059], [1.841, 1.102], [1.841, 1.122], [1.697, 1.083],
+    ], .006)
+    box(g, brake, 0, .929, 1.859, .418, .019, .014, .005)
     label(g, 'AD 2027 SO', 0, 0.318, 1.935, 0.39, 0.112)
     label(g, 'S  O  L  O', 0, 0.69, 1.935, 0.313, 0.055, '#111722', '#ebeeee')
     const steeringRoot = car.getObjectByName('InteriorSteeringCylinder')
@@ -369,23 +345,9 @@ export function vehicle(id, color, low = false, gt) {
       skate = id === 4,
       racing = id === 2
     let c = color || [0, 0x39aea5, 0xe2201d, 0xeda51e, 0xfe7d22, 0, 0, 0, 0x795dc5][id]
-    if (skate || bike) {
-      if (skate) {
-        box(g, c, 0, 0.13, 0, 0.25, 0.061, 0.89, 0.04)
-        for (let s of [-1, 1]) rod(g, chrome, [0, 0.068, 0.3 * s], [0, 0.13, 0.3 * s], 0.037)
-      } else {
-        for (let s of [-1, 1]) {
-          wheel(0, 0.326, s * 0.568, 0.324, 0.045, true)
-          rod(g, chrome, [0, 0.33, s * 0.637], [0, 0.718, s * 0.3], 0.034)
-        }
-        rod(g, dark, [0, 0.33, -0.66], [0, 1.046, -0.434], 0.038)
-        rod(g, dark, [-0.4, 1.035, -0.44], [0.4, 1.035, -0.44], 0.027)
-        rod(g, c, [0, 0.34, 0], [0, 0.93, -0.436], 0.032)
-        rod(g, c, [0, 0.33, 0], [0, 0.96, 0.136], 0.031)
-        rod(g, c, [0, 0.74, 0.1], [0, 0.855, -0.46], 0.024)
-      }
-      pedalOrBoard(g, id, c)
-    } else motor(g, id, c, brake, wheels, parts, { part, put, rod, ring, pipe, egg, box, label })
+    if (skate) board(g, parts, wheels, { part, box, rod, put, ring })
+    else if (bike) bicycle(g, c, parts, wheels, { box, rod, pipe, tire, put, egg, ring })
+    else motor(g, id, c, brake, wheels, parts, { part, put, rod, ring, pipe, egg, box, label })
     const rider = (parts.rider = put(g, new T.Group(), 0, 0, 0))
     const torso = put(rider, new T.Group(), 0, 0, 0)
     const head = put(torso, new T.Group(), 0, 0, 0)
