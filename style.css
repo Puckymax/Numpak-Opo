@@ -964,6 +964,7 @@ body:not(.manualRail) #railControls .manual {
   white-space: nowrap;
   height: 49px;
 }
+.roles button:disabled { opacity: .43; cursor: default; }
 #visitPlatform {
   width: 100%;
   margin-bottom: 12px;

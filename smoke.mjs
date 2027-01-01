@@ -11,7 +11,7 @@ const browser = await chromium.launch({
 const errors = []
 async function run() {
   const p = await browser.newPage({
-    hasTouch: !process.env.AVENUE && !process.env.PURWOSARI_ONLY,
+    hasTouch: !process.env.AVENUE && !process.env.PURWOSARI_ONLY && !process.env.SOLO_KOTA_ONLY,
     deviceScaleFactor: Number(process.env.TEST_DPR || 1),
     viewport:
       process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
@@ -117,6 +117,36 @@ async function run() {
       selector,
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  if (process.env.SOLO_KOTA_ONLY) {
+    await p.keyboard.press('m')
+    await shot('peta')
+    const bounds = await p.locator('#bigmap').boundingBox()
+    await p.mouse.click(bounds.x + bounds.width * (1815 + 2910) / 5100, bounds.y + bounds.height * (604 + 1195) / 2150)
+    await step()
+    assert.equal(await p.innerText('#road'), 'Stasiun Solo Kota')
+    await p.keyboard.press('m')
+    await click('#soloKota')
+    await step()
+    assert.equal(await p.innerText('#road'), 'Stasiun Solo Kota')
+    await shot('stasiun-pc')
+    await p.keyboard.press('n')
+    await click('[data-stop="6"]')
+    assert(await p.locator('#drive').isDisabled())
+    assert(await p.locator('#ride').isDisabled())
+    await shot('rute')
+    await click('#visitPlatform')
+    await step()
+    assert.match(await p.innerText('#footTitle'), /Solo Kota/)
+    await p.keyboard.press('n')
+    await click('[data-stop="5"]')
+    await click('#drive')
+    await step()
+    assert.equal(await p.innerText('#station'), 'Gladag')
+    assert.match(await p.innerText('#boarding'), /Solo Kota/)
+    await shot('masinis')
+    assert.deepEqual(errors, [])
+    return
   }
   if (process.env.PURWOSARI_ONLY) {
     // No injected controls: exercise the bundled map, restart and cab on desktop.

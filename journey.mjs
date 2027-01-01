@@ -10,8 +10,9 @@ import assert from 'node:assert/strict'
 const screenshots = process.env.SHOTS
 if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
+
   window.journey={
-    world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
+    stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     approachShelter(stop,i,deg){
@@ -167,7 +168,7 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.PURWOSARI,
+    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA,
     deviceScaleFactor: process.env.MOBILE_METRICS ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
@@ -231,6 +232,58 @@ try {
       }
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
+    assert.deepEqual(errors, [])
+  } else if (process.env.SOLO_KOTA) {
+    const step = (dt) => p.evaluate((t) => journey.step(t), dt)
+    const key = k => p.keyboard.press(k)
+    const shot = async (name) => {
+      console.log(name)
+      if (!screenshots) return
+      await p.evaluate(() => journey.render())
+      await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 93 })
+    }
+    await key('m')
+    await p.locator('#soloKota').click()
+    assert(Math.abs((await step(.2)).x - 1816) < 1)
+    await shot('stasiun')
+    await key('x')
+    assert((await step(1)).walking)
+    const walk = (x,z) => p.evaluate(([x,z]) => journey.walk(journey.stationPoint(x,z)), [x,z])
+    await walk(0,30)
+    await shot('masuk')
+    await walk(0,17)
+    await walk(0,8.1)
+    await walk(-29.5,8)
+    const access = await p.evaluate(() => {
+      const j = journey, platform = j.train.platforms.at(-1)
+      j.walk(platform.at(-4))
+      j.walk(platform.at(j.firstDoor))
+      return j.state
+    })
+    assert(access.deck && access.action === 'terminal')
+    await shot('peron')
+    await key('n')
+    await p.locator('[data-stop="5"]').click()
+    await p.locator('#drive').click()
+    assert.equal((await step(10)).role, 'driver')
+    await p.keyboard.down('w')
+    await step(16)
+    await p.keyboard.up('w')
+    await key('h')
+    assert.equal((await step(.1)).role, 'passenger')
+    await key('e')
+    const arrival = await p.evaluate(() => {
+      for(let i=0; i<110 && !journey.foot.active; i++) journey.step(1)
+      return journey.state
+    })
+    assert.equal(arrival.station, 'Solo Kota')
+    assert(arrival.walking && arrival.deck)
+    await shot('tiba')
+    await p.evaluate(() => journey.walk(journey.train.platforms.at(-1).at(-4)))
+    await walk(-29.5,8)
+    await walk(0,8.1)
+    await walk(0,29)
+    await shot('keluar')
     assert.deepEqual(errors, [])
   } else if (process.env.PURWOSARI) {
     const key = (k) => p.keyboard.press(k)

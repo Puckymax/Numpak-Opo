@@ -1,3 +1,4 @@
+import { stationPoint } from './solo-kota'
 import { inCity, mapPoint, overview } from './map.mjs'
 import { vehicleShadows } from './mobile-shadows'
 import { renderSize } from './resolution.mjs'
@@ -909,7 +910,7 @@ async function main() {
       `
       <div class="railIntro">LINTAS KOTA &nbsp; / &nbsp; PURWOSARI &nbsp; → &nbsp; SOLO KOTA</div>
       <p>Pilih stasiun awal untuk langsung naik. Dari Purwosari, kereta melewati lima perhentian simulasi di Jl. Slamet Riyadi dan berakhir di Solo Kota, Sangkrah.</p>
-      <div class="route">${line.stations.map((p, i) => (i === starts.length ? '<span>' + p.name + '</span>' : '<button data-stop="' + i + '" aria-pressed="' + (p === nearest) + '">' + p.name + '</button>')).join('')}</div>
+      <div class="route">${line.stations.map((p, i) => '<button data-stop="' + i + '" aria-pressed="' + (p === nearest) + '">' + p.name + '</button>').join('')}</div>
       <button id="visitPlatform">Jalan kaki di peron</button>
       <div class="roles">
       <button id="ride"><strong>Naik sebagai penumpang</strong><small>Perjalanan otomatis • C ganti kamera</small></button>
@@ -922,6 +923,9 @@ async function main() {
     for (const b of buttons)
       b.onclick = () => {
         start = Number(b.dataset.stop)
+        const terminal = start === starts.length
+        $('#ride').disabled = $('#drive').disabled = terminal
+        $('#visitPlatform').textContent = terminal ? 'Solo Kota • Peron akhir · Jalan kaki' : 'Jalan kaki di peron'
         for (const option of buttons) option.setAttribute('aria-pressed', option === b)
       }
     $('#visitPlatform').onclick = () => {
@@ -1095,7 +1099,7 @@ async function main() {
       close()
     }
     $('#soloKota').onclick = () => {
-      spawn(1816, 602, -0.589, 0.808)
+      spawn(...stationPoint(1, 36), -0.589, 0.808)
       el = 0.056
       zoom = 1.35
       close()

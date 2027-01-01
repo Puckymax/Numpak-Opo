@@ -307,7 +307,9 @@ export function stationBuildings(scene, platforms) {
     const [x, z] = at(trainLength * 0.5, 0)
     g.position.set(x, 0, z)
     g.rotation.y = heading
-    const deck = 0xd2bb98
+    const kota = stop.name === 'Solo Kota'
+    const deck = kota ? 0xbab6ac : 0xd2bb98
+    const frame = kota ? 0x435058 : teal
     box(g, 0x665e52, 3.39, 0.487, 0, 3.62, 1, 52)
     box(g, deck, 3.39, 1.029, 0, 3.62, 0.17, 52)
     box(g, brass, 1.935, 1.122, 0, 0.305, 0.022, 51.99)
@@ -323,28 +325,35 @@ export function stationBuildings(scene, platforms) {
     const open = stop.name === 'Sriwedari'
     for (const z of [-24, -17, -10, -3, 4, 11, 18, 25]) {
       if (open && (z === -17 || z === -10)) {
-        box(g, teal, 4.49, 1.64, z, .147, 1.06, .152)
+        box(g, frame, 4.49, 1.64, z, .147, 1.06, .152)
         box(g, brass, 4.49, 2.17, z, .19, .09, .19)
         continue
       }
-      box(g, teal, 4.49, 2.901, z, 0.147, 3.58, 0.152)
+      box(g, frame, 4.49, 2.901, z, 0.147, 3.58, 0.152)
       box(g, ivory, 4.49, 1.44, z, 0.346, 0.67, 0.346)
       for (const h of [1.82, 3.51, 4.42]) box(g, brass, 4.49, h, z, 0.204, 0.089, 0.204)
-      rod(g, teal, [4.49, 3.531, z], [2.16, 4.897, z], 0.062)
-      rod(g, teal, [4.49, 4.533, z], [1.81, 4.972, z], 0.087)
+      rod(g, frame, [4.49, 3.531, z], [2.16, 4.897, z], 0.062)
+      rod(g, frame, [4.49, 4.533, z], [1.81, 4.972, z], 0.087)
       box(g, light, 3.24, 4.655, z, 0.164, 0.063, 1.55)
     }
     const roofs = open ? [[-23, 6.34], [10, 32.34]] : [[0, 52.34]]
     for (const [z, length] of roofs) {
-      box(g, 0x863829, 3.53, 4.878, z, 3.73, 0.137, length).rotation.z = -0.139
-      box(g, teal, 1.707, 5.032, z, 0.121, 0.327, length - .02)
-      box(g, brass, 1.63, 4.94, z, 0.046, 0.051, length - .02)
+      box(g, kota ? 0xc8cbd0 : 0x863829, 3.53, 4.878, z, 3.73, 0.137, length).rotation.z = -0.139
+      box(g, frame, 1.707, 5.032, z, 0.121, 0.327, length - .02)
+      box(g, kota ? ivory : brass, 1.63, 4.94, z, 0.046, 0.051, length - .02)
+    }
+    if (kota) {
+      // The through track uses a steel canopy and striped safety coping.
+      for (let j = -26; j < 26; j++)
+        box(g, j % 2 ? iron : brass, 1.702, 1.12, j + .5, .224, .024, .998)
+      for (const x of [2.5, 3.4, 4.3])
+        box(g, iron, x, 4.79 - (x-3.53)*.14, 0, .086, .09, 52)
     }
     for (const z of [-22.15, 0, 20]) {
       box(g, ivory, 4.85, 3.128, z, 0.136, 1.04, 5.21)
-      const panel = label(g, stop.name.toUpperCase(), 4.76, 3.128, z, 5.075, 0.924, '#104740', '#fff5db')
+      const panel = label(g, stop.name.toUpperCase(), 4.76, 3.128, z, 5.075, 0.924, kota ? '#f4f3eb' : '#104740', kota ? '#182c4d' : '#fff5db')
       panel.rotation.y = -Math.PI / 2
-      const number = label(g, '0' + (i + 1), 4.748, 2.416, z, 0.622, 0.357, '#eba72b', '#282721')
+      const number = label(g, kota ? '2' : '0' + (i + 1), 4.748, 2.416, z, 0.622, 0.357, '#eba72b', '#282721')
       number.rotation.y = -Math.PI / 2
       for (const h of [1.622, 2.047]) box(g, 0xa86c41, 4.14, h, z, h < 2 ? 0.5 : 0.072, 0.097, 2.73)
       for (const end of sides) {

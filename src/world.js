@@ -1,3 +1,4 @@
+import { soloKota } from './solo-kota'
 import { purwosari } from './purwosari'
 import { flutter } from './atmosphere'
 import { grove } from './trembesi.mjs'
@@ -222,7 +223,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       pt(1, 0.5),
       pt(1, -0.5),
       pt(0, -0.5),
-      m === 'walk' ? l / 12 : m === 'asphalt' ? l / 9 : m === 'pavers' ? l / 3 : 1,
+      m === 'staBallast' ? l / 2 : m === 'walk' ? l / 12 : m === 'asphalt' ? l / 9 : m === 'pavers' ? l / 3 : 1,
       m === 'asphalt' ? w / 9 : m === 'pavers' ? w / 3 : 1,
     )
   }
@@ -333,7 +334,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     edges(p, (x, z, a, b, l) => {
       const seg = { n, w, x, z, a, b, l }
       roads.push(seg)
-      if (w >= 7 && x >= -1100 && x + a * l >= -1100) major.push(seg)
+      if (w >= 7 && x >= -1100 && x + a * l >= -1100 && Math.min(x, x + a * l) < 1210) major.push(seg)
       const sr = n === 'Jl. Slamet Riyadi' && x < 960
       if (sr) main.push(seg)
       let y = 0.001 * w
@@ -372,6 +373,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   const { shadeTree, kerb } = avenue({ mat, texture, quad, strip, mainAt })
   for (const p of data.rails)
     edges(p, (x, z, a, b, l) => {
+      if (x >= 1539) strip(x,z,a,b,-.03,0,l+.06,3.04,.025,0xffffff,'staBallast')
       for (let d = 0; d < l; d += 0.84) strip(x, z, a, b, d, 0, 0.16, 1.92, 0.033, 0x574d44)
       for (const s of [-0.55, 0.55]) {
         strip(x, z, a, b, 0, s, l, 0.18, 0.038, 0x2a2826)
@@ -738,7 +740,9 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   const rimColor = 0x8c8580,
     black = 0x231f21
   function parked(X, side, slant, paint) {
-    const [x, z, a, b] = mainAt(X, side)
+    parkBike(...mainAt(X, side), slant, paint)
+  }
+  function parkBike(x, z, a, b, slant, paint) {
     const angle = Math.atan2(b, a) + slant,
       s = sin(angle),
       c = cos(angle)
@@ -1068,6 +1072,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   }
   triwindu()
   purwosari({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture })
+  soloKota({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked: parkBike })
   // Western avenue, clear of junctions, the parallel railway and station access.
   const sideRoads = roads.filter((r) => r.x < -1100 && r.n !== 'Jl. Slamet Riyadi')
   for (let X = -2260; X < -1100; X += 4) {

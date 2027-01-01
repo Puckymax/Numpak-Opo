@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- d60c1ed • Tujuh perhentian, jalan dan rel ke Solo Kota. Build dan 67 tes lulus.
 - b3f6ae5 • HTML dan bukti perjalanan 3A Purwosari–Sriwedari.
 - fb33896 • Gedung, pelataran, petunjuk berjalan kaki dan peta Purwosari. Sumber HTML offline Tahap 3A.
 - 29fc4f6 • Sambungan jalan barat, batas peta, Purwosari dan perjalanan Batara Kresna ke pusat Solo.
@@ -532,7 +533,9 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 TAHAP 3B • SOLO KOTA, SANGKRAH
 
 - Sambungan timur selesai untuk sumber gim. M → Stasiun Solo Kota atau N → Gladag untuk perjalanan terakhir. Tujuh perhentian simulasi, enam asal, Solo Kota terminal kereta. BST tetap berakhir di Gladag. Indeks lama dipertahankan. Uji transit memeriksa konektivitas jalan dari batas lama x = 1210, posisi ketiga jalur, semua peron dan perjalanan otomatis. Rujukan data dan regenerasi sangkrah.py ada di README.
-- Lanjutkan gedung sesuai foto stasiun, akses menuju peron, uji PC dan publikasi HTML setelah verifikasi. HTML yang tersimpan masih 3A.
+- Gedung Solo Kota di src/solo-kota.js menggunakan sumbu lokal sejajar rel, dua sayap dengan lorong terbuka, ventilasi, papan nama, loket, palem dan parkir. Kanopi baja serta papan jalur 2 di src/railway.js. Lihat foto acuan di README. Peron akhir bisa dikunjungi lewat N → Solo Kota → Jalan kaki di peron. Keberangkatan paling timur dari Gladag.
+- SOLO_KOTA=1 QUALITY=medium SHOTS=screenshots/sk-pass node journey.mjs lulus di Chromium PC. Pemain meninggalkan mobil di pelataran, melewati loket dan tangga, berangkat dari Gladag sebagai masinis, berganti peran, turun di Solo Kota dan berjalan kembali ke jalan. Setelah peninjauan, pohon yang menutup tampak depan dihilangkan, genteng dan batu diperinci, serta arah tulisan papan dalam lorong dibedakan.
+- Uji ulang versi akhir, simpan gambar dan terbitkan HTML setelah verifikasi. HTML yang tersimpan masih 3A.
 
 TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
