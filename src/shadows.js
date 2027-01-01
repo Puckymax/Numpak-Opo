@@ -2,15 +2,11 @@ import * as T from 'three'
 
 // The directional map stores packed, linear orthographic depths. Keep the
 // original compare for fog rays, point lights and the built-in quality modes.
-export function sunlight(renderer, sun, software) {
+export function sunlight(renderer, sun, fallback) {
   const requested = new URLSearchParams(location.search).get('shadows')
   const mode = ['basic', 'pcf', 'pcss'].includes(requested)
     ? requested
-    : software
-      ? 'basic'
-      : innerWidth < 800
-        ? 'pcf'
-        : 'pcss'
+    : fallback
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = mode === 'basic' ? T.BasicShadowMap : T.PCFShadowMap
   if (mode !== 'pcss') return mode

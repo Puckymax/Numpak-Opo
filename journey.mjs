@@ -11,7 +11,7 @@ const control = `
   window.journey={
     world,foot,line,train,bus,busStops,waitingPoint,coachPitch,doorOffset,
     traffic,cam,climate,scene,
-    resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode],
+    resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     parkAcross(X=210){
       spawn(...world.mainAt(X,-3.15))
       angle+=Math.PI/2
@@ -44,7 +44,7 @@ const control = `
       return this.state
     },
     render(){
-      renderer.render(scene,cam)
+      pipeline.draw()
       const {calls,triangles}=renderer.info.render
       return {calls,triangles,geometries:renderer.info.memory.geometries}
     },
@@ -100,13 +100,40 @@ try {
   await p.route('**/game.js', (r) =>
     r.fulfill({ contentType: 'text/javascript', body: bundle.outputFiles[0].text }),
   )
-  await p.goto('http://localhost:3000/' + (process.env.SHADOWS ? '?shadows=' + process.env.SHADOWS : ''))
+  const params = new URLSearchParams()
+  if (process.env.SHADOWS) params.set('shadows', process.env.SHADOWS)
+  if (process.env.QUALITY) params.set('quality', process.env.QUALITY)
+  await p.goto('http://localhost:3000/?' + params)
   await p.waitForFunction(
     () => !!window.journey?.step || document.querySelector('#load p')?.textContent.includes('Gagal'),
     undefined,
     { polling: 200 },
   )
-  if (process.env.TREES) {
+  if (process.env.SETTINGS) {
+    for (const [i, key] of ['low', 'medium', 'high', 'ultra'].entries()) {
+      await p.waitForFunction(() => typeof window.journey?.render === 'function', undefined, { polling: 200 })
+      const gpu = await p.evaluate(() => {
+        journey.render()
+        return journey.gpu
+      })
+      console.log(key, gpu)
+      assert.equal(gpu[3], i)
+      assert.equal(gpu[2], ['basic', 'pcf', 'pcss', 'pcss'][i])
+      assert.equal(
+        gpu[4],
+        i >= 2 &&
+          (await p.evaluate(
+            () =>
+              !!document.querySelector('#game').getContext('webgl2').getExtension('EXT_color_buffer_float'),
+          )),
+      )
+      await p.keyboard.press('Escape')
+      await p.locator('#quality').selectOption(['medium', 'high', 'ultra', 'auto'][i])
+      if (screenshots) await p.screenshot({ path: screenshots + '/' + key + '.jpg', quality: 93 })
+      assert.deepEqual(errors, [])
+      if (i < 3) await Promise.all([p.waitForEvent('load'), p.locator('#applyQuality').click()])
+    }
+  } else if (process.env.TREES) {
     const gpu = await p.evaluate(() => journey.gpu)
     console.log(gpu)
     if (process.env.SHADOWS) assert.equal(gpu[2], process.env.SHADOWS)

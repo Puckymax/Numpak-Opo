@@ -1,3 +1,4 @@
+import { graphics, lighting, qualities } from './lighting'
 import { sunlight } from './shadows'
 import { weather } from './weather'
 import { transitBus } from './bus'
@@ -77,6 +78,7 @@ async function main() {
   const gl = renderer.getContext(),
     dbg = gl.getExtension('WEBGL_debug_renderer_info')
   const soft = dbg && /SwiftShader|llvmpipe|software/i.test(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))
+  const quality = graphics(soft)
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(55, 1, 0.05, 460),
     loader = new T.TextureLoader()
@@ -117,12 +119,13 @@ async function main() {
     sun = new T.DirectionalLight(0xffeccf, 3.05)
   scene.add(hemi, sun, sun.target)
   sun.castShadow = true
-  sun.shadow.mapSize.set(soft ? 1536 : 2048, soft ? 1536 : 2048)
+  sun.shadow.mapSize.set(quality.size, quality.size)
   Object.assign(sun.shadow.camera, { left: -59, right: 59, top: 59, bottom: -59, near: 1, far: 240 })
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias = -0.00021
   sun.shadow.normalBias = 0.027
-  const shadowMode = sunlight(renderer, sun, soft)
+  const shadowMode = sunlight(renderer, sun, quality.shadow)
+  const pipeline = lighting(renderer, scene, cam, quality.level)
   const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
   for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = gl.getContextAttributes().antialias
   const activity = neighbourhood(scene, world)
@@ -214,7 +217,7 @@ async function main() {
     sun,
     hemi,
     world.materials,
-    soft || innerWidth < 800,
+    quality.level < 2,
     [coach.g, ...train.cabins],
   )
   function chooseWeather(i) {
@@ -410,7 +413,7 @@ async function main() {
     cam.aspect = innerWidth / innerHeight
     frameCamera()
     renderer.setPixelRatio(
-      Math.min(devicePixelRatio, 1.6, Math.sqrt((soft ? 595000 : 2600000) / (innerWidth * innerHeight))),
+      Math.min(devicePixelRatio, 1.6, Math.sqrt(quality.pixels / (innerWidth * innerHeight))),
     )
     renderer.setSize(innerWidth, innerHeight, false)
   }
@@ -862,8 +865,31 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Jeda',
-      '<div class="row"><button class="yellow" id="resume">Lanjut main</button><button id="how">Kontrol</button><button id="reset">Kembali ke awal</button></div><p>Solo • Eksplorasi bebas</p><p>Jalan dan bentuk dasar bangunan mengikuti OpenStreetMap. Detail kota, rambu dan lalu lintas merupakan simulasi.</p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors • ODbL</a> · <a id="mapData" download="solo.json">Unduh data peta</a>',
+      '<div class="row"><button class="yellow" id="resume">Lanjut main</button><button id="how">Kontrol</button><button id="reset">Kembali ke awal</button></div>' +
+        '<section class="graphics"><label for="quality">Kualitas grafis</label><small id="currentQuality"></small>' +
+        '<div class="row"><select id="quality"><option value="auto">Otomatis</option></select>' +
+        '<button id="applyQuality">Terapkan &amp; mulai ulang</button></div>' +
+        '<small>Perubahan memuat ulang permainan dari awal.</small></section><p>Solo • Eksplorasi bebas</p><p>Jalan dan bentuk dasar bangunan mengikuti OpenStreetMap. Detail kota, rambu dan lalu lintas merupakan simulasi.</p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors • ODbL</a> · <a id="mapData" download="solo.json">Unduh data peta</a>',
     )
+    const titles = ['Rendah', 'Sedang', 'Tinggi', 'Ultra']
+    const picker = $('#quality')
+    for (const [i, key] of qualities.entries()) picker.add(new Option(titles[i], key))
+    const current = qualities.includes(quality.requested) ? quality.requested : 'auto'
+    picker.value = current
+    $('#currentQuality').textContent =
+      titles[quality.level] + ' · ' + shadowMode.toUpperCase() + (pipeline.effects ? ' · SSAO + Bloom' : '')
+    picker.onchange = () => {
+      $('#applyQuality').disabled =
+        picker.value === current && !new URLSearchParams(window.location.search).has('shadows')
+    }
+    picker.onchange()
+    $('#applyQuality').onclick = () => {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('shadows')
+      if (picker.value === 'auto') url.searchParams.delete('quality')
+      else url.searchParams.set('quality', picker.value)
+      window.location.assign(url.href)
+    }
     $('#mapData').href = asset('solo.json')
     $('#resume').onclick = close
     $('#how').onclick = help
@@ -1035,7 +1061,7 @@ async function main() {
       scene.add(model)
       resize()
       view(0)
-      renderer.render(scene, cam)
+      pipeline.draw()
     }
     dialog(
       'Garasi',
@@ -1759,7 +1785,7 @@ async function main() {
       tick(dt)
       view(dt)
       hud(now)
-      renderer.render(scene, cam)
+      pipeline.draw()
       $('#load').hidden = true
     }
     requestAnimationFrame(animate)

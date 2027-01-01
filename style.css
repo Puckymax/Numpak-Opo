@@ -1111,3 +1111,35 @@ body:not(.manualRail) #railControls .manual {
   nav { width: 100%; justify-content: space-between; }
   nav button, nav button.yellow { min-width: 36px; }
 }
+
+.graphics {
+  margin: 20px 0;
+  padding: 16px;
+  background: #ffffff08;
+  border: 1px solid #ffffff20;
+  border-radius: 14px;
+  text-align: center;
+}
+.graphics label {
+  font: 20px R;
+}
+.graphics small {
+  display: block;
+  color: #c1ceda;
+  margin-top: 6px;
+}
+.graphics .row {
+  margin: 14px 0 10px;
+}
+.graphics select {
+  background: #16212a;
+  color: white;
+  font: inherit;
+  border: 1px solid #ffffff52;
+  border-radius: 10px;
+  padding: 10px;
+}
+.graphics button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
