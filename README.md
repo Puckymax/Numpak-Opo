@@ -1,6 +1,6 @@
 # Numpak Opo? • Solo
 
-Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, skateboard, excavator, mobil pemadam atau truk tangki.
+Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam atau truk tangki.
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -15,6 +15,24 @@ Gunakan Node.js 22+, npm, Python 3 dan browser dengan WebGL 2.
     npm start
 
 Buka http://localhost:3000. Untuk hosting statis, gunakan isi folder dist. Semua aset dimuat dari server yang sama.
+
+## Naik Becak Solo
+
+Pilih **G → Becak Solo**, lalu **M → City Walk** untuk melihat deretan ruko di dekat Pasar Pon. Tekan **W** untuk mengayuh, **A/D** untuk mengarahkan bangku depan beserta kedua rodanya dan **S** untuk mengerem atau mundur. Kecepatan maksimum dalam permainan 23 km/jam. Tekan **C** untuk melihat jalan dari belakang kap atau **T** untuk memeriksa detail becak tanpa pengayuh.
+
+![Becak Solo di depan deretan ruko dan jalur pemandu City Walk](docs/city-walk.jpg)
+
+Model tiga roda ini memiliki bangku beralur, kap merah berpenyangga lipat, roda berjari-jari, dan panel lukis bertema pegunungan. Panel dan model dibuat lewat kode. Bentuk dan hiasannya merupakan interpretasi artistik. Becak dapat dikendarai pemain dengan bangku kosong. Belum ada layanan angkut penumpang.
+
+![Detail Becak Solo di studio](docs/becak.jpg)
+
+Gerakan pedal sepeda dan becak mengikuti jarak tempuh. Lutut menekuk mengikuti posisi pedal, sementara tangan pengayuh mengikuti kemudi. Pada ketiga motor, pengendara menoleh dan memiringkan badan secara bertahap saat berbelok. Posisi lengan mengikuti setang saat kemudi berputar.
+
+## Pertokoan dan trotoar
+
+Di koridor Slamet Riyadi, beberapa etalase memiliki lapisan pantulan kaca, kanopi kain, rak batik, konter minuman atau balkon berpagar. Permukaan jalan memakai tekstur aspal yang sudah tersedia dengan tambahan jejak roda, sambungan tambalan, retak halus dan kisi drainase. Trotoar memiliki pola paving, jalur pemandu kuning dan ubin di ambang toko.
+
+Bentuk detail toko, dagangan, dekorasi dan kondisi permukaan jalan merupakan ilustrasi. Nama generik seperti Batik Solo dan Es Teh Solo tidak menunjukkan lokasi usaha yang telah diverifikasi.
 
 ## Menyeberang di Slamet Riyadi
 
@@ -65,8 +83,8 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | W A S D atau panah | Gas, belok, rem dan mundur |
 | Spasi | Rem tangan |
 | T | Lihat kendaraan 360° |
-| G | Pilih salah satu dari sembilan kendaraan |
-| M | Peta, pilih ruas atau salah satu dari delapan titik mulai |
+| G | Pilih salah satu dari sepuluh kendaraan |
+| M | Peta, pilih ruas atau salah satu dari sembilan titik mulai |
 | C | Kamera kejar, pengemudi, sinematik dan bebas |
 | Seret dan gulir | Putar kamera dan atur jarak |
 | I J K L dan U O | Bergerak dan mengatur tinggi kamera bebas |
@@ -77,7 +95,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 
 Perangkat sentuh memiliki tombol kemudi dan pedal. Disarankan memakai browser dengan akselerasi grafis aktif. Build juga menghasilkan **dist/Numpak-Opo.html**, salinan mandiri berisi peta dan aset yang dapat disimpan untuk dimainkan tanpa server.
 
-![Sembilan kendaraan di garasi](docs/garasi.jpg)
+![Sepuluh kendaraan di garasi](docs/garasi.jpg)
 
 ## Batas prototipe
 
@@ -97,4 +115,4 @@ Di studio, perhatikan garis dekoratif di bodi Motor Matic, tangki bergaris pada 
 
 ![Motor Mberr di studio](docs/mberr-studio.jpg)
 
-Untuk menguji siklus lampu, jarak berhenti dan penyeberangan yang terhalang tanpa membuka browser, jalankan `node --test crossings.test.mjs`. Perintah `npm test` menjalankan pengujian ini sebelum Playwright. Gunakan `OFFLINE=1 SHOTS=screenshots/offline npm test` agar hasil offline tersimpan terpisah.
+Untuk menguji siklus lampu, jarak berhenti, penyeberangan, kayuhan dan kemudi tanpa membuka browser, jalankan `node --test crossings.test.mjs riders.test.mjs`. Perintah `npm test` menjalankan pengujian ini sebelum Playwright. Gunakan `OFFLINE=1 SHOTS=screenshots/offline npm test` agar hasil offline tersimpan terpisah.

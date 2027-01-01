@@ -160,16 +160,7 @@ export function corridor({ mat, texture, quad, bar, mainAt, tri }) {
       ]) {
         face(a, b, 0, 3.86, -3.3, cream)
         for (let i = 0; i < 3; i++) block(a + i * 2, a + i * 2 + 0.3, 0, 3.9, -0.3, 0, cream)
-        quad(
-          'roof',
-          0xaa502c,
-          pt(a, 3.88, 0.55),
-          pt(b, 3.88, 0.55),
-          pt(b, 6, -3.4),
-          pt(a, 6, -3.4),
-          3,
-          3,
-        )
+        quad('roof', 0xaa502c, pt(a, 3.88, 0.55), pt(b, 3.88, 0.55), pt(b, 6, -3.4), pt(a, 6, -3.4), 3, 3)
       }
     }
     for (let j = 0; j < count; j++) {
@@ -184,7 +175,33 @@ export function corridor({ mat, texture, quad, bar, mainAt, tri }) {
         white,
         'pane-' + (historic ? 'wood' : kind || 'office'),
       )
-      if (!historic) block(start + 0.1, start + 0.19, 0, base, 0, 0.21, iron)
+      if (!historic) {
+        const middle = (start + end) / 2,
+          frameColor = cafe ? 0x553522 : iron
+        block(start + 0.1, start + 0.19, 0, base, 0, 0.21, frameColor)
+        face(start + 0.2, end - 0.2, 0.19, base - 0.2, 0.122, white, 'shopGlass')
+        for (const x of [start + 0.22, middle, end - 0.22])
+          line([x, 0.16, 0.141], [x, base - 0.18, 0.141], 0.046, frameColor)
+        for (const y of [0.18, base - 0.64])
+          line([start + 0.18, y, 0.139], [end - 0.18, y, 0.139], 0.056, frameColor)
+        if (j === Math.floor(count / 2)) {
+          for (const side of [-1, 1]) {
+            const x = middle + side * 0.114
+            line([x, 0.86, 0.206], [x, 1.34, 0.206], 0.022, 0xcdaf70)
+          }
+        } else if (cafe && end - start > 2.4) {
+          // A narrow wooden bar and two stools beneath the awning.
+          block(start + 0.44, end - 0.44, 0.98, 1.061, 0.18, 0.69, 0x905531)
+          for (const side of [-1, 1]) {
+            const x = middle + 0.581 * side
+            line([x, 0.08, 0.935], [x, 0.681, 0.935], 0.048, iron)
+            block(x - 0.172, x + 0.172, 0.68, 0.758, 0.75, 1.12, 0x734222)
+            line([x, 0.085, 0.935], [x, 0.128, 0.935], 0.241, iron)
+          }
+        }
+        line([middle, base - 0.18, 0.96], [middle, base - 0.398, 0.96], 0.012, iron)
+        block(middle - 0.332, middle + 0.332, base - 0.468, base - 0.392, 0.9, 1.026, 0xffe8ae)
+      }
       if (h > base + 2 && !historic) {
         face(
           start + 0.28,
@@ -210,8 +227,7 @@ export function corridor({ mat, texture, quad, bar, mainAt, tri }) {
         for (const y of [0.09, 0.36, base - 0.41])
           block(x - 0.23, x + 0.23, y, y + 0.175, 2.1, 2.56, cream)
       }
-      for (let k = 0; k < 3; k++)
-        block(0.1, w - 0.1, 0.01, 0.08 + k * 0.076, 0, 3.5 - 0.38 * k, 0xd5cfc2)
+      for (let k = 0; k < 3; k++) block(0.1, w - 0.1, 0.01, 0.08 + k * 0.076, 0, 3.5 - 0.38 * k, 0xd5cfc2)
       const roofY = base + 0.73
       for (let i of [-1, 1]) {
         quad(

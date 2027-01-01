@@ -1,3 +1,5 @@
+import { shopfronts } from './shopfronts'
+import { pavement } from './pavement'
 import { cityWalk } from './citywalk'
 import { signals } from './signals'
 import { corridor, frontage } from './corridor'
@@ -95,6 +97,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   asphalt.wrapS = asphalt.wrapT = T.RepeatWrapping
   asphalt.anisotropy = 5
   mat('asphalt', asphalt)
+  pavement(mat, texture, asphalt)
   mat('flat')
   shops.anisotropy = 6
   mat('shops', shops)
@@ -181,7 +184,15 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       pt(1, 0.5),
       pt(1, -0.5),
       pt(0, -0.5),
-      m === 'asphalt' ? l / 9 : m === 'pavers' ? l / 3 : 1,
+      m === 'avenueRoad'
+        ? l / 28
+        : m === 'walk'
+          ? l / 12
+          : m === 'asphalt'
+            ? l / 9
+            : m === 'pavers'
+              ? l / 3
+              : 1,
       m === 'asphalt' ? w / 9 : m === 'pavers' ? w / 3 : 1,
     )
   }
@@ -250,11 +261,23 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       let y = 0.001 * w
       if (w >= 7) strip(x, z, a, b, -0.3, 0, l + 0.6, sr ? 28 : w + 5, -0.007, 0xeee9dd, 'pavers')
       if (sr)
-        for (let side of [-1, 1]) {
-          for (let i = 0; i < l; i += 1.9) strip(x, z, a, b, i, side * 9.98, 0.032, 4.9, -0.003, 0x726e65)
-          strip(x, z, a, b, 0, side * 8.55, l, 0.36, -0.002, 0xc39f58)
+        for (const side of [-1, 1]) {
+          // Start each paving texture at the curb on both sides.
+          strip(x, z, a, b, 0, side * 10.5, l, side * 6, 0.006, 0xfffefa, 'walk')
         }
-      strip(x, z, a, b, -0.29, 0, l + 0.58, w, y, w >= 7 ? 0x898e94 : 0xa3a5a5, 'asphalt')
+      strip(
+        x,
+        z,
+        a,
+        b,
+        -0.29,
+        0,
+        l + 0.58,
+        w,
+        y,
+        sr ? 0xa1a5a9 : w >= 7 ? 0x898e94 : 0xa3a5a5,
+        sr ? 'avenueRoad' : 'asphalt',
+      )
       if (w >= 8) {
         for (const s of [-1, 1])
           strip(x, z, a, b, 0, s * (w / 2 - 0.38), l, 0.11, 0.028, 0xe4ded0, 'paint')
@@ -284,6 +307,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     tri('shops', 0xffffff, P, Q, R, [a, b, a + w, b, a + w, b + w])
     tri('shops', 0xffffff, R, S, P, [a + w, b + w, a, b + w, a, b])
   }
+  const dress = shopfronts({ quad, bar, mat, texture, foliage })
   const facadeAt = corridor({ mat, texture, quad, bar, mainAt, tri })
   for (const [height, name, p] of data.buildings) {
     const establishment = frontage(p)
@@ -371,9 +395,16 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
         let index = Math.floor(rnd() * 8) + (bh >= 6 ? 8 : 0)
         if (last === index) index = ((index + 3) % 8) + (bh >= 6 ? 8 : 0)
         if (near && cx > 129 && cx < 170 && offset < 0) index = bh >= 6 ? 8 + ((k * 3 + 1) % 8) : 7
+        // Keep the small bays west of Sekutu distinct on this side of Pasar Pon.
+        if (r.n === 'Jl. Slamet Riyadi' && offset < 0 && bh < 6) {
+          if (Math.round(cx) === 256) index = k === 0 ? 4 : 2
+          if (Math.round(cx) === 268) index = k === 0 ? 0 : 5
+          if (Math.round(cx) === 278) index = 7
+        }
         last = index
         bay(index, pt(start, 0), pt(end, 0), pt(end, bh), pt(start, bh))
-        const y = bh * (index >= 12 ? 0.46 : index >= 8 ? 0.35 : 0.605)
+        const detailed = near && r.n === 'Jl. Slamet Riyadi'
+        const y = Math.max(detailed ? 2.21 : 0, bh * (index >= 12 ? 0.46 : index >= 8 ? 0.35 : 0.605))
         const ledge = pick([0x674434, 0x813e30, 0x24383c, 0xebe5d9, 0x5d625c])
         quad('flat', ledge, pt(start, y), pt(end, y), pt(end, y - 0.12, 1.17), pt(start, y - 0.12, 1.17))
         bar(pt(start, y - 0.17, 1.17), pt(end, y - 0.17, 1.17), 0.083, ledge)
@@ -393,10 +424,11 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
           for (let i = 0; i < 6; i++)
             bar(pt(0.23, 4.33 + i * 0.072, 0.48), pt(0.83, 4.33 + i * 0.072, 0.48), 0.018, 0x555759)
         }
+        if (detailed) dress(pt, start, end, bh, index, y)
         // Recessed shop entrance apron.
         quad(
-          'flat',
-          0xa39f94,
+          detailed ? 'threshold' : 'flat',
+          detailed ? 0xfff7dc : 0xa39f94,
           pt(start, 0.033),
           pt(end, 0.033),
           pt(end, 0.033, 1.27),
@@ -500,7 +532,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     for (let i = 0; i < 3; i++) cap(0, 0.55, i * 0.15 - 0.15, 4, 0.145, 0x9f5e37)
     for (let d of [-1.7, 1.7]) tube([d, 0, 0], [d, 0.55, 0], 0.09, dark)
   }
-  const stalls = [-747, -448, -249, -107, 65, 168, 267, 411, 593, 752],
+  const stalls = [-747, -448, -249, -107, 65, 168, 246, 411, 593, 752],
     benches = []
   for (let X of stalls) {
     const { tube, panel, face, cap } = place(X, -13.8)
@@ -527,7 +559,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       cap(i * 0.51, 2.48, 0, 0.51, 2.61, col)
       tube([i * 0.51 - 0.255, 2.38, 1.29], [i * 0.51 + 0.255, 2.38, 1.29], 0.117, col)
     }
-    if ([-747, 168, 267, 411].includes(X)) continue
+    if ([-747, 168, 246, 411].includes(X)) continue
     const shop = place(X + 5, 12.3)
     shop.tube([0, 0, 0], [0, 5.2, 0], 0.086, 0x48403a)
     shop.panel(X % 2 ? 'coffee' : 'batik', -0.1, 4.15, 0, 2.55, 0.89)
@@ -646,21 +678,34 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
           wall(u, v, u + a * 1.05, v + b * 1.05, 0, 0.24, j % 2 ? 0xf1eee6 : 0x29292a)
           strip(u, v, a, b, 0, side * 0.23, 1.055, 0.46, 0.24, j % 2 ? 0xf1eee6 : 0x29292a)
         }
-        if ((X + 1090) % 16 === 4) planter(X, side * 8.02)
+        if ((X + 1090) % 24 === 0)
+          strip(x, z, a, b, 1.6, side * 7.119, 0.74, 0.346, 0.031, 0xffffff, 'drain')
+        if ((X + 1090) % 16 === 4) planter(X === 258 && side < 0 ? 254 : X, side * 8.02)
         if ((X + 1090) % 48 === 0) flag(...along(x, z, a, b, 0, side * 8.05), a, b)
-        if ((X + 1090) % 32 === 8 && Math.abs(X + 729) >= 10)
+        if ((X + 1090) % 32 === 8 && Math.abs(X + 729) >= 10 && !(X === 262 && side < 0))
           pole(...along(x, z, a, b, 0, side * 7.8), a, b, side)
         if (
           (X + 1090) % 16 === 8 &&
           Math.abs(X - 167) > 9 &&
           ![-729, -595, -394].some((t) => Math.abs(t - X) < (side > 0 ? 12 : 6)) &&
           ![298, -901, -882, -614, 885, 156].some((t) => Math.abs(t - X) < 4)
-        )
+        ) {
+          // Centre the tree between the two shop fronts, clear of the doors.
+          const offset = rnd() * 3
+          const inGap = X === 262 && side < 0
           tree(
-            ...along(x, z, a, b, rnd() * 3, side * (close(X, 21) ? 13.6 : side < 0 ? 9.12 : 10.3)),
+            ...along(
+              x,
+              z,
+              a,
+              b,
+              inGap ? -3.48 : offset,
+              side * (close(X, 21) ? 13.6 : side < 0 ? 9.12 : 10.3),
+            ),
             10 + rnd() * 5.7,
-            close(X, 36) ? 7.25 : Infinity,
+            inGap ? 6.5 : close(X, 36) ? 7.25 : Infinity,
           )
+        }
       }
     }
   }
@@ -855,7 +900,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       geo.setAttribute('color', new T.Float32BufferAttribute(g.color, 3))
       geo.computeVertexNormals()
       const mesh = new T.Mesh(geo, mats[m])
-      mesh.castShadow = m !== 'asphalt'
+      mesh.castShadow = !['asphalt', 'avenueRoad', 'shopGlass', 'walk', 'drain'].includes(m)
       mesh.receiveShadow = m !== 'trees'
       group.add(mesh)
     }

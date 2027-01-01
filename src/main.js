@@ -53,7 +53,7 @@ async function main() {
     dbg = gl.getExtension('WEBGL_debug_renderer_info')
   const soft = dbg && /SwiftShader|llvmpipe|software/i.test(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = soft ? T.BasicShadowMap : T.PCFShadowMap
+  renderer.shadowMap.type = soft ? T.PCFSoftShadowMap : T.PCFShadowMap
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(55, 1, 0.05, 460),
     loader = new T.TextureLoader()
@@ -97,7 +97,7 @@ async function main() {
     sun = new T.DirectionalLight(0xfff1cf, 2.36)
   scene.add(hemi, sun, sun.target)
   sun.castShadow = true
-  sun.shadow.mapSize.set(soft ? 1024 : 2048, soft ? 1024 : 2048)
+  sun.shadow.mapSize.set(soft ? 1536 : 2048, soft ? 1536 : 2048)
   Object.assign(sun.shadow.camera, { left: -59, right: 59, top: 59, bottom: -59, near: 1, far: 240 })
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias = -0.00021
@@ -406,7 +406,7 @@ async function main() {
   function bigmap() {
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Klik peta untuk pindah ke jalan terdekat.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button></div>',
+      '<canvas id="bigmap" width="1536" height="1070"></canvas><p>Klik peta untuk pindah ke jalan terdekat.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div>',
     )
     const cv = $('#bigmap')
     mapDraw(cv.getContext('2d'), true)
@@ -444,6 +444,12 @@ async function main() {
             resetAt(193)
             el = 0.245
             zoom = 1.04
+          } else if (i === 8) {
+            const [u, v, a, b] = world.mainAt(264, -4.25)
+            spawn(u, v, a, b)
+            az = 2.05
+            el = 0.455
+            zoom = 1.08
           } else resetAt(i === 1 ? 148 : 850)
           close()
         }),
