@@ -1,3 +1,5 @@
+import { southPoint } from './sukoharjo-layout.mjs'
+import { drawSouth } from './sukoharjo-map'
 import { kartasuraStops, kartasuraArea } from './kartasura-layout.mjs'
 import { heritagePoint, heritageAxis, heritageArrival, inHeritage } from './heritage-layout.mjs'
 import { inPasar, pasarPoint, pasarAxis, pasarArrival, pasarLocal, westHalls } from './pasar-layout.mjs'
@@ -140,7 +142,7 @@ async function main() {
   sun.shadow.normalBias = 0.027
   const shadowMode = sunlight(renderer, sun, quality.shadow, quality.mobile)
   const pipeline = lighting(renderer, scene, cam, quality)
-  data.roads.push(...data.west.roads, ...data.east.roads, ...data.north.roads, ...data.manahan.roads, ...data.keraton.roads, ...data.pasarGede.roads, ...data.heritage.roads, ...data.kartasura.roads)
+  data.roads.push(...data.west.roads, ...data.east.roads, ...data.north.roads, ...data.manahan.roads, ...data.keraton.roads, ...data.pasarGede.roads, ...data.heritage.roads, ...data.kartasura.roads, ...data.sukoharjo.roads)
   const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
   const multisample = pipeline.effects ? pipeline.samples > 0 : gl.getContextAttributes().antialias
   for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = multisample
@@ -366,7 +368,7 @@ async function main() {
       // The middle passage between the bollards is only for pedestrians.
       if (Math.abs(across) < 4 + width && Math.abs(depth + 34) < .2 + half) return true
     }
-    let checkObstacles = !!kartasuraArea(u,v) || inHeritage(u, v) || market || !!palaceArea(u, v)
+    let checkObstacles = v >= 1800 || !!kartasuraArea(u,v) || inHeritage(u, v) || market || !!palaceArea(u, v)
     // Gate A at Manahan is also pedestrian only.
     if (u < -1200 && v < -1200) {
       const [along, across] = stadiumLocal(u, v)
@@ -538,6 +540,13 @@ async function main() {
     c.lineJoin = c.lineCap = 'round'
   }
   function streets(c, full) {
+    if (!full && z > 1650) {
+      c.strokeStyle = '#4385aa'
+      c.lineWidth = 10
+      c.beginPath()
+      for (const river of data.sukoharjo.rivers) trace(c,river)
+      c.stroke()
+    }
     c.fillStyle = '#284e41'
     c.beginPath()
     for (let p of data.parks) trace(c, p)
@@ -1301,10 +1310,30 @@ async function main() {
       onFoot(...point, foot.parked.angle)
     }
     const cv = $('#bigmap')
-    mapDraw(cv.getContext('2d'), true)
+    const tabs = document.createElement('div')
+    tabs.className = 'map-regions'
+    tabs.innerHTML = '<button id="cityView">Solo &amp; Kartasura</button><button id="southView">Solo → Sukoharjo</button>'
+    cv.before(tabs)
+    const info = $('#content p')
+    const legend = info.textContent
+    let south
+    function showRegion(value) {
+      south = value
+      $('#cityView').setAttribute('aria-pressed', !south)
+      $('#southView').setAttribute('aria-pressed', south)
+      const c = cv.getContext('2d')
+      if (south) drawSouth(c, data, footprint, x, z, angle)
+      else mapDraw(c, true)
+      info.textContent = south
+        ? 'Utara di kiri. Garis kuning menunjukkan jalan dari Gading ke Sukoharjo. Ketuk jalan untuk pindah dan membatalkan perjalanan aktif.'
+        : legend
+    }
+    $('#cityView').onclick = () => showRegion(false)
+    $('#southView').onclick = () => showRegion(true)
+    showRegion(z >= 1800)
     cv.onclick = (e) => {
       const rect = cv.getBoundingClientRect()
-      const [u, v] = mapPoint((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height)
+      const [u, v] = (south ? southPoint : mapPoint)((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height)
       if (!inCity(u, v, 0)) {
         $('#content p').textContent = 'Di luar area permainan. Pilih ruas jalan pada peta.'
         return
@@ -2173,7 +2202,7 @@ async function main() {
           : inStadium(x, z) ? 'Stadion Manahan'
           : kartasuraArea(x,z)?.name || (inHeritage(x,z) ? 'The Heritage Palace'
           : inPasar(x,z) ? 'Pasar Gede'
-          : palaceArea(x, z)?.name || location.n || (x < -7400 ? 'Jalan lokal • Kartasura' : 'Jalan lokal • Solo')))
+          : palaceArea(x, z)?.name || location.n || (z >= 1800 ? 'Koridor Sukoharjo' : x < -7400 ? 'Jalan lokal • Kartasura' : 'Jalan lokal • Solo')))
       mapDraw(ctx, false)
       prevMap = now
     }

@@ -513,3 +513,34 @@ test('Kartasura markers and labels select the right destination on compact maps'
     }
   }
 })
+
+test('Sukoharjo follows connected OSM edges all the way from Gading to Satya Negara', async () => {
+  const { inCity } = await import('./src/map.mjs')
+  const { southPoint, southView } = await import('./src/sukoharjo-layout.mjs')
+  const { keraton, sukoharjo: south } = JSON.parse(readFileSync('assets/solo.json'))
+  const network = new Set()
+  for (const [, , points] of south.roads) {
+    for (let i=0;i<points.length;i++) {
+      const [x,z] = points[i]
+      assert(inCity(x,z,0))
+      const u = .5+(z-southView.z)/southView.width, v = .5-(x-southView.x)/southView.height
+      assert(u>=0 && u<=1 && v>=0 && v<=1)
+      const [a,b] = southPoint(u,v)
+      assert(Math.hypot(x-a,z-b)<1e-6)
+      if (i) network.add(points[i-1]+'|'+points[i])
+    }
+  }
+  const connected = connectedPoints(keraton.roads.map(r=>r[2]), [861,770])
+  assert(connected.has(String(south.spine[0])))
+  assert.deepEqual(south.spine.at(-1), [2243,12416])
+  let distance = 0
+  for (let i=1;i<south.spine.length;i++) {
+    const a = south.spine[i-1], b = south.spine[i]
+    assert(network.has(a+'|'+b) || network.has(b+'|'+a))
+    assert(inCity(...b,18))
+    distance += Math.hypot(b[0]-a[0],b[1]-a[1])
+  }
+  assert(Math.abs(distance-11520.76)<.1)
+  for (const p of [[531.4,1800],[950.4,1800],[-120,4700],[800,7200],[1790,10100]]) assert(inCity(...p,18))
+  for (const p of [[-610,4900],[0,8000],[1620,12910]]) assert(!inCity(...p,0))
+})

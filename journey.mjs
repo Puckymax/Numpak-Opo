@@ -104,6 +104,33 @@ const control = `
       keys={}
       return {stopped,travel:Math.hypot(x-start[0],z-start[1])}
     },
+    // Test driver only. Follow successive points via throttle, brake and
+    // steering inputs, with a shorter look-ahead around the last roundabout.
+    southDrive(until) {
+      const path = data.sukoharjo.spine
+      let i = this.nextSouth ?? 0
+      for (let n = 0; n < 40000; n++) {
+        const tight = z > 12370
+        const [u,v] = path[i]
+        const gap = Math.hypot(u-x,v-z)
+        if (gap < (tight ? 6 : 11)) {
+          if (i === until) {
+            keys = {}
+            this.nextSouth = i+1
+            return this.step()
+          }
+          i++
+          continue
+        }
+        if ((i > 0 && gap > Math.hypot(u-path[i-1][0],v-path[i-1][1])+15) || (n > 150 && velocity < .1)) throw Error('Stopped '+[i,x,z,velocity,gap])
+        const theta = Math.atan2(x-u,z-v)-angle
+        const steer = Math.atan2(sin(theta),cos(theta))
+        const speed = tight ? 4.2 : 16
+        keys = {w: velocity < speed, ' ': velocity > speed+1, a: steer > .012, d: steer < -.012}
+        tick(.03)
+      }
+      throw Error('Route timeout '+[i,x,z])
+    },
     get state(){return {x,z,velocity,clock,angle,action:foot.action(x,z).type,station:line.current?.name,role:line.role,walking:foot.active,cab:!!foot.taxi,deck:foot.platform(x,z).sample(x,z).deck}},
     step(t=0){
       while(t>1e-8){const dt=Math.min(.016,t);tick(dt);t-=dt}
@@ -173,7 +200,7 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA,
+    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO,
     deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
@@ -237,6 +264,46 @@ try {
       }
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
+    assert.deepEqual(errors, [])
+  } else if (process.env.SUKOHARJO) {
+    const shot = async name => {
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) return
+      await p.evaluate(() => journey.render())
+      await p.screenshot({path: screenshots + '/' + name + '.jpg', quality: 94})
+    }
+    const { spine } = JSON.parse(readFileSync('assets/solo.json')).sukoharjo
+    const samples = await p.evaluate(path => {
+      const { clipsShelter, fleet } = journey
+      let count = 0
+      for (let i=1; i<path.length; i++) {
+        const [x,z] = path[i-1], [u,v] = path[i]
+        const yaw = Math.atan2(x-u,z-v)
+        const steps = Math.ceil(Math.hypot(x-u,z-v)/2)
+        for (let k=0; k<=steps; k++) {
+          const a=x+(u-x)*k/steps, b=z+(v-z)*k/steps
+          for (let id=0; id<fleet.length; id++) {
+            if (clipsShelter(a,b,yaw,id)) throw Error('Obstacle '+[id,i,a,b])
+            count++
+          }
+        }
+      }
+      return count
+    }, spine)
+    console.log('Vehicle checks', samples)
+    await p.evaluate(() => journey.spawn(537.5,1782.8,-.335,.942))
+    for (const [i,name] of [[8,'gading'],[53,'grogol'],[120,'telukan'],[161,'selatan'],
+        [197,'bulakrejo'],[272,'sudirman'],[spine.length-1,'veteran']]) {
+      const state = await p.evaluate(i => journey.southDrive(i), i)
+      assert(state.velocity>0)
+      console.log(name, state.x, state.z)
+      await shot(name)
+    }
+    await p.keyboard.press('m')
+    assert.equal(await p.getAttribute('#southView','aria-pressed'), 'true')
+    await shot('peta')
+    await p.locator('#cityView').click()
+    assert.equal(await p.getAttribute('#cityView','aria-pressed'), 'true')
+    await p.locator('#southView').click()
     assert.deepEqual(errors, [])
   } else if (process.env.KARTASURA) {
     const step = (t = 0.3) => p.evaluate((dt) => journey.step(dt), t)

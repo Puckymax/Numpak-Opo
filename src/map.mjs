@@ -1,3 +1,4 @@
+import { southStrips } from './sukoharjo-layout.mjs'
 import { kartasuraShortcut } from './kartasura-layout.mjs'
 import { inHeritage } from './heritage-layout.mjs'
 import { inPasar } from './pasar-layout.mjs'
@@ -13,6 +14,11 @@ export const footprint = [
   [-1100, -880, 2110, 770], // Sudiroprajan, including the join to Sangkrah
   [0, -880, 2110, 870],
   [0, 230, 1210, 1800], // Keraton and Gading
+  ...southStrips,
+  // Span only the common width, so position margins remain at outside corners.
+  [0, 1700, 1130, 1900],
+  ...southStrips.slice(1).map(([left, z, right], i) =>
+    [Math.max(left, southStrips[i][0]), z-100, Math.min(right, southStrips[i][2]), z+100]),
 ]
 export function inCity(x, z, margin = 5) {
   return footprint.some(([left, top, right, bottom]) =>

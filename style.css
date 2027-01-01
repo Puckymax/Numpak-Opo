@@ -1312,3 +1312,20 @@ nav button { transition-property: color, background, transform; }
 @media (min-width: 680px) {
   .kartasura-stops { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+.map-regions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.map-regions button {
+  font-size: 15px;
+  padding: 0 6px;
+  height: 36px;
+  flex: 1;
+}
+.map-regions [aria-pressed="true"] {
+  background: #ffcd28;
+  color: #18212b;
+}

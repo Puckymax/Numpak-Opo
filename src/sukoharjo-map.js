@@ -1,0 +1,66 @@
+import { southView } from './sukoharjo-layout.mjs'
+
+export function drawSouth(c, data, footprint, playerX, playerZ, angle) {
+  const { width, height, x, z } = southView
+  c.save()
+  c.scale(c.canvas.width / width, c.canvas.height / height)
+  c.fillStyle = '#15242e'
+  c.fillRect(0, 0, width, height)
+  c.save()
+  c.translate(width / 2, height / 2)
+  c.rotate(-Math.PI / 2)
+  c.translate(-x, -z)
+  c.fillStyle = '#273c46'
+  for (const [a,b,u,v] of footprint) c.fillRect(a,b,u-a,v-b)
+  c.lineJoin = c.lineCap = 'round'
+  function lines(paths, color, size) {
+    c.strokeStyle = color
+    c.lineWidth = size
+    c.beginPath()
+    for (const path of paths) {
+      c.moveTo(...path[0])
+      for (let i=1; i<path.length; i++) c.lineTo(...path[i])
+    }
+    c.stroke()
+  }
+  lines(data.sukoharjo.rivers, '#4889a5', 21)
+  const streets = [...data.keraton.roads, ...data.sukoharjo.roads]
+  lines(streets.map(r => r[2]), '#50616c', 5)
+  lines(streets.filter(r => r[1]>=8).map(r => r[2]), '#acc0c6', 13)
+  lines([data.sukoharjo.spine], '#ffbf32', 33)
+  c.restore()
+  const text = (t,u,v,size,ink='#f3f5f0') => {
+    c.font = 'bold ' + size + 'px Arial'
+    c.strokeStyle = '#15242e'
+    c.lineWidth = 31
+    c.strokeText(t,u,v)
+    c.fillStyle = ink
+    c.fillText(t,u,v)
+  }
+  text('SOLO    →    SUKOHARJO', 375, 530, 264, '#ffca42')
+  text('11,52 km   •   Gading ke alun-alun', 385, 884, 169)
+  text('←  UTARA', 10560, 4970, 178, '#a4c4ce')
+  c.fillStyle = '#a4c4ce'
+  c.fillRect(10560, 4500, 1000, 24)
+  text('1 km', 11700, 4560, 148)
+  for (const [name,u,v] of [
+    ['Gading', 322, 2990], ['Grogol', 2530, 3380], ['Telukan', 4580, 4420],
+    ['Bulakrejo', 8280, 3200], ['Sukoharjo', 9890, 2040],
+  ]) text(name,u,v,173,'#baceda')
+  if (playerZ >= z - width/2 && playerX >= x - height/2 && playerX <= x + height/2) {
+    c.translate(width / 2 + playerZ - z, height / 2 + x - playerX)
+    c.rotate(-angle - Math.PI / 2)
+    c.beginPath()
+    c.moveTo(0,-125)
+    c.lineTo(90,92)
+    c.lineTo(0,57)
+    c.lineTo(-90,92)
+    c.closePath()
+    c.lineWidth = 28
+    c.strokeStyle = '#0e273b'
+    c.stroke()
+    c.fillStyle = '#4af6e7'
+    c.fill()
+  }
+  c.restore()
+}
