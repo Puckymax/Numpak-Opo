@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Selanjutnya Stasiun Solo Balapan sesuai urutan roadmap. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3B di bagian 7.
+Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Tahap 3C Solo Balapan sedang dikerjakan. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3C di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- c3a86f6 • Rilis HTML 3B Solo Kota, titik awal Tahap 3C.
 - 54ba173 • Marka tepi paving dan uji geometri, sumber gim HTML offline 3B.
 - ba3ef69 • Klik peta memilih akses stasiun, gambar terbaru dari pelataran.
 - ab6fa6a • Model gedung, peron Solo Kota, menu terminal dan uji perjalanan dari Gladag.
@@ -533,6 +534,11 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 - npm run build lalu node gallery/check.mjs • Lulus di Chromium tanpa jaringan dengan isi HTML lewat setContent. Semua 24 gambar dan 25 rekaman diuji. Lebar layar 320, 390, 780 dan 1280 piksel diperiksa. Empat gambar hasil uji ditinjau di docs/verifikasi/galeri.jpg, banding.jpg, banding-ponsel.jpg dan kereta-ponsel.jpg. Setelah perubahan galeri, perbarui juga unduhan dari dist/Galeri-Armada.html seperti di README.
 - Regresi gim • 58 tes dan 39 gambar per versi web dan offline, BUS_ONLY offline lulus. Uji ulang node --test *.test.mjs lulus 59 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. Uji perangkat fisik dan pendengaran masih terbuka.
 
+TAHAP 3C • SOLO BALAPAN
+
+- Data utara tersedia di assets/solo.json, kunci north. Batas x −980…1090, z −1960…−880. Ekstraksi via balapan.py setelah sangkrah.py, lihat README. Ada 615 ruas jalan, 3.428 bangunan sekitar, 123 ruas rel aktif menurut tag railway=rail, 9 poligon peron dan jejak JPO Tirtonadi. Pertahankan pemisahan dari data.rails milik Batara Kresna.
+- Dua tes konektivitas lulus untuk akses dari Jl. S. Parman ke pelataran dan tiga arah jalur rel. Berikutnya tampilkan kawasan dan model, uji di Chromium dan terbitkan HTML.
+
 TAHAP 3B • SOLO KOTA, SANGKRAH
 
 - Sambungan timur selesai untuk sumber gim. M → Stasiun Solo Kota atau N → Gladag untuk perjalanan terakhir. Tujuh perhentian simulasi, enam asal, Solo Kota terminal kereta. BST tetap berakhir di Gladag. Indeks lama dipertahankan. Uji transit memeriksa konektivitas jalan dari batas lama x = 1210, posisi ketiga jalur, semua peron dan perjalanan otomatis. Rujukan data dan regenerasi sangkrah.py ada di README.
@@ -541,7 +547,7 @@ TAHAP 3B • SOLO KOTA, SANGKRAH
 - Peta PC • Klik dekat pintu awalnya memilih jalan lokal di sisi stasiun. stationShortcut di src/map.mjs mengarahkan label, tanda dan akses pendek ke tombol stasiun. Uji otomatis pada empat ukuran peta lulus. Tampak depan terbaru ada di docs/verifikasi/solo-kota/stasiun.jpg. Pemeriksaan mobil dari x 1186 menyeberangi batas x 1210 lulus.
 - Koreksi visual • Marka tepi di sisi gedung dipindah dari sumbu sepur samping ke tepi paving pada jarak lokal 8,2 m. stationPoint dan stationApronEdge di src/map.mjs dipakai bersama model dan tes. Uji 69 pemeriksaan lulus. Klik nama Solo Kota pada peta, pemilihan peron dan pembukaan kabin lulus pada uji offline setelah perbaikan peta.
 - Verifikasi akhir • OFFLINE=1 node --test *.test.mjs lulus 69 tes termasuk 47 MP3. TRANSFER=1 node journey.mjs lulus untuk lima halte, 14 tangga, 42 posisi pintu, BST, becak, City Walk dan turun di Gladag. SOLO_KOTA=1 memeriksa jalur mobil, akses pejalan kaki serta perjalanan dari Gladag. OFFLINE=1 TEST_DPR=.45 SOLO_KOTA_ONLY=1 node smoke.mjs lulus untuk peta, pemilihan peron dan kabin. Bukti ada di docs/verifikasi/solo-kota. Lihat perintah di README. HTML 3B disertakan.
-- TITIK LANJUT • Stasiun Solo Balapan menurut urutan roadmap. Periksa sumber geografi sebelum memperluas peta. Solo Balapan bukan kelanjutan langsung segmen Gladag–Solo Kota. Jangan menyambung rute secara fiktif tanpa penjelasan. Fitur perjalanan balik belum ada. Periksa juga operasi di perlintasan baru, kepadatan warga dan lalu lintas jalan samping Sangkrah. Pengujian fisik iPhone masih ditunda.
+- Catatan akhir 3B • Stasiun Solo Balapan menurut urutan roadmap. Periksa sumber geografi sebelum memperluas peta. Solo Balapan bukan kelanjutan langsung segmen Gladag–Solo Kota. Jangan menyambung rute secara fiktif tanpa penjelasan. Fitur perjalanan balik belum ada. Periksa juga operasi di perlintasan baru, kepadatan warga dan lalu lintas jalan samping Sangkrah. Pengujian fisik iPhone masih ditunda.
 
 TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
@@ -684,7 +690,7 @@ TAHAP 3 — PERLUASAN PETA (AKTIF)
 
 - Stasiun Purwosari • 3A, prototipe dapat dimainkan dari peta dan menu kereta.
 - Stasiun Solo Kota • 3B, prototipe selesai di Chromium PC.
-- Stasiun Solo Balapan.
+- Stasiun Solo Balapan • 3C aktif.
 - Manahan.
 - Keraton Surakarta.
 - Pasar Gede.
@@ -836,7 +842,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TAHAP 3B dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Lanjutkan Tahap 3 sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TAHAP 3C dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Lanjutkan Tahap 3 sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 

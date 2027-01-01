@@ -263,3 +263,38 @@ test('the striped Solo Kota apron clears the siding and follows the mapped build
     assert(east.station.some(([a,b]) => Math.hypot(a-u, b-v) < 1))
   }
 })
+
+function connectedPoints(paths, start) {
+  const graph = new Map()
+  for (const path of paths) {
+    for (let i = 1; i < path.length; i++) {
+      const a = String(path[i - 1]), b = String(path[i])
+      if (!graph.has(a)) graph.set(a, new Set())
+      if (!graph.has(b)) graph.set(b, new Set())
+      graph.get(a).add(b)
+      graph.get(b).add(a)
+    }
+  }
+  const seen = new Set([String(start)])
+  for (const k of seen) for (const neighbor of graph.get(k) ?? []) seen.add(neighbor)
+  return seen
+}
+
+test('Balapan forecourt connects through Monginsidi to the central street grid', () => {
+  const { roads, north } = JSON.parse(readFileSync('assets/solo.json'))
+  const reached = connectedPoints([...roads, ...north.roads].map(r => r[2]), [164.8, -1413.5])
+  assert(reached.has('455.5,-880'))
+  assert(reached.has('436.6,-794.5'))
+  assert(north.roads.some(([name,,p]) => name === 'Jl. Monginsidi' && reached.has(String(p[0]))))
+  assert.deepEqual(north.bridge[0], [170.4, -1432.7])
+  assert.deepEqual(north.bridge.at(-1), [10.3, -1867.3])
+})
+
+test('Balapan yard links the west, east and north approaches independently of Batara Kresna', () => {
+  const { rails, north } = JSON.parse(readFileSync('assets/solo.json'))
+  const reached = connectedPoints(north.rails, [-980, -1278.1])
+  for (const p of [[754, -1960], [1090, -1452.8], [1090, -1458], [-980, -1273.5]])
+    assert(reached.has(String(p)), String(p))
+  assert(!rails.flat().some(p => reached.has(String(p))))
+  assert.deepEqual(north.platforms.map(([ref]) => ref).sort(), ['1','1;2','2;3','3;4','4','5','5;6','6;7','7;8'])
+})

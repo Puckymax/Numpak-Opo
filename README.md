@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 3C • Solo Balapan
+
+Peta utara memakai [ekstrak OpenStreetMap](https://api.openstreetmap.org/api/0.6/map?bbox=110.811,-7.5622,110.830,-7.5522) © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Setelah `sangkrah.py`, jalankan `python balapan.py balapan.osm` dengan Shapely 2 dan XML dari tautan tersebut. Data `north` memisahkan jalur Balapan dari lintas Batara Kresna. Batas ekstrak memotong jalur barat, timur dan utara. Panjang seluruh ruas rel di dalamnya sekitar 16,98 km termasuk sepur simpan, wesel dan depo.
+
 ## Tahap 3B • Solo Kota, Sangkrah
 
 ![Solo Kota dari pelataran, tampilan PC](docs/verifikasi/solo-kota/stasiun.jpg)

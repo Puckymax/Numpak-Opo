@@ -2,6 +2,8 @@ Numpak Opo? — Solo
 
 Geography / Data peta © OpenStreetMap contributors, ODbL 1.0
 https://www.openstreetmap.org/copyright
+Solo Balapan via OSM API, clipped by balapan.py
+https://api.openstreetmap.org/api/0.6/map?bbox=110.811,-7.5622,110.830,-7.5522
 Purwosari road extract via OSMnx, Gardasvara Mistortoify, 2026-02-05
 https://github.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/blob/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml
 
