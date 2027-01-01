@@ -3,35 +3,42 @@ import * as T from 'three'
 export const qualities = ['low', 'medium', 'high', 'ultra']
 
 export function graphics(software) {
-  const requested = new URLSearchParams(location.search).get('quality')
+  const params = new URLSearchParams(location.search)
+  const requested = params.get('quality')
+  const profile = params.get('performance')
+  const mobile = profile === 'mobile' ||
+    (profile !== 'quality' && matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 900)
   const fallback = software ? 0 : innerWidth < 800 ? 1 : 2
   const level = qualities.includes(requested) ? qualities.indexOf(requested) : fallback
   return {
     level,
     requested,
+    mobile,
     pixels: [595000, 1100000, 1800000, 2600000][level],
     shadow: ['basic', 'pcf', 'pcss', 'pcss'][level],
-    size: [1536, 1536, 2048, 2048][level],
+    size: (mobile ? [1024, 1280, 1536, 1536] : [1536, 1536, 2048, 2048])[level],
   }
 }
 
 // Use the depth from the main draw, rather than rendering every mesh twice.
 // Keep the light path available on WebGL devices without floating point targets.
-export function lighting(renderer, scene, cam, level) {
+export function lighting(renderer, scene, cam, { level, mobile }) {
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 0.93
   const direct = () => renderer.render(scene, cam)
   if (level < 2 || !renderer.extensions.has('EXT_color_buffer_float')) return { draw: direct, effects: false }
 
+  const taps = mobile ? (level === 3 ? 8 : 6) : (level === 3 ? 16 : 10)
   const target = new T.WebGLRenderTarget(1, 1, {
     type: T.HalfFloatType,
     depthTexture: new T.DepthTexture(1, 1, T.UnsignedIntType),
-    samples: Math.min(renderer.capabilities.maxSamples, level === 3 ? 4 : 2),
+    samples: mobile ? 0 : Math.min(renderer.capabilities.maxSamples, level === 3 ? 4 : 2),
   })
   const size = new T.Vector2()
   const pass = new T.Scene()
   const ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const material = new T.ShaderMaterial({
+    defines: mobile ? { EDGE_FILTER: 1 } : {},
     depthTest: false,
     depthWrite: false,
     uniforms: {
@@ -66,7 +73,20 @@ export function lighting(renderer, scene, cam, level) {
         vec2 pixel=1./resolution;
         float occlusion=0.;
         vec3 glow=vec3(0.);
-        const int N=${level === 3 ? 16 : 10};
+        #ifdef EDGE_FILTER
+          // Smooth high contrast edges during the existing composite pass.
+          // No multisample HDR colour or depth resolves on the mobile path.
+          vec3 horizontal=texture2D(frame,vUv+vec2(pixel.x,0.)).rgb
+                         +texture2D(frame,vUv-vec2(pixel.x,0.)).rgb;
+          vec3 vertical=texture2D(frame,vUv+vec2(0.,pixel.y)).rgb
+                       +texture2D(frame,vUv-vec2(0.,pixel.y)).rgb;
+          vec3 luma=vec3(.2126,.7152,.0722);
+          vec2 contrast=abs(vec2(dot(horizontal-2.*rgb,luma),dot(vertical-2.*rgb,luma)));
+          vec3 alongEdge=contrast.x<contrast.y ? horizontal : vertical;
+          float edge=smoothstep(.04,.3,max(contrast.x,contrast.y)/(1.+dot(rgb,luma)));
+          rgb=mix(rgb,.5*alongEdge,.35*edge);
+        #endif
+        const int N=${taps};
         // Occlusion already fades to zero at 55 m. Avoid four neighbouring
         // depth reads and normal reconstruction for distant surfaces and sky.
         bool nearby=-p.z<55.;
@@ -98,6 +118,8 @@ export function lighting(renderer, scene, cam, level) {
   pass.add(new T.Mesh(new T.PlaneGeometry(2, 2), material))
   return {
     effects: true,
+    taps,
+    samples: target.samples,
     draw() {
       renderer.getDrawingBufferSize(size)
       target.setSize(size.x, size.y)

@@ -120,7 +120,7 @@ const control = `
       try {
         pipeline.draw()
         const {calls,triangles}=renderer.info.render
-        return {calls,triangles,depth,width:game.width,height:game.height,graphicsLabel}
+        return {calls,triangles,depth,width:game.width,height:game.height,graphicsLabel,shadow:sun.shadow.mapSize.x,taps:pipeline.taps,msaa:pipeline.samples}
       } finally {
         renderer.info.autoReset=true
         renderer.shadowMap.render=shadow

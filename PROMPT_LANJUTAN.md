@@ -13,10 +13,11 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Optimasi ponsel dan Full HD selesai di Chromium. Uji ulang fisik Ultra dan Full HD menjadi prioritas sebelum Tahap 3. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat bagian 7 dan docs/armada/Galeri-Armada.html. Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses pintu BST saat terhalang kendaraan parkir sudah tersimpan. Verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat 10 gambar di docs/verifikasi/parkir-padat dan pengujian PARKING_RUSH di bagian 7. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Uji ulang perangkat fisik setelah optimasi dan uji dengar masih terbuka.
+Titik simpan terbaru • BERHENTI SEMENTARA SEBELUM TAHAP 3 KARENA LIMIT AKUN. Optimasi angkutan 12d821d selesai diuji. Profil grafis Prioritaskan FPS untuk ponsel sudah dibangun, masih dalam pengujian. Baca OPTIMASI PONSEL bagian 7 sebelum melanjutkan. Uji ulang fisik Ultra dan Full HD menjadi prioritas sebelum Tahap 3. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat bagian 7 dan docs/armada/Galeri-Armada.html. Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses pintu BST saat terhalang kendaraan parkir sudah tersimpan. Verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat 10 gambar di docs/verifikasi/parkir-padat dan pengujian PARKING_RUSH di bagian 7. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Uji ulang perangkat fisik setelah optimasi dan uji dengar masih terbuka.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 12d821d • Optimasi penumpang, angkutan dan pengukuran beban bayangan. 61 tes dan BUS_ONLY lulus.
 - f6f2bd4 • Versi Full HD sebelum optimasi angkutan dan efek ponsel.
 - 4416eb5 • Latar peta kecil, optimasi SSAO dan sumber unduhan Full HD.
 - e0861c0 • HD dan Full HD, orientasi otomatis untuk kedua resolusi serta rincian muat awal.
@@ -525,6 +526,7 @@ UNDUHAN UJI PONSEL
 
 OPTIMASI PONSEL
 
+- TITIK LANJUT LINTAS AKUN • Jalankan npm run build dan npm start. Profil ponsel baru dapat dipilih lewat Jeda → Prioritaskan FPS, ?quality=ultra&performance=mobile atau ?quality=ultra&performance=mobile&resolution=1080p. Pembanding memakai performance=quality. Periksa hasil MOBILE_METRICS=1 RESOLUTION=1080p SHOTS=screenshots/fps-full node journey.mjs etalase mobil dan kereta. Ulangi tanpa RESOLUTION. Tinjau gambar dan uji GRAPHICS_ONLY=1 serta PERF_ONLY=1 dengan node smoke.mjs di web dan OFFLINE=1, lalu regresi penuh. Setelah lulus perbarui docs/Numpak-Opo.html dari dist beserta versi sumber di README.md. Saat penyimpanan ini unduhan masih versi sebelumnya. Jangan mengklaim target tercapai tanpa uji ulang iPhone. Jangan mulai Tahap 3.
 - Sasaran sebelum Tahap 3 adalah 30 FPS stabil pada Full HD dan 45–60 FPS pada Otomatis. Dua pengujian fisik awal memakai moda, resolusi dan kamera berbeda. Jangan menyimpulkan perubahan FPS dari perbandingan tersebut. Ulangi pengukuran dengan skenario yang sama. Laporan asli tetap privat.
 - Optimasi angkutan. MOBILE_METRICS=1 PROFILE=quality node journey.mjs memeriksa Sport GT, jendela dan luar Batara Kresna di Ngarsopuro termasuk bayangan dinamis. Panggilan render turun dari 1298 ke 1082, 1101 ke 856 dan 1085 ke 805. Enam gambar sebelum dan sesudah ditinjau di docs/verifikasi/fps, 61 tes lulus. Perincian di README.md.
 - Pilihan Resolusi terpisah dari Grafis di menu Jeda. Otomatis mempertahankan batas lama. Parameter resolution=720p dan resolution=1080p memaksa ukuran WebGL tetap dan mengikuti rotasi. Gunakan ?quality=medium&resolution=1080p untuk uji Full HD pertama. Bandingkan dengan Sedang Otomatis pada rute yang sama. Rincian waktu muat ada di berkas hasil.

@@ -1133,6 +1133,22 @@ body:not(.manualRail) #railControls .manual {
   color: var(--y);
   margin: 12px 0;
 }
+.graphics .fpsOption {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  font: 16px B;
+  min-height: 44px;
+  cursor: pointer;
+  margin: -6px 0 8px;
+}
+.fpsOption input {
+  accent-color: var(--y);
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
 .graphics #applyQuality {
   width: 100%;
 }

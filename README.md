@@ -28,6 +28,8 @@ Untuk mencoba Full HD di ponsel, mulai dari `?quality=medium&resolution=1080p`. 
 
 ## Optimasi ponsel sebelum Tahap 3
 
+**Profil ponsel dalam pengujian.** Pilihan **Jeda → Prioritaskan FPS** aktif secara bawaan untuk layar sentuh dengan sisi pendek hingga 900 piksel CSS. Parameter `performance=mobile` mengaktifkannya dan `performance=quality` memulihkan detail penuh. Pada Ultra, profil ini memakai bayangan 1536 piksel, PCSS 5 + 8 sampel, SSAO dan bloom 8 sampel serta perataan tepi saat komposisi gambar. Resolusi Full HD tetap 1920 × 1080 atau 1080 × 1920. Sasaran 30 FPS stabil di Full HD dan 45–60 FPS di Otomatis masih perlu diuji pada perangkat fisik. Unduhan HTML di atas masih memakai versi sebelumnya.
+
 **Beban kendaraan dan bayangan.** Model penumpang memakai geometri bersama yang lebih sederhana. Bagian berwarna dengan bahan yang sama pada kereta, peron dan BST digabung dengan menyimpan warna di titik geometri. Kaca, papan tujuan, animasi penumpang dan gerak pintu tetap terpisah. Panel perjalanan hanya mengganti teks yang berubah.
 
 | Tampilan Ultra | Panggilan render sebelum → sesudah | Segitiga sebelum → sesudah |

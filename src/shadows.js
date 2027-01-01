@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // The directional map stores packed, linear orthographic depths. Keep the
 // original compare for fog rays, point lights and the built-in quality modes.
-export function sunlight(renderer, sun, fallback) {
+export function sunlight(renderer, sun, fallback, mobile) {
   const requested = new URLSearchParams(location.search).get('shadows')
   const mode = ['basic', 'pcf', 'pcss'].includes(requested)
     ? requested
@@ -14,6 +14,8 @@ export function sunlight(renderer, sun, fallback) {
   const { left, right, near, far } = sun.shadow.camera
   // Apply once, before Three compiles the scene. Only replace the directional
   // call site, so existing material hooks (wetness, shafts, transmission) compose.
+  const search = mobile ? 5 : 9
+  const filter = mobile ? 8 : 16
   const chunks = T.ShaderChunk
   const call = 'getShadow( directionalShadowMap'
   if (!chunks.lights_fragment_begin.includes(call)) return 'pcf'
@@ -36,8 +38,8 @@ export function sunlight(renderer, sun, fallback) {
     if(any(greaterThan(abs(p-.5),vec3(.5)))) return 1.;
     p.z+=bias;
     float sum=0., blockers=0.;
-    for(int i=0;i<9;i++){
-      vec2 uv=(floor(p.xy*size+sunTap(i,9.)*5.)+.5)/size;
+    for(int i=0;i<${search};i++){
+      vec2 uv=(floor(p.xy*size+sunTap(i,${search}.)*5.)+.5)/size;
       float depth=unpackRGBAToDepth(texture2D(depths,uv));
       float gap=p.z+dot(uv-p.xy,slope)-depth;
       if(gap>0.) { sum+=gap; blockers+=1.; }
@@ -48,11 +50,11 @@ export function sunlight(renderer, sun, fallback) {
     float separation=sum/blockers*${(far - near).toFixed(4)};
     float penumbra=clamp(.023*separation/${(right - left).toFixed(4)},.85/size.x,5./size.x);
     float lit=0.;
-    for(int i=0;i<16;i++){
-      vec2 uv=(floor((p.xy+sunTap(i,16.)*penumbra)*size)+.5)/size;
+    for(int i=0;i<${filter};i++){
+      vec2 uv=(floor((p.xy+sunTap(i,${filter}.)*penumbra)*size)+.5)/size;
       lit+=texture2DCompare(depths,uv,p.z+dot(uv-p.xy,slope));
     }
-    return mix(1.,lit/16.,intensity);
+    return mix(1.,lit/${filter}.,intensity);
   }
 #endif
 `
