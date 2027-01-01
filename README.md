@@ -2,6 +2,8 @@
 
 Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, skateboard, excavator, mobil pemadam atau truk tangki.
 
+Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
+
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
 ## Menjalankan prototipe
