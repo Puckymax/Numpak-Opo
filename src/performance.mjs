@@ -1,0 +1,115 @@
+// Measure intervals between animation callbacks, independently of simulation speed.
+export function frameSample() {
+  const intervals = []
+  let previous,
+    elapsed = 0
+  return {
+    suspend() {
+      previous = undefined
+    },
+    frame(now) {
+      if (previous !== undefined && now > previous) {
+        const dt = now - previous
+        intervals.push(dt)
+        elapsed += dt
+      }
+      previous = now
+      return Math.max(0, Math.ceil((30000 - elapsed) / 1000))
+    },
+    result() {
+      if (!intervals.length) return null
+      intervals.sort((a, b) => a - b)
+      return {
+        fps: (1000 * intervals.length) / elapsed,
+        p95: intervals[Math.ceil(intervals.length * 0.95) - 1],
+        seconds: elapsed / 1000,
+        frames: intervals.length,
+      }
+    },
+  }
+}
+
+export function performanceTest({ dialog, close, toast, graphics, canvas }) {
+  const find = (id) => document.getElementById(id)
+  const pause = find('pause')
+  let load, sample, report, countdown
+  function resolution() {
+    return canvas.width + ' × ' + canvas.height
+  }
+  let startSize
+  function finish() {
+    const stats = sample.result()
+    sample = null
+    delete pause.dataset.seconds
+    pause.setAttribute('aria-label', 'Jeda')
+    if (!stats) return
+    const bytes = performance.memory?.usedJSHeapSize
+    const endSize = resolution()
+    report = [
+      ['FPS rata-rata', stats.fps.toFixed(1)],
+      ['Waktu frame P95', stats.p95.toFixed(1) + ' ms'],
+      ['Muat awal', load],
+      ['Heap JS akhir', bytes ? (bytes / 1048576).toFixed(1) + ' MiB' : 'Tidak tersedia'],
+      ['Durasi aktif', stats.seconds.toFixed(1) + ' dtk'],
+      ['Interval frame', stats.frames],
+      ['Resolusi render', startSize === endSize ? endSize : startSize + ' → ' + endSize],
+      ['Grafis', graphics],
+    ]
+    toast('Uji selesai • ' + report[0][1] + ' FPS • Hasil di menu Jeda')
+  }
+  function open() {
+    dialog(
+      'Uji performa',
+      (report
+        ? '<dl id="stats">' +
+          report.map(([name, value]) => '<div><dt>' + name + '</dt><dd>' + value + '</dd></div>').join('') +
+          '</dl><p>95% interval frame berada di bawah atau sama dengan nilai P95. Heap JS hanya perkiraan memori JavaScript.</p>'
+        : '<p>Muat awal hingga render pertama • ' + load + '</p>') +
+        '<p>Mainkan rute yang sama selama 30 detik untuk membandingkan perangkat. Waktu jeda, studio dan tab tersembunyi dilewati. Hasil tersedia di menu Jeda hingga dimuat ulang.</p>' +
+        '<div class="row"><button class="yellow" id="startTest">Mulai uji 30 dtk</button>' +
+        (report ? '<button id="saveTest">Unduh hasil</button>' : '') +
+        '</div>',
+    )
+    find('startTest').onclick = () => {
+      startSize = resolution()
+      report = null
+      sample = frameSample()
+      countdown = undefined
+      close()
+    }
+    if (report)
+      find('saveTest').onclick = () => {
+        const file = document.createElement('a')
+        const lines = report.map(([name, value]) => name + ' • ' + value)
+        file.href = URL.createObjectURL(
+          new Blob(['Numpak Opo? • Solo\n' + lines.join('\n')], { type: 'text/plain;charset=utf-8' }),
+        )
+        file.download = 'numpak-opo-performa.txt'
+        file.click()
+        setTimeout(() => URL.revokeObjectURL(file.href), 30000)
+      }
+  }
+  return {
+    menu(button) {
+      button.textContent = sample ? 'Akhiri uji' : report ? 'Hasil uji' : 'Uji performa'
+      button.onclick = () => {
+        if (sample) finish()
+        open()
+      }
+    },
+    suspend() {
+      sample?.suspend()
+    },
+    frame(now) {
+      load ??= (performance.now() / 1000).toFixed(2) + ' dtk'
+      if (!sample || document.hidden) return
+      const left = sample.frame(now)
+      if (!left) return finish()
+      if (left !== countdown) {
+        countdown = left
+        pause.dataset.seconds = left + 's'
+        pause.setAttribute('aria-label', 'Jeda • Sisa uji ' + left + ' detik')
+      }
+    },
+  }
+}

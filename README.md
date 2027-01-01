@@ -8,6 +8,14 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Uji performa di perangkat
+
+Buka **Jeda → Uji performa → Mulai uji 30 dtk**. Mainkan rute yang ingin diukur. Angka pada ikon jeda menunjukkan sisa waktu. Menu, studio kendaraan dan tab tersembunyi menghentikan penghitung sementara. Buka **Jeda → Hasil uji → Unduh hasil** untuk menyimpan laporan teks sebelum memuat ulang. Tombol **Akhiri uji** menyelesaikan pengukuran lebih awal.
+
+Laporan menampilkan waktu sejak awal navigasi hingga pemanggilan render pertama selesai, FPS rata-rata, waktu antarframe persentil ke-95, durasi aktif, jumlah interval, resolusi render dan kualitas grafis. Perkiraan heap JavaScript akhir hanya tersedia di sebagian browser dan tidak mencakup seluruh memori perangkat atau GPU. Hasil tetap lokal. Bandingkan rute, kamera, cuaca dan orientasi yang sama di tiap perangkat.
+
+Jalankan `PERF_ONLY=1 node smoke.mjs` di Chromium setelah build dan server aktif. Tambahkan `OFFLINE=1` untuk HTML mandiri. Tes ini memakai waktu simulasi untuk memeriksa tombol, jeda, perhitungan dan unduhan. Pengukuran pada ponsel fisik masih perlu dilakukan.
+
 ## Tahap 2.5 — Realisme Jalan Slamet Riyadi
 
 **2.5A selesai.** Tajuk trembesi yang lebih rapat, bayangan, sambungan aspal, tepi trotoar dan papan nama dua aksara sudah tersedia.

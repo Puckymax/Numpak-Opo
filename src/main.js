@@ -1,3 +1,4 @@
+import { performanceTest } from './performance.mjs'
 import { vehicleCamera } from './camera.mjs'
 import { roadMist } from './atmosphere'
 import { graphics, lighting, qualities } from './lighting'
@@ -580,6 +581,7 @@ async function main() {
     c.restore()
   }
   function dialog(title, body) {
+    benchmark.suspend()
     keys = {}
     $('#inspect')?.remove()
     $('h2').textContent = title
@@ -592,6 +594,10 @@ async function main() {
     keys = {}
     last = performance.now()
   }
+  const titles = ['Rendah', 'Sedang', 'Tinggi', 'Ultra']
+  const graphicsLabel =
+    titles[quality.level] + ' · ' + shadowMode.toUpperCase() + (pipeline.effects ? ' · SSAO + Bloom' : '')
+  const benchmark = performanceTest({ dialog, close, toast, graphics: graphicsLabel, canvas: game })
   $('#close').onclick = close
   modal.oncancel = (e) => {
     e.preventDefault()
@@ -690,8 +696,9 @@ async function main() {
     if (bus.role) {
       dialog(
         'Batik Solo Trans',
-        '<p>Bus mengikuti jalur tetap. Tahan W untuk berangkat setelah pintu menutup. S untuk rem, Spasi untuk rem darurat. Tekan H untuk berganti peran.</p><div class="row"><button class="yellow" id="resumeBus">Lanjut</button><button id="exitBus">Turun di halte</button><button id="backToStop">Kembali ke halte terakhir</button></div>',
+        '<p>Bus mengikuti jalur tetap. Tahan W untuk berangkat setelah pintu menutup. S untuk rem, Spasi untuk rem darurat. Tekan H untuk berganti peran.</p><div class="row"><button class="yellow" id="resumeBus">Lanjut</button><button id="exitBus">Turun di halte</button><button id="backToStop">Kembali ke halte terakhir</button><button id="performance"></button></div>',
       )
+      benchmark.menu($('#performance'))
       $('#resumeBus').onclick = close
       $('#exitBus').textContent = stopRequested ? 'Batal turun' : 'Turun di halte'
       $('#backToStop').onclick = () => {
@@ -773,8 +780,9 @@ async function main() {
     if (line.role) {
       dialog(
         'Batara Kresna',
-        '<p>Perjalanan dijeda. Tekan C untuk berpindah kamera atau seret untuk menoleh. Tekan N untuk membuka menu ini.</p><p>Tekan H untuk berganti peran. Masinis mengatur traksi dengan W, mengerem dengan S atau Spasi. Sistem membantu berhenti di peron. Penumpang dapat menikmati perjalanan otomatis.</p><div class="row"><button class="yellow" id="resumeRail">Lanjut</button><button id="callStop">Turun di stasiun</button></div>',
+        '<p>Perjalanan dijeda. Tekan C untuk berpindah kamera atau seret untuk menoleh. Tekan N untuk membuka menu ini.</p><p>Tekan H untuk berganti peran. Masinis mengatur traksi dengan W, mengerem dengan S atau Spasi. Sistem membantu berhenti di peron. Penumpang dapat menikmati perjalanan otomatis.</p><div class="row"><button class="yellow" id="resumeRail">Lanjut</button><button id="callStop">Turun di stasiun</button><button id="performance"></button></div>',
       )
+      benchmark.menu($('#performance'))
       $('#resumeRail').onclick = close
       $('#callStop').onclick = () => {
         close()
@@ -868,19 +876,17 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Jeda',
-      '<div class="row"><button class="yellow" id="resume">Lanjut main</button><button id="how">Kontrol</button><button id="reset">Kembali ke awal</button></div>' +
+      '<div class="row"><button class="yellow" id="resume">Lanjut main</button><button id="how">Kontrol</button><button id="reset">Kembali ke awal</button><button id="performance"></button></div>' +
         '<section class="graphics"><label for="quality">Kualitas grafis</label><small id="currentQuality"></small>' +
         '<div class="row"><select id="quality"><option value="auto">Otomatis</option></select>' +
         '<button id="applyQuality">Terapkan &amp; mulai ulang</button></div>' +
         '<small>Perubahan memuat ulang permainan dari awal.</small></section><p>Solo • Eksplorasi bebas</p><p>Jalan dan bentuk dasar bangunan mengikuti OpenStreetMap. Detail kota, rambu dan lalu lintas merupakan simulasi.</p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors • ODbL</a> · <a id="mapData" download="solo.json">Unduh data peta</a>',
     )
-    const titles = ['Rendah', 'Sedang', 'Tinggi', 'Ultra']
     const picker = $('#quality')
     for (const [i, key] of qualities.entries()) picker.add(new Option(titles[i], key))
     const current = qualities.includes(quality.requested) ? quality.requested : 'auto'
     picker.value = current
-    $('#currentQuality').textContent =
-      titles[quality.level] + ' · ' + shadowMode.toUpperCase() + (pipeline.effects ? ' · SSAO + Bloom' : '')
+    $('#currentQuality').textContent = graphicsLabel
     picker.onchange = () => {
       $('#applyQuality').disabled =
         picker.value === current && !new URLSearchParams(window.location.search).has('shadows')
@@ -894,6 +900,7 @@ async function main() {
       window.location.assign(url.href)
     }
     $('#mapData').href = asset('solo.json')
+    benchmark.menu($('#performance'))
     $('#resume').onclick = close
     $('#how').onclick = help
     $('#reset').onclick = () => {
@@ -1151,6 +1158,7 @@ async function main() {
   function inspect() {
     if (foot.transition) return
     close()
+    benchmark.suspend()
     inspection = true
     keys = {}
     drag = false
@@ -1796,6 +1804,7 @@ async function main() {
     foot.stepDistance = 0
   }
   document.addEventListener('visibilitychange', () => {
+    benchmark.suspend()
     if (document.hidden) sounds?.silence()
   })
   function animate(now) {
@@ -1812,6 +1821,7 @@ async function main() {
       hud(now)
       pipeline.draw()
       $('#load').hidden = true
+      benchmark.frame(now)
     }
     requestAnimationFrame(animate)
   }

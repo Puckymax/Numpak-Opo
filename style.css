@@ -1143,3 +1143,39 @@ body:not(.manualRail) #railControls .manual {
   opacity: 0.52;
   cursor: default;
 }
+#pause[data-seconds] {
+  position: relative;
+}
+#pause[data-seconds]::after {
+  content: attr(data-seconds);
+  position: absolute;
+  right: -4px;
+  bottom: -6px;
+  padding: 2px 5px;
+  border-radius: 8px;
+  background: var(--y);
+  color: #10161c;
+  font: 13px H;
+}
+#stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#stats div {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #ffffff0d;
+}
+#stats dt {
+  font-size: 14px;
+  color: #c1ceda;
+}
+#stats dd {
+  font: 18px C;
+  margin: 4px 0 0;
+}
+#stats div:nth-child(-n+2) dd {
+  font: 24px R;
+  color: var(--y);
+}

@@ -14,7 +14,7 @@ async function run() {
     hasTouch: !process.env.AVENUE,
     deviceScaleFactor: Number(process.env.TEST_DPR || 1),
     viewport:
-      process.env.BUS_ONLY || process.env.GRAPHICS_ONLY
+      process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY
         ? { width: 390, height: 780 }
         : { width: 1360, height: 790 },
   })
@@ -117,6 +117,44 @@ async function run() {
       selector,
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  if (process.env.PERF_ONLY) {
+    // Synthetic timestamps exercise the UI and report format, not device throughput.
+    await tap('#pause')
+    await tap('#performance')
+    await tap('#startTest')
+    await step()
+    assert.equal(await p.getAttribute('#pause', 'data-seconds'), '30s')
+    await tap('#pause')
+    await tap('#resume')
+    await p.evaluate(() => {
+      nextFrame((window.testClock += 60000))
+      nextFrame((window.testClock += 10000))
+    })
+    assert.equal(await p.getAttribute('#pause', 'data-seconds'), '20s')
+    await p.evaluate(() => nextFrame((window.testClock += 20000)))
+    assert.equal(await p.getAttribute('#pause', 'data-seconds'), null)
+    await tap('#pause')
+    await tap('#performance')
+    assert.equal(await p.locator('#stats dd').nth(4).innerText(), '30.0 dtk')
+    assert.equal(await p.locator('#stats dd').nth(5).innerText(), '2')
+    await shot('hasil-potret')
+    const [file] = await Promise.all([p.waitForEvent('download'), tap('#saveTest')])
+    const report = readFileSync(await file.path(), 'utf8')
+    for (const label of ['FPS rata-rata', 'P95', 'Heap JS akhir', 'Muat awal', 'Grafis']) {
+      assert(report.includes(label))
+    }
+    await resize(780, 390)
+    await p.locator('#startTest').scrollIntoViewIfNeeded()
+    await shot('hasil-lanskap')
+    await tap('#startTest')
+    await step()
+    await step()
+    await tap('#pause')
+    await p.locator('#performance').tap()
+    assert.equal(await p.locator('#stats dd').nth(5).innerText(), '1')
+    assert.deepEqual(errors, [])
+    return
   }
   if (process.env.GRAPHICS_ONLY) {
     await tap('#pause')
