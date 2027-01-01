@@ -3,7 +3,8 @@ import { modelling } from './vehicles'
 import { batch } from './motor'
 import { texture } from './world'
 import { doorOffset } from './foot.mjs'
-import { exchangeTime, trainLength } from './transit-sim.mjs'
+import { exchangePose } from './exchange.mjs'
+import { trainLength } from './transit-sim.mjs'
 
 const { put, box, rod, egg, label } = modelling
 const iron = 0x253746,
@@ -208,26 +209,51 @@ export function commuter(parent, colour, seated) {
   const limbs = sides.map((s) => {
     const shoulder = group(body, s * 0.172, hip + 0.398, 0)
     rod(shoulder, colour, [0, 0, 0], [s * 0.064, -0.29, -0.035], 0.068)
-    const hand = [s * 0.029, seated ? -0.345 : -0.56, seated ? -0.301 : -0.123]
-    rod(shoulder, skin, [s * 0.064, -0.29, -0.035], hand, 0.043)
-    egg(shoulder, skin, ...hand, 0.052, 0.066, 0.053)
+    const elbow = group(shoulder, s * 0.064, -0.29, -0.035)
+    rod(elbow, skin, [0, 0, 0], [-s * 0.035, -0.27, -0.088], 0.043)
+    egg(elbow, skin, -s * 0.035, -0.27, -0.088, 0.052, 0.066, 0.053)
     const leg = group(body, s * 0.105, hip, 0)
-    const knee = [0, seated ? -0.01 : -0.394, seated ? -0.358 : -0.029]
-    const foot = [0, 0.086 - hip, seated ? -0.428 : 0]
-    rod(leg, jeans, [0, 0, 0], knee, 0.088)
-    rod(leg, jeans, knee, foot, 0.066)
-    egg(leg, iron, 0, foot[1] - 0.023, foot[2] - 0.052, 0.078, 0.063, 0.137)
-    return { leg, shoulder, s }
+    rod(leg, jeans, [0, 0, 0], [0, -0.394, 0], 0.088)
+    const knee = group(leg, 0, -0.394, 0)
+    rod(knee, jeans, [0, 0, 0], [0, -0.41, 0], 0.066)
+    egg(knee, iron, 0, -0.433, -0.052, 0.078, 0.063, 0.137)
+    return { leg, knee, shoulder, elbow, s }
   })
-  return {
-    body,
-    walk(phase) {
-      for (const { leg, shoulder, s } of limbs) {
-        leg.rotation.x = s * Math.sin(phase) * 0.429
-        shoulder.rotation.x = -leg.rotation.x * 0.764
-      }
-      torso.position.y = hip + 0.039 * Math.abs(Math.sin(phase))
-    },
+  function walk(phase, sit = Number(seated), moving = 1) {
+    const sway = Math.sin(phase) * moving * (1 - sit)
+    // The shins stay vertical as the hip lowers over the cushion.
+    const bend = sit * 1.42
+    const height = 0.496 + 0.394 * Math.cos(bend) + 0.018 * Math.abs(sway)
+    torso.position.y = height
+    torso.rotation.x = -0.24 * Math.sin(Math.PI * sit)
+    for (const { leg, knee, shoulder, elbow, s } of limbs) {
+      leg.position.y = height
+      leg.rotation.x = bend + s * sway * 0.42
+      knee.rotation.x = -bend - 0.34 * Math.max(0, s * Math.cos(phase)) * moving * (1 - sit)
+      shoulder.position.y = height + 0.398
+      shoulder.rotation.x = -s * sway * 0.32 + 0.15 * sit
+      elbow.rotation.x = sit * 0.96
+    }
+  }
+  walk(0, Number(seated), 0)
+  return { body, walk }
+}
+
+export function exchangeActors(parent, mode, colours) {
+  const actors = colours.map((colour, i) => {
+    const actor = commuter(parent, colour, false)
+    actor.body.name = mode + '-passenger-' + i
+    return actor
+  })
+  return (index, stopped, time, terminal) => {
+    for (const [i, actor] of actors.entries()) {
+      const pose = exchangePose(mode, index, i, stopped, time, terminal)
+      actor.body.visible = !!pose
+      if (!pose) continue
+      actor.body.position.set(pose.x, pose.y, pose.z)
+      actor.body.rotation.y = pose.yaw
+      actor.walk(pose.phase, pose.sit, pose.moving)
+    }
   }
 }
 
@@ -259,48 +285,14 @@ export function passengers(g, index) {
     fixed.body.position.set(side * 1.05, 1.12, 1.49 * row)
     bake(g, fixed.body)
   }
-  const pair = [0, 1].map((i) => {
-    const colour = shirts[(index * 2 + i) % shirts.length]
-    const seated = commuter(g, colour, true)
-    const standing = commuter(g, colour, false)
-    standing.body.visible = false
-    seated.body.position.set(0.59, 1.12, -4.47)
-    return { standing, seated }
-  })
-  function move(person, t, boarding) {
-    // Turn into the vestibule, cross the threshold and clear the doorway.
-    const route = [
-      [0.59, -4.47],
-      [0, -4.47],
-      [0, -doorOffset],
-      [2.62, -doorOffset],
-      [3.4, boarding ? -4.72 : -7.27],
-    ]
-    const d = Math.min(3.999, Math.max(0, 4 * t))
-    const i = Math.floor(d),
-      f = d - i
-    const [x, z] = route[i],
-      [u, v] = route[i + 1]
-    const obj = person.standing.body
-    obj.position.set(x + (u - x) * f, 1.12, z + (v - z) * f)
-    obj.rotation.y = Math.atan2(x - u, z - v) + (boarding ? Math.PI : 0)
-    person.standing.walk(t >= 1 ? 0 : t * 27)
-  }
+  const exchange = exchangeActors(
+    g,
+    'rail',
+    [0, 1].map((i) => shirts[(index * 2 + i) % shirts.length]),
+  )
   return (motion) => {
     const station = motion.current ?? motion.next
-    const i = station ? motion.stations.indexOf(station) : motion.stations.length
-    const t = motion.dwell
-    for (const [k, p] of pair.entries()) {
-      const entering = k !== i % 2
-      const terminal = motion.current && !motion.next
-      const walking =
-        motion.current &&
-        !(terminal && entering) &&
-        (entering ? t >= 1 && t < exchangeTime : t >= 1 && t < 4.5)
-      p.seated.body.visible = entering ? !terminal && t >= exchangeTime : t < 1
-      p.standing.body.visible = !!walking
-      if (walking) move(p, entering ? (exchangeTime - t) / 3.5 : (t - 1) / 3.5, entering)
-    }
+    exchange(motion.stations.indexOf(station), !!motion.current, motion.dwell, !motion.next)
   }
 }
 

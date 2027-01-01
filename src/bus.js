@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { batch } from './motor'
 import { modelling } from './vehicles'
-import { commuter, bake } from './railway'
+import { commuter, bake, exchangeActors } from './railway'
 import { busStops } from './bus-sim.mjs'
 import { texture } from './world'
 
@@ -152,9 +152,7 @@ export function transitBus(soft) {
   screen.rotation.x = -0.76
   const driver = commuter(g, 0x306183, true)
   driver.body.position.set(0.531, 0.734, -2.985)
-  const exchange = [commuter(g, 0x923049, false), commuter(g, 0x4272a1, false)]
-  const rider = commuter(g, 0x4272a1, true)
-  rider.body.position.set(-0.796, 0.724, -1.658)
+  const exchange = exchangeActors(g, 'bus', [0x923049, 0x4272a1])
   batch(g)
   if (soft) g.traverse((obj) => (obj.castShadow = false))
   let previous = ''
@@ -163,18 +161,7 @@ export function transitBus(soft) {
     for (const { door: panel, z, s } of doors) panel.position.z = z + s * (0.266 + 0.511 * door)
     for (const wheel of wheels) wheel.rotation.x = -service.car.X / 0.443
     driver.body.visible = !(role && view === 0)
-    rider.body.visible = (!current || dwell >= 6) && !!next
-    for (const [i, passenger] of exchange.entries()) {
-      const t = (dwell - 1 - 2.5 * i) / 2.5
-      const visible = current && t >= 0 && t < 1 && (i ? !!next : current !== busStops[0])
-      passenger.body.visible = !!visible
-      if (!visible) continue
-      const f = i ? 1 - t : t
-      const u = -0.08 - f * 2.58
-      passenger.body.position.set(u, 0.72 - 0.68 * T.MathUtils.smoothstep(f, 0.35, 0.61), i ? -2.9 : 1.2)
-      passenger.body.rotation.y = i ? -Math.PI / 2 : Math.PI / 2
-      passenger.walk(t * 13)
-    }
+    exchange(busStops.indexOf(current ?? next), !!current, dwell, !next)
     if (!role) return
     const value = Math.round(speed * 3.6) + ' km/h    ' + (next?.name ?? 'Gladag')
     if (value !== previous) {

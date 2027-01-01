@@ -11,7 +11,7 @@ const control = `
   window.journey={
     world,foot,line,train,bus,busStops,waitingPoint,coachPitch,doorOffset,
     traffic,cam,climate,scene,mist,
-    resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
+    rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     parkAcross(X=210){
       spawn(...world.mainAt(X,-3.15))
       angle+=Math.PI/2
@@ -109,7 +109,67 @@ try {
     undefined,
     { polling: 200 },
   )
-  if (process.env.STORM) {
+  if (process.env.EXCHANGE) {
+    await p.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
+    for (const [mode, frames] of [
+      [
+        'bus',
+        [
+          ['turun', 3.24, [-3.4, 1.36, 0.39], [-1, 1.41, 1.2]],
+          ['naik', 4.76, [-3.7, 1.45, -3.97], [-1, 1.56, -2.91]],
+          ['lorong', 6.27, [0.06, 2, 1.32], [0, 1.79, -1.3]],
+          ['duduk', 7.99, [-0.12, 1.98, -1.63], [-0.72, 1.68, -0.78]],
+        ],
+      ],
+      [
+        'rail',
+        [
+          ['pintu', 3.46, [3.63, 2.53, -6.87], [1.2, 2.2, -5.98]],
+          ['kursi', 8, [-0.12, 2.37, -5.4], [0.63, 2.04, -4.47]],
+        ],
+      ],
+    ]) {
+      await p.evaluate((mode) => {
+        if (mode === 'bus') {
+          journey.bus.start(journey.busStops[2], 'passenger')
+          journey.clearBerth()
+          journey.rideBus()
+        } else {
+          journey.bus.returnToStop()
+          journey.line.board(2, 'passenger')
+          journey.rideTrain(journey.firstDoor)
+        }
+      }, mode)
+      let before = 0
+      for (const [name, t, eye, target] of frames) {
+        const result = await p.evaluate(
+          ({ mode, delta, eye, target }) => {
+            journey.step(delta)
+            const { bus, train, cam, world, line } = journey
+            const parent = mode === 'bus' ? bus.car.g : train.cabins[0]
+            const local = (point) => parent.localToWorld(cam.position.clone().fromArray(point))
+            cam.position.copy(local(eye))
+            cam.lookAt(local(target))
+            world.show(cam.position.x, cam.position.z)
+            const id = (mode === 'bus' ? bus : line).dwell < 4 ? 0 : 1
+            const actor = parent.getObjectByName(mode + '-passenger-' + id)
+            return {
+              ...journey.render(),
+              visible: actor.visible,
+              position: actor.position.toArray(),
+              time: (mode === 'bus' ? bus : line).dwell,
+            }
+          },
+          { mode, delta: t - before, eye, target },
+        )
+        console.log(name, result)
+        assert(result.visible && Math.abs(result.time - t) < 0.001)
+        if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 94 })
+        assert.deepEqual(errors, [])
+        before = t
+      }
+    }
+  } else if (process.env.STORM) {
     await p.addStyleTag({ content: '#notice{visibility:hidden!important}' })
     await p.evaluate(() => {
       journey.resetAt(145)
