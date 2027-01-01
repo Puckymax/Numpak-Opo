@@ -13,10 +13,11 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Optimasi ponsel berlangsung setelah uji fisik pertama pada Ultra. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat bagian 7 dan docs/armada/Galeri-Armada.html. Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses pintu BST saat terhalang kendaraan parkir sudah tersimpan. Verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat 10 gambar di docs/verifikasi/parkir-padat dan pengujian PARKING_RUSH di bagian 7. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Uji ulang perangkat fisik setelah optimasi dan uji dengar masih terbuka.
+Titik simpan terbaru • Optimasi ponsel dan Full HD selesai di Chromium. Uji ulang fisik Ultra dan Full HD menjadi prioritas sebelum Tahap 3. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat bagian 7 dan docs/armada/Galeri-Armada.html. Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses pintu BST saat terhalang kendaraan parkir sudah tersimpan. Verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat 10 gambar di docs/verifikasi/parkir-padat dan pengujian PARKING_RUSH di bagian 7. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Uji ulang perangkat fisik setelah optimasi dan uji dengar masih terbuka.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 4416eb5 • Latar peta kecil, optimasi SSAO dan sumber unduhan Full HD.
 - e0861c0 • HD dan Full HD, orientasi otomatis untuk kedua resolusi serta rincian muat awal.
 - 0084674 • Kompresi WebP, pemuatan aset dan pengurangan kerja per frame di ponsel.
 - 8a98eeb • Versi unduhan awal sebelum optimasi ponsel.
@@ -518,7 +519,7 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 
 UNDUHAN UJI PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 975d130 yang berisi peta dan aset. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 4416eb5 (15.357.666 byte) dengan pilihan HD dan Full HD. RADAR_ONLY lulus di web dan offline. Berkas memuat peta dan aset. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
 OPTIMASI PONSEL
