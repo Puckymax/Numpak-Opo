@@ -281,6 +281,17 @@ Sembilan titik penyeberangan memakai siklus lampu yang berbeda waktu mulainya. K
 
 Tiang lampu berornamen dan umbul-umbul bermotif kawung menghiasi kedua sisi jalan. Penempatan dekorasi, penyeberangan dan waktu lampu merupakan interpretasi untuk permainan. Simulasi hanya mengatur arus sepanjang koridor, tanpa lalu lintas dari jalan samping.
 
+## Armada Solo
+
+Di studio **T**, putar kendaraan dan perbesar untuk melihat detail. Pilih **C** saat mengemudi untuk melihat kabin dari balik kemudi sebelah kanan. Model ini merupakan rancangan orisinal untuk gim.
+
+| Kendaraan | Tampak depan | Tampak belakang |
+| --- | --- | --- |
+| Damkar | [Kabin dan roda](docs/armada/6-depan.jpg) | [Pompa, manometer dan sambungan selang](docs/armada/6-belakang.jpg) |
+| Truk tangki | [Tangki oval dan sabuk pengikat](docs/armada/7-depan.jpg) | [Katup, tangga dan pipa](docs/armada/7-belakang.jpg) |
+
+Gunakan `node fleet-studio.mjs` untuk mengambil gambar studio tanpa memuat geometri kota. Untuk memilih kendaraan, gunakan misalnya `MODELS=6,7 node fleet-studio.mjs`. Pengujian memakai model dan pencahayaan studio yang sama dengan gim. Angka panggilan render berlaku untuk studio terisolasi.
+
 ## Eksplorasi visual
 
 Pilih **Garasi → Lihat 360°** atau tekan **T**. Seret untuk memutar kamera, gulir untuk memperbesar, dan pakai A atau D untuk membandingkan kendaraan. Enter memakai kendaraan yang sedang dilihat. Escape kembali tanpa mengubah pilihan.

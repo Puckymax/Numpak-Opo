@@ -17,6 +17,7 @@ Titik simpan terbaru • Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 735ced6 • Klakson dan bel rekaman asli untuk 12 moda berkendara.
 - 453af63 • Hasil verifikasi parkir dan sentuhan sesudah 2.5M. Pengguna meminta penyempurnaan kendaraan dan klakson asli sebelum tahap 3.
 - 1fd3481 • Galeri lengkap berisi 10 gambar yang sudah diperiksa, lima potret dan lima lanskap. Tahap aktif tetap verifikasi setelah 2.5M.
 - bd149ac • Catatan kondisi permainan dalam unduhan hasil uji performa.
@@ -482,6 +483,11 @@ KLAKSON DAN BEL SESUDAH 2.5M
 - Z atau ikon terompet saat mengemudi untuk 10 kendaraan, BST dan kereta. H tetap untuk sirene dan alih peran, Z saat berjalan kaki tetap untuk panduan antarmoda. Bunyi pertama mengaktifkan audio. Satu bunyi per tekanan, dengan jeda minimum 130 ms.
 - Ada 47 MP3 termasuk 12 potongan rekaman. Lihat assets/CREDITS.txt untuk CC0, atribusi MZ ETZ250 dan lisensi CC BY-SA 4.0 khusus potongan CC203. Rekaman mewakili jenis bunyi. Tidak semuanya berasal dari model kendaraan yang ditampilkan. Uji dengar fisik tetap perlu dilakukan.
 - Build dan audio.test.mjs web serta OFFLINE=1 lulus. Seluruh 47 klip dipicu, puncak campuran 0,4495 dan ekor senyap setelah mute.
+
+MODEL KENDARAAN SEBELUM TAHAP 3
+
+- Damkar dan truk tangki • Model kabin, jok, panel instrumen, setir, ban, pelek, gandar, serta karoseri direvisi. Lampu biru mengikuti sirene H. Lihat docs/armada. Kedua kendaraan memiliki enam roda bergerak dan dua titik kemudi. Roda dan perlengkapan statis digabung per material. Adaptasi orisinal tanpa merek pabrikan.
+- MODELS=6,7 node fleet-studio.mjs • Periksa gambar depan dan belakang, batas model serta jumlah roda. Empat gambar diperiksa. Di studio tanpa kota, panggilan render turun dari 324 menjadi 100 untuk damkar dan 216 menjadi 94 untuk tangki. Jumlah segitiga naik menjadi 88.946 dan 80.868. Build dan 58 pemeriksaan otomatis lulus. Periksa FPS sebenarnya di perangkat fisik.
 
 Prioritas lanjutan sebelum Tahap 3
 

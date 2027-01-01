@@ -1,3 +1,4 @@
+import { truck } from './coachwork'
 import { becak } from './becak'
 import { pedals, poseRider } from './riders.mjs'
 import { motor } from './motor'
@@ -196,76 +197,6 @@ function industrial(g, id, { base, boom, stick }) {
     )
     return
   }
-  const fire = id === 6
-  for (const s of [-1, 1]) {
-    box(g, dark, s * 1.23, 2.49, -3.709, 0.072, 1.23, 0.13)
-    box(g, dark, s * 1.247, 2.423, -2.176, 0.05, 1.02, 0.094)
-    box(g, dark, s * 1.252, 1.85, -2.43, 0.034, 0.071, 0.271)
-    rod(g, dark, [0.12 * s, 1.996, -3.929], [0.872 * s, 2.23, -3.929], 0.023)
-    box(g, chrome, s * 1.173, 0.784, -3.33, 0.312, 0.14, 0.74)
-    box(g, chrome, s * 1.196, 0.665, -0.184, 0.086, 0.12, 1.899)
-    box(g, dark, s * 1.196, 0.485, -0.183, 0.086, 0.098, 1.899)
-    for (let z of [-2.58, 1.67, 2.85]) {
-      ring(g, chrome, 1.26 * s, 0.54, z, 0.284, 0.048)
-      rod(g, 0x727573, [1.204 * s, 0.54, z], [1.29 * s, 0.54, z], 0.198)
-      for (let k = 0; k < 8; k++)
-        box(
-          g,
-          chrome,
-          1.296 * s,
-          0.54 + Math.sin((k * PI) / 4) * 0.153,
-          z + Math.cos((k * PI) / 4) * 0.153,
-          0.029,
-          0.04,
-          0.04,
-        )
-    }
-    box(g, dark, s * 1.052, 0.447, 3.467, 0.41, 0.55, 0.066)
-    box(g, chrome, s * 0.978, 0.42, 3.678, 0.437, 0.059, 0.078)
-    box(g, amber, s * 1.079, 0.773, 3.76, 0.114, 0.177, 0.044)
-    if (fire) {
-      for (let j = 0; j < 3; j++) {
-        for (let k = 0; k < 9; k++)
-          box(g, 0x697581, s * 1.239, 1.38 + k * 0.16, -0.49 + j * 1.61, 0.01, 0.016, 1.373)
-        box(g, dark, s * 1.258, 1.48, -0.49 + j * 1.61, 0.036, 0.085, 0.39)
-      }
-      box(g, white, s * 1.221, 3, 1.16, 0.042, 0.11, 4.86)
-      for (let i = 0; i < 2; i++)
-        rod(g, chrome, [s * (0.67 + i * 0.37), 1.14, 3.805], [s * (0.67 + i * 0.37), 3.25, 3.805], 0.029)
-      for (let j = 0; j < 7; j++)
-        rod(g, chrome, [s * 0.67, 1.18 + j * 0.326, 3.805], [s * 1.04, 1.18 + j * 0.326, 3.805], 0.021)
-      for (let x of [0.26, 0.473]) {
-        rod(g, dark, [s * x, 1.742, 3.69], [s * x, 1.742, 3.896], 0.105)
-        ring(g, chrome, s * x, 1.742, 3.896, 0.081, 0.014, 'z')
-      }
-    } else {
-      pipe(
-        g,
-        chrome,
-        0.032,
-        [s * 0.96, 2.23, -1.23],
-        [s * 0.96, 3.25, -1.26],
-        [s * 0.96, 3.25, 3.45],
-        [s * 0.96, 2.52, 3.6],
-      )
-      rod(g, chrome, [s * 0.955, 0.85, 3.715], [s * 0.955, 2.804, 3.715], 0.043)
-      rod(g, chrome, [s * 0.99, 0.98, -1], [s * 0.99, 0.98, 3.55], 0.081)
-    }
-  }
-  box(g, chrome, 0, 0.535, 3.71, 2.42, 0.078, 0.115)
-  label(g, 'AD 4527 NO', 0, 0.82, -3.946, 0.54, 0.13).rotation.y = PI
-  if (fire) {
-    box(g, dark, 0, 1.621, 3.713, 1.233, 0.626, 0.042)
-    for (let i = -2; i <= 2; i++) box(g, amber, i * 0.236, 1.476, 3.753, 0.129, 0.051, 0.038)
-    for (let j = 0; j < 2; j++)
-      rod(g, 0xd8e0e2, [0.657 + j * 0.28, 3.28, -1.17], [0.657 + j * 0.28, 3.28, 3.39], 0.117)
-  } else {
-    for (let j = 0; j < 6; j++)
-      rod(g, chrome, [0.619, 1.05 + j * 0.311, 3.723], [0.956, 1.05 + j * 0.311, 3.723], 0.026)
-    rod(g, chrome, [0.619, 1, 3.715], [0.619, 2.802, 3.715], 0.035)
-    for (let z of [-0.4, 1.92]) rod(g, dark, [0, 3.11, z], [0, 3.314, z], 0.39, 24)
-    pipe(g, 0x18769b, 0.079, [0, 1.05, 3.42], [0, 1.32, 3.89], [-0.67, 1.35, 3.887], [-0.91, 0.83, 3.85])
-  }
 }
 function pedalOrBoard(g, id, c) {
   if (id === 4) {
@@ -302,7 +233,23 @@ export function vehicle(id, color, low = false, gt) {
     brake = new T.MeshStandardMaterial({ color: 0xed1221, emissive: 0xfe0011, emissiveIntensity: 0.4 })
   const shadow = put(g, new T.Mesh(new T.PlaneGeometry(1, 1), blob), 0, 0.074, 0)
   shadow.rotation.x = -PI / 2
-  shadow.scale.set(fleet[id][4] * 3.3, fleet[id][6] * 0.95, 1)
+  const length = [5.84,2.6,2.76,2.38,1.19,5.6,10.6,10.6,2.82,4.44][id]
+  shadow.position.y = id === 4 ? .005 : .035
+  shadow.scale.set(fleet[id][4] * (id === 4 ? 1.29 : 3.06), length, 1)
+  // The underbody shadow alone leaves the outer wheels looking suspended.
+  if (id !== 5 && id !== 9) {
+    const heavy = id === 6 || id === 7
+    const width = heavy ? .78 : id === 0 ? .59 : id === 4 ? .081 : id === 3 ? .13 : .261
+    const axles = heavy ? [-2.58,1.67,2.85] : id === 0 ? [-1.46,1.42] : id === 1 ? [-.637,.637] :
+      id === 4 ? [-.303,.303] : id === 3 ? [-.568,.568] : [-.699,.699]
+    const track = heavy ? 1.055 : id === 0 ? .89 : id === 4 ? .113 : 0
+    for (const x of track ? [-track,track] : [0]) for (const z of axles) {
+      const contact = shadow.clone()
+      contact.position.set(x,.006,z)
+      contact.scale.set(width,width * 1.52,1)
+      g.add(contact)
+    }
+  }
   const wheel = (...a) => {
     let o = tire(g, ...a)
     wheels.push(o)
@@ -501,52 +448,7 @@ export function vehicle(id, color, low = false, gt) {
     box(stick, dark, 0, -3.29, -0.54, 1.31, 1.21, 1.06, 0.18)
     for (let i = -2; i <= 2; i++) box(stick, chrome, i * 0.26, -3.8, 0.084, 0.14, 0.17, 0.48)
   } else if (id === 6 || id === 7) {
-    let c = id === 6 ? 0xcb171b : 0x1f86ae
-    box(g, dark, 0, 0.802, 0, 2.29, 0.44, 7.39)
-    for (let i of [-1, 1]) for (let z of [-2.58, 1.67, 2.85]) wheel(i * 1.064, 0.54, z, 0.54, 0.38)
-    box(g, c, 0, 1.97, -2.68, 2.48, 2.37, 2.39, 0.16)
-    box(g, windowMat, 0, 2.445, -2.68, 2.51, 1, 2.41, 0.12)
-    box(g, white, 0, 1.63, -2.68, 2.52, 0.16, 2.42)
-    box(g, rubber, 0, 1.24, -3.889, 1.4, 0.57, 0.044)
-    for (let j = 0; j < 4; j++) box(g, chrome, 0, 1.06 + j * 0.13, -3.919, 1.27, 0.03, 0.023)
-    for (let s of [-1, 1]) {
-      box(g, white, 0.949 * s, 1.119, -3.89, 0.389, 0.2, 0.052, 0.04)
-      box(g, dark, 1.32 * s, 2.42, -3.32, 0.151, 0.46, 0.19, 0.052)
-      rod(g, rubber, [s * 1.18, 2.634, -3.363], [s * 1.371, 2.634, -3.363], 0.041)
-    }
-    if (id === 6) {
-      box(g, c, 0, 1.992, 1.17, 2.43, 2.26, 5.05, 0.1)
-      for (let s of [-1, 1]) {
-        box(g, 0x2861cc, s * 0.72, 3.216, -2.56, 0.6, 0.22, 0.36)
-        for (let i = 0; i < 3; i++) box(g, chrome, s * 1.216, 2.06, -0.49 + i * 1.61, 0.03, 1.59, 1.38)
-        box(g, white, s * 0.36, 3.33, 0.14, 0.08, 0.09, 6.46)
-      }
-      for (let i = 0; i < 19; i++) box(g, chrome, 0, 3.33, -2.85 + i * 0.342, 0.71, 0.07, 0.08)
-      label(g, 'DAMKAR', 0, 2.3, 3.71, 1.94, 0.51, '#aa1712')
-    } else {
-      rod(g, 0xb7ced1, [0, 2, -1.26], [0, 2, 3.66], 1.21, 32)
-      for (let z of [-1, 1, 3.43]) rod(g, c, [0, 2, z], [0, 2, z + 0.16], 1.24, 32)
-      label(g, 'AIR BERSIH', 0, 2.12, 3.675, 1.9, 0.53, '#2682ad')
-    }
-    for (let s of [-1, 1]) {
-      const plate = label(
-        g,
-        id === 6 ? 'DAMKAR' : 'AIR BERSIH',
-        1.252 * s,
-        1.829,
-        -2.9,
-        0.86,
-        0.225,
-        id === 6 ? '#b71616' : '#145e90',
-      )
-      plate.rotation.y = (s * PI) / 2
-      if (id === 6) {
-        const seal = label(g, 'PEMADAM KEBAKARAN', s * 1.253, 2.921, 1.123, 2.796, 0.286, '#b51417')
-        seal.rotation.y = (s * PI) / 2
-      }
-    }
-    for (let s of [-1, 1]) box(g, brake, s * 0.884, 0.768, 3.721, 0.44, 0.22, 0.05)
-    label(g, 'AD 4527 NO', 0, 0.785, 3.72, 0.59, 0.16)
+    truck(g,id===6,wheels,parts,brake,{part,put,box,rod,pipe,ring,egg,label})
   } else if (id === 9) {
     becak(g, wheels, parts, { put, part, box, rod, pipe, egg, tire, ring, label })
   } else {
@@ -665,7 +567,7 @@ export function vehicle(id, color, low = false, gt) {
     if (bike) pedals(g, rider, parts, { rod, box }, 0, y, 0.102)
     if (!skate) poseRider(rider, torso, head, parts, { rod, egg }, shirt, y, racing, bike)
   }
-  if ([5, 6, 7].includes(id)) industrial(g, id, parts)
+  if (id === 5) industrial(g, id, parts)
   return { g, wheels, parts, brake }
 }
 

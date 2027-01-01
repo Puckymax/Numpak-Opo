@@ -1121,9 +1121,9 @@ async function main() {
         g.visible = true
         g.position.set(0, 0, 0)
         g.rotation.set(0, 0, 0)
-        const h = i === 5 ? 2.35 : i > 5 && i < 8 ? 1.66 : i === 0 ? 0.72 : parts.fork ? 0.62 : 1
-        let d = [5.65, 3.88, 3.8, 3.9, 3.94, 12.6, 9.3, 9.4, 3.9, 4.39][i]
-        c.position.set(d * 0.78, h + d * 0.32, -d * 0.63)
+        const h = [0.59,0.64,0.61,0.55,0.115,2.59,1.71,1.71,0.63,0.88][i]
+        const d = [5.51, 2.49, 2.45, 2.23, 1.17, 11.26, 8.93, 8.93, 2.53, 3.56][i]
+        c.position.set(d * 0.78, h + d * (i === 4 ? .55 : .26), -d * 0.63)
         c.lookAt(0, h, i === 5 ? -1 : 0)
         renderer.render(s, c)
         can.getContext('2d').clearRect(0, 0, 360, 198)
@@ -1178,7 +1178,22 @@ async function main() {
   spotlight.position.set(-3, 5, -4)
   rim.position.set(4, 3, 6)
   studio.add(spotlight, rim, new T.HemisphereLight(0xfffffe, 0x77859b, 1.48))
-  studio.environment = env
+  // Large reflected strip lights describe the curvature of paint and glass.
+  // This environment is uploaded only when the turntable is opened.
+  const softboxes = texture(1024,512,(ctx,w,h)=>{
+    const grad=ctx.createLinearGradient(0,0,0,h)
+    for(const [p,color] of [[0,'#d3dbe2'],[.34,'#4b5666'],[.5,'#17212f'],[.54,'#696e79'],[1,'#272b36']])
+      grad.addColorStop(p,color)
+    ctx.fillStyle=grad
+    ctx.fillRect(0,0,w,h)
+    for (const [x,y,width,height] of [[40,102,256,39],[648,95,303,48],[343,155,87,102],[474,193,196,17],[763,214,192,23],[122,175,24,110]]){
+      ctx.fillStyle='#ffffff'
+      ctx.fillRect(x,y,width,height)
+    }
+  })
+  softboxes.mapping=T.EquirectangularReflectionMapping
+  studio.environment = softboxes
+  studio.environmentIntensity = 1.24
   studio.background = texture(4, 256, (c) => {
     const g = c.createLinearGradient(0, 0, 0, 256)
     g.addColorStop(0, '#121b27')
@@ -1190,7 +1205,7 @@ async function main() {
   })
   const floor = new T.Mesh(
     new T.PlaneGeometry(160, 160),
-    new T.MeshStandardMaterial({ color: 0x58606a, roughness: 0.46, metalness: 0.28 }),
+    new T.MeshStandardMaterial({ color: 0x454f5d, roughness: 0.57, metalness: 0.18 }),
   )
   floor.rotation.x = -PI / 2
   studio.add(floor)
@@ -1212,7 +1227,7 @@ async function main() {
     obj.visible = true
     obj.position.set(0, 0, 0)
     obj.rotation.set(0, 0, 0)
-    spin = showIndex === 9 ? 2.41 : 2.25
+    spin = showIndex === 5 ? -2.12 : showIndex === 9 ? 2.41 : 2.25
     lift = showIndex === 4 ? 0.56 : 0.215
     dolly = 1
     dirty = true
@@ -1447,19 +1462,21 @@ async function main() {
         : 0,
       'YXZ',
     )
+    const truck = !!player.parts.truckWheel
     const motorcycle = Boolean(player.parts.fork)
     if (player.parts.rider) player.parts.rider.visible = mode !== 1
-    model.visible = mode !== 1 || id === 0 || id === 9 || motorcycle
-    driver.visible = mode === 1 && id !== 0 && id !== 9 && !motorcycle
+    model.visible = mode !== 1 || id === 0 || id === 9 || motorcycle || truck
+    driver.visible = mode === 1 && id !== 0 && id !== 9 && !motorcycle && !truck
     if (mode === 1) {
       if (id === 0) cam.position.set(x - sin(angle) * 0.4, 0.99, z - cos(angle) * 0.4)
       else if (id === 9)
         cam.position.set(0, 1.98, 0.48).applyQuaternion(model.quaternion).add(model.position)
+      else if (truck) cam.position.set(.56,2.41,-2.29).applyQuaternion(model.quaternion).add(model.position)
       else if (motorcycle) {
         cam.position.set(0, 1.424, 0.184).applyQuaternion(model.quaternion).add(model.position)
       } else cam.position.set(x, h, z)
       cam.rotation.set(
-        (id === 9 ? 0.135 : motorcycle ? -0.067 : id === 0 ? 0.067 : 0.11) - el * 0.62,
+        (id === 9 ? 0.135 : motorcycle || truck ? -0.067 : id === 0 ? 0.067 : 0.11) - el * 0.62,
         angle + az,
         motorcycle ? model.rotation.z : 0,
         'YXZ',
@@ -1510,6 +1527,9 @@ async function main() {
       cam.lookAt(x, 1.55, z)
       cam.rotateX(-el)
     }
+    vehicles[6].parts.flash.forEach((m, i) => {
+      m.emissiveIntensity = siren && Math.floor(clock * 4) % 2 === i ? 3 : .28
+    })
     climate.update(clock, bus.role ? busView !== 2 : line.role ? railView !== 2 : !foot.active && mode === 1)
     const driving = !line.role && !bus.role && !foot.active && !foot.taxi
     const spray = driving && [0, 1, 2, 3, 6, 7, 8, 9].includes(id)
@@ -1645,6 +1665,10 @@ async function main() {
         steering.quaternion.copy(neutral)
         steering.rotateY(0.26 + turn * 1.65)
       }
+    }
+    if (player.parts.truckWheel) {
+      player.parts.truckWheel.rotation.z = turn * 1.45
+      for (const axle of player.parts.steer) axle.rotation.y = turn * .27
     }
     if (player.parts.fork) player.parts.fork.rotation.y = turn * 0.226
     const cycle = player.parts.pedal?.(dt * velocity) ?? 0
