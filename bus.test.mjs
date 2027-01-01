@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { busService, busStops, timetable, stopCenter } from './src/bus-sim.mjs'
+import { blockedBerth, busService, busStops, timetable, stopCenter } from './src/bus-sim.mjs'
 function simulate() {
   const bus = busService({ X: -1000 })
   const go = (seconds, input = 0, room = Infinity) => {
@@ -55,4 +55,29 @@ test('passenger visits all five stops in sequence and can alight at terminal', (
   assert(bus.leave())
   go(16)
   assert(bus.car.X < stopCenter(busStops[0]))
+})
+
+test('both longitudinal and transverse parking can obstruct a bus berth', () => {
+  const road = [150, 20, 1, 0]
+  const car = { x: 151, z: 22.8, angle: -Math.PI / 2, half: 2.4, width: 1 }
+  assert(!blockedBerth(road, car))
+  assert(blockedBerth(road, { ...car, angle: 0 }))
+  assert(blockedBerth(road, { ...car, z: 21 }))
+  assert(!blockedBerth(road, { ...car, x: 160, z: 21 }))
+})
+
+test('a stranded driver can reset to the last stop without moving the bus or opening its doors', () => {
+  const { bus, go } = simulate()
+  bus.start(busStops[2], 'driver')
+  go(13, 1)
+  go(2, 0, 0)
+  assert(!bus.leave())
+  const x = bus.car.X
+  assert.equal(bus.returnToStop(), busStops[2])
+  assert.equal(bus.car.X, x)
+  assert.equal(bus.role, null)
+  assert.equal(bus.door, 0)
+  assert.equal(bus.returnToStop(), null)
+  go(2)
+  assert(bus.car.X > x)
 })

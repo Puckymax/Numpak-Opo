@@ -1,5 +1,5 @@
 import { transitBus } from './bus'
-import { busService, busStops, timetable, busLane, stopCenter } from './bus-sim.mjs'
+import { busService, busStops, timetable, busLane, stopCenter, blockedBerth, curb } from './bus-sim.mjs'
 import { soundscape } from './sfx.mjs'
 import { explore } from './explore'
 import { doorOffset } from './foot.mjs'
@@ -554,7 +554,11 @@ async function main() {
   const busViews = ['Kabin', 'Interior', 'Luar', 'Jendela']
   let busView = 1,
     stopRequested = false
-  const waitingPoint = (stop) => world.mainAt(stop.X, -7.57)
+  const waitingPoint = (stop) => world.mainAt(stop.X, curb)
+  function berthFree(stop) {
+    const parked = foot.parked ?? { x, z, angle, half: fleet[id][3], width: fleet[id][4] }
+    return !blockedBerth(world.mainAt(stopCenter(stop), busLane), parked)
+  }
   const groundStop = (u, v) =>
     busStops.find((stop) => {
       const [a, b] = waitingPoint(stop)
@@ -564,6 +568,7 @@ async function main() {
     const stop = groundStop(u, v)
     if (!stop) return
     if (stop === busStops.at(-1)) return { label: 'Halte akhir • Pilih rute', type: 'terminalBus' }
+    if (!berthFree(stop)) return { label: 'Pindahkan kendaraan dari halte' }
     if (bus.current !== stop) return { label: 'Tunggu BST • ' + stop.name, type: 'waitBus', stop }
     if (!bus.ready) return { label: bus.phase }
     return { label: 'Naik Batik Solo Trans', type: 'rideBus', stop }
@@ -599,9 +604,17 @@ async function main() {
     if (bus.role) {
       dialog(
         'Batik Solo Trans',
-        '<p>Bus mengikuti jalur tetap. Tahan W untuk berangkat setelah pintu menutup. S untuk rem, Spasi untuk rem darurat. Tekan H untuk berganti peran.</p><div class="row"><button class="yellow" id="resumeBus">Lanjut</button><button id="exitBus">Turun di halte</button></div>',
+        '<p>Bus mengikuti jalur tetap. Tahan W untuk berangkat setelah pintu menutup. S untuk rem, Spasi untuk rem darurat. Tekan H untuk berganti peran.</p><div class="row"><button class="yellow" id="resumeBus">Lanjut</button><button id="exitBus">Turun di halte</button><button id="backToStop">Kembali ke halte terakhir</button></div>',
       )
       $('#resumeBus').onclick = close
+      $('#exitBus').textContent = stopRequested ? 'Batal turun' : 'Turun di halte'
+      $('#backToStop').onclick = () => {
+        close()
+        const stop = bus.returnToStop()
+        const [u, v, a, b] = waitingPoint(stop)
+        onFoot(u, v, Math.atan2(-a, -b))
+        toast('Kembali ke halte ' + stop.name)
+      }
       $('#exitBus').onclick = () => {
         close()
         leaveBus()
@@ -638,6 +651,10 @@ async function main() {
       ['#driveBus', 'driver'],
     ]) {
       $(button).onclick = () => {
+        if (!berthFree(start)) {
+          close()
+          return toast('Halte terhalang kendaraanmu • Pilih halte lain')
+        }
         if (!bus.start(start, role)) return
         close()
         clearBerth()

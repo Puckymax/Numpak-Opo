@@ -7,6 +7,21 @@ export const busStops = [
   { name: 'Gladag', X: 885, key: 'glad' },
 ]
 export const busLane = -4.84
+export const curb = -7.57
+// Approximate the parked vehicle as an oriented rectangle in road coordinates.
+// A summoned service must not materialise on top of a parked vehicle.
+export function blockedBerth([u, v, a, b], parked) {
+  const dx = parked.x - u,
+    dz = parked.z - v
+  const along = Math.abs(a * dx + b * dz)
+  const across = Math.abs(a * dz - b * dx)
+  const c = Math.abs(a * Math.sin(parked.angle) + b * Math.cos(parked.angle))
+  const s = Math.abs(b * Math.sin(parked.angle) - a * Math.cos(parked.angle))
+  return (
+    along < 4.2 + c * parked.half + s * parked.width &&
+    across < 1.31 + c * parked.width + s * parked.half
+  )
+}
 export const stopCenter = (stop) => stop.X - 2.9
 const maxSpeed = 11.11
 export const dwellTime = 8
@@ -93,6 +108,12 @@ export function busService(car) {
     },
     change() {
       if (role) role = role === 'driver' ? 'passenger' : 'driver'
+    },
+    // Explicit menu reset. The bus stays in traffic and resumes automatic service.
+    returnToStop() {
+      if (!role) return null
+      role = null
+      return current ?? busStops[busStops.indexOf(next) - 1]
     },
     leave() {
       if (!role || !this.ready) return false

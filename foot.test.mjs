@@ -98,7 +98,7 @@ test('waiting, boarding and leaving follow actual stops without restarting the t
 })
 test('all vehicles use packaged recordings and only the fire truck uses the siren', () => {
   const sounds = readdirSync('assets/sfx')
-  for (const id of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'rail']) {
+  for (const id of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'rail', 'bus']) {
     for (const v of [0, 0.03, 0.25, 0.55, 0.8, 1]) {
       const mix = layers(id, v * 10, v, true, true)
       if (v > 0) assert.ok(mix.length)

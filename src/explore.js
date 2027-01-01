@@ -172,9 +172,9 @@ export function explore(scene, world, train, traffic, trips, soft) {
     const cab = nearestRank(x, z)
     if (!cab.returnIn && clearance(position(cab), x, z) < 1.7)
       return { label: 'Naik becak → ' + cab.point.end, type: 'cab', cab }
+    if (state.parked && clearance(state.parked, x, z) < 1.59) return { type: 'enter' }
     const boarding = world.busAction?.(x, z)
     if (boarding) return boarding
-    if (state.parked && clearance(state.parked, x, z) < 1.59) return { type: 'enter' }
     const stopDist = distance(x, z, s.target)
     if (stopDist < 36) return { label: 'Tangga ' + s.station.name + ' • ' + Math.ceil(stopDist) + ' m' }
     return { label: 'Dekati kendaraan atau peron' }
