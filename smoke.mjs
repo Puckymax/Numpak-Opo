@@ -136,6 +136,22 @@ async function run() {
       assert(r && r.x >= 0 && r.y >= 0 && r.x + r.width <= 780 && r.y + r.height <= 390)
     }
     await shot('bus-landscape')
+    await tap('#bus')
+    await tap('#backToStop')
+    await step()
+    await tap('[data-mode="cab"]')
+    await step()
+    assert.match(await p.innerText('#bearing span'), /Becak Ngarsopuro/)
+    await shot('guide-landscape')
+    await resize(390, 780)
+    await step()
+    await tap('[data-mode="rail"]')
+    await step()
+    assert.match(await p.innerText('#bearing span'), /Tangga Ngarsopuro/)
+    await shot('guide-portrait')
+    await tap('[data-mode="rail"]')
+    await step()
+    assert(!(await p.locator('#bearing').isVisible()))
   }
   if (process.env.BUS_ONLY) {
     await checkMobileBus()

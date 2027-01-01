@@ -11,6 +11,7 @@ import {
 } from './bus-sim.mjs'
 import { soundscape } from './sfx.mjs'
 import { explore } from './explore'
+import { transferGuide, landing } from './transfer.mjs'
 import { doorOffset } from './foot.mjs'
 import { coachPitch, service } from './transit-sim.mjs'
 import { bataraKresna, stands, becakTraffic } from './transit'
@@ -214,6 +215,7 @@ async function main() {
     foot.park(id, x, z, angle, model, player.parts)
   }
   function onFoot(u, v, yaw) {
+    selectGuide(null)
     foot.transition = null
     park()
     keys = {}
@@ -500,7 +502,19 @@ async function main() {
     for (const stop of busStops) dot(waitingPoint(stop), '#f29843', full ? 10 : 4)
     if (foot.parked) dot([foot.parked.x, foot.parked.z], '#66aaff', full ? 14 : 7)
     if (foot.active || foot.taxi)
-      for (const r of foot.ranks) dot(world.mainAt(r.X, r.offset), '#4fdfcf', full ? 14 : 7)
+      for (const r of foot.ranks)
+        if (!r.returnIn && r !== foot.taxi) dot(world.mainAt(r.X, r.offset), '#4fdfcf', full ? 14 : 7)
+    if (foot.active && destination) {
+      c.strokeStyle = '#ffcc28'
+      c.lineWidth = full ? 5 : 2
+      c.setLineDash([5, 5])
+      c.beginPath()
+      c.moveTo(x, z)
+      c.lineTo(destination.at[0], destination.at[1])
+      c.stroke()
+      c.setLineDash([])
+      dot(destination.at, '#ffcc28', full ? 15 : 7)
+    }
     dot(train.position(), '#ff7355', full ? 13 : 7)
     if (!line.role && !bus.role && !foot.active && !foot.taxi && id === 9) {
       const trip = trips.status(x, z, clock)
@@ -569,6 +583,36 @@ async function main() {
     const parked = foot.parked ?? { x, z, angle, half: fleet[id][3], width: fleet[id][4] }
     return !blockedBerth(world.mainAt(stopCenter(stop), busLane), parked)
   }
+  const guide = transferGuide({
+    stops: busStops,
+    waitingPoint,
+    berthFree,
+    ranks: foot.ranks,
+    mainAt: world.mainAt,
+    platforms: train.platforms,
+  })
+  let destination = null
+  const choices = [...document.querySelectorAll('#connections button')]
+  function selectGuide(mode) {
+    foot.guide = mode
+    destination = null
+    for (const button of choices)
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
+  }
+  for (const button of choices)
+    button.onclick = () => selectGuide(foot.guide === button.dataset.mode ? null : button.dataset.mode)
+  function guideHud(p, action) {
+    destination = guide(foot.guide, x, z, heading + az, p)
+    const info = $('#bearing')
+    info.hidden = !foot.guide
+    if (!foot.guide) return
+    const reached = destination?.reached || (foot.guide === 'cab' && action.type === 'cab')
+    $('#bearing i').style.transform = 'rotate(' + (destination?.angle || 0) + 'rad)'
+    $('#bearing i').hidden = reached || !destination
+    $('#bearing span').textContent = destination
+      ? destination.name + ' · ' + (reached ? 'Tiba' : destination.metres + ' m')
+      : 'Belum tersedia'
+  }
   const groundStop = (u, v) =>
     busStops.find((stop) => {
       const [a, b] = waitingPoint(stop)
@@ -600,13 +644,20 @@ async function main() {
     $('#current').textContent = 'Batik Solo Trans'
     changeBusView(bus.role === 'driver' ? 0 : 1)
   }
-  function leaveBus() {
-    if (!bus.leave()) {
+  function leaveBus(retry = false) {
+    if (!retry && (stopRequested || !bus.ready)) {
       stopRequested = !stopRequested
       return
     }
-    const [u, v, a, b] = waitingPoint(bus.current)
-    onFoot(u, v, Math.atan2(-a, -b))
+    const point = landing(waitingPoint(bus.current), foot.free)
+    if (!point) {
+      if (!retry) toast('Menunggu ruang kosong di halte')
+      stopRequested = true
+      return
+    }
+    if (!bus.leave()) return
+    stopRequested = false
+    onFoot(...point)
     toast('Turun di halte ' + bus.current.name)
   }
   function busMenu() {
@@ -814,6 +865,7 @@ async function main() {
           ['Spasi', 'Rem tangan'],
           ['X', 'Turun, masuk kendaraan atau naik di peron'],
           ['Shift', 'Tahan untuk lari • WASD berjalan'],
+          ['Z', 'Saat berjalan • arah BST, becak, kereta atau nonaktif'],
           ['Y', 'Batik Solo Trans • penumpang atau pengemudi'],
           ['N', 'Batara Kresna • penumpang atau masinis'],
           ['H', 'Sirene damkar'],
@@ -1178,6 +1230,10 @@ async function main() {
       return
     }
     keys[k] = 1
+    if (k === 'z' && foot.active) {
+      const next = choices.findIndex((button) => button.dataset.mode === foot.guide) + 1
+      return selectGuide(choices[next]?.dataset.mode ?? null)
+    }
     if (k === 'y') return busMenu()
     if (line.role || bus.role) {
       ;({
@@ -1368,7 +1424,7 @@ async function main() {
     if (bus.role) {
       ;({ x, z, angle } = foot.position(bus.car))
       velocity = bus.speed
-      if (stopRequested && bus.ready) leaveBus()
+      if (stopRequested && bus.ready) leaveBus(true)
     }
     if (foot.taxi) {
       const cab = foot.taxi
@@ -1514,7 +1570,12 @@ async function main() {
       car.brake.emissiveIntensity = step < Math.abs(car.spd) * dt ? 3.6 : 0.4
       if (car === bus.car) {
         const command = keys[' '] ? -2 : keys.s ? -1 : keys.w ? 1 : 0
-        bus.advance(dt, command, spaceLeft, foot.active && groundStop(x, z) === bus.current)
+        bus.advance(
+          dt,
+          command,
+          spaceLeft,
+          bus.role ? stopRequested : foot.active && groundStop(x, z) === bus.current,
+        )
         car.brake.emissiveIntensity = bus.speed < 0.1 || command < 0 ? 3.6 : 0.52
       } else car.X += dir * step
       if (car.X > 962) car.X = -1075
@@ -1551,6 +1612,7 @@ async function main() {
     } else if (!line.role) {
       const action = foot.active ? foot.action(x, z) : null
       const cab = foot.taxi
+      $('#interact').classList.toggle('guiding', !!(foot.guide && action?.hint && !foot.transition))
       const label = cab
         ? 'Turun becak'
         : foot.active
@@ -1566,6 +1628,7 @@ async function main() {
       $('#interact').disabled = !!foot.transition || !!(foot.active && !action.type)
       if (foot.active || cab) {
         const p = foot.platform(x, z).sample(x, z)
+        if (!cab) guideHud(p, action)
         $('#footTitle').textContent = cab
           ? 'Becak • ' + cab.point.end
           : p.deck
@@ -1577,9 +1640,11 @@ async function main() {
                 : 'Jalan kaki'
         $('#footHint').textContent = cab
           ? Math.ceil(cab.point.Y - cab.X) + ' m • Diantar pengayuh'
-          : p.deck
-            ? 'X naik / tunggu • C kamera'
-            : 'WASD jalan • Shift lari • C kamera'
+          : foot.guide
+            ? 'Jarak lurus • Cek jalan dan rel'
+            : p.deck
+              ? 'X naik / tunggu • C kamera'
+              : 'WASD jalan • Shift lari • C kamera'
       }
     }
     if (line.role) {

@@ -1,3 +1,4 @@
+import { transferGuide, landing } from './src/transfer.mjs'
 import { neighbourhoodIndex, museumCourtyard } from './src/space.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -133,4 +134,49 @@ test('Radya Pustaka blocks the plinth and fence while preserving both entrances'
   assert.ok(!hit(0, 16.07, 1.6))
   assert.ok(hit(0, 15.42, 1.6))
   assert.ok(!hit(0, 15.42, 2.4))
+})
+
+test('walking directions skip unavailable ranks, blocked berths and final stops', () => {
+  const platforms = stops.map((s) => platformAt(rail, s))
+  const ranks = [
+    { X: 1, offset: 1.3, point: { name: 'A' }, returnIn: 5 },
+    { X: 5, offset: 1.3, point: { name: 'B' } },
+  ]
+  const guide = transferGuide({
+    platforms,
+    ranks,
+    mainAt: (x, z) => [x, z],
+    stops: [
+      { name: 'A', X: 5 },
+      { name: 'B', X: 2 },
+      { name: 'End', X: 0 },
+    ],
+    waitingPoint: (s) => [s.X, 0],
+    berthFree: (s) => s.name !== 'B',
+  })
+  assert.equal(guide('bus', 0, 0, 0, {}).name, 'Halte A')
+  assert.equal(guide('cab', 0, 0, -Math.PI / 2, {}).angle, 0)
+  assert.equal(guide('cab', 0, 0, 0, {}).name, 'Becak B')
+  ranks[1].returnIn = 3
+  assert.equal(guide('cab', 0, 0, 0, {}), null)
+  for (const p of platforms.slice(0, -1)) {
+    for (const back of [-4, 55, -2, 53, 2.52]) {
+      const [x, z] = p.at(back)
+      const here = p.sample(x, z)
+      const dest = guide('rail', x, z, 0, here)
+      assert.deepEqual(dest.at, here.steps || here.deck ? p.at(here.door) : here.target)
+      if (here.deck || here.steps) assert.deepEqual(guide('bus', x, z, 0, here).at, here.exit)
+    }
+  }
+})
+
+test('BST finds a clear space along the kerb or waits with no valid landing', () => {
+  const stop = [23, 81, 0.8, 0.6]
+  const [x, z] = landing(stop, (x, z) => Math.hypot(x - 23, z - 81) > 2.2)
+  assert(Math.hypot(x - 23, z - 81) < 2.76)
+  assert((z - 81) * 0.8 - (x - 23) * 0.6 < 0)
+  assert.equal(
+    landing(stop, () => false),
+    null,
+  )
 })

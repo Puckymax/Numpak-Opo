@@ -75,6 +75,12 @@
     </div>
     <div id="footHud">
       <strong id="footTitle"></strong>
+      <div id="connections" role="group" aria-label="Petunjuk arah saat berjalan (Z)">
+        <button data-mode="bus" aria-pressed="false">BST</button>
+        <button data-mode="cab" aria-pressed="false">Becak</button>
+        <button data-mode="rail" aria-pressed="false">Kereta</button>
+      </div>
+      <div id="bearing" hidden><i aria-hidden="true">↑</i><span></span></div>
       <span id="footHint"></span>
     </div>
     <button id="siren" hidden aria-pressed="false">Sirene · H</button>

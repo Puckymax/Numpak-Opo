@@ -13,10 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Uji antrean Tahap 2.5E selesai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
+Titik simpan terbaru • Tahap 2.5F lulus di Chromium. Verifikasi perangkat fisik dan uji dengar masih terbuka.
 Pengguna menyetujui tahap ini sebelum perluasan peta. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 2.5F • Saat berjalan, tombol BST, Becak dan Kereta atau Z untuk arah. Periksa bagian 7.
+- dbea517 • Roughness map jalan dan paving, Fresnel etalase.
 - 97349d9 • Tahap 2.5E lulus uji RUSH. Material koridor ditingkatkan sesudah pengujian tersebut.
 - 8a529fb • Tahap 2.5D • Lihat hasil pengujian di bagian 7 dan perintah METRICS di bagian 8.
 - 311e5f6 • Tahap 2.5C selesai, termasuk pengukuran geometri dan panggilan render.
@@ -317,7 +319,7 @@ Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 
 Progres terbaru:
 
-- Build web dan HTML mandiri berhasil. Tes simulasi mencakup 29 kasus sejak pemeriksaan pelataran Radya Pustaka.
+- Build web dan HTML mandiri berhasil. Tes simulasi mencakup 35 kasus.
 - Uji Web Audio di Chromium untuk web dan data di HTML mandiri mendekode dan memicu seluruh 35 MP3. Puncak sampel sekitar 0,45 dan sinyal akhir setelah mute nol. Ini belum menilai kualitas suara dengan telinga.
 - Langkah, badan, lutut dan gerak idle diperbarui. Animasi masuk dan keluar kendaraan memakai transisi singkat. Indeks spasial untuk properti jalan digunakan oleh pemain dan kamera. Benturan dengan pejalan kaki terdekat juga diperiksa.
 - journey.mjs lulus di Chromium. Skenario pertama menguji keluar dari mobil, lari, naik becak, berjalan ke peron Pasar Pon, naik kereta ke Gladag, turun dan kembali ke mobil. Skenario kedua mulai lewat menu BST Ngarsopuro. Sesudah turun di Pasar Pon, pemain berjalan ke pangkalan becak lalu tangga dan peron tanpa menu. Lihat docs/bst-becak-25d.jpg.
@@ -340,6 +342,7 @@ node audio.test.mjs
 OFFLINE=1 node audio.test.mjs
 SHOTS=screenshots/journey node journey.mjs
 RUSH=1 SHOTS=screenshots/rush node journey.mjs
+TRANSFER=1 SHOTS=screenshots/transfer node journey.mjs
 BUS_ONLY=1 OFFLINE=1 SHOTS=screenshots/mobile node smoke.mjs
 
 Tes simulasi saja:
@@ -353,9 +356,11 @@ Rendering dengan SwiftShader bisa lambat. TEST_DPR dapat dipakai untuk mengurang
 
 Material • SURFACES=1 SHOTS=screenshots/material node journey.mjs mengambil empat tampilan. Aspal dan paving memakai roughness map linear. Kaca memakai Fresnel MeshStandardMaterial dengan panorama statis. METRICS sebelum dan sesudah perubahan menunjukkan 559 → 554 panggilan render di Ngarsopuro dan 519 → 515 di zebra cross. Shader lebih kompleks, periksa FPS di perangkat.
 
+2.5F • TRANSFER lulus. Mulai dari BST Radya Pustaka. Pesan turun di Ngarsopuro, atur antrean mobil di lajur sebelah, jalan ke becak, naik sampai Pasar Pon, jalan ke pintu kedua kereta dan turun di Gladag. Lihat docs/transfer-25f.jpg dan docs/pintu-25f.jpg. Uji sentuh offline memeriksa pilihan arah dalam kedua orientasi. Arah memakai jarak lurus, belum ada perutean pejalan kaki. Bila titik turun bus terhalang, coba posisi lain di tepi halte atau tunggu sambil menjaga pintu terbuka.
+
 Prioritas berikutnya:
 
-1. Perluas uji langsung Pasar Pon ke lokasi lain dalam lalu lintas padat. Periksa kendaraan parkir yang menghalangi jalur bus, akses naik/turun di pintu yang berbeda dan kamera dekat pohon atau atap halte.
+1. Perluas uji Ngarsopuro dan Pasar Pon ke Sriwedari, Radya Pustaka serta Gladag dalam lalu lintas padat. Periksa kendaraan parkir yang menghalangi jalur bus, akses naik/turun di pintu yang berbeda dan kamera dekat pohon atau atap halte.
 2. Uji pada ponsel fisik. Ukur waktu muat, FPS dan memori pada beberapa perangkat. Periksa ulang kontrol di layar sempit dan horizontal.
 3. Uji dengar dengan headphone untuk semua kendaraan, idle, akselerasi, deselerasi, perpindahan gigi, volume, sambungan loop, klakson atau sirene, pintu, langkah dan pergantian moda. Pertahankan lisensi serta atribusi aset.
 4. Perbaiki kontinuitas gerakan NPC dari trotoar ke kursi. Saat ini gerak di pintu dan posisi duduk masih terpisah. Cari data rute dan rekaman asli armada BST berlisensi. Lanjutkan perluasan peta setelah stabil.

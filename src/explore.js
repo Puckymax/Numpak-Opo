@@ -35,6 +35,8 @@ export function explore(scene, world, train, traffic, trips, soft) {
   })
   const state = {
     active: false,
+    guide: null,
+    free,
     transition: null,
     begin,
     advance,
@@ -176,8 +178,9 @@ export function explore(scene, world, train, traffic, trips, soft) {
     const boarding = world.busAction?.(x, z)
     if (boarding) return boarding
     const stopDist = distance(x, z, s.target)
-    if (stopDist < 36) return { label: 'Tangga ' + s.station.name + ' • ' + Math.ceil(stopDist) + ' m' }
-    return { label: 'Dekati kendaraan atau peron' }
+    if (stopDist < 36)
+      return { hint: true, label: 'Tangga ' + s.station.name + ' • ' + Math.ceil(stopDist) + ' m' }
+    return { hint: true, label: 'Dekati kendaraan atau peron' }
   }
   function ride(cab) {
     state.taxi = cab
@@ -229,8 +232,9 @@ export function explore(scene, world, train, traffic, trips, soft) {
       state.travel = 0
       const [u, v] = p.target
       if (
-        (!p.deck && distance(x, z, p.target) < 40) ||
-        (p.deck && !p.nearDoor && line.current === p.station)
+        !state.guide &&
+        ((!p.deck && distance(x, z, p.target) < 40) ||
+          (p.deck && !p.nearDoor && line.current === p.station))
       ) {
         arrow.visible = true
         arrow.position.set(u, p.deck ? 2.4 : 1.82 + 0.07 * Math.sin(time * 3), v)

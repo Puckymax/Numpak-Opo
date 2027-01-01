@@ -889,6 +889,7 @@ body:not(.manualRail) #railControls .manual {
   color: #fff;
   background: #182937;
 }
+#interact.guiding,
 #footHud,
 #footPad,
 .onRail #interact,
@@ -907,6 +908,35 @@ body:not(.manualRail) #railControls .manual {
   border: 1px solid #fff3;
   border-radius: 14px;
   pointer-events: none;
+}
+#connections, #bearing {
+  display: none;
+}
+.onFoot #connections, .onFoot #bearing:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#connections button {
+  flex: 1;
+  padding: 0 10px;
+  border-radius: 9px;
+  height: 38px;
+  font: 15px B;
+  background: #ffffff10;
+}
+#connections [aria-pressed='true'] {
+  background: var(--y);
+  color: #151e25;
+}
+#bearing {
+  color: #86f4da;
+  font: 16px H;
+}
+#bearing i {
+  width: 23px;
+  text-align: center;
+  font: bold 21px/23px Arial;
 }
 #footTitle {
   font: 22px C;
@@ -948,7 +978,7 @@ body:not(.manualRail) #railControls .manual {
     padding: 0 10px;
   }
   :is(.onFoot, .byCab) #footHud {
-    top: 65px;
+    top: max(65px, calc(var(--pad) + 50px));
     padding: 8px 12px;
   }
   #footTitle {

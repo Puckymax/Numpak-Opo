@@ -202,23 +202,60 @@ try {
       await p.evaluate(() => journey.render())
       await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 92 })
     }
+    const click = (selector) => p.evaluate((s) => document.querySelector(s).click(), selector)
+    const bearing = () => p.innerText('#bearing span')
+    const transfer = !!process.env.TRANSFER
     const key = (k) => p.keyboard.press(k)
     const walk = (x, s, run = true) =>
       p.evaluate(([x, s, run]) => journey.walk(journey.world.mainAt(x, s), run), [x, s, run])
     if (!process.env.BUS_ONLY) {
       const start = await step(0)
       await key('v')
-      await key('x')
-      assert((await step(0.7)).walking)
-      await walk(150, -0.33, false)
-      await walk(152.4, -0.33)
-      await shot('walking')
-      assert.equal((await walk(153.2, -5.5)).action, 'cab')
+      if (transfer) {
+        await key('y')
+        await click('[data-bst="1"]')
+        await click('#rideBus')
+        await step(13)
+        await key('e')
+        for (let i = 0; i < 60 && !(await step(0)).walking; i++) await step(3)
+        assert((await step(0)).walking)
+        assert.equal(await p.evaluate(() => journey.bus.current?.name), 'Ngarsopuro')
+        // Build a slow adjacent queue as the passenger leaves the shelter.
+        await p.evaluate(() => {
+          const lane = journey.traffic.filter((c) => c.half === 2.17 && c.spd > 0)
+          lane.forEach((c, i) => Object.assign(c, { X: 193 - i * 5.8, spd: 2.1 }))
+        })
+        await key('z')
+        await step(0.1)
+        assert.match(await bearing(), /Halte Ngarsopuro.*Tiba/)
+        await key('z')
+        await step(0.1)
+        assert.match(await bearing(), /Becak Ngarsopuro/)
+        await walk(138, -7.1)
+        await shot('transfer-halte')
+        await walk(147, -7.1)
+        assert.equal((await walk(151.5, -7.1)).action, 'cab')
+        assert.match(await bearing(), /Tiba/)
+        await shot('transfer-cab')
+      } else {
+        await key('x')
+        assert((await step(0.7)).walking)
+        await walk(150, -0.33, false)
+        await walk(152.4, -0.33)
+        await shot('walking')
+        assert.equal((await walk(153.2, -5.5)).action, 'cab')
+      }
       await key('x')
       assert((await step(4)).cab)
       await shot('taxi')
       for (let i = 0; i < 16 && (await step(0)).cab; i++) await step(5)
       assert((await step(0.8)).walking)
+      if (transfer) {
+        await p.locator('[data-mode="rail"]').tap()
+        await step(0.1)
+        assert.match(await bearing(), /Tangga Pasar Pon/)
+        await shot('transfer-stairs')
+      }
       await walk(266, -8.46)
       await walk(266, 1)
       await walk(277, 1)
@@ -227,6 +264,12 @@ try {
       assert.match(await p.innerText('#footTitle'), /Tangga/)
       await p.evaluate(() => journey.walk(journey.train.platforms[3].at(2.52, 2.72), false))
       assert((await step(0)).deck)
+      if (transfer) {
+        await p.evaluate(() =>
+          journey.walk(journey.train.platforms[3].at(journey.coachPitch / 2 + journey.doorOffset), false),
+        )
+        assert.match(await bearing(), /Pintu Pasar Pon.*Tiba/)
+      }
       if ((await step(0)).action === 'wait') await key('x')
       for (let i = 0; i < 100 && (await step(0)).action !== 'train'; i++) await step(0.5)
       assert.equal((await step(0)).action, 'train')
@@ -239,7 +282,16 @@ try {
       const arrival = await step(0.1)
       assert(arrival.walking && arrival.deck)
       assert.equal(arrival.station, 'Gladag')
-      await p.evaluate(() => journey.walk(journey.train.platforms[4].at(4, 2.72), false))
+      if (transfer) {
+        const back = await p.evaluate(
+          () => journey.train.platforms[4].sample(journey.state.x, journey.state.z).back,
+        )
+        assert(
+          Math.abs(back - (await p.evaluate(() => journey.coachPitch / 2 + journey.doorOffset))) < 0.01,
+        )
+        assert.equal(await p.locator('#bearing').isVisible(), false)
+        console.log('Radya Pustaka → Ngarsopuro → Pasar Pon → Gladag OK')
+      } else await p.evaluate(() => journey.walk(journey.train.platforms[4].at(4, 2.72), false))
       await shot('arrival')
       await key('r')
       await step(0.1)
@@ -248,7 +300,6 @@ try {
       assert(!back.walking && Math.hypot(back.x - start.x, back.z - start.z) < 0.01)
     }
     await key('y')
-    const click = (selector) => p.evaluate((s) => document.querySelector(s).click(), selector)
     await click('[data-bst="2"]')
     await click('#visitBus')
     await step(0.1)
@@ -278,11 +329,15 @@ try {
     console.log('BST OK')
     // No map, garage or mode shortcut after getting off the bus. Follow the
     // kerb to the rank, then head for the eastern stair at Pasar Pon.
+    await click('[data-mode="cab"]')
     await walk(284, -7.1)
+    assert.match(await bearing(), /Becak Pasar Pon/)
     await walk(279, -7.1)
     assert.equal((await walk(272.5, -7.1)).action, 'cab')
     await shot('bst-rank')
+    await key('z')
     await walk(277.7, -7.1)
+    assert.match(await bearing(), /Tangga Pasar Pon/)
     await walk(277.7, 1)
     await p.evaluate(() => journey.walk(journey.train.platforms[3].at(-3.6, 2.72)))
     assert((await p.evaluate(() => journey.walk(journey.train.platforms[3].at(2.52, 2.72), false))).deck)

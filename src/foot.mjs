@@ -22,7 +22,8 @@ export function platformAt(rail, station) {
     const height = deck ? 1.12 : steps ? 0.15 * Math.ceil((28.42 - d) / 0.346) : 0
     const door = doors.reduce((l, r) => (Math.abs(l - back) < Math.abs(r - back) ? l : r))
     const nearDoor = deck && Math.abs(door - back) <= 1.72 && side <= 3.65
-    const target = deck ? at(door) : at(center + Math.sign(back - center || 1) * 28.7, 2.72)
+    const exit = at(center + Math.sign(back - center || 1) * 28.7, 2.72)
+    const target = deck ? at(door) : exit
     const furniture =
       deck &&
       ((side > 3.54 && [-22.15, 0, 20].some((p) => Math.abs(back - center - p) < 1.7)) ||
@@ -30,7 +31,7 @@ export function platformAt(rail, station) {
           [-24, -17, -10, -3, 4, 11, 18, 25].some((p) => Math.abs(back - center - p) < 0.43)) ||
         (Math.abs(side - 3.258) < 0.5 &&
           [-19, -8, 6, 14, 23].some((p) => Math.abs(back - center - p) < 0.45)))
-    return { station, back, side, deck, steps, height, nearDoor, door, target, furniture }
+    return { station, back, side, deck, steps, height, nearDoor, door, target, exit, furniture }
   }
   return { station, at, sample, heading: Math.atan2(-a, -b), center: at(center, 3) }
 }

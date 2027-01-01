@@ -140,7 +140,7 @@ export function busService(car) {
       const manual = role === 'driver'
       if (current) {
         dwell += dt
-        if (!next && role) return
+        if (role && (!next || (waiting && !closing))) return
         const hold = !role && waiting ? 20 : dwellTime
         if (closing || (dwell >= hold && (!manual || input > 0))) {
           closing += dt

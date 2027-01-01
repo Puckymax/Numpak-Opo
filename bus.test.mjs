@@ -99,3 +99,13 @@ test('a bus brakes for transverse parking, and clears a parallel car on either s
     assert.equal(parkingRoom(lane, parked, { ...bus, spd: -dir * 10 }), Infinity)
   }
 })
+
+test('a passenger waiting for a safe landing holds the doors until cancellation', () => {
+  const { bus, go } = simulate()
+  bus.start(busStops[1], 'passenger')
+  go(1.1)
+  bus.advance(20, 0, Infinity, true)
+  assert(bus.ready)
+  go(2)
+  assert(!bus.current)
+})

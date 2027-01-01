@@ -45,7 +45,15 @@ Angka ini menggambarkan dua sudut kamera di lingkungan pengujian. FPS, penggunaa
 
 ![Aspal setelah penerapan roughness map](docs/aspal-25e.jpg)
 
-[Lihat trotoar dari dekat](docs/trotoar-25e.jpg)
+[Lihat trotoar dari dekat](docs/trotoar-25e.jpg) · [Kaca etalase](docs/etalase-25e.jpg)
+
+**2.5F • Petunjuk antarmoda.** Saat berjalan, pilih **BST**, **Becak** atau **Kereta**. Tekan **Z** untuk berpindah pilihan atau ketuk ulang untuk mematikan panduan. Panah mengikuti kamera dan titik kuning menunjukkan tujuan. Jarak dihitung lurus. Perhatikan kendaraan dan rel sebelum menyeberang. Kereta mengarahkanmu ke tangga, lalu ke pintu terdekat.
+
+![Tiba di pangkalan Ngarsopuro setelah naik BST dari Radya Pustaka](docs/transfer-25f.jpg)
+
+[Lanjut ke pintu kereta di Pasar Pon](docs/pintu-25f.jpg)
+
+Ulangi perjalanan dari Radya Pustaka sampai Gladag dengan `TRANSFER=1 SHOTS=screenshots/transfer node journey.mjs`. Uji ini mengatur antrean mobil di samping halte Ngarsopuro. Setelah memilih BST awal, pemain berjalan ke becak dan melanjutkan dengan kereta tanpa pintasan peta.
 
 ## Menjalankan prototipe
 
@@ -208,6 +216,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | Spasi | Rem tangan |
 | X | Turun, masuk kendaraan, tunggu atau naik di halte dan peron |
 | Shift | Berlari saat berjalan kaki |
+| Z | Arah BST, becak, kereta, lalu nonaktif |
 | Y | Pilih halte dan peran Batik Solo Trans |
 | H | Beralih peran di bus atau kereta, atau nyalakan sirene damkar |
 | E | Turun atau pesan turun dari angkutan umum |
@@ -241,7 +250,7 @@ Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
     SHOTS=screenshots/journey node journey.mjs
     BUS_ONLY=1 OFFLINE=1 SHOTS=screenshots/mobile node smoke.mjs
 
-Tes perjalanan menggunakan server lokal dan jam simulasi terkontrol dalam bundle sementara. Pemeriksaan akses menjalankan fungsi gerak pejalan kaki di sekitar lima titik tunggu BST dan melintasi sepuluh tangga serta 30 posisi pintu pada lima peron. Ini menguji akses fisik ke pintu. Interaksi naik dan turun diuji pada perjalanan Pasar Pon–Gladag.
+Tes perjalanan menggunakan server lokal dan jam simulasi terkontrol dalam bundle sementara. Pemeriksaan akses menjalankan fungsi gerak pejalan kaki di sekitar lima titik tunggu BST dan melintasi sepuluh tangga serta 30 posisi pintu pada lima peron. Ini menguji akses fisik ke pintu. Interaksi naik dan turun diuji melalui dua pintu berbeda pada perjalanan Pasar Pon–Gladag.
 
 Skenario pertama meliputi jalan kaki, lari, becak, tangga Pasar Pon, kereta ke Gladag dan kembali ke mobil. Skenario bus dimulai melalui menu halte Ngarsopuro. Setelah turun di Pasar Pon, karakter berjalan ke pangkalan dan peron tanpa menu. Terakhir, simulasi sepeda di City Walk memeriksa bahwa sepeda berhenti saat terhalang dan bisa maju saat mobil di depan bergerak.
 
