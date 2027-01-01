@@ -2,7 +2,7 @@ import * as T from 'three'
 import { batch } from './motor'
 import { modelling } from './vehicles'
 import { commuter, bake, exchangeActors } from './railway'
-import { busStops } from './bus-sim.mjs'
+import { busStops, busDoors } from './bus-sim.mjs'
 import { texture } from './world'
 
 const { box, put, rod, label, blob } = modelling
@@ -73,7 +73,7 @@ export function transitBus(soft) {
       batch(wheel)
       wheels.push(wheel)
     }
-    for (const z of [-2.9, 1.2]) {
+    for (const z of busDoors) {
       const door = group(g, -1.208, 0, z + s * 0.266)
       box(door, dark, 0, 1.62, 0, 0.055, 1.92, 0.535)
       box(door, red, -0.01, 0.862, 0, 0.06, 0.39, 0.519)

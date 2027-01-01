@@ -1,5 +1,7 @@
+import { doorRange } from './bus-sim.mjs'
+
 // Bearings point to a boarding location. They are not a route or a crossing signal.
-export function transferGuide({ stops, waitingPoint, berthFree, ranks, mainAt, platforms }) {
+export function transferGuide({ stops, waitingPoints, berthFree, ranks, mainAt, platforms }) {
   const departures = stops.slice(0, -1)
   const origins = platforms.slice(0, -1)
   return function guide(mode, x, z, yaw, here) {
@@ -19,9 +21,10 @@ export function transferGuide({ stops, waitingPoint, berthFree, ranks, mainAt, p
     }
     if (mode === 'bus') {
       for (const stop of departures) {
-        if (berthFree(stop)) consider(waitingPoint(stop), 'Halte ' + stop.name)
+        if (!berthFree(stop)) continue
+        for (const point of waitingPoints(stop)) consider(point, 'Halte ' + stop.name)
       }
-      reached = nearest < 2.76
+      reached = nearest < doorRange
     } else if (mode === 'cab') {
       for (const cab of ranks) {
         if (!cab.returnIn) consider(mainAt(cab.X, cab.offset - 1.3), 'Becak ' + cab.point.name)
@@ -38,10 +41,7 @@ export function transferGuide({ stops, waitingPoint, berthFree, ranks, mainAt, p
       }
     }
     if (!at) return null
-    if (
-      (here.deck || here.steps) &&
-      (mode !== 'rail' || !origins.some((p) => p.station === here.station))
-    ) {
+    if ((here.deck || here.steps) && (mode !== 'rail' || !origins.some((p) => p.station === here.station))) {
       at = here.exit
       name = 'Turun peron'
       reached = false
@@ -62,4 +62,8 @@ export function landing([x, z, a, b], free) {
     }
   }
   return null
+}
+
+export function busLanding(points, preferred, free) {
+  return landing(points[preferred], free) ?? landing(points[1 - preferred], free)
 }

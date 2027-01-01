@@ -1,4 +1,4 @@
-import { rush, shelters } from './rush.mjs'
+import { rush, shelters, doors } from './rush.mjs'
 // Exercise the actual simulation with a deterministic clock. Only tests inject
 // this controller, so the production build exposes no teleport or debug API.
 import { chromium } from 'playwright'
@@ -9,7 +9,7 @@ const screenshots = process.env.SHOTS
 if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
   window.journey={
-    world,foot,line,train,bus,busStops,waitingPoint,coachPitch,doorOffset,
+    world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     traffic,cam,climate,scene,mist,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     parkAcross(X=210){
@@ -471,6 +471,9 @@ try {
       console.log(name, stats)
       if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
     }
+    assert.deepEqual(errors, [])
+  } else if (process.env.DOORS) {
+    await doors(p, screenshots)
     assert.deepEqual(errors, [])
   } else if (process.env.SHELTERS) {
     await shelters(p, screenshots)

@@ -1,4 +1,4 @@
-import { transferGuide, landing } from './src/transfer.mjs'
+import { transferGuide, landing, busLanding } from './src/transfer.mjs'
 import { neighbourhoodIndex, museumCourtyard } from './src/space.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -151,7 +151,10 @@ test('walking directions skip unavailable ranks, blocked berths and final stops'
       { name: 'B', X: 2 },
       { name: 'End', X: 0 },
     ],
-    waitingPoint: (s) => [s.X, 0],
+    waitingPoints: (s) => [
+      [s.X, 0],
+      [s.X - 4.1, 0],
+    ],
     berthFree: (s) => s.name !== 'B',
   })
   assert.equal(guide('bus', 0, 0, 0, {}).name, 'Halte A')
@@ -179,4 +182,20 @@ test('BST finds a clear space along the kerb or waits with no valid landing', ()
     landing(stop, () => false),
     null,
   )
+})
+
+test('BST tries the other door when the preferred kerb is completely blocked', () => {
+  const points = [
+    [0, 0, 1, 0],
+    [-4.1, 0, 1, 0],
+  ]
+  for (const i of [0, 1]) {
+    const other = points[1 - i][0]
+    assert.equal(busLanding(points, i, () => true)[0], points[i][0])
+    assert.equal(busLanding(points, i, (x) => x === other)[0], other)
+    assert.equal(
+      busLanding(points, i, () => false),
+      null,
+    )
+  }
 })

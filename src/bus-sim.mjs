@@ -38,7 +38,27 @@ export function parkingRoom(road, parked, car) {
   if (gap <= 0 || p.across >= p.width + width) return Infinity
   return Math.max(0, gap - car.half - p.half - 0.6) * road[2]
 }
-export const stopCenter = (stop) => stop.X - 2.9
+// Door coordinates in the coach model. Project from its actual heading because
+// X alone underestimates the spacing on diagonal stretches of the avenue.
+export const busDoors = [-2.9, 1.2]
+export const stopCenter = (stop) => stop.X + busDoors[0]
+export function curbPoints(mainAt, stop) {
+  const [x, z, a, b] = mainAt(stopCenter(stop), curb)
+  return busDoors.map((d) => [x - a * d, z - b * d, a, b])
+}
+export const doorRange = 2.76
+export function nearestDoor(points, x, z) {
+  let nearest = -1,
+    best = doorRange
+  for (const [i, [u, v]] of points.entries()) {
+    const distance = Math.hypot(x - u, z - v)
+    if (distance < best) {
+      nearest = i
+      best = distance
+    }
+  }
+  return nearest
+}
 const maxSpeed = 11.11
 export const dwellTime = 8
 const seconds = (d) => Math.ceil(d / maxSpeed + 6)

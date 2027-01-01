@@ -1,6 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parkingRoom, blockedBerth, busService, busStops, timetable, stopCenter } from './src/bus-sim.mjs'
+import {
+  curbPoints,
+  nearestDoor,
+  parkingRoom,
+  blockedBerth,
+  busService,
+  busStops,
+  timetable,
+  stopCenter,
+} from './src/bus-sim.mjs'
 function simulate() {
   const bus = busService({ X: -1000 })
   const go = (seconds, input = 0, room = Infinity) => {
@@ -108,4 +117,16 @@ test('a passenger waiting for a safe landing holds the doors until cancellation'
   assert(bus.ready)
   go(2)
   assert(!bus.current)
+})
+
+test('BST interaction tracks both door panels along a diagonal road', () => {
+  const points = curbPoints(() => [18, 24, 0.8, 0.6], busStops[0])
+  for (const [i, [x, z, a, b]] of points.entries()) {
+    assert.equal(nearestDoor(points, x, z), i)
+    assert.equal(nearestDoor(points, x + 2.8 * b, z - 2.8 * a), -1)
+  }
+  const [[x, z], [u, v]] = points
+  assert(Math.abs(Math.hypot(u - x, v - z) - 4.1) < 1e-8)
+  assert.equal(nearestDoor(points, x - 1.9 * 0.8, z - 1.9 * 0.6), 0)
+  assert.equal(nearestDoor(points, x - 2.2 * 0.8, z - 2.2 * 0.6), 1)
 })

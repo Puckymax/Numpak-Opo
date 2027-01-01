@@ -13,11 +13,12 @@ import {
   stopCenter,
   blockedBerth,
   parkingRoom,
-  curb,
+  curbPoints,
+  nearestDoor,
 } from './bus-sim.mjs'
 import { soundscape } from './sfx.mjs'
 import { explore } from './explore'
-import { transferGuide, landing } from './transfer.mjs'
+import { transferGuide, busLanding } from './transfer.mjs'
 import { doorOffset } from './foot.mjs'
 import { coachPitch, service } from './transit-sim.mjs'
 import { bataraKresna, stands, becakTraffic } from './transit'
@@ -303,7 +304,7 @@ async function main() {
     const action = foot.action(x, z)
     switch (action.type) {
       case 'rideBus':
-        if (bus.board(action.stop)) rideBus()
+        if (bus.board(action.stop)) rideBus(action.door)
         return
       case 'terminalBus':
         return busMenu()
@@ -609,14 +610,17 @@ async function main() {
   const busViews = ['Kabin', 'Interior', 'Luar', 'Jendela']
   let busView = 1,
     stopRequested = false
-  const waitingPoint = (stop) => world.mainAt(stop.X, curb)
+  const berths = new Map(busStops.map((stop) => [stop, curbPoints(world.mainAt, stop)]))
+  const waitingPoints = (stop) => berths.get(stop)
+  const waitingPoint = (stop) => waitingPoints(stop)[0]
+  let busDoor = 0
   function berthFree(stop) {
     const parked = foot.parked ?? { x, z, angle, half: fleet[id][3], width: fleet[id][4] }
     return !blockedBerth(world.mainAt(stopCenter(stop), busLane), parked)
   }
   const guide = transferGuide({
     stops: busStops,
-    waitingPoint,
+    waitingPoints,
     berthFree,
     ranks: foot.ranks,
     mainAt: world.mainAt,
@@ -645,10 +649,7 @@ async function main() {
       : 'Belum tersedia'
   }
   const groundStop = (u, v) =>
-    busStops.find((stop) => {
-      const [a, b] = waitingPoint(stop)
-      return Math.hypot(a - u, b - v) < 2.76
-    })
+    busStops.find((stop) => nearestDoor(waitingPoints(stop), u, v) >= 0)
   world.busAction = (u, v) => {
     const stop = groundStop(u, v)
     if (!stop) return
@@ -656,7 +657,8 @@ async function main() {
     if (!berthFree(stop)) return { label: 'Pindahkan kendaraan dari halte' }
     if (bus.current !== stop) return { label: 'Tunggu BST • ' + stop.name, type: 'waitBus', stop }
     if (!bus.ready) return { label: bus.phase }
-    return { label: 'Naik Batik Solo Trans', type: 'rideBus', stop }
+    const door = nearestDoor(waitingPoints(stop), u, v)
+    return { label: 'Naik BST • Pintu ' + (door ? 'tengah' : 'depan'), type: 'rideBus', stop, door }
   }
   function changeBusView(i) {
     busView = i
@@ -665,7 +667,8 @@ async function main() {
     zoom = 1
     $('#railCamera').textContent = busViews[i] + ' · C'
   }
-  function rideBus() {
+  function rideBus(door = 0) {
+    busDoor = door
     park()
     keys = {}
     velocity = 0
@@ -680,7 +683,7 @@ async function main() {
       stopRequested = !stopRequested
       return
     }
-    const point = landing(waitingPoint(bus.current), foot.free)
+    const point = busLanding(waitingPoints(bus.current), busDoor, foot.free)
     if (!point) {
       if (!retry) toast('Menunggu ruang kosong di halte')
       stopRequested = true
