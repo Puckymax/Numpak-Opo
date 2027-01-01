@@ -12,6 +12,8 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3H • Kawasan Kartasura
 
+[Galeri 22 gambar](docs/verifikasi/kartasura) · [Bundaran](docs/verifikasi/kartasura/bundaran.jpg) · [Pasar](docs/verifikasi/kartasura/pasar.jpg) · [Terminal](docs/verifikasi/kartasura/terminal.jpg) · [Petilasan](docs/verifikasi/kartasura/gerbang.jpg)
+
 Pilih **Peta** atau tekan **M**, lalu pilih salah satu dari empat tujuan Kartasura. Tekan **X** atau **Turun** untuk berjalan. Untuk kembali ke mobil, gunakan **R** lalu **X** atau pilih **Kendaraan saya** di peta.
 
 | Tujuan | Yang bisa dijelajahi |
