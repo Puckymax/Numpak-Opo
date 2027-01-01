@@ -34,6 +34,13 @@ export function transferGuide({ stops, waitingPoints, berthFree, ranks, mainAt, 
       for (const platform of origins) {
         const p = platform.sample(x, z)
         const boarding = p.deck || p.steps
+        // The two wings obstruct a direct bearing from the Purwosari forecourt.
+        // Follow the centre passage before pointing to the nearer staircase.
+        if (p.station.name === 'Purwosari' && Math.abs(x + 2640) < 25 && z > -942 && z < -850) {
+          if (z > -912) consider([-2640, -914], 'Masuk Purwosari')
+          else consider([-2640, -944], 'Lorong Purwosari')
+          continue
+        }
         consider(
           boarding ? platform.at(p.door) : p.target,
           (boarding ? 'Pintu ' : 'Tangga ') + p.station.name,

@@ -16,6 +16,12 @@ Buka **M → Stasiun Purwosari** untuk memulai di pelataran. Tekan **X** untuk t
 
 Perluasan barat terhubung ke Jl. Slamet Riyadi. Jalur kendaraan, akses pejalan kaki, peta, radar dan enam peron kereta memakai sistem koordinat yang sama. Uji perjalanan di Chromium dengan `PURWOSARI=1 SHOTS=screenshots/purwosari node journey.mjs` setelah build dan server aktif.
 
+![Purwosari dari pelataran stasiun di browser PC](docs/verifikasi/purwosari/purwosari-pc.jpg)
+
+[Peta PC](docs/verifikasi/purwosari/peta-pc.jpg) · [Pilih rute](docs/verifikasi/purwosari/rute-pc.jpg) · [Peron](docs/verifikasi/purwosari/peron.jpg) · [Kabin masinis](docs/verifikasi/purwosari/masinis-pc.jpg) · [Berangkat](docs/verifikasi/purwosari/berangkat.jpg) · [Turun di Sriwedari](docs/verifikasi/purwosari/sriwedari.jpg)
+
+Di PC gunakan **N → Purwosari → Jadi masinis**, tahan **W** setelah pertukaran penumpang dan tekan **H** untuk menyerahkan kendali. Jarak ke Sriwedari sekitar 2,05 km dalam simulasi. Gedung dan pelataran merupakan interpretasi artistik. Panah panduan mengarahkan pejalan kaki dari depan stasiun melalui lorong tengah, lalu ke tangga terdekat.
+
 ## Resolusi HD dan Full HD
 
 Saat menjelajah bebas, buka **Jeda → Resolusi**, pilih ukuran lalu tekan **Terapkan & mulai ulang**. Pilihan grafis dan resolusi terpisah. Pilihan berlaku di URL saat ini dan permainan dimulai lagi dari awal.
@@ -401,7 +407,7 @@ Kamera pengemudi Sport GT berada di dalam model kabin. Setir dan layar kecepatan
 
 ## Geografi
 
-[Data jalan, bangunan, taman dan rel © OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Data turunan di [assets/solo.json](assets/solo.json) tersedia berdasarkan [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Format koordinat lokal [timur, selatan] dalam meter, titik acuan 110.82 BT dan 7.57 LS. Cakupan bagian tengah Surakarta. Buat ulang dengan Python 3 dan Shapely 2 dari [ekstrak OSM](https://api.openstreetmap.org/api/0.6/map?bbox=110.81,-7.577,110.831,-7.562) yang disimpan sebagai solo.osm menggunakan `python extract.py solo.osm`. Hasil mengikuti pembaruan OSM.
+[Data jalan, bangunan, taman dan rel © OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Data turunan di [assets/solo.json](assets/solo.json) tersedia berdasarkan [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Format koordinat lokal [timur, selatan] dalam meter, titik acuan 110.82 BT dan 7.57 LS. Cakupan pusat dan sebagian barat Surakarta. Buat ulang area pusat dengan Python 3 dan Shapely 2 dari [ekstrak OSM](https://api.openstreetmap.org/api/0.6/map?bbox=110.81,-7.577,110.831,-7.562) yang disimpan sebagai solo.osm menggunakan `python extract.py solo.osm`. Hasil mengikuti pembaruan OSM.
 
 Untuk perluasan barat, unduh [surakarta_drive.graphml](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) dari ekstrak OSMnx oleh Gardasvara Mistortoify, 5 Februari 2026. Jalankan `python extend.py surakarta_drive.graphml` setelah `extract.py` atau langsung pada peta yang disertakan. Data jalan © OpenStreetMap contributors, ODbL 1.0. Area barat memakai 563 ruas jalan permukaan dari ekstrak serta satu akses pelataran simulasi. Jalan layang tidak dimodelkan. Geometri rel tambahan, letak peron, bangunan dan 2.836 bidang bangunan prosedural adalah perkiraan untuk permainan.
 
@@ -455,7 +461,7 @@ Perangkat sentuh memiliki tombol kemudi dan pedal. Disarankan memakai browser de
 
 ## Batas prototipe
 
-Cakupan sekitar 2,31 × 1,65 km. Belum mencakup seluruh Solo. Tabrakan, gerak kendaraan, interior selain Sport GT dan lalu lintas masih sederhana. Model selain Sport GT dibangun secara prosedural. Kendaraan lalu lintas bergerak di koridor Slamet Riyadi. Sebagian properti jalan belum memiliki deteksi benturan. Excavator dapat memutar kabin dan mengangkat lengan, belum memindahkan tanah. Crane, Unic crane dan buldoser belum tersedia.
+Area pusat berukuran sekitar 2,31 × 1,65 km, ditambah koridor barat 1,73 × 0,90 km. Belum mencakup seluruh Solo. Tabrakan, gerak kendaraan, interior selain Sport GT dan lalu lintas masih sederhana. Model selain Sport GT dibangun secara prosedural. Kendaraan NPC di jalan masih beroperasi di koridor lama Slamet Riyadi. Sebagian properti jalan belum memiliki deteksi benturan. Excavator dapat memutar kabin dan mengangkat lengan, belum memindahkan tanah. Crane, Unic crane dan buldoser belum tersedia.
 
 ## Pengujian
 
@@ -472,6 +478,8 @@ Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
     BLOCKED_DOORS=all SHOTS=screenshots/angle-all node journey.mjs
     CAMERAS=1 SHOTS=screenshots/kamera node journey.mjs
     EXCHANGE=1 SHOTS=screenshots/penumpang node journey.mjs
+    PURWOSARI=1 SHOTS=screenshots/purwosari node journey.mjs
+    OFFLINE=1 PURWOSARI_ONLY=1 SHOTS=screenshots/stasiun-pc node smoke.mjs
     TRANSFER=1 node journey.mjs
     BUS_ONLY=1 OFFLINE=1 SHOTS=screenshots/mobile node smoke.mjs
 

@@ -516,7 +516,7 @@ async function main() {
     for (let p of data.parks) trace(c, p)
     c.fill()
     for (let w of [0, 7, 10]) {
-      c.lineWidth = full ? [1.6, 3, 6][[0, 7, 10].indexOf(w)] : w === 10 ? 11 : w === 7 ? 7 : 3.2
+      c.lineWidth = full ? [3, 6, 10][[0, 7, 10].indexOf(w)] : w === 10 ? 11 : w === 7 ? 7 : 3.2
       c.strokeStyle = w === 0 ? '#495762' : w === 7 ? '#75818b' : '#abb5ba'
       c.beginPath()
       for (const [, width, points] of data.roads) {
@@ -524,9 +524,9 @@ async function main() {
       }
       c.stroke()
     }
-    c.strokeStyle = '#101c24'
-    c.lineWidth = 2
-    c.setLineDash([4, 5])
+    c.strokeStyle = full ? '#f5c794' : '#101c24'
+    c.lineWidth = full ? 6 : 2
+    c.setLineDash(full ? [14, 9] : [4, 5])
     c.beginPath()
     for (let p of data.rails) trace(c, p)
     c.stroke()
@@ -543,7 +543,19 @@ async function main() {
   function mapDraw(c, full) {
     if (full) {
       mapFrame(c, c.canvas.width / overview.width, overview.x, overview.z)
+      c.fillStyle = '#23323e'
+      c.fillRect(-2830, -1110, 1730, 900)
+      c.fillRect(-1100, -880, 2310, 1650)
       streets(c, true)
+      // The lower left is outside the playable area.
+      c.fillStyle = '#ffcc28'
+      c.font = '70px R'
+      c.fillText('SOLO', -2710, 320)
+      c.fillStyle = '#c1d2df'
+      c.font = 'bold 50px Arial'
+      c.fillText('Purwosari  →  Gladag', -2710, 405)
+      c.fillRect(-2710, 535, 500, 9)
+      c.fillText('500 m', -2170, 559)
     } else {
       const scale = 1.46
       if (Math.max(Math.abs(x - centerX), Math.abs(z - centerZ)) * scale > margin) {
@@ -560,7 +572,7 @@ async function main() {
       mapFrame(c, scale, x, z, false)
     }
     if (full) {
-      c.font = 'bold 44px Arial'
+      c.font = 'bold 56px Arial'
       c.lineWidth = 8
       c.strokeStyle = '#151d25'
       c.fillStyle = 'white'
@@ -568,14 +580,13 @@ async function main() {
         ['Purwosari', -2760, -1005],
         ['Jl. Slamet Riyadi', -2070, -765],
         ['Jl. KH. Agus Salim', -2650, -530],
-        ['Sriwedari', -985, -214],
-        ['Mangkunegaran', 219, -380],
-        ['Ngarsopuro', 55, -65],
-        ['Pasar Triwindu', 302, -123],
+        ['Sriwedari', -985, -184],
+        ['Mangkunegaran', 170, -401],
+        ['Ngarsopuro', -192, -104],
+        ['Pasar Triwindu', 291, -171],
         ['Gladag', 895, 355],
         ['Singosaren', 0, 400],
         ['Monumen Pers', -389, -621],
-
       ]) {
         c.strokeText(name, a, b)
         c.fillText(name, a, b)
@@ -1072,11 +1083,11 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="2100" height="1025"></canvas><p>Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="2100" height="1025"></canvas><button id="purwosari" class="yellow">Stasiun Purwosari</button><p>Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
     $('#purwosari').onclick = () => {
       spawn(-2640, -898, 0, -1)
-      el = 0.083
+      el = 0.036
       zoom = 1.32
       close()
     }

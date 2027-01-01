@@ -415,6 +415,10 @@ h2 {
 p {
   color: #b6c1cd;
 }
+#purwosari {
+  width: 100%;
+  margin-top: 8px;
+}
 #bigmap {
   width: 100%;
   cursor: crosshair;

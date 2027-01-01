@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 29fc4f6 • Sambungan jalan barat, batas peta, Purwosari dan perjalanan Batara Kresna ke pusat Solo.
 - 1103461 • HTML offline dan laporan terakhir sebelum perluasan peta.
 - 5414b2c • Laporan kestabilan per detik, uji pergantian profil sentuh dan sumber HTML offline terbaru.
 - eced029 • Optimasi peta bayangan kendaraan, penggabungan bodi dan verifikasi Ultra pada dua ukuran render.
@@ -191,7 +192,7 @@ File penting:
 LINGKUNGAN KOTA
 
 - Peta nyata sebagian pusat Kota Solo.
-- Cakupan sekitar 2,31 × 1,65 km.
+- Cakupan pusat 2,31 × 1,65 km ditambah koridor barat 1,73 × 0,90 km.
 - Sekitar 7.680 footprint bangunan.
 - Jalan Slamet Riyadi.
 - Jalan Diponegoro.
@@ -529,7 +530,8 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 - M → Stasiun Purwosari membawa kendaraan ke pelataran. N → Purwosari untuk langsung naik atau jalan kaki di peron. Enam perhentian simulasi satu arah hingga Gladag. Indeks Ngarsopuro kini 3. Tahap berikutnya setelah area stasiun adalah Solo Kota.
 - Jalankan npm run build dan npm start. PURWOSARI=1 SHOTS=screenshots/purwosari node journey.mjs menguji perjalanan PC dari pelataran ke tangga timur, menunggu kereta, naik dan turun di Sriwedari. Lulus di Chromium. Struktur dan atribusi data baru ada di README.md dan extend.py. Jangan menyatakan geometri rel, bangunan atau posisi peron barat terverifikasi di lapangan.
-- Pekerjaan aktif berikutnya adalah gedung dan pelataran stasiun, lalu uji regresi web dan offline. Unduhan publik masih sumber 5414b2c.
+- Gedung dan pelataran Purwosari di src/purwosari.js memakai geometri statis per blok. Penunjuk Kereta mengarahkan pemain ke pintu masuk dan lorong di antara loket sebelum ke tangga. Tampilan dan lokasi peron adalah interpretasi gim. Peta M menandai cakupan jalan dan rel simulasi. Jalan layang dan perpanjangan lalu lintas NPC ke barat belum dibuat.
+- node --test *.test.mjs lulus 66 tes, OFFLINE=1 node audio.test.mjs lulus 47 MP3. Regenerasi extend.py menghasilkan data identik. OFFLINE=1 PURWOSARI_ONLY=1 SHOTS=screenshots/stasiun-pc node smoke.mjs lulus di Chromium PC untuk klik peta, batas area, reset, pintasan, kabin masinis dan ganti peran. Lihat docs/verifikasi/purwosari/. Regresi penuh web dan offline serta pembaruan HTML menjadi langkah berikutnya.
 
 UNDUHAN UJI PONSEL
 
@@ -660,7 +662,7 @@ TAHAP 2.5 — REALISME VISUAL JALAN SLAMET RIYADI (AKTIF)
 
 TAHAP 3 — PERLUASAN PETA (AKTIF)
 
-- Stasiun Purwosari.
+- Stasiun Purwosari • 3A, prototipe dapat dimainkan dari peta dan menu kereta.
 - Stasiun Solo Kota.
 - Stasiun Solo Balapan.
 - Manahan.

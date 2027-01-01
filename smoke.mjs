@@ -11,7 +11,7 @@ const browser = await chromium.launch({
 const errors = []
 async function run() {
   const p = await browser.newPage({
-    hasTouch: !process.env.AVENUE,
+    hasTouch: !process.env.AVENUE && !process.env.PURWOSARI_ONLY,
     deviceScaleFactor: Number(process.env.TEST_DPR || 1),
     viewport:
       process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
@@ -117,6 +117,40 @@ async function run() {
       selector,
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  if (process.env.PURWOSARI_ONLY) {
+    // No injected controls: exercise the bundled map, restart and cab on desktop.
+    await p.keyboard.press('m')
+    await shot('peta-pc')
+    const bounds = await p.locator('#bigmap').boundingBox()
+    const pick = (x, z) => p.mouse.click(bounds.x + bounds.width * x, bounds.y + bounds.height * z)
+    await pick(.08, .8)
+    assert.match(await p.textContent('#content p'), /Di luar area/)
+    await pick(270 / 4200, 297 / 2050)
+    await step()
+    assert.equal(await p.innerText('#road'), 'Stasiun Purwosari')
+    await p.keyboard.press('m')
+    await click('#purwosari')
+    await step()
+    assert.equal(await p.innerText('#road'), 'Stasiun Purwosari')
+    await shot('purwosari-pc')
+    await p.keyboard.press('r')
+    await step()
+    assert.equal(await p.innerText('#road'), 'Stasiun Purwosari')
+    await p.keyboard.press('n')
+    assert.equal(await p.innerText('[data-stop][aria-pressed="true"]'), 'Purwosari')
+    await shot('rute-pc')
+    await click('#drive')
+    await step()
+    assert.match(await p.innerText('#duty'), /MASINIS/)
+    assert.equal(await p.innerText('#station'), 'Purwosari')
+    assert.match(await p.innerText('#boarding'), /Sriwedari/)
+    await shot('masinis-pc')
+    await p.keyboard.press('h')
+    await step()
+    assert.match(await p.innerText('#duty'), /PENUMPANG/)
+    assert.deepEqual(errors, [])
+    return
   }
   if (process.env.RADAR_ONLY) {
     // Count actual 2D drawing calls while the 3D scene advances. Only the

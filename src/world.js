@@ -1,3 +1,4 @@
+import { purwosari } from './purwosari'
 import { flutter } from './atmosphere'
 import { grove } from './trembesi.mjs'
 import { avenue } from './avenue'
@@ -1052,6 +1053,21 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     colliders.push({ p, x: 252, z: -108, u: 268, v: -72 })
   }
   triwindu()
+  purwosari({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture })
+  // Western avenue, clear of junctions, the parallel railway and station access.
+  const sideRoads = roads.filter((r) => r.x < -1100 && r.n !== 'Jl. Slamet Riyadi')
+  for (let X = -2260; X < -1100; X += 4) {
+    const [x, z, a, b] = mainAt(X)
+    if (nearest(x, z, sideRoads).dist < 11) continue
+    if (X % 8 === 0) strip(x, z, a, b, 0, 0, 3.5, .12, .031, 0xf8edde, 'paint')
+    kerb(X, -1, 12.5)
+    if (X % 20 === 0) {
+      const [u, v] = mainAt(X, -9)
+      if (nearest(u, v, sideRoads).dist > 6) tree(u, v, 11 + rnd() * 5, 8, true)
+    }
+    if (X % 40 === -8) pole(...mainAt(X, -8), -1)
+    if (X % 40 === -16) flag(...mainAt(X, -8))
+  }
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []
