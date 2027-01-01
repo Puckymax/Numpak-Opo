@@ -10,6 +10,12 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 3E • Keraton Surakarta Hadiningrat
+
+Peta diperluas sampai Jl. Veteran dan Gading. Dari Gladag, ikuti jalan ke Alun-Alun Utara. Gunakan jalan di sisi timur kompleks untuk menuju selatan. Sambungan jalan dari dua alun-alun ke tiga stasiun diuji pada graf tanpa memperhitungkan arah lalu lintas.
+
+Setelah `manahan.py`, jalankan `python keraton.py surakarta_drive.graphml` dengan Shapely 2 dan [ekstrak OSMnx Surakarta](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) oleh Gardasvara Mistortoify. Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Kunci `keraton` memuat 496 ruas dari ekstrak. Jalan keliling Alun-Alun Selatan dan tiga akses bernama `Alun-Alun Selatan` serta 2.053 bidang bangunan merupakan simulasi.
+
 ## Tahap 3D • Manahan
 
 ![Stadion Manahan dari jalan lingkar di depan gerbang A](docs/verifikasi/manahan/stadion.jpg)

@@ -136,7 +136,7 @@ async function main() {
   sun.shadow.normalBias = 0.027
   const shadowMode = sunlight(renderer, sun, quality.shadow, quality.mobile)
   const pipeline = lighting(renderer, scene, cam, quality)
-  data.roads.push(...data.west.roads, ...data.east.roads, ...data.north.roads, ...data.manahan.roads)
+  data.roads.push(...data.west.roads, ...data.east.roads, ...data.north.roads, ...data.manahan.roads, ...data.keraton.roads)
   const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
   const multisample = pipeline.effects ? pipeline.samples > 0 : gl.getContextAttributes().antialias
   for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = multisample
@@ -629,6 +629,7 @@ async function main() {
         ['Solo Kota', 1660, 757],
         ['Sangkrah', 1600, 366],
         ['Singosaren', 0, 400],
+        ['Jl. Veteran', 175, 1455],
         ['Monumen Pers', -389, -621],
       ]) {
         c.strokeText(name, a, b)
@@ -1130,7 +1131,7 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="2550" height="1610"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="2550" height="2060"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
     $('#purwosari').onclick = () => {
       spawn(-2640, -898, 0, -1)

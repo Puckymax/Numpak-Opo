@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Berikutnya Keraton Surakarta. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3D di bagian 7.
+Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. 3E Keraton Surakarta sedang dikerjakan. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3E di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 5514b40 • Rilis HTML 3D, titik awal Keraton.
 - 533d1ff • Lingkungan olahraga, warga dan pelari. Sumber gim HTML offline 3D.
 - fe1d0d6 • Stadion, gerbang A, akses lapangan, pintasan peta dan uji kontrol sentuh.
 - 7e91765 • Jaringan jalan, batas kota, tapak dan uji akses Manahan.
@@ -543,13 +544,18 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 - npm run build lalu node gallery/check.mjs • Lulus di Chromium tanpa jaringan dengan isi HTML lewat setContent. Semua 24 gambar dan 25 rekaman diuji. Lebar layar 320, 390, 780 dan 1280 piksel diperiksa. Empat gambar hasil uji ditinjau di docs/verifikasi/galeri.jpg, banding.jpg, banding-ponsel.jpg dan kereta-ponsel.jpg. Setelah perubahan galeri, perbarui juga unduhan dari dist/Galeri-Armada.html seperti di README.
 - Regresi gim • 58 tes dan 39 gambar per versi web dan offline, BUS_ONLY offline lulus. Uji ulang node --test *.test.mjs lulus 59 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. Uji perangkat fisik dan pendengaran masih terbuka.
 
+TAHAP 3E • KERATON SURAKARTA
+
+- Jaringan • Proxy masih menolak api.openstreetmap.org dengan HTTP 403. Gunakan GraphML yang ditautkan di README dan jalankan keraton.py setelah manahan.py. Kunci keraton menambah 496 ruas OSMnx pada x 0…1210 dan z 770…1800. Empat ruas Alun-Alun Selatan dan 2.053 bidang bangunan adalah simulasi. Build dan 77 tes lulus. Uji graf menghubungkan Gading, dua alun-alun, Gladag dan tiga stasiun. Gunakan palacePoint dan palaceLocal di src/map.mjs untuk menyesuaikan sumbu kawasan.
+- Berikutnya • Model, pintasan, lingkungan, perjalanan dan HTML mandiri. Pertahankan uji regresi Manahan dan stasiun.
+
 TAHAP 3D • MANAHAN
 
 - Kunci manahan di assets/solo.json diperoleh lewat manahan.py dan sumber GraphML Purwosari. 613 ruas dari ekstrak OSMnx, tiga ruas simulasi kompleks dan 2.909 tapak simulasi. Batas x −2830…−980 dan z −2160…−1110 ditambah celah di antara tiga kawasan lama. Jalan layang belum dimodelkan. Uji graf mencapai Purwosari dan Solo Balapan dari pelataran. Build, 75 tes dan uji mobil melintasi kedua batas lama lulus. Ulangi perjalanan PC dengan MANAHAN=1 SHOTS=screenshots/manahan node journey.mjs setelah build dan npm start.
 - Stadion Manahan • M → Stadion Manahan, X untuk turun, gerbang A lalu ke tengah lapangan lewat sisi gawang, R → X untuk kembali. Stadion adalah interpretasi di sekitar pusat (−1525, −1584), sisi positif z menuju Adi Sucipto. Fasad kawung, atap dan tribun visual, gerbang A hanya untuk pejalan kaki. Uji perjalanan PC dan kontrol sentuh potret/lanskap lulus di Chromium. Untuk uji HTML pakai OFFLINE=1 MANAHAN_ONLY=1 SHOTS=screenshots/m-off node smoke.mjs.
 - Lingkungan • Dua loket, taman, lampu, bangku, parkir motor, lapangan latihan dan dua lapangan tenis. Delapan pelari di src/activity.js memakai jarak tempuh dan arah singgung di src/manahan-track.mjs. Kamera potret diperlebar. Build, 76 tes dan pemeriksaan 2.082 titik jalan kompleks serta 4.096 posisi pelari lulus. Bentuk fasilitas dan tapak bangunan masih perkiraan. Periksa kembali lokasi bila tersedia ekstrak tapak dari OpenStreetMap.
 - Verifikasi akhir 3D • MANAHAN=1 QUALITY=medium dan OFFLINE=1 MANAHAN_ONLY=1 lulus di Chromium. Galeri docs/verifikasi/manahan memuat 17 gambar PC dan 5 gambar dari HTML mandiri. Isi berkas diuji dengan jaringan dimatikan melalui setContent. Kebijakan Chromium cloud memblokir file://. Ponsel fisik belum diuji. Perjalanan tiga stasiun dan TRANSFER=1 lulus, termasuk lima halte, 14 tangga dan 42 posisi pintu. Uji offline tiga stasiun juga lulus. Dengan TEST_DPR=.45, npm test dan OFFLINE=1 npm test masing-masing lulus dengan 39 gambar. Regenerasi dari GraphML memberikan data Manahan identik dan mempertahankan Purwosari.
-- TITIK LANJUT TAHAP 3 • Keraton Surakarta sesuai urutan roadmap. Cek tapak, akses jalan dan batas area kunjungan sebelum menambah bangunan. Pertahankan tes PC dan sentuh Manahan, tiga stasiun, BST, becak dan Batara Kresna. Saat mengerjakan 3D, proxy cloud menolak api.openstreetmap.org. Sumber jaringan jalan Manahan adalah ekstrak OSMnx Purwosari yang ditautkan di README. Pastikan sumber dan bagian simulasi tetap dibedakan.
+- Catatan akhir 3D • Keraton Surakarta sesuai urutan roadmap. Cek tapak, akses jalan dan batas area kunjungan sebelum menambah bangunan. Pertahankan tes PC dan sentuh Manahan, tiga stasiun, BST, becak dan Batara Kresna. Saat mengerjakan 3D, proxy cloud menolak api.openstreetmap.org. Sumber jaringan jalan Manahan adalah ekstrak OSMnx Purwosari yang ditautkan di README. Pastikan sumber dan bagian simulasi tetap dibedakan.
 
 TAHAP 3C • SOLO BALAPAN
 
@@ -713,7 +719,7 @@ TAHAP 3 — PERLUASAN PETA (AKTIF)
 - Stasiun Solo Kota • 3B, prototipe selesai di Chromium PC.
 - Stasiun Solo Balapan • 3C, prototipe kunjungan dan HTML offline lulus uji Chromium.
 - Manahan • 3D, prototipe kunjungan Stadion Manahan dan HTML offline teruji di Chromium.
-- Keraton Surakarta • prioritas berikutnya.
+- Keraton Surakarta • 3E aktif, sambungan jalan teruji.
 - Pasar Gede.
 - The Heritage Palace.
 - Kawasan Kartasura.
@@ -863,7 +869,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TAHAP 3D dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Lanjutkan Tahap 3 sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TAHAP 3E dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Lanjutkan Tahap 3 sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 

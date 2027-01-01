@@ -327,12 +327,16 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     for (let z = 0; z < 1160; z += 100)
       strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
 
+  for (let x = -320; x <= 1580; x += 100)
+    for (let z = 1200; z <= 2100; z += 100)
+      strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
+
   for (const p of data.parks) fill(p, -0.015, 0x759749)
   for (const [n, w, p] of data.roads)
     edges(p, (x, z, a, b, l) => {
       const seg = { n, w, x, z, a, b, l }
       roads.push(seg)
-      if (w >= 7 && Math.max(z, z + b * l) > -880 && x >= -1100 && x + a * l >= -1100 && Math.min(x, x + a * l) < 1210) major.push(seg)
+      if (w >= 7 && Math.min(z, z + b * l) < 770 && Math.max(z, z + b * l) > -880 && x >= -1100 && x + a * l >= -1100 && Math.min(x, x + a * l) < 1210) major.push(seg)
       const sr = n === 'Jl. Slamet Riyadi' && x < 960
       if (sr) main.push(seg)
       let y = 0.001 * w
@@ -552,6 +556,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       wall(x, z, x + a * l, z + b * l, 0, h, tint, tile, Math.max(1, Math.round(l / 6)), Math.ceil(h / 4)))
   }
   shopsOnLots(data.manahan.buildings)
+  shopsOnLots(data.keraton.buildings)
   seed = centreSeed
   const junctions = [-985, -665, -540, -296, -16, 212, 353, 482, 960]
   const close = (x, r) => junctions.some((j) => Math.abs(j - x) < r)

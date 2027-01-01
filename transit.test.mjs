@@ -210,7 +210,7 @@ test('the full map projection and playable footprint agree on both sides of the 
     assert(Math.hypot(x - u, z - v) < 1e-6)
     assert(inCity(u, v))
   }
-  for (const [x, z] of [[-2000, 0], [-965, -2010], [-2900, -500], [-1101, -200], [1210, 229], [1210, 790], [2111, 640]])
+  for (const [x, z] of [[-2000, 0], [-965, -2010], [-2900, -500], [-1101, -200], [1210, 229], [1210, 890], [2111, 640]])
     assert(!inCity(x, z))
 })
 
@@ -363,4 +363,26 @@ test('Manahan runners stay centred on all eight lanes through both bends and the
     }
     assert.deepEqual(runnerAt(lane, 0), runnerAt(lane, lap))
   }
+})
+
+test('Gading connects both squares, Gladag and the three stations across the old seams', async () => {
+  const { inCity, palacePoint, palaceLocal, overview } = await import('./src/map.mjs')
+  const city = JSON.parse(readFileSync('assets/solo.json'))
+  const { west, east, north, keraton } = city
+  const gate = palacePoint(45, 675).map(v => +v.toFixed(1))
+  const paths = keraton.roads.map(r => r[2])
+  const local = connectedPoints(paths, gate)
+  for (const p of [[642.3,1511.4], [861,770], [948.3,770], [419.4,770], [775.3,1434.2], [642.5,1169]])
+    assert(local.has(String(p)), String(p))
+  const all = connectedPoints([city, west, east, north, keraton].flatMap(d => d.roads.map(r => r[2])), gate)
+  for (const p of [[938.1,625], [1041.5,296.4], [1812.7,606.6], [164.8,-1413.5], [-2605.1,-844.7]])
+    assert(all.has(String(p)), String(p))
+  for (const [x,z] of paths.flat()) {
+    assert(inCity(x, z, 0))
+    assert(Math.abs(x - overview.x) < overview.width / 2 && Math.abs(z - overview.z) < overview.height / 2)
+    const [u,v] = palacePoint(...palaceLocal(x,z))
+    assert(Math.hypot(x-u, z-v) < 1e-6)
+  }
+  for (const p of [[861,770], [948.3,770], [1210,821.4], [1210,849.6]]) assert(inCity(...p,18))
+  for (const p of [[-1,820], [1200,1801], [1211,879]]) assert(!inCity(...p,0))
 })

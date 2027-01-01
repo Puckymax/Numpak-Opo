@@ -6,14 +6,15 @@ export const footprint = [
   [-2830, -880, 1210, -210],
   [-1100, -880, 1210, 770],
   [-1100, 230, 2110, 770],
-  [1210, 230, 2110, 870],
+  [0, 230, 2110, 870],
+  [0, 230, 1210, 1800], // Keraton and Gading
 ]
 export function inCity(x, z, margin = 5) {
   return footprint.some(([left, top, right, bottom]) =>
     x >= left + margin && x <= right - margin && z >= top + margin && z <= bottom - margin)
 }
 
-export const overview = { x: -360, z: -650, width: 5100, height: 3220 }
+export const overview = { x: -360, z: -180, width: 5100, height: 4120 }
 export function mapPoint(x, y) {
   return [overview.x + (x - 0.5) * overview.width, overview.z + (y - 0.5) * overview.height]
 }
@@ -82,4 +83,16 @@ export function stadiumLocal(x, z) {
 export function inStadium(x, z) {
   const [along, across] = stadiumLocal(x, z)
   return Math.abs(along) < 110 && Math.abs(across) < 146
+}
+
+// Local metres parallel to the southern edge of Alun-Alun Utara, as in keraton.py.
+const norm = Math.hypot(1, .3)
+export const palaceAxis = [1 / norm, .3 / norm]
+export function palacePoint(x, z) {
+  const [u, v] = palaceAxis
+  return [810 + u * x - v * z, 795 + v * x + u * z]
+}
+export function palaceLocal(x, z) {
+  const [u, v] = palaceAxis
+  return [u * (x - 810) + v * (z - 795), u * (z - 795) - v * (x - 810)]
 }

@@ -2,3 +2,4 @@ node_modules
 dist
 *.osm
 screenshots
+__pycache__/
