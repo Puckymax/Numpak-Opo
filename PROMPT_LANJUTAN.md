@@ -13,15 +13,17 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • SEBELUM TAHAP 3 • Pengurangan beban bayangan setelah 81f8437 sudah diuji di Chromium. Optimasi angkutan 12d821d selesai diuji. Profil grafis Prioritaskan FPS untuk ponsel sudah dibangun, masih dalam pengujian. Baca OPTIMASI PONSEL bagian 7 sebelum melanjutkan. Uji ulang fisik Ultra dan Full HD menjadi prioritas sebelum Tahap 3. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat bagian 7 dan docs/armada/Galeri-Armada.html. Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses pintu BST saat terhalang kendaraan parkir sudah tersimpan. Verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat 10 gambar di docs/verifikasi/parkir-padat dan pengujian PARKING_RUSH di bagian 7. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Uji ulang perangkat fisik setelah optimasi dan uji dengar masih terbuka.
+Titik simpan terbaru • Tahap 2.5M selesai di Chromium. Optimasi sebelum Tahap 3 berlanjut dari 81f8437. Profil Prioritaskan FPS, menu, laporan dan dua ukuran render sudah diuji di Chromium. Baca OPTIMASI PONSEL bagian 7. Langkah berikutnya adalah uji fisik iPhone 14 Pro dengan Ultra pada Full HD dan Otomatis. Hasil FPS fisik dan uji dengar belum tersedia. Tahap 3 belum dimulai.
+Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 5414b2c • Laporan kestabilan per detik, uji pergantian profil sentuh dan sumber HTML offline terbaru.
 - eced029 • Optimasi peta bayangan kendaraan, penggabungan bodi dan verifikasi Ultra pada dua ukuran render.
 - 81f8437 • Titik awal verifikasi profil Prioritaskan FPS.
 - 12d821d • Optimasi penumpang, angkutan dan pengukuran beban bayangan. 61 tes dan BUS_ONLY lulus.
 - f6f2bd4 • Versi Full HD sebelum optimasi angkutan dan efek ponsel.
-- 4416eb5 • Latar peta kecil, optimasi SSAO dan sumber unduhan Full HD.
+- 4416eb5 • Latar peta kecil, optimasi SSAO dan sumber unduhan Full HD terdahulu.
 - e0861c0 • HD dan Full HD, orientasi otomatis untuk kedua resolusi serta rincian muat awal.
 - 0084674 • Kompresi WebP, pemuatan aset dan pengurangan kerja per frame di ponsel.
 - 8a98eeb • Versi unduhan awal sebelum optimasi ponsel.
@@ -523,14 +525,16 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 
 UNDUHAN UJI PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 4416eb5 (15.357.666 byte) dengan pilihan HD dan Full HD. RADAR_ONLY lulus di web dan offline. Berkas memuat peta dan aset. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 5414b2c (15.361.829 byte) dengan Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
 OPTIMASI PONSEL
 
-- TITIK LANJUT LINTAS AKUN • Selesaikan GRAPHICS_ONLY=1 versi OFFLINE=1 dan regresi penuh web dan offline. Perbarui docs/Numpak-Opo.html setelah lulus. Uji fisik iPhone 14 Pro tetap perlu dilakukan sebelum Tahap 3.
+- TITIK LANJUT LINTAS AKUN • Uji pada iPhone 14 Pro sebelum Tahap 3. Ambil dua laporan privat 30 detik dengan Ultra dan Prioritaskan FPS aktif. Ubah hanya resolusi antara Full HD dan Otomatis. Gunakan Sport GT, kamera Kejar, cerah, orientasi dan status suara yang sama. Mulai di Jl. Slamet Riyadi, bandingkan saat diam, lalu saat berkendara pada rute yang sama. Unduh masing-masing hasil sebelum memuat ulang. Jika ada penurunan, periksa riwayat kondisi dan P95 sebelum memilih optimasi berikutnya.
 - Sejak 81f8437, uji Ultra Prioritaskan FPS di Chromium memakai bentuk bayangan ringan pada Sport GT, becak NPC dan gerbong, penggabungan bagian bodi Sport GT dan penyaringan pejalan kaki di luar pandangan. Panggilan render Sport GT 1082 → 731, jendela 856 → 502, luar 805 → 439. Setelah npm run build dan npm start, jalankan MOBILE_METRICS=1 TEST_DPR=3 RESOLUTION=1080p SHOTS=screenshots/fps-full node journey.mjs dan ulangi tanpa RESOLUTION dengan SHOTS berbeda. WebGL 1080 × 1920 dan 628 × 1268 pada viewport 393 × 793. Enam gambar ada di docs/verifikasi/fps/ponsel-fhd dan ponsel-auto. Gunakan PROFILE=quality untuk detail penuh. Penghitungan SwiftShader dengan bayangan dinamis paksa tidak mengukur FPS iPhone.
-- Pengujian setelah eced029 • node --test *.test.mjs lulus 64 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di web dan OFFLINE=1. GRAPHICS_ONLY=1 TEST_DPR=2 node smoke.mjs lulus di web termasuk mematikan dan mengaktifkan kembali Prioritaskan FPS.
+- Regresi sumber 5414b2c • TEST_DPR=.45 npm test dan OFFLINE=1 TEST_DPR=.45 npm test lulus, masing-masing 63 tes dan 39 gambar. Tinjau juga gambar menu dan kokpit di docs/verifikasi/fps/offline.
+- Pengujian setelah eced029 • node --test *.test.mjs lulus 64 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di web dan OFFLINE=1. GRAPHICS_ONLY=1 TEST_DPR=2 node smoke.mjs lulus di web dan OFFLINE=1 termasuk mematikan dan mengaktifkan kembali Prioritaskan FPS.
 - Uji performa mencatat FPS minimum per detik aktif penuh dan jumlah detik di bawah 30 FPS untuk Full HD atau 45 FPS untuk Otomatis. Nilai per detik tersedia di berkas unduhan. Detik tanpa frame bernilai nol. Abaikan detik yang tidak lengkap untuk minimum. Periksa juga FPS rata-rata dan P95. Uji waktu sintetis termasuk 30, 45, 60 FPS, jeda dan frame macet ada di performance.test.mjs.
 - Sasaran sebelum Tahap 3 adalah 30 FPS stabil pada Full HD dan 45–60 FPS pada Otomatis. Dua pengujian fisik awal memakai moda, resolusi dan kamera berbeda. Jangan menyimpulkan perubahan FPS dari perbandingan tersebut. Ulangi pengukuran dengan skenario yang sama. Laporan asli tetap privat.
 - Optimasi angkutan. MOBILE_METRICS=1 PROFILE=quality node journey.mjs memeriksa Sport GT, jendela dan luar Batara Kresna di Ngarsopuro termasuk bayangan dinamis. Panggilan render turun dari 1298 ke 1082, 1101 ke 856 dan 1085 ke 805. Enam gambar sebelum dan sesudah ditinjau di docs/verifikasi/fps, 61 tes lulus. Perincian di README.md.

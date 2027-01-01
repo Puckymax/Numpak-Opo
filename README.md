@@ -2,7 +2,7 @@
 
 Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh gim lengkap Numpak Opo? untuk uji ponsel](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (15,36 MB, versi gim dari `4416eb5`). Simpan `Numpak-Opo.html` dan buka lewat browser yang mendukung JavaScript dan WebGL 2. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh gim lengkap Numpak Opo? untuk uji ponsel](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (15,36 MB, versi gim dari `5414b2c`). Simpan `Numpak-Opo.html` dan buka lewat browser yang mendukung JavaScript dan WebGL 2. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -28,9 +28,9 @@ Untuk mencoba Full HD di ponsel, mulai dari `?quality=medium&resolution=1080p`. 
 
 ## Optimasi ponsel sebelum Tahap 3
 
-**Profil ponsel dalam pengujian.** Pilihan **Jeda → Prioritaskan FPS** aktif secara bawaan untuk layar sentuh dengan sisi pendek hingga 900 piksel CSS. Parameter `performance=mobile` mengaktifkannya dan `performance=quality` memulihkan detail penuh. Pada Ultra, profil ini memakai bayangan 1536 piksel, PCSS 5 + 8 sampel, SSAO dan bloom 8 sampel serta perataan tepi saat komposisi gambar. Resolusi Full HD tetap 1920 × 1080 atau 1080 × 1920. Sasaran 30 FPS stabil di Full HD dan 45–60 FPS di Otomatis masih perlu diuji pada perangkat fisik. Unduhan HTML di atas masih memakai versi sebelumnya.
+**Profil ponsel dalam pengujian.** Pilihan **Jeda → Prioritaskan FPS** aktif secara bawaan untuk layar sentuh dengan sisi pendek hingga 900 piksel CSS. Parameter `performance=mobile` mengaktifkannya dan `performance=quality` memulihkan detail penuh. Pada Ultra, profil ini memakai bayangan 1536 piksel, PCSS 5 + 8 sampel, SSAO dan bloom 8 sampel serta perataan tepi saat komposisi gambar. Resolusi Full HD tetap 1920 × 1080 atau 1080 × 1920. Sasaran 30 FPS stabil di Full HD dan 45–60 FPS di Otomatis masih perlu diuji pada perangkat fisik. [Ultra Full HD di HTML offline](docs/verifikasi/fps/offline/ultra-lanskap.jpg) · [Menu profil Ultra](docs/verifikasi/fps/offline/prioritas-fps.jpg) · [Kokpit saat hujan](docs/verifikasi/fps/offline/kokpit-lanskap.jpg)
 
-**Perbandingan dengan `81f8437` pada profil Prioritaskan FPS.** Sport GT, becak NPC dan gerbong memakai bentuk sederhana khusus untuk peta bayangan. Pintu geser dan bogie tetap bergerak dan menghasilkan bayangan sendiri. Pejalan kaki di luar pandangan tetap diperiksa untuk interaksi. Detail tetap pada bodi Sport GT digabung berdasarkan material untuk semua profil.
+**Perbandingan dengan `81f8437` pada profil Prioritaskan FPS.** Sport GT, becak NPC dan gerbong memakai bentuk sederhana khusus untuk peta bayangan. Pintu geser dan bogie tetap bergerak dan menghasilkan bayangan sendiri. Pejalan kaki di luar pandangan tetap diperiksa untuk interaksi. Bagian bodi Sport GT yang tidak bergerak digabung berdasarkan material untuk semua profil.
 
 | Tampilan Ultra | Panggilan render | Khusus bayangan | Segitiga total |
 | --- | ---: | ---: | ---: |
@@ -78,7 +78,7 @@ Laporan menampilkan waktu sejak awal navigasi hingga pemanggilan render pertama 
 
 File teks unduhan juga memuat riwayat kondisi saat pengujian. Sekali tiap pergantian detik aktif, permainan mencatat perubahan orientasi, resolusi render, moda, jalan atau halte, kamera, cuaca dan status suara. Perubahan singkat di antara sampel bisa terlewat. Lokasi berasal dari peta gim. Catat model perangkat dan browser secara terpisah.
 
-Jalankan `PERF_ONLY=1 node smoke.mjs` di Chromium setelah build dan server aktif. Tambahkan `OFFLINE=1` untuk HTML mandiri. Tes ini memakai waktu simulasi untuk memeriksa tombol, jeda, perhitungan dan unduhan. Pengukuran pada ponsel fisik masih perlu dilakukan.
+Jalankan `GRAPHICS_ONLY=1 TEST_DPR=2 node smoke.mjs` untuk memeriksa pergantian profil, resolusi dan rotasi. Jalankan `PERF_ONLY=1 node smoke.mjs` di Chromium setelah build dan server aktif. Tambahkan `OFFLINE=1` untuk HTML mandiri. Tes ini memakai waktu simulasi untuk memeriksa tombol, jeda, perhitungan dan unduhan. Pengukuran pada ponsel fisik masih perlu dilakukan.
 
 ## Tahap 2.5 — Realisme Jalan Slamet Riyadi
 
