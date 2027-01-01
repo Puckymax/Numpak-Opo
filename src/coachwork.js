@@ -1,3 +1,4 @@
+import { link } from './riders.mjs'
 import * as T from 'three'
 import { texture } from './world'
 import { batch } from './motor'
@@ -507,4 +508,329 @@ function waterBody(g, c, tools) {
   rod(g, steel, [-0.818, 0.897, 3.898], [-0.839, 0.78, 3.898], 0.113, 24)
   ring(g, 0xc32a16, -0.364, 1.58, 3.999, 0.138, 0.02, 'z')
   rod(g, steel, [-0.364, 1.58, 3.8], [-0.364, 1.58, 4.01], 0.036)
+}
+
+// Crawler excavator. The upper works, first boom and dipper have separate
+// pivots. Ram endpoints are evaluated in the frame of their parent link.
+export function excavator(g, parts, tools) {
+  const { box, part, rod, ring, pipe, put, egg } = tools
+  const { profile, pin, plate } = fittings(tools)
+  const c = paint(0xf4a510),
+    steelTrack = metal(0x494441, 0.34, 0.67)
+  const sides = [-1, 1]
+  box(g, black, 0, 0.522, 0, 1.812, 0.45, 2.412, 0.085)
+  rod(g, graphite, [0, 0.688, 0], [0, 1.052, 0], 0.91, 40)
+  ring(g, steel, 0, 0.911, 0, 0.901, 0.035, 'y')
+  // Continuous running gear. Both straights and ends use the same pitch.
+  const span = 3.34,
+    radius = 0.445,
+    arc = PI * radius,
+    length = 2 * (span + arc),
+    count = 66
+  const links = new T.InstancedMesh(new T.BoxGeometry(0.676, 0.079, 0.134), steelTrack, count * 2)
+  const cleats = new T.InstancedMesh(
+    new T.BoxGeometry(0.637, 0.033, 0.039),
+    metal(0x736b60, 0.36, 0.55),
+    count * 2,
+  )
+  for (const mesh of [links, cleats]) {
+    g.add(mesh)
+    mesh.castShadow = mesh.receiveShadow = true
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  }
+  const matrix = new T.Matrix4()
+  let distance = 0
+  parts.tracks = (d) => {
+    distance = (distance + d + length) % length
+    for (let i = 0; i < count; i++) {
+      const l = ((i * length) / count + distance) % length
+      let y, z, a
+      if (l < span) {
+        y = radius
+        z = span / 2 - l
+        a = 0
+      } else if (l < span + arc) {
+        a = -(l - span) / radius
+        y = radius * cos(a)
+        z = -span / 2 + radius * sin(a)
+      } else if (l < 2 * span + arc) {
+        y = -radius
+        z = l - span - arc - span / 2
+        a = -PI
+      } else {
+        a = -PI - (l - 2 * span - arc) / radius
+        y = radius * cos(a)
+        z = span / 2 + radius * sin(a)
+      }
+      matrix.makeRotationX(a)
+      for (const s of sides) {
+        const k = 2 * i + Number(s > 0)
+        links.setMatrixAt(k, matrix.setPosition(s * 1.06, y + 0.52, z))
+        cleats.setMatrixAt(k, matrix.setPosition(s * 1.06, y + 0.52 + 0.051 * cos(a), z + 0.051 * sin(a)))
+      }
+    }
+    links.instanceMatrix.needsUpdate = cleats.instanceMatrix.needsUpdate = true
+  }
+  parts.tracks(0)
+  for (const s of sides) {
+    const x = s * 1.06
+    box(g, graphite, x, 0.486, 0, 0.562, 0.36, 3.47, 0.079)
+    for (const end of sides) {
+      const z = 1.657 * end
+      pin(g, black, x, 0.52, z, 0.59, 0.399, 36)
+      pin(g, steelTrack, x, 0.52, z, 0.613, 0.33, 32)
+      ring(g, steel, x + s * 0.303, 0.52, z, 0.319, 0.021)
+      pin(g, c, x + s * 0.325, 0.52, z, 0.048, 0.166, 24)
+      for (let j = 0; j < 10; j++) {
+        const a = (j * PI) / 5
+        pin(g, black, x + s * 0.312, 0.52 + 0.247 * sin(a), z + 0.247 * cos(a), 0.022, 0.049)
+        pin(g, steel, x + s * 0.351, 0.52 + 0.127 * sin(a), z + 0.127 * cos(a), 0.019, 0.016, 6)
+      }
+    }
+    for (let j = -3; j <= 3; j++) {
+      const z = j * 0.374
+      pin(g, black, x, 0.27, z, 0.614, 0.159, 18)
+      pin(g, steelTrack, x + s * 0.311, 0.27, z, 0.05, 0.11, 16)
+      pin(g, steel, x + s * 0.339, 0.27, z, 0.031, 0.042)
+      box(g, steelTrack, x + s * 0.286, 0.536, z, 0.046, 0.21, 0.245, 0.016)
+    }
+    for (const z of [-0.847, 0.847]) pin(g, steelTrack, x, 0.816, z, 0.52, 0.117)
+  }
+  const base = (parts.base = put(g, new T.Group(), 0, 1, 0))
+  box(base, black, 0, 0.154, 0.179, 2.911, 0.236, 3.562, 0.09)
+  box(base, c, 0, 0.663, 1.139, 2.889, 1.077, 1.81, 0.322)
+  box(base, graphite, 0, 0.796, 1.932, 2.571, 0.679, 0.25, 0.115)
+  plate(base, 0, 0.825, 2.06, 1.787, 0.392, 0, 'S O L O    2 1 0', '#272c31')
+  box(base, c, 0.885, 0.603, -0.132, 1.105, 0.89, 1.759, 0.12)
+  for (const s of sides) {
+    box(base, 0xb12815, 1.03 * s, 0.374, 1.984, 0.264, 0.11, 0.05, 0.024)
+    box(base, graphite, 1.443 * s, 0.751, 1.055, 0.028, 0.735, 1.011, 0.012)
+    for (let j = 0; j < 10; j++) box(base, 0x53595a, 1.464 * s, 0.468 + j * 0.061, 1.076, 0.023, 0.017, 0.839)
+    plate(base, s * 1.461, 0.304, 1.051, 0.776, 0.156, (s * PI) / 2, 'HD   /   210', '#202328')
+  }
+  box(base, graphite, 0.223, 1.219, 0.99, 1.406, 0.105, 1.132, 0.047)
+  for (let i = 0; i < 14; i++) box(base, steelTrack, 0.22, 1.275, 0.522 + i * 0.071, 1.233, 0.022, 0.031)
+  pipe(
+    base,
+    black,
+    0.069,
+    [0.955, 1.122, 1.291],
+    [0.955, 1.48, 1.291],
+    [0.955, 1.632, 1.389],
+    [0.955, 1.658, 1.527],
+  )
+  rod(base, steel, [0.954, 1.282, 1.292], [0.954, 1.501, 1.292], 0.077)
+  pipe(
+    base,
+    graphite,
+    0.029,
+    [1.299, 1.028, -0.831],
+    [1.299, 1.753, -0.783],
+    [1.299, 1.774, 0.385],
+    [1.299, 1.142, 0.543],
+  )
+  for (const z of [-0.724, -0.16, 0.386]) box(base, steel, 1.43, 0.509, z, 0.04, 0.119, 0.043)
+  // Raked cabin with a separate roof, sliding window, grab rail and two joysticks.
+  box(base, c, -0.845, 0.493, -0.671, 1.21, 0.653, 1.8, 0.07)
+  box(base, graphite, -0.845, 2.397, -0.59, 1.269, 0.136, 1.671, 0.057)
+  box(base, c, -0.845, 2.487, -0.61, 1.285, 0.082, 1.702, 0.029)
+  box(base, black, -0.845, 2.534, -0.53, 0.811, 0.021, 0.973, 0.009)
+  box(base, glass, -0.845, 1.578, -1.463, 1.103, 1.608, 0.017).rotation.x = 0.116
+  box(base, glass, -0.845, 1.616, 0.148, 1.127, 1.451, 0.019)
+  for (const x of [-1.423, -0.274]) {
+    for (const z of [0.151, -0.339]) box(base, graphite, x, 1.603, z, 0.069, 1.52, 0.076)
+    rod(base, black, [x, 0.773, -1.551], [x, 2.39, -1.376], 0.047)
+    profile(
+      base,
+      glass,
+      x,
+      0.01,
+      [
+        [-1.541, 0.814],
+        [0.139, 0.814],
+        [0.139, 2.359],
+        [-1.373, 2.359],
+      ],
+      0,
+    )
+    box(base, black, x, 1.307, -0.635, 0.058, 0.044, 1.638)
+    box(base, black, x, 0.826, -0.669, 0.078, 0.071, 1.794)
+  }
+  for (const x of [-1.253, -0.452]) box(base, headlamp, x, 2.393, -1.445, 0.224, 0.112, 0.069, 0.028)
+  rod(base, black, [-1.192, 0.831, -1.609], [-0.709, 1.873, -1.502], 0.017)
+  rod(base, black, [-0.949, 1.42, -1.544], [-0.584, 2.127, -1.481], 0.019)
+  box(base, graphite, -0.843, 1.026, -0.433, 0.674, 0.41, 0.739, 0.082)
+  box(base, black, -0.843, 1.434, -0.153, 0.653, 0.964, 0.164, 0.064).rotation.x = 0.145
+  for (const x of [-1.168, -0.515]) {
+    box(base, black, x, 1.151, -0.69, 0.152, 0.147, 0.674, 0.051)
+    rod(base, graphite, [x, 1.127, -0.941], [x, 1.426, -1.017], 0.021)
+    egg(base, black, x, 1.431, -1.017, 0.043, 0.062, 0.049)
+  }
+  pipe(
+    base,
+    black,
+    0.021,
+    [-1.449, 0.568, -1.456],
+    [-1.492, 0.647, -1.456],
+    [-1.489, 1.55, -1.403],
+    [-1.447, 1.612, -1.408],
+  )
+  plate(base, -1.455, 0.566, -0.627, 1.257, 0.252, -PI / 2, 'SURAKARTA', '#1f262c')
+  const boom = (parts.boom = put(base, new T.Group(), 0.36, 0.73, -0.8))
+  const stick = (parts.stick = put(boom, new T.Group(), 0, 3.25, -3.71))
+  profile(
+    boom,
+    c,
+    0,
+    0.465,
+    [
+      [0.234, 0.03],
+      [0.112, 0.424],
+      [-1.22, 3.026],
+      [-1.526, 3.428],
+      [-1.868, 3.617],
+      [-2.259, 3.653],
+      [-3.742, 3.406],
+      [-3.91, 3.244],
+      [-3.77, 3.042],
+      [-2.114, 2.932],
+      [-1.863, 2.779],
+      [-0.217, -0.078],
+      [0.094, -0.172],
+    ],
+    0.036,
+  )
+  profile(
+    stick,
+    c,
+    0,
+    0.362,
+    [
+      [0.104, 0.493],
+      [-0.252, 0.516],
+      [-0.431, -0.026],
+      [-0.549, -1.098],
+      [-0.799, -2.99],
+      [-0.485, -3.079],
+      [-0.186, -1.362],
+      [0.151, 0.098],
+    ],
+    0.025,
+  )
+  for (const s of sides) {
+    plate(boom, s * 0.272, 3.288, -2.599, 1.334, 0.268, (s * PI) / 2, 'S O L O', '#282929')
+    const x = s * 0.166
+    pipe(
+      boom,
+      black,
+      0.027,
+      [x, 0.169, 0.157],
+      [x, 2.592, -0.968],
+      [x, 3.593, -1.64],
+      [x, 3.732, -2.185],
+      [x, 3.566, -3.386],
+      [x, 3.314, -3.863],
+    )
+    for (const z of [-1.933, -2.33, -2.81, -3.17])
+      box(boom, steel, x, 3.727 + (z + 2.19) * 0.126, z, 0.091, 0.078, 0.056)
+    pipe(
+      stick,
+      black,
+      0.024,
+      [x, 0.17, -0.177],
+      [x, -0.12, -0.866],
+      [x, -0.716, -0.986],
+      [x, -1.401, -1.109],
+      [x, -2.462, -1.208],
+    )
+    rod(stick, c, [x, -0.234, -0.928], [x, -1.758, -1.138], 0.083)
+    rod(stick, bright, [x, -1.758, -1.138], [x, -2.594, -1.198], 0.048)
+    rod(stick, graphite, [x, -0.236, -0.92], [x, -0.16, -0.279], 0.064)
+    rod(stick, steelTrack, [x, -2.586, -1.201], [x, -3.16, -0.948], 0.074)
+    rod(stick, c, [x, -2.575, -1.199], [x, -2.828, -0.63], 0.068)
+  }
+  for (const [parent, y, z] of [
+    [boom, 0, 0],
+    [boom, 3.25, -3.71],
+    [stick, -2.579, -1.199],
+    [stick, -3, -0.642],
+    [stick, -3.156, -0.952],
+  ]) {
+    pin(parent, graphite, 0, y, z, 0.579, 0.122, 28)
+    pin(parent, steel, 0, y, z, 0.62, 0.075, 24)
+    pin(parent, steelTrack, 0, y, z, 0.635, 0.043, 6)
+  }
+  // Fabricated open bucket. The shell follows a rolled back and a cutting lip.
+  const shell = [
+    [-0.49, -2.919],
+    [-0.864, -2.932],
+    [-1.196, -3.083],
+    [-1.339, -3.329],
+    [-1.302, -3.596],
+    [-1.112, -3.832],
+    [-0.891, -3.922],
+    [-0.191, -3.957],
+  ]
+  profile(
+    stick,
+    steelTrack,
+    0,
+    1.298,
+    [
+      ...shell,
+      ...shell
+        .slice()
+        .reverse()
+        .map(([z, y], i) => [z + 0.07, y + (i < 4 ? 0.069 : -0.053)]),
+    ],
+    0.005,
+  )
+  for (const s of sides)
+    profile(stick, graphite, s * 0.632, 0.06, [...shell, [-0.326, -3.658], [-0.502, -3.306]], 0.018)
+  for (let i = -2; i <= 2; i++) {
+    profile(
+      stick,
+      steel,
+      i * 0.273,
+      0.135,
+      [
+        [-0.534, -3.887],
+        [-0.531, -3.963],
+        [0.131, -3.979],
+        [0.182, -3.957],
+        [-0.111, -3.881],
+      ],
+      0.009,
+    )
+    pin(stick, black, i * 0.273, -3.928, -0.243, 0.162, 0.026, 8)
+  }
+  for (const group of [stick, boom, base]) batch(group)
+  // Leave the instanced shoes outside the rigid chassis batch.
+  g.remove(links, cleats)
+  batch(g)
+  g.add(links, cleats)
+  const pistons = []
+  function ram(parent, mover, anchor, target, r) {
+    const a = new T.Vector3(...anchor),
+      b = new T.Vector3(...target)
+    const tip = new T.Vector3(),
+      mid = new T.Vector3(),
+      cap = new T.Vector3()
+    const tube = link(parent, rod, c, r),
+      shaft = link(parent, rod, bright, r * 0.604)
+    const joint = link(parent, rod, graphite, r * 1.134)
+    pistons.push(() => {
+      mover.updateMatrix()
+      tip.copy(b).applyMatrix4(mover.matrix)
+      const t = 1.13 / a.distanceTo(tip)
+      mid.copy(a).lerp(tip, t)
+      tube(a, mid)
+      shaft(mid, tip)
+      joint(mid, cap.copy(mid).lerp(tip, 0.062))
+    })
+  }
+  for (const s of sides) ram(base, boom, [0.36 + s * 0.341, 0.377, -1.507], [s * 0.327, 1.796, -1.294], 0.112)
+  ram(boom, stick, [0, 3.72, -1.958], [0, 0.433, -0.092], 0.102)
+  parts.hydraulics = () => pistons.forEach((update) => update())
+  parts.hydraulics()
 }

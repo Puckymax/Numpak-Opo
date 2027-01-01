@@ -287,8 +287,11 @@ Di studio **T**, putar kendaraan dan perbesar untuk melihat detail. Pilih **C** 
 
 | Kendaraan | Tampak depan | Tampak belakang |
 | --- | --- | --- |
+| Excavator | [Kabin dan lengan](docs/armada/5-depan.jpg) | [Rantai dan bucket](docs/armada/5-belakang.jpg) |
 | Damkar | [Kabin dan roda](docs/armada/6-depan.jpg) | [Pompa, manometer dan sambungan selang](docs/armada/6-belakang.jpg) |
 | Truk tangki | [Tangki oval dan sabuk pengikat](docs/armada/7-depan.jpg) | [Katup, tangga dan pipa](docs/armada/7-belakang.jpg) |
+
+Rantai excavator bergerak saat maju dan mundur. Tekan **Q/E** untuk memutar kabin serta **J/K** untuk melihat silinder mengikuti sudut lengan.
 
 Gunakan `node fleet-studio.mjs` untuk mengambil gambar studio tanpa memuat geometri kota. Untuk memilih kendaraan, gunakan misalnya `MODELS=6,7 node fleet-studio.mjs`. Pengujian memakai model dan pencahayaan studio yang sama dengan gim. Angka panggilan render berlaku untuk studio terisolasi.
 

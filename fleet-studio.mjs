@@ -37,9 +37,37 @@ window.start=async(ids)=>{
     if(id===6 || id===7){
       if(wheels.length!==6 || parts.steer.length!==2 || !parts.truckWheel)throw Error("incomplete truck")
     }
+    if(id===5){
+      const {boom,stick,hydraulics,tracks}=parts
+      const shoes=g.children.find(o=>o.isInstancedMesh)
+      const first=shoes.instanceMatrix.array.slice()
+      tracks(.08)
+      if(!first.some((v,i)=>v!==shoes.instanceMatrix.array[i]))throw Error('stationary track')
+      tracks(-.08)
+      for(let i=0;i<=20;i++){
+        boom.rotation.x=-.224+i*(.66+.224)/20
+        stick.rotation.x=-.28*boom.rotation.x
+        hydraulics()
+        g.updateMatrixWorld(true)
+        const bucket=new T.Box3().setFromObject(stick,true)
+        if(!(bucket.min.y>=0 && bucket.min.z>=-6.8)) throw Error('arm limits '+JSON.stringify(bucket))
+      }
+      boom.rotation.x=stick.rotation.x=0
+      hydraulics()
+      g.updateMatrixWorld(true)
+    }
     const bounds=new T.Box3()
     g.traverseVisible(o=>{
       if(!o.isMesh || o.material.depthWrite===false)return
+      if(o.isInstancedMesh){
+        const transform=new T.Matrix4(), temp=new T.Box3()
+        o.geometry.computeBoundingBox()
+        for(let i=0;i<o.count;i++){
+          o.getMatrixAt(i,transform)
+          bounds.union(temp.copy(o.geometry.boundingBox).applyMatrix4(transform.premultiply(o.matrixWorld)))
+        }
+        return
+      }
       const v=o.geometry.attributes.position, p=new T.Vector3()
       for(let i=0;i<v.count;i++)bounds.expandByPoint(p.fromBufferAttribute(v,i).applyMatrix4(o.matrixWorld))
     })

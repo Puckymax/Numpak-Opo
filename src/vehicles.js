@@ -1,4 +1,4 @@
-import { truck } from './coachwork'
+import { truck, excavator } from './coachwork'
 import { becak } from './becak'
 import { pedals, poseRider } from './riders.mjs'
 import { motor } from './motor'
@@ -132,71 +132,6 @@ function ring(g, c, x, y, z, r, t, axis = 'x') {
   if (axis === 'x') o.rotation.y = PI / 2
   if (axis === 'y') o.rotation.x = PI / 2
   return o
-}
-// Cross sections for bodywork and fairings. Values give depth, height, half width and half thickness.
-function industrial(g, id, { base, boom, stick }) {
-  if (id === 5) {
-    for (const s of [-1, 1]) {
-      const x = s * 1.06
-      for (let j = 0; j < 12; j++) {
-        const a = (PI * j) / 11
-        for (const d of [-1, 1]) {
-          const tread = box(
-            g,
-            0x414143,
-            x,
-            0.49 + 0.443 * Math.cos(a),
-            d * (1.67 + 0.438 * Math.sin(a)),
-            0.71,
-            0.074,
-            0.135,
-          )
-          tread.rotation.x = a * d
-        }
-      }
-      for (let i = -3; i <= 3; i++) {
-        const z = i * 0.53
-        rod(g, 0x292725, [x + s * 0.36, 0.49, z], [x + s * 0.384, 0.49, z], 0.133, 18)
-        rod(g, 0xb18438, [x + s * 0.382, 0.49, z], [x + s * 0.4, 0.49, z], 0.058)
-      }
-      const dx = s * 0.23
-      rod(boom, amber, [dx, 0, -0.65], [dx, 1.64, -1.48], 0.092)
-      rod(boom, chrome, [dx, 1.64, -1.48], [dx, 2.89, -2.09], 0.059)
-      pipe(
-        boom,
-        dark,
-        0.03,
-        [dx, 0.41, 0.11],
-        [dx, 1.72, -0.64],
-        [dx, 3.47, -1.88],
-        [dx, 3.6, -3.33],
-        [dx, 3.23, -3.89],
-      )
-      for (let z of [-1.43, -0.62, 0.14]) box(base, dark, -0.85 + s * 0.61, 1.62, z, 0.047, 1.69, 0.07)
-      for (let z of [-1.37, 0.15]) box(base, dark, -0.85, 1.22, z, 1.23, 0.057, 0.145)
-      rod(boom, dark, [-0.34, 3.26, -3.71], [0.34, 3.26, -3.71], 0.119)
-      rod(stick, chrome, [dx, -0.14, -0.97], [dx, -2.89, -1.23], 0.048)
-      rod(stick, dark, [dx, -0.14, -0.97], [dx, -0.15, -0.16], 0.078)
-      rod(stick, amber, [dx, -0.14, -0.97], [dx, -1.76, -1.121], 0.084)
-      rod(stick, dark, [dx, -2.89, -1.23], [dx, -3.06, -0.65], 0.07)
-    }
-    for (let i = 0; i < 6; i++) box(base, 0x393735, 1.464, 0.36 + i * 0.106, 0.83, 0.017, 0.05, 1.34)
-    rod(base, dark, [0.9, 0.97, 1.21], [0.9, 1.69, 1.21], 0.077)
-    ring(base, chrome, 0.9, 1.68, 1.21, 0.074, 0.011, 'y')
-    for (let x of [-1.13, -0.53]) box(base, white, x, 2.51, -1.559, 0.154, 0.12, 0.059, 0.019)
-    for (let x of [-1.22, 1.22]) box(base, 0xdb2415, x, 0.38, 1.851, 0.211, 0.127, 0.076, 0.028)
-    box(base, 0x483a27, 0, 0.23, 1.872, 2.49, 0.057, 0.044)
-    pipe(
-      base,
-      dark,
-      0.032,
-      [1.22, 1.04, -0.69],
-      [1.22, 1.91, -0.62],
-      [1.22, 1.91, 0.33],
-      [1.22, 1.09, 0.43],
-    )
-    return
-  }
 }
 function pedalOrBoard(g, id, c) {
   if (id === 4) {
@@ -424,29 +359,7 @@ export function vehicle(id, color, low = false, gt) {
     )
     readout.rotation.x = -0.195
   } else if (id === 5) {
-    for (const x of [-1.06, 1.06]) {
-      box(g, dark, x, 0.49, 0, 0.67, 0.95, 4.26, 0.31)
-      for (let i = -8; i <= 8; i++) box(g, 0x565455, x, 0.957, i * 0.22, 0.69, 0.063, 0.13)
-      for (let i = -3; i <= 3; i++)
-        rod(g, 0x696265, [x - 0.36, 0.49, i * 0.53], [x + 0.36, 0.49, i * 0.53], 0.22)
-    }
-    let base = (parts.base = put(g, new T.Group(), 0, 1, 0))
-    box(base, amber, 0, 0.52, 0.5, 2.93, 1.2, 2.77, 0.27)
-    box(base, dark, 0, 0.12, 0.23, 2.94, 0.23, 3.26)
-    box(base, dark, -0.85, 1.48, -0.61, 1.18, 2.12, 1.64, 0.12)
-    box(base, windowMat, -0.85, 1.61, -0.64, 1.21, 1.59, 1.68, 0.15)
-    box(base, amber, -0.85, 2.5, -0.59, 1.32, 0.16, 1.83, 0.06)
-    for (let i = 0; i < 4; i++) box(base, rubber, 0.73, 0.38 + i * 0.132, 1.892, 0.97, 0.07, 0.04)
-    label(base, 'SOLO  210', -0.59, 0.55, 1.898, 1.19, 0.35)
-    let boom = (parts.boom = put(base, new T.Group(), 0.35, 0.73, -0.8))
-    box(boom, amber, 0, 1.58, -1, 0.62, 0.58, 4, 0.1).rotation.x = 0.996
-    box(boom, amber, 0, 3.26, -2.83, 0.57, 0.61, 2.25, 0.09)
-    rod(boom, chrome, [0, -0.05, -0.65], [0, 2.83, -2.08], 0.107)
-    let stick = (parts.stick = put(boom, new T.Group(), 0, 3.25, -3.71))
-    box(stick, amber, 0, -1.48, -0.36, 0.47, 3.52, 0.46, 0.08).rotation.x = 0.235
-    rod(stick, 0x746b53, [0, 0, -0.19], [0, -2.73, -0.9], 0.08)
-    box(stick, dark, 0, -3.29, -0.54, 1.31, 1.21, 1.06, 0.18)
-    for (let i = -2; i <= 2; i++) box(stick, chrome, i * 0.26, -3.8, 0.084, 0.14, 0.17, 0.48)
+    excavator(g,parts,{part,put,box,rod,pipe,ring,egg,label})
   } else if (id === 6 || id === 7) {
     truck(g,id===6,wheels,parts,brake,{part,put,box,rod,pipe,ring,egg,label})
   } else if (id === 9) {
@@ -567,7 +480,6 @@ export function vehicle(id, color, low = false, gt) {
     if (bike) pedals(g, rider, parts, { rod, box }, 0, y, 0.102)
     if (!skate) poseRider(rider, torso, head, parts, { rod, egg }, shirt, y, racing, bike)
   }
-  if (id === 5) industrial(g, id, parts)
   return { g, wheels, parts, brake }
 }
 

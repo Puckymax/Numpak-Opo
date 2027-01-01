@@ -1692,10 +1692,13 @@ async function main() {
     }
     if (id === 5) {
       const { base, boom, stick } = player.parts
+      if (velocity) player.parts.tracks(velocity * dt)
+      const previousLift = boom.rotation.x
       const swivel = base.rotation.y + dt * input('q', 'e')
       if (swivel !== base.rotation.y && !clipsShelter(x, z, angle, id, swivel)) base.rotation.y = swivel
-      if (mode !== 3) boom.rotation.x = clamp(boom.rotation.x + input('j', 'k') * dt * 0.64, -0.282, 0.66)
+      if (mode !== 3) boom.rotation.x = clamp(boom.rotation.x + input('j', 'k') * dt * 0.64, -0.224, 0.66)
       stick.rotation.x = boom.rotation.x * -0.28
+      if (boom.rotation.x !== previousLift) player.parts.hydraulics()
     }
   }
   function moveTraffic(dt, base, r) {
