@@ -12,13 +12,19 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3F • Pasar Gede Hardjonagoro
 
+![Tugu Jam dan Pasar Gede](docs/verifikasi/pasar-gede/tugu.jpg)
+
+[Galeri dan uji perjalanan 3F](docs/verifikasi/pasar-gede) · [Pelataran](docs/verifikasi/pasar-gede/atap.jpg) · [Los buah](docs/verifikasi/pasar-gede/los.jpg) · [Dawet telasih](docs/verifikasi/pasar-gede/dawet.jpg)
+
 Tekan **M → Pasar Gede** untuk tiba menghadap pintu utama. Turun dengan **X**, lewati patok hijau, lalu masuk ke lorong tengah. **R** mengembalikanmu ke kendaraan. Tekan **X** untuk naik. Di layar sentuh, gunakan tombol peta dan tombol aksi.
 
-Dari Gladag, ikuti Jl. Jenderal Sudirman hingga simpang Balai Kota, lalu belok ke timur menuju bundaran Tugu Jam. Jl. Jendral Urip Sumoharjo dan Jl. R.E. Martadinata mengapit blok pasar. Dari Jl. R.E. Martadinata kamu bisa menuju Sangkrah lewat Jl. Kapten Mulyadi.
+Di dalam gedung utama ada tiga lorong dan 14 los. Perhatikan penjual buah, es dawet telasih, lenjongan dan timlo. Ada 50 warga, empat gerobak, 12 motor dan tiga becak parkir di kawasan pasar. Transaksi dan layanan penumpang di pasar belum tersedia. Blok barat dimodelkan dari luar.
+
+Dari Gladag, ikuti Jl. Jenderal Sudirman hingga simpang Balai Kota, lalu belok ke timur menuju bundaran Tugu Jam. Jl. Jenderal Urip Sumoharjo dan Jl. R.E. Martadinata mengapit blok pasar. Dari Jl. R.E. Martadinata kamu bisa menuju Sangkrah lewat Jl. Kapten Mulyadi.
 
 **Sumber dan batas akurasi** • Setelah `keraton.py`, jalankan `python pasar_gede.py surakarta_drive.graphml` dengan Shapely 2 dan [GraphML OSMnx Surakarta](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml). Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Kunci `pasarGede` di `assets/solo.json` memuat 283 ruas jalan dan 1.739 bidang bangunan simulasi. Posisi pasar dicocokkan dengan [titik Pasar Gede dalam peta pasar Surakarta](https://github.com/OctaviaCesa/Persebaran-Pasar-Kota-Surakarta/blob/40ad16ee09d06820e59b71528580fa1789cb16d8/qgis2web_2024_03_16-11_59_25_422490/data/KotaSurakarta_2.js) sekitar 7,56914° LS dan 110,83180° BT. Sumber titik ini tidak memuat batas dinding bangunan.
 
-Fasad mengacu pada [foto tampak depan](https://github.com/OctaviaCesa/Persebaran-Pasar-Kota-Surakarta/blob/40ad16ee09d06820e59b71528580fa1789cb16d8/qgis2web_2024_03_16-11_59_25_422490/images/C__Users_octav_Downloads_Pasar%20Gede%20Hardjonagoro.jpg) dan [foto dari samping](https://github.com/mibnusofyan/explore-solo/blob/54544333ddb612da1eab1ff05e69b53c4adcaf1c/frontend/public/images/pasar-gede-1.jpg). Perhatikan sembilan jendela lengkung, ventilasi bundar, pita merah dan atap bersusun. Model dibuat dengan geometri dan tekstur prosedural. Dimensi bangunan, lorong dan Tugu Jam merupakan interpretasi visual. Jarum jam dekoratif menunjukkan pukul 10.10.
+Fasad mengacu pada [foto tampak depan](https://github.com/OctaviaCesa/Persebaran-Pasar-Kota-Surakarta/blob/40ad16ee09d06820e59b71528580fa1789cb16d8/qgis2web_2024_03_16-11_59_25_422490/images/C__Users_octav_Downloads_Pasar%20Gede%20Hardjonagoro.jpg) dan [foto dari samping](https://github.com/mibnusofyan/explore-solo/blob/54544333ddb612da1eab1ff05e69b53c4adcaf1c/frontend/public/images/pasar-gede-1.jpg). Perhatikan sembilan jendela lengkung, ventilasi bundar, pita merah dan atap bersusun. Model dibuat dengan geometri dan tekstur prosedural. Bentuk blok barat, dimensi bangunan, lorong dan Tugu Jam merupakan interpretasi visual. Jarum jam dekoratif menunjukkan pukul 10.10.
 
 ## Tahap 3E • Keraton Surakarta Hadiningrat
 
@@ -556,7 +562,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | B | Jemput atau antar penumpang saat becak berhenti |
 | T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari sepuluh kendaraan |
-| M | Peta, pilih ruas, stasiun atau salah satu dari sembilan titik mulai |
+| M | Peta, pilih ruas, stasiun, stadion, Keraton, alun-alun atau Pasar Gede |
 | C | Kamera kejar, pengemudi, sinematik dan bebas |
 | Seret dan gulir | Putar kamera dan atur jarak |
 | I J K L dan U O | Bergerak dan mengatur tinggi kamera bebas |
@@ -571,7 +577,7 @@ Perangkat sentuh memiliki tombol kemudi dan pedal. Disarankan memakai browser de
 
 ## Batas prototipe
 
-Area pusat berukuran sekitar 2,31 × 1,65 km, ditambah koridor barat 1,73 × 0,90 km, timur 0,90 × 0,64 km dan utara 2,07 × 1,08 km. Belum mencakup seluruh Solo. Tabrakan, gerak kendaraan, interior selain Sport GT dan lalu lintas masih sederhana. Model selain Sport GT dibangun secara prosedural. Kendaraan NPC di jalan masih beroperasi di koridor lama Slamet Riyadi. Sebagian properti jalan belum memiliki deteksi benturan. Excavator dapat memutar kabin dan mengangkat lengan, belum memindahkan tanah. Crane, Unic crane dan buldoser belum tersedia.
+Area pusat berukuran sekitar 2,31 × 1,65 km, ditambah koridor barat 1,73 × 0,90 km, timur 0,90 × 0,64 km dan utara 2,07 × 1,08 km. Perluasan ke Manahan, Keraton dan Pasar Gede menambah kawasan di barat laut, selatan dan timur. Peta belum mencakup seluruh Solo. Tabrakan, gerak kendaraan, interior selain Sport GT dan lalu lintas masih sederhana. Model selain Sport GT dibangun secara prosedural. Kendaraan NPC di jalan masih beroperasi di koridor lama Slamet Riyadi. Sebagian properti jalan belum memiliki deteksi benturan. Excavator dapat memutar kabin dan mengangkat lengan, belum memindahkan tanah. Crane, Unic crane dan buldoser belum tersedia.
 
 ## Pengujian
 

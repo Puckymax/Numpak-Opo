@@ -1,3 +1,4 @@
+import { counters, pasarCarts, pasarCabs, clockArc } from './src/pasar-layout.mjs'
 import { vendors, promenades, parkedBecak } from './src/keraton-layout.mjs'
 import { palaceAxis, palacePoint, palaceLocal, palaceStops } from './src/map.mjs'
 import { runnerAt, lapLength } from './src/manahan-track.mjs'
@@ -16,7 +17,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
 
   window.journey={
-    showCabs,pasarPoint,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
+    sun,showCabs,pasarPoint,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     activity,traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     approachShelter(stop,i,deg){
@@ -262,14 +263,49 @@ try {
     await step(0.31)
     assert.equal(await p.innerText('#road'), 'Pasar Gede')
     await shot('pasar')
-    await p.evaluate(() => {
-      const { world, clipsShelter, pasarPoint: at, fleet, state } = journey
-      for (let i = 0; i < fleet.length; i++) {
-        if (clipsShelter(state.x, state.z, state.angle, i)) throw Error('Blocked arrival ' + i)
-        if (!clipsShelter(...at(0, -34), state.angle, i)) throw Error('Unprotected entrance ' + i)
-      }
-      if (!world.blocked(...at(0, 0), 0.29)) throw Error('Missing tower')
-    })
+    const arcs = (await p.evaluate(() => journey.world.roads)).filter(({ x, z, a, b, l }) =>
+      clockArc(x, z, a, b, l),
+    )
+    assert(arcs.length >= 20)
+    const checked = await p.evaluate(
+      ({ arcs, counters, pasarCarts, pasarCabs }) => {
+        const { world, clipsShelter, pasarPoint: at, fleet, state } = journey
+        for (let i = 0; i < fleet.length; i++) {
+          if (clipsShelter(state.x, state.z, state.angle, i)) throw Error('Blocked arrival ' + i)
+          if (!clipsShelter(...at(0, -34), state.angle, i)) throw Error('Unprotected entrance ' + i)
+        }
+        if (!world.blocked(...at(0, 0), 0.29)) throw Error('Missing tower')
+        let road = 0,
+          walk = 0
+        for (const { x, z, a, b, l } of arcs) {
+          for (let d = 0; d < l; d += 0.5) {
+            for (let i = 0; i < fleet.length; i++) {
+              if (clipsShelter(x + a * d, z + b * d, Math.atan2(-a, -b), i))
+                throw Error('Blocked ring ' + [x, z, d, i])
+            }
+            road++
+          }
+        }
+        const obstructed = (x, z) =>
+          world.blocked(...at(x, z), 0.3) || world.furniture.blocked(...at(x, z), 0.3)
+        for (const [x, z] of [
+          ...pasarCarts,
+          ...pasarCabs,
+          ...counters.map(({ side, z }) => [3.25 * side, z]),
+        ]) {
+          if (!obstructed(x, z)) throw Error('Missing collider ' + [x, z])
+        }
+        for (const x of [-7, 0, 7]) {
+          for (let z = x ? -42 : -25; z >= -90; z -= 0.25) {
+            if (obstructed(x, z)) throw Error('Blocked aisle ' + [x, z])
+            walk++
+          }
+        }
+        return { road, walk, vehicles: fleet.length }
+      },
+      { arcs, counters, pasarCarts, pasarCabs },
+    )
+    console.log(checked)
     await p.keyboard.press('x')
     assert((await step(1)).walking)
     const walk = (x, z) => p.evaluate(([x, z]) => journey.walk(journey.pasarPoint(x, z)), [x, z])
@@ -294,16 +330,19 @@ try {
     if (screenshots) await p.addStyleTag({ content: 'body > :not(#game) {display:none!important}' })
     for (const [name, eye, target] of [
       ['fasad', [2, 2.7, -11], [0, 8, -40]],
-      ['atap', [-21, 6, -15], [1, 8, -46]],
+      ['atap', [-17, 10, -18], [1, 8, -46]],
       ['tugu', [18, 2.3, 16], [-4, 5, -13]],
       ['udara', [19, 69, -9], [0, 0, -54]],
-      ['pasar-barat', [-11, 3, -36], [-46, 4, -34]],
+      ['pasar-barat', [-25, 3, -3], [-45, 4, -24]],
       ['los', [-1.3, 1.7, -44], [0.7, 2, -60]],
+      ['keluar', [0, 1.6, -60], [0, 2.28, -38]],
+      ['buah', [-0.8, 1.62, -45], [3.2, 1.6, -50]],
+      ['dawet', [0.7, 1.62, -63], [-3.25, 1.5, -67]],
     ]) {
       if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) continue
       await p.evaluate(
         ([eye, target]) => {
-          const { cam, world, pasarPoint } = journey
+          const { cam, world, pasarPoint, sun, climate } = journey
           const pt = ([x, y, z]) => {
             const [u, v] = pasarPoint(x, z)
             return [u, y, v]
@@ -311,6 +350,9 @@ try {
           const [x, y, z] = pt(eye)
           cam.position.set(x, y, z)
           cam.lookAt(...pt(target))
+          sun.target.position.set(...pt(target))
+          sun.position.copy(sun.target.position).add(climate.direction)
+          sun.shadow.needsUpdate = true
           world.show(x, z)
           journey.showCabs(x, z)
           journey.activity(journey.state.clock, x, z, cam)

@@ -1,3 +1,4 @@
+import { clockArc } from './pasar-layout.mjs'
 import { pasarGede } from './pasar-gede'
 import { keraton } from './keraton'
 import { palaceArea } from './map.mjs'
@@ -368,7 +369,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
         sr ? 0xa1a5a9 : w >= 7 ? 0x898e94 : 0xa3a5a5,
         sr ? 'avenueRoad' : 'asphalt',
       )
-      if (w >= 8) {
+      if (w >= 8 && !clockArc(x,z,a,b,l)) {
         for (const s of [-1, 1])
           strip(x, z, a, b, 0, s * (w / 2 - 0.38), l, 0.11, 0.028, 0xe4ded0, 'paint')
         if (!sr)

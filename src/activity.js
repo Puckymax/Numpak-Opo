@@ -1,3 +1,4 @@
+import { pasarPoint, pasarAxis, pasarCarts, counters } from './pasar-layout.mjs'
 import { vendors, benches as palaceBenches, promenades } from './keraton-layout.mjs'
 import { seatRows, walkingLanes } from './balapan-layout.mjs'
 import { runnerAt } from './manahan-track.mjs'
@@ -105,6 +106,26 @@ export function neighbourhood(scene, world) {
     palaceVisitor(x+.4,z,'phone',Math.PI/2)
   }
   for (const [i, [x,z]] of promenades.entries()) palaceVisitor(x,z,'walk',0,1.04 + (i%6)*.064)
+  const shopper = (...args) => {
+    add(...args)
+    people.at(-1).pasar = true
+  }
+  for (const [x,z] of pasarCarts) {
+    shopper(x-.35,z-1,'serve',Math.PI/2)
+    shopper(x-.66,z+1.2,'talk',-1.24)
+    shopper(x+.53,z+1.14,'eat',-1.72)
+  }
+  for (const { side, z, menu } of counters) {
+    shopper(side*4.38,z+Math.sin(menu*5)*1.27,'serve',side>0?Math.PI:0)
+    shopper(side*2.04,z+Math.cos(menu*3.8)*1.14,menu%3?'talk':'eat',side>0?0:Math.PI)
+  }
+  for (const side of [-1,1]) {
+    shopper(side*1.14,-64,'walk',0,1.09)
+    shopper(side*7.3,-63,'walk',0,1.23)
+    shopper(side*6.25,-68,'walk',0,1.04)
+    shopper(side*4.34,-36,'phone',side>0?2.43:.36)
+    shopper(side*6.8,-29.86,'talk',side>0?2.96:.2)
+  }
   const fabric = [
     0xae4132, 0xe2b346, 0x497674, 0x263c55, 0xe2d5bb, 0x297d52, 0x842f3d, 0x35414c, 0x6286a2, 0xd17b41,
     0x51405c,
@@ -163,16 +184,18 @@ export function neighbourhood(scene, world) {
     }
     nearby.length = 0
     closePeople.count = farPeople.count = shadows.count = 0
-    for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker, balapan, manahan, palace, lane } of people) {
-      if (palace ? cz < 250 || cx < 380 || cx > 1220 : manahan ? cx > -1200 || cz > -1200 : balapan ? cz > -1290 : Math.abs(cx - X) > 124) continue
+    for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker, balapan, manahan, palace, pasar, lane } of people) {
+      if (pasar ? cx < 1150 || cz > 80 || cz < -260 : palace ? cz < 250 || cx < 380 || cx > 1220 : manahan ? cx > -1200 || cz > -1200 : balapan ? cz > -1290 : Math.abs(cx - X) > 124) continue
       const run = job === 'run',
         sit = job === 'sit' || job === 'phone',
         talk = job === 'talk' || job === 'serve'
       const t = time * speed + (X === 155 || X === 162 || X === 181 || X === -734 ? 0 : id * 7)
       const travel = (t + 16) % 64
       const x0 = X + (speed ? (travel < 32 ? travel - 16 : 48 - travel) : 0)
-      if (!palace && !manahan && !balapan && !walker && S > 0 && atPlatform(x0)) continue
+      if (!pasar && !palace && !manahan && !balapan && !walker && S > 0 && atPlatform(x0)) continue
       const [x, z, a, b] = lane ? runnerAt(lane, X + time * speed)
+        : pasar && speed ? [...pasarPoint(X, S + x0 - X), -pasarAxis[1], pasarAxis[0]]
+        : pasar ? [...pasarPoint(X, S), ...pasarAxis]
         : palace ? [...palacePoint(x0, S), ...palaceAxis]
         : manahan ? [...stadiumPoint(x0, S), ...stadiumAxis]
         : balapan ? [...balapanPoint(x0, S), ...balapanAxis]

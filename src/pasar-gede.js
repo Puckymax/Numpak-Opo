@@ -1,3 +1,5 @@
+import { interior } from './pasar-interior'
+import { plaza } from './pasar-plaza'
 import { pasarPoint as at, pasarAxis } from './pasar-layout.mjs'
 import { stationKit } from './station-kit'
 
@@ -88,7 +90,7 @@ function letters(c) {
 }
 
 export function pasarGede(kit) {
-  const { mat, texture, quad, tri, bar, tree, furniture } = kit
+  const { mat, texture, quad, tri, bar, furniture } = kit
   const local = stationKit(at, ...pasarAxis, kit)
   const { point: p, beam, block, solid, face, ground } = local
   mat('pasarDial', texture(512, 512, clockDial))
@@ -263,6 +265,28 @@ export function pasarGede(kit) {
     ground(0, -63, 21.8, 58, 0.019, 0xc8b698, 'pavers')
   }
   function tugu() {
+    // A continuous asphalt apron closes hairline gaps at the outer bends.
+    const rim = (n, r, y) => p(Math.cos((n * tau) / 96) * r, y, Math.sin((n * tau) / 96) * r)
+    for (let j = 0; j < 96; j++) {
+      const band = (m, c, r, w, y) =>
+        quad(m, c, rim(j, r, y), rim(j + 1, r, y), rim(j + 1, r + w, y), rim(j, r + w, y), r * 0.011, w / 9)
+      band('asphalt', 0x898e94, 8.5, 12.18, 0.013)
+      band('flat', 0xf6ebdb, 9.11, 0.15, 0.027)
+      if (j % 6 < 3) band('flat', 0xf3e9bf, 14.83, 0.11, 0.026)
+      for (const r of [4.22, 6.96]) {
+        const color = [0x778c35, 0x52722f, 0x6c8129][j % 3]
+        tri('flat', color, rim(j, r - 0.52, 0.19), rim(j + 1, r - 0.52, 0.19), rim(j + 0.5, r, 0.61))
+        tri('flat', color, rim(j, r + 0.52, 0.19), rim(j + 1, r + 0.52, 0.19), rim(j + 0.5, r, 0.61))
+        quad(
+          'flat',
+          color,
+          rim(j, r - 0.52, 0.19),
+          rim(j + 0.5, r, 0.61),
+          rim(j, r + 0.52, 0.19),
+          rim(j - 0.5, r, 0.61),
+        )
+      }
+    }
     // Inscribed island leaves the full mapped ring clear.
     for (let j = 0; j < 56; j++) {
       const q = (i, r, y) => p(r * Math.cos((i * tau) / 56), y, r * Math.sin((i * tau) / 56))
@@ -316,4 +340,6 @@ export function pasarGede(kit) {
   front()
   hall()
   tugu()
+  plaza(kit, local, roof)
+  interior(kit, local)
 }

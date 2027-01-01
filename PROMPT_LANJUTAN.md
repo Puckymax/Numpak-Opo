@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 6bb7b1c • Fasad, Tugu Jam, peta dan uji perjalanan ke pasar.
 - c313d6e • Jaringan Pasar Gede dan sambungan Sangkrah.
 - 4949ef8 • Rilis HTML 3E dan titik awal Pasar Gede.
 - a278ce0 • Lingkungan Keraton, petunjuk jalan kaki dan galeri. Sumber gim HTML offline 3E.
@@ -553,7 +554,8 @@ TAHAP 3F • PASAR GEDE HARDJONAGORO
 
 - Jaringan • API OSM masih ditolak proxy dengan HTTP 403. Gunakan pasar_gede.py setelah keraton.py dengan GraphML Surakarta di README. Kunci pasarGede meliputi x 1210…2110 dan z −880…230. Ada 283 ruas OSMnx dan 1.739 tapak simulasi. Sisakan dua blok pasar di sekitar bundaran Urip Sumoharjo. Build dan 79 tes lulus, termasuk koneksi dari bundaran ke Gladag, Solo Kota dan Gading. Titik pasar sekitar (1302, −95) divalidasi terhadap data peta pasar Surakarta.
 - Kunjungan • Fasad berdasar dua foto di README, sembilan jendela lengkung, atap bertingkat dan Tugu Jam statis. Titik nol pasarPoint di pusat bundaran (1235,45, −69,8), arah −Z lokal masuk pasar. M → Pasar Gede, X turun, jalan ke dalam, R lalu X kembali. Build dan 80 tes lulus. PASAR_GEDE=1 QUALITY=medium SHOTS=screenshots/pg node journey.mjs untuk uji PC dan OFFLINE=1 PASAR_GEDE_ONLY=1 SHOTS=screenshots/pg-off node smoke.mjs untuk emulasi sentuh potret serta lanskap.
-- Berikutnya • Blok barat, pelataran, aktivitas dan dagangan, galeri dan rilis HTML mandiri.
+- Lingkungan • Blok barat simulasi, taman bundaran, lampu, trembesi, 12 motor, tiga becak parkir, empat gerobak dan 50 warga. Gedung utama berisi 14 los dan tiga lorong. Periksa src/pasar-layout.mjs untuk posisi, src/pasar-interior.js dan src/pasar-plaza.js untuk detail. Kontrol PC dan sentuh lulus. Uji 209 titik bundaran untuk masing-masing dari sepuluh kendaraan, 647 titik lorong dan benturan kios lulus. Lihat docs/verifikasi/pasar-gede.
+- Berikutnya • Sempurnakan kamera potret, selesaikan regresi dan terbitkan HTML.
 
 TAHAP 3E • KERATON SURAKARTA
 
@@ -735,7 +737,7 @@ TAHAP 3 — PERLUASAN PETA (AKTIF)
 - Stasiun Solo Balapan • 3C, prototipe kunjungan dan HTML offline lulus uji Chromium.
 - Manahan • 3D, prototipe kunjungan Stadion Manahan dan HTML offline teruji di Chromium.
 - Keraton Surakarta • 3E, prototipe kunjungan dan HTML offline teruji di Chromium.
-- Pasar Gede • 3F aktif, jaringan teruji.
+- Pasar Gede • 3F aktif, kunjungan teruji, regresi dan rilis HTML berjalan.
 - The Heritage Palace.
 - Kawasan Kartasura.
 - Perluasan bertahap menuju Sukoharjo dan Wonogiri.

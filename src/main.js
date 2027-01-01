@@ -1,4 +1,4 @@
-import { inPasar, pasarPoint, pasarAxis, pasarArrival, pasarLocal } from './pasar-layout.mjs'
+import { inPasar, pasarPoint, pasarAxis, pasarArrival, pasarLocal, westHalls } from './pasar-layout.mjs'
 import { palaceAxis, palacePoint, palaceArea, palaceStops } from './map.mjs'
 import { atBalapan, onBalapanApron, balapanAxis, balapanPoint, footprint, inCity, inStadium, stadiumAxis, stadiumPoint, stadiumLocal, mapPoint, overview, stationPoint, stationShortcut } from './map.mjs'
 import { vehicleShadows } from './mobile-shadows'
@@ -358,8 +358,6 @@ async function main() {
   // reach of the excavator arm separately from the tracks.
   function clipsShelter(u, v, yaw, i = id, swivel = vehicles[i].parts.base?.rotation.y) {
     const [, , , half, width] = fleet[i]
-    // Gate A is pedestrian only. Stop even the narrowest vehicle before
-    // the bollards, using its front overhang rather than just its centre.
     const market = inPasar(u,v)
     if (market) {
       const [across,depth] = pasarLocal(u,v)
@@ -367,6 +365,7 @@ async function main() {
       if (Math.abs(across) < 4 + width && Math.abs(depth + 34) < .2 + half) return true
     }
     let checkObstacles = market || !!palaceArea(u, v)
+    // Gate A at Manahan is also pedestrian only.
     if (u < -1200 && v < -1200) {
       const [along, across] = stadiumLocal(u, v)
       if (Math.abs(along) < 8 + width && Math.abs(across - 116) < 7.2 + half) return true
@@ -547,7 +546,7 @@ async function main() {
     c.fillStyle = '#bb8654'
     c.fillRect(-11, -93, 22, 54)
     c.fillRect(-24, -83, 48, 32)
-    c.fillRect(-52, -40, 12, 26)
+    for (const [x,z,w,d] of westHalls) c.fillRect(x - w/2, z - d/2, w, d)
     c.fillStyle = '#ecd6a1'
     c.beginPath()
     c.arc(0, 0, 9, 0, 2*PI)

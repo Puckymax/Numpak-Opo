@@ -10,16 +10,36 @@ const wood = 0x874325,
 const tau = Math.PI * 2
 
 export function market(kit, local, panel) {
-  const { point, block, beam, sign, ground } = local
-  const { tri, quad, furniture } = kit
+  const { sign } = local
   const menus = ['ES DAWET', 'SERABI SOLO', 'TAHU KUPAT', 'WEDANG RONDE']
   for (const [i, text] of menus.entries())
     sign('pasar' + i, text, i % 2 ? '#982c1b' : '#0e544c', '#fff6cd', 145)
 
+  streetCarts(kit, local, panel, at, palaceAxis, vendors)
+  const { block, ground } = local
+  const { furniture } = kit
+
+  for (const [x, z] of benches) {
+    furniture.rectangle(...at(x, z), ...palaceAxis, 1.43, 0.37, 1.1)
+    for (const s of [-1, 1]) {
+      block(x + s, 0, z, 0.24, 0.5, 0.56, iron)
+      block(x + s, 0.5, z - 0.28, 0.09, 0.61, 0.09, iron)
+    }
+    for (let k = -1; k <= 1; k++) {
+      block(x, 0.48, z + 0.2 * k, 2.8, 0.09, 0.18, wood)
+      if (k >= 0) block(x, 0.8 + 0.19 * k, z - 0.28, 2.8, 0.16, 0.08, wood)
+    }
+    ground(x, z, 4, 1.9, 0.04, 0xffffff, 'shade')
+  }
+}
+
+export function streetCarts(kit, local, panel, project, axis, stops) {
+  const { point, block, beam, ground } = local
+  const { tri, quad, furniture } = kit
   function cart(x, z, dir, i) {
     const paint = [green, red, 0x305f92, 0xbd5020][i % 4]
     const p = (u, y, v) => point(x + u, y, z + v * dir)
-    furniture.rectangle(...at(x, z), ...palaceAxis, 1.13, 0.48, 2)
+    furniture.rectangle(...project(x, z), ...axis, 1.13, 0.48, 2)
     ground(x, z, 4, 3, 0.041, 0xffffff, 'shade')
     block(x, 0.42, z, 1.88, 0.62, 0.79, paint)
     block(x, 1.04, z, 2.18, 0.1, 0.97, wood)
@@ -63,17 +83,5 @@ export function market(kit, local, panel) {
     }
     block(x, 2.71, z + dir * 0.38, 0.14, 0.15, 0.14, yellow)
   }
-  vendors.forEach(([x, z, dir], i) => cart(x, z, dir, i))
-  for (const [x, z] of benches) {
-    furniture.rectangle(...at(x, z), ...palaceAxis, 1.43, 0.37, 1.1)
-    for (const s of [-1, 1]) {
-      block(x + s, 0, z, 0.24, 0.5, 0.56, iron)
-      block(x + s, 0.5, z - 0.28, 0.09, 0.61, 0.09, iron)
-    }
-    for (let k = -1; k <= 1; k++) {
-      block(x, 0.48, z + 0.2 * k, 2.8, 0.09, 0.18, wood)
-      if (k >= 0) block(x, 0.8 + 0.19 * k, z - 0.28, 2.8, 0.16, 0.08, wood)
-    }
-    ground(x, z, 4, 1.9, 0.04, 0xffffff, 'shade')
-  }
+  stops.forEach(([x, z, dir], i) => cart(x, z, dir, i))
 }

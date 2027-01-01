@@ -1,3 +1,4 @@
+import { pasarCabs, pasarAxis, pasarPoint } from './pasar-layout.mjs'
 import { parkedBecak } from './keraton-layout.mjs'
 import { palacePoint, palaceAxis } from './map.mjs'
 import { platformAt } from './foot.mjs'
@@ -127,12 +128,14 @@ export function palaceCabs(scene, world, soft) {
   })
   batch(parked)
   if (soft) parked.traverse((o) => (o.castShadow = false))
-  const [a, b] = palaceAxis
-  const cabs = parkedBecak.map(([x, z]) => {
-    const [u, v] = palacePoint(x, z)
+  const places = [
+    ...parkedBecak.map(([x,z]) => [...palacePoint(x,z), ...palaceAxis, z < 0]),
+    ...pasarCabs.map(([x,z]) => [...pasarPoint(x,z), ...pasarAxis, true]),
+  ]
+  const cabs = places.map(([u, v, a, b, reverse]) => {
     const cab = parked.clone()
     cab.position.set(u, 0.025, v)
-    cab.rotation.y = Math.atan2(b, a) + (z < 0 ? Math.PI : 0)
+    cab.rotation.y = Math.atan2(b, a) + (reverse ? Math.PI : 0)
     world.furniture.rectangle(u, v, a, b, 0.79, 1.55, 2.05)
     scene.add(cab)
     return cab
