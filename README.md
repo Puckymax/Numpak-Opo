@@ -298,6 +298,11 @@ Di studio **T**, putar kendaraan dan perbesar untuk melihat detail. Pilih **C** 
 | Damkar | [Kabin dan roda](docs/armada/6-depan.jpg) | [Pompa, manometer dan sambungan selang](docs/armada/6-belakang.jpg) |
 | Truk tangki | [Tangki oval dan sabuk pengikat](docs/armada/7-depan.jpg) | [Katup, tangga dan pipa](docs/armada/7-belakang.jpg) |
 
+Gunakan `MODELS=transit node fleet-studio.mjs` untuk membuat empat gambar tambahan. Studio menampilkan satu kereta berkabin di tiap ujung rangkaian agar detailnya terlihat. Di gim, akses angkutan umum tetap melalui menu **Y** dan **N**.
+
+- Batik Solo Trans • [Depan](docs/armada/bus-depan.jpg) dan [belakang](docs/armada/bus-belakang.jpg)
+- Batara Kresna • [Ujung depan](docs/armada/rail-depan.jpg) dan [ujung belakang](docs/armada/rail-belakang.jpg)
+
 Rantai excavator bergerak saat maju dan mundur. Tekan **Q/E** untuk memutar kabin serta **J/K** untuk melihat silinder mengikuti sudut lengan.
 
 Gunakan `node fleet-studio.mjs` untuk mengambil gambar studio tanpa memuat geometri kota. Untuk memilih kendaraan, gunakan misalnya `MODELS=6,7 node fleet-studio.mjs`. Pengujian memakai model dan pencahayaan studio yang sama dengan gim. Angka panggilan render berlaku untuk studio terisolasi.

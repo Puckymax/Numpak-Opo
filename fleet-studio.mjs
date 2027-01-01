@@ -15,6 +15,8 @@ function section(begin, end) {
 const script = `
 import * as T from 'three'
 import { vehicle, fleet } from './vehicles'
+import { transitBus } from './bus'
+import { coach } from './transit'
 import { texture, PI, sin, cos } from './world'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
@@ -29,6 +31,31 @@ window.start=async(ids)=>{
   const vehicles=fleet.map((_,i)=>ids.includes(i)?vehicle(i,undefined,false,gt):{parts:{},g:new T.Group()})
   ${section('const studio = new T.Scene()', 'function inspect()')}
   ${section('function renderStudio()', 'function camera()')}
+  // Frame one driving car at each end of the three-car train, so its
+  // details are comparable in size to those of the garage vehicles.
+  window.transport=(mode,rear)=>{
+    const rail=mode==='rail'
+    const model=rail?coach(rear?2:0):transitBus(true)
+    if(rail){
+      model.bogies.forEach((bogie,i)=>{
+        bogie.position.z=(i?1:-1)*5.66
+        model.g.add(bogie)
+      })
+      model.doors(0)
+    }
+    model.g.traverse(o=>{if(o.name.includes('-passenger-'))o.visible=false})
+    studio.add(model.g)
+    const d=rail?21:12.4, yaw=rear?.95:-2.17, h=rail?2:1.54
+    studioCam.aspect=cam.aspect
+    studioCam.updateProjectionMatrix()
+    studioCam.position.set(sin(yaw)*d,h+.23*d,cos(yaw)*d)
+    studioCam.lookAt(0,h,0)
+    studio.fog.near=d+7
+    studio.fog.far=d+22
+    renderer.render(studio,studioCam)
+    studio.remove(model.g)
+    return renderer.domElement.toDataURL('image/jpeg',.95).split(',')[1]
+  }
   window.take=(id,rear)=>{
     showVehicle(id)
     if(rear){spin=id===5?.84:-.84;lift=id===4?.52:.27}
@@ -105,8 +132,22 @@ try {
   })
   await page.goto('http://fleet.test/')
   await page.addScriptTag({ content: bundle.outputFiles[0].text })
-  const ids = (process.env.MODELS || '0,1,2,3,4,5,6,7,8,9').split(',').map(Number)
+  const ids =
+    process.env.MODELS === 'transit'
+      ? []
+      : (process.env.MODELS || '0,1,2,3,4,5,6,7,8,9').split(',').map(Number)
   await page.evaluate((ids) => window.start(ids), ids)
+  if (!process.env.MODELS || process.env.MODELS === 'transit') {
+    for (const mode of ['bus', 'rail'])
+      for (const rear of [false, true]) {
+        const jpg = await page.evaluate(([mode, rear]) => transport(mode, rear), [mode, rear])
+        writeFileSync(
+          output + '/' + mode + (rear ? '-belakang' : '-depan') + '.jpg',
+          Buffer.from(jpg, 'base64'),
+        )
+        assert.deepEqual(errors, [])
+      }
+  }
   for (const id of ids)
     for (const rear of process.env.FRONT ? [false] : [false, true]) {
       const { jpg, box, calls, triangles, wheels } = await page.evaluate(([i, r]) => take(i, r), [id, rear])

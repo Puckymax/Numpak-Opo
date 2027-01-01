@@ -112,7 +112,7 @@ export function becakTraffic(scene, traffic, soft) {
 }
 
 // Local -Z points towards Wonogiri. Each body rides on two independently aligned bogies.
-function coach(index) {
+export function coach(index) {
   const g = new T.Group(),
     red = 0xb82022,
     iron = 0x252d33,

@@ -17,6 +17,7 @@ Titik simpan terbaru • Penyempurnaan kendaraan dan klakson sebelum Tahap 3 ber
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- d530ebc • Detail sepeda, skateboard, becak dan Sport GT. Sepuluh model garasi selesai.
 - 53699b0 • Bodi dan detail tiga motor, enam gambar.
 - cf0502e • Excavator, rantai dan hidraulik bergerak.
 - 92f3520 • Karoseri dan kabin damkar dan truk tangki, studio serta alat uji armada.
@@ -306,6 +307,7 @@ N = menu Batara Kresna
 B = melayani penumpang becak
 E = turun atau pesan turun di bus dan kereta
 H = sirene damkar atau berganti peran di kereta atau bus
+Z = klakson atau bel saat mengemudi, panduan saat berjalan kaki
 V = suara
 T = preview kendaraan
 R = kembali ke kendaraan atau reset
@@ -313,7 +315,7 @@ Esc = jeda
 
 TAHAP AUDIO — SFX REKAMAN NYATA
 
-Saat ini ada 35 file MP3 di assets/sfx/.
+Saat ini ada 47 file MP3 di assets/sfx/.
 
 Aku ingin menggunakan rekaman suara kendaraan nyata karena suara mesin sintetis sebelumnya terdengar tidak natural.
 
@@ -357,8 +359,8 @@ Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 
 Progres terbaru:
 
-- Build web dan HTML mandiri berhasil. Rangkaian terbaru mencakup 55 tes otomatis.
-- Uji Web Audio di Chromium untuk web dan data di HTML mandiri mendekode dan memicu seluruh 35 MP3. Puncak sampel sekitar 0,45 dan sinyal akhir setelah mute nol. Ini belum menilai kualitas suara dengan telinga.
+- Build web dan HTML mandiri berhasil. Rangkaian terbaru mencakup 58 tes simulasi serta audio.test.mjs.
+- Uji Web Audio di Chromium untuk web dan data di HTML mandiri mendekode dan memicu seluruh 47 MP3. Puncak sampel sekitar 0,45 dan sinyal akhir setelah mute nol. Ini belum menilai kualitas suara dengan telinga.
 - Langkah, badan, lutut dan gerak idle diperbarui. Animasi masuk dan keluar kendaraan memakai transisi singkat. Indeks spasial untuk properti jalan digunakan oleh pemain dan kamera. Benturan dengan pejalan kaki terdekat juga diperiksa.
 - journey.mjs lulus di Chromium. Skenario pertama menguji keluar dari mobil, lari, naik becak, berjalan ke peron Pasar Pon, naik kereta ke Gladag, turun dan kembali ke mobil. Skenario kedua mulai lewat menu BST Ngarsopuro. Sesudah turun di Pasar Pon, pemain berjalan ke pangkalan becak lalu tangga dan peron tanpa menu. Lihat docs/bst-becak-25d.jpg.
 - Fungsi gerak pejalan kaki diuji di lima titik tunggu bus, sepuluh tangga dan 30 posisi pintu peron. Uji DOORS di bawah melengkapi pemeriksaan ini dengan interaksi melalui setiap pintu. Di City Walk, sepeda berhenti saat terhalang dan melaju kembali saat mobil di depan bergerak. Tes akselerasi terpisah di Triwindu tetap dipertahankan.
@@ -498,6 +500,8 @@ MODEL KENDARAAN SEBELUM TAHAP 3
 
 - Sepeda, skateboard, becak dan Sport GT • Garpu depan dan tangan pesepeda mengikuti kemudi. Roda sepeda dan becak memakai 32 jari-jari silang. Papan berlapis, empat roda berputar. Detail sayap belakang Sport GT, lampu rem, karbon dan ujung knalpot diperbarui. MODELS=3,4,9,0 node fleet-studio.mjs lulus. Total 20 gambar dari sepuluh kendaraan di docs/armada sudah diperiksa. Build, 58 pemeriksaan otomatis, uji tambahan tangan pesepeda serta uji audio offline 47 MP3 lulus.
 
+- Studio angkutan umum • MODELS=transit SHOTS=screenshots/angkutan node fleet-studio.mjs menghasilkan tampak depan dan belakang BST serta kedua ujung Batara Kresna. Empat gambar sudah diperiksa di Chromium dan disimpan di docs/armada. Kereta menampilkan satu kereta berkabin pada tiap ujung. Gim tetap memakai tiga kereta dalam satu rangkaian.
+
 Prioritas lanjutan sebelum Tahap 3
 
 1. Uji pada ponsel fisik melalui Jeda → Uji performa → Mulai uji 30 dtk. Buka Jeda → Hasil uji → Unduh hasil sebelum memuat ulang. Catat model ponsel dan browser. File unduhan kini menyertakan riwayat orientasi, resolusi render, moda, jalan atau halte, kamera, cuaca dan status suara saat detik aktif berubah. Perubahan singkat di antara sampel dapat terlewat. Gunakan kondisi yang sama saat membandingkan kualitas grafis. Heap JS hanya perkiraan memori JavaScript jika tersedia. Periksa juga kontrol sentuh dan pembukaan langsung HTML mandiri.
@@ -509,7 +513,7 @@ Pertahankan pengujian regresi berikut:
 
 A. PENGUJIAN DAN PENYEMPURNAAN AUDIO
 
-- Pastikan semua 35 file audio bisa dimuat dan diputar.
+- Pastikan semua 47 file audio bisa dimuat dan diputar.
 - Pastikan versi HTML offline menyertakan audio.
 - Uji suara setiap kendaraan satu per satu.
 - Periksa suara idle, akselerasi, deselerasi dan kecepatan tinggi.
