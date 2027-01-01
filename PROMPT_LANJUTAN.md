@@ -13,10 +13,16 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Tahap 2.5G • cuaca dan ripple normal map sudah tersimpan. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
-Prioritas pertama akun Codex berikutnya adalah tambahan Tahap 2.5G tentang pohon dan bayangan di bagian 7. Keempat pekerjaan ini masih terbuka. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
+Titik simpan terbaru • Empat tambahan 2.5G selesai untuk pengujian Chromium. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
+Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 9b10c90 • Uji antrean lima halte serta papan Sriwedari dan Gladag.
+- 1e42ebc • Dokumentasi, perbandingan dan screenshot pohon di docs/pohon/.
+- db9fc31 • PCSS, opsi Basic dan PCF, pengaturan lapisan shade.
+- 86192c9 • Mask rumpun anak daun dan pengujian kamera dekat.
+- 9d5ffae • Trembesi prosedural, percabangan rekursif, LOD dan pengujian.
+- 4afb934 • Kamera tetap dan 12 screenshot awal.
 - 2709ced • Dokumentasi dan screenshot cuaca serta riak sebelum tambahan pohon dan bayangan.
 - 90212f4 • Ripple normal map dan perlindungan hujan di kabin. Lihat bagian 7.
 - 9e82750 • Langit HDR prosedural, awan, cahaya volumetrik, daun tembus cahaya, tekstur plester dan gradasi warna. Tekan 1, 2, 3 atau ikon cuaca.
@@ -322,7 +328,7 @@ Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 
 Progres terbaru:
 
-- Build web dan HTML mandiri berhasil. Tes simulasi mencakup 36 kasus.
+- Build web dan HTML mandiri berhasil. Tes simulasi dan geometri mencakup 38 kasus.
 - Uji Web Audio di Chromium untuk web dan data di HTML mandiri mendekode dan memicu seluruh 35 MP3. Puncak sampel sekitar 0,45 dan sinyal akhir setelah mute nol. Ini belum menilai kualitas suara dengan telinga.
 - Langkah, badan, lutut dan gerak idle diperbarui. Animasi masuk dan keluar kendaraan memakai transisi singkat. Indeks spasial untuk properti jalan digunakan oleh pemain dan kamera. Benturan dengan pejalan kaki terdekat juga diperiksa.
 - journey.mjs lulus di Chromium. Skenario pertama menguji keluar dari mobil, lari, naik becak, berjalan ke peron Pasar Pon, naik kereta ke Gladag, turun dan kembali ke mobil. Skenario kedua mulai lewat menu BST Ngarsopuro. Sesudah turun di Pasar Pon, pemain berjalan ke pangkalan becak lalu tangga dan peron tanpa menu. Lihat docs/bst-becak-25d.jpg.
@@ -345,13 +351,18 @@ node audio.test.mjs
 OFFLINE=1 node audio.test.mjs
 SHOTS=screenshots/journey node journey.mjs
 RUSH=1 SHOTS=screenshots/rush node journey.mjs
+SHELTERS=1 SHOTS=screenshots/halte node journey.mjs
+SHADOWS=pcss TREES=1 SHOTS=screenshots/pcss node journey.mjs
+SHADOWS=basic TREES=quick SHOTS=screenshots/basic node journey.mjs
+SHADOWS=pcf TREES=quick SHOTS=screenshots/pcf node journey.mjs
+METRICS=1 node journey.mjs
 TRANSFER=1 SHOTS=screenshots/transfer node journey.mjs
 WEATHER=1 SHOTS=screenshots/cuaca node journey.mjs
 BUS_ONLY=1 OFFLINE=1 SHOTS=screenshots/mobile node smoke.mjs
 
 Tes simulasi saja:
 
-node --test crossings.test.mjs riders.test.mjs transit.test.mjs foot.test.mjs bus.test.mjs ripples.test.mjs
+node --test crossings.test.mjs riders.test.mjs transit.test.mjs foot.test.mjs bus.test.mjs ripples.test.mjs trembesi.test.mjs
 
 Periksa error console, loading aset, rendering WebGL dan screenshot secara langsung.
 Rendering dengan SwiftShader bisa lambat. TEST_DPR dapat dipakai untuk mengurangi resolusi screenshot pada smoke.mjs.
@@ -366,23 +377,24 @@ Material • SURFACES=1 SHOTS=screenshots/material node journey.mjs mengambil em
 
 Pengujian 2.5G • Regresi awal Chromium di web dan HTML mandiri dengan TEST_DPR=.45 lulus, masing-masing 35 tes dan 39 screenshot sebelum penyempurnaan riak. Web Audio 35 MP3 lulus untuk keduanya. Pada 90212f4, build dan 36 tes simulasi lulus. WEATHER=1 RIPPLES=1 SHOTS=screenshots/rain node journey.mjs menguji ulang hujan dan dua foto berjarak 0,12 detik. Uji sentuh offline lulus pada 390 × 780 dan 780 × 390 dengan pergantian cuaca di BST dan panduan antarmoda. Lihat docs/bst-hujan-25g.jpg. Periksa performa nyata saat pergantian cuaca dan ulangi regresi penuh saat melanjutkan.
 
-TAMBAHAN TAHAP 2.5G — POHON DAN BAYANGAN SLAMET RIYADI (BELUM SELESAI)
+TAMBAHAN TAHAP 2.5G — POHON DAN BAYANGAN SLAMET RIYADI
 
-Mulai dari tree() di src/world.js dan canopy() di src/avenue.js. Pohon saat ini memakai dua bidang bersilang dan tajuk tambahan di tepi jalan. Material trees dan canopy sudah memakai alphaTest 0.48. src/main.js memilih BasicShadowMap atau PCFShadowMap. Periksa juga transmisi cahaya daun dan lightShafts() di src/weather.js.
+1. Pohon prosedural • src/world.js mempertahankan posisi, urutan pengacakan kota dan radius tabrakan. src/trembesi.mjs menentukan bentuk dari koordinat, membuat tekstur kulit serta batang meruncing.
+2. Percabangan fraktal • Delapan cabang utama membelah tiga kali hingga 64 ujung. Batang dan daun dikelompokkan per ruas 40 m. Jarak pusat ruas ke kamera menentukan pergantian model dekat dan dua bidang lama dengan ambang masuk 90 m dan keluar 100 m. Uji seed, geometri dan batas tajuk ada di trembesi.test.mjs.
+3. Alpha masking • Tekstur rumpun daun digambar lokal. Warna dan bayangan memakai mask yang sama dengan alphaTest 0,5. Tepi memakai alpha-to-coverage bila antialiasing aktif. Transmisi cahaya dipertahankan di src/weather.js. Dua foto dari kamera yang bergeser 20 cm ada di docs/pohon/sesudah/dekat.jpg dan geser.jpg. Periksa kedipan saat bergerak di GPU fisik.
+4. PCSS • src/shadows.js memakai 9 sampel pencari penghalang dan 16 sampel PCF dengan radius berdasarkan selisih kedalaman ortografis. Lapisan shade memudar di dekat kamera. Ulangi pemeriksaan integrasi ShaderChunk jika versi Three.js berubah. Parameter URL ?shadows=basic, ?shadows=pcf dan ?shadows=pcss memilih jalur secara manual saat memuat game.
 
-1. Procedural trees — Buat trembesi 3D dengan batang meruncing, kulit bertekstur dan tajuk lebar khas koridor Solo. Gunakan seed stabil per pohon agar bentuk bervariasi tanpa mengubah tata letak kota. Pertahankan posisi batang, batas tabrakan, ruang berjalan dan visibilitas rambu serta halte.
-2. Fractal branching — Bangun cabang secara rekursif dari batang hingga ranting. Kurangi panjang dan diameter pada tiap tingkat, variasikan arah dan sudut tumbuh, lalu tempatkan rumpun daun di ujung cabang. Batasi kedalaman dan kurangi detail menurut jarak kamera. Manfaatkan kembali bidang pohon lama untuk tampilan jauh bila sesuai.
-3. Alpha masking — Sempurnakan potongan siluet daun dan celah antarumpun. Gunakan mask yang konsisten saat menggambar daun dan saat membuat peta bayangan agar cahaya menembus celah. Pertahankan efek daun tembus cahaya. Periksa tepi putih, bayangan persegi dan kedipan daun saat kamera bergerak.
-4. Soft shadows (PCSS, Percentage-Closer Soft Shadows) — Cari penghalang di peta bayangan matahari, perkirakan lebar penumbra dari jarak penghalang ke permukaan penerima, lalu gunakan radius filter PCF yang berubah sesuai jarak tersebut. Bayangan dekat pangkal batang harus lebih tajam daripada bayangan tajuk tinggi. Sesuaikan lapisan shade agar bayangan tidak berlipat. Batasi sampel dan pertahankan jalur Basic/PCF untuk perangkat yang membutuhkan opsi ringan.
+Verifikasi Chromium dengan SwiftShader
 
-Verifikasi sebelum menyatakan tambahan 2.5G selesai
-- Simpan screenshot sebelum dan sesudah dari kamera yang sama di Ngarsopuro dan Sriwedari. Periksa batang, percabangan, siluet dan bayangan dari bawah tajuk serta dari kendaraan pada cuaca Cerah, Pagi dan Hujan.
-- Bandingkan PCSS dan fallback pada sudut yang sama. Pastikan berkas cahaya pagi, genangan dan riak hujan tetap terlihat. Catat jalur bayangan yang benar-benar diuji, terutama bila Chromium memakai SwiftShader.
-- Bandingkan panggilan render dan jumlah segitiga dengan METRICS=1 node journey.mjs. Ulangi build serta pengujian web dan HTML offline di atas. Laporkan hasil, screenshot dan batas pengujian perangkat sesuai bagian 10.
+- docs/pohon/sebelum dan docs/pohon/sesudah menyimpan 12 pasang screenshot dari mobil dan dekat tajuk di Ngarsopuro serta Sriwedari pada Cerah, Pagi dan Hujan. Periksa docs/pohon/koridor.jpg serta docs/pohon/perbandingan.jpg. Basic otomatis pada SwiftShader. Ketiga jalur dipilih dan diuji secara eksplisit pada sudut yang sama, termasuk PCSS pada ketiga cuaca.
+- METRICS 390 × 780 memakai Basic. Ngarsopuro 558 → 566 panggilan render dan 534.038 → 544.322 segitiga. Zebra Cross 518 → 524 panggilan dan 479.578 → 489.809 segitiga. Ini tidak menghitung waktu GPU untuk filter PCSS.
+- RUSH lulus lagi dengan 24 kendaraan di Ngarsopuro. SHELTERS menempatkan 16 kendaraan dalam dua antrean per halte dengan mobil parkir melintang selama 18 detik. Semua kendaraan melewati lokasi penghalang setelah mobil dipindahkan. Jarak minimum satu lajur selama hambatan 1,10 m. Papan samping Sriwedari dan Gladag digeser ke tiang dekat jalan agar terbaca dari arah antrean.
+- TRANSFER dan perjalanan biasa lulus, termasuk pemeriksaan akses lima halte, sepuluh tangga dan 30 posisi pintu. WEATHER dengan PCSS lulus dari Cerah ke Pagi, Hujan dan kembali ke Cerah. Dua foto berselang 0,12 detik memperlihatkan perubahan riak.
+- Regresi akhir 2.5G • Build lulus. npm test dan OFFLINE=1 npm test dengan TEST_DPR=.45 masing-masing lulus 38 tes dan smoke Chromium dengan 39 screenshot. Uji sentuh BST offline lulus di 390 × 780 serta 780 × 390. Kedua uji Web Audio memicu 35 MP3, puncak sekitar 0,45 dan sinyal akhir nol. Belum ada penilaian dengan headphone atau pengukuran pada ponsel fisik.
 
 Prioritas lanjutan sebelum Tahap 3
 
-1. Perluas uji Ngarsopuro dan Pasar Pon ke Sriwedari, Radya Pustaka serta Gladag dalam lalu lintas padat. Periksa kendaraan parkir yang menghalangi jalur bus, akses naik/turun di pintu yang berbeda dan kamera dekat pohon atau atap halte.
+1. Periksa akses naik dan turun melalui pintu berbeda dalam lalu lintas padat. SHELTERS memeriksa antrean di lima halte, bukan seluruh kombinasi pintu dan kepadatan. Lanjutkan uji kamera bergerak di bawah pohon dan dekat atap halte.
 2. Uji pada ponsel fisik. Ukur waktu muat, FPS dan memori pada beberapa perangkat. Periksa ulang kontrol di layar sempit dan horizontal.
 3. Uji dengar dengan headphone untuk semua kendaraan, idle, akselerasi, deselerasi, perpindahan gigi, volume, sambungan loop, klakson atau sirene, pintu, langkah dan pergantian moda. Pertahankan lisensi serta atribusi aset.
 4. Perbaiki kontinuitas gerakan NPC dari trotoar ke kursi. Saat ini gerak di pintu dan posisi duduk masih terpisah. Cari data rute dan rekaman asli armada BST berlisensi. Lanjutkan perluasan peta setelah stabil.
@@ -480,7 +492,7 @@ TAHAP 2.5 — REALISME VISUAL JALAN SLAMET RIYADI (AKTIF)
 - 2.5C selesai. Mobil dan motor NPC memakai tiga tingkat detail dan geometri bersama dengan lampu rem independen. Detail wajah dan pakaian warga hanya tampil dari dekat. Lihat docs/lalu-lintas-25c.jpg. METRICS=1 node journey.mjs memakai Chromium 390 × 780. Panggilan render turun dari 587 ke 559 di Ngarsopuro dan dari 538 ke 519 di Zebra Cross. Lihat README untuk batas pengukuran.
 - 2.5D selesai untuk pengujian Chromium web, offline, perpindahan moda, audio dan beban render. Jalankan METRICS=1 node journey.mjs untuk mengulang pengukuran. Hasil ini belum membuktikan target FPS pada perangkat fisik. Lanjutkan prioritas bagian 7 sebelum Tahap 3.
 - 2.5E dan 2.5F mencakup antrean padat, material jalan dan etalase serta panduan antarmoda.
-- 2.5G masih aktif. Setelah cuaca dan riak, kerjakan pohon prosedural, percabangan fraktal, alpha masking dan PCSS sesuai bagian 7.
+- 2.5G • Cuaca, riak, trembesi prosedural, percabangan fraktal, alpha masking dan PCSS selesai di Chromium. Lihat batas pengujian di bagian 7.
 - Gunakan foto publik sebagai referensi visual. Etalase adalah ilustrasi orisinal. Belum ada verifikasi satu per satu terhadap kondisi setiap toko di lapangan.
 
 TAHAP 3 — PERLUASAN PETA
@@ -633,7 +645,7 @@ Berikan laporan singkat mengenai:
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru. Kerjakan dahulu empat tambahan Tahap 2.5G di bagian 7. Ambil gambar dan ukur beban render sebelum mengubah pohon. Setelah implementasi dan pengujian, lanjutkan verifikasi lapangan dan uji lalu lintas padat sebelum masuk Tahap 3. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru. Lanjutkan verifikasi lapangan dan uji perpindahan moda dalam lalu lintas padat sesuai prioritas bagian 7 sebelum masuk Tahap 3. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 
