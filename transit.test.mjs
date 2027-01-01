@@ -386,3 +386,19 @@ test('Gading connects both squares, Gladag and the three stations across the old
   for (const p of [[861,770], [948.3,770], [1210,821.4], [1210,849.6]]) assert(inCity(...p,18))
   for (const p of [[-1,820], [1200,1801], [1211,879]]) assert(!inCity(...p,0))
 })
+
+test('palace labels and arrival points select the same destination at small map sizes', async () => {
+  const { palacePoint, palaceStops, palaceArea, overview, stationShortcut, mapPoint } = await import('./src/map.mjs')
+  for (const { id, x, z, label: [left, bottom] } of palaceStops) {
+    const start = palacePoint(x,z)
+    assert.equal(palaceArea(...start).id, id)
+    for (const [a,b] of [start, [left, bottom], [left + 445, bottom - 35]]) {
+      for (const width of [260, 310, 500]) {
+        const height = width * overview.height / overview.width
+        const u = Math.round((.5 + (a - overview.x) / overview.width) * width) / width
+        const v = Math.round((.5 + (b - overview.z) / overview.height) * height) / height
+        assert.equal(stationShortcut(...mapPoint(u,v)), id)
+      }
+    }
+  }
+})

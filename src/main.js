@@ -1,3 +1,4 @@
+import { palaceAxis, palacePoint, palaceArea, palaceStops } from './map.mjs'
 import { atBalapan, onBalapanApron, balapanAxis, balapanPoint, footprint, inCity, inStadium, stadiumAxis, stadiumPoint, stadiumLocal, mapPoint, overview, stationPoint, stationShortcut } from './map.mjs'
 import { vehicleShadows } from './mobile-shadows'
 import { renderSize } from './resolution.mjs'
@@ -357,18 +358,19 @@ async function main() {
     const [, , , half, width] = fleet[i]
     // Gate A is pedestrian only. Stop even the narrowest vehicle before
     // the bollards, using its front overhang rather than just its centre.
+    let checkObstacles = !!palaceArea(u, v)
     if (u < -1200 && v < -1200) {
       const [along, across] = stadiumLocal(u, v)
       if (Math.abs(along) < 8 + width && Math.abs(across - 116) < 7.2 + half) return true
-      if (along > -300 && along < 160 && Math.abs(across) < 180) {
-        // Cover the vehicle length with overlapping discs, including parked
-        // motorbikes, tree trunks and low planters along the stadium loop.
-        const count = Math.ceil(half / width)
-        for (let j = -count; j <= count; j++) {
-          const d = j * (half - width * .5) / count
-          const x = u + sin(yaw) * d, z = v + cos(yaw) * d
-          if (world.furniture.blocked(x, z, width + .12) || world.blocked(x, z, width + .12)) return true
-        }
+      checkObstacles = along > -300 && along < 160 && Math.abs(across) < 180
+    }
+    if (checkObstacles) {
+      // Cover long vehicles with overlapping discs at the stadium and palace gates.
+      const count = Math.ceil(half / width)
+      for (let j = -count; j <= count; j++) {
+        const d = j * (half - width * .5) / count
+        const x = u + sin(yaw) * d, z = v + cos(yaw) * d
+        if (world.furniture.blocked(x, z, width + .12) || world.blocked(x, z, width + .12)) return true
       }
     }
     if (i !== 5) return world.shelterBlocked(u, v, yaw, half, width + 0.17)
@@ -532,6 +534,16 @@ async function main() {
     for (let p of data.parks) trace(c, p)
     c.fill()
     c.save()
+    c.translate(...palacePoint(0, 0))
+    c.rotate(Math.atan2(palaceAxis[1], palaceAxis[0]))
+    c.fillStyle = '#518763'
+    c.fillRect(-18, -409, 184, 202)
+    c.fillRect(-16, 475, 130, 194)
+    c.fillStyle = '#bb8654'
+    c.fillRect(38, -168, 72, 50)
+    c.fillRect(-36, 41, 189, 211)
+    c.restore()
+    c.save()
     c.translate(...stadiumPoint(0, 0))
     c.rotate(Math.atan2(stadiumAxis[1], stadiumAxis[0]))
     c.beginPath()
@@ -626,6 +638,7 @@ async function main() {
         ['Ngarsopuro', -192, -104],
         ['Pasar Triwindu', 291, -171],
         ['Gladag', 895, 355],
+        ...palaceStops.map(stop => [stop.name, ...stop.label]),
         ['Solo Kota', 1660, 757],
         ['Sangkrah', 1600, 366],
         ['Singosaren', 0, 400],
@@ -645,6 +658,7 @@ async function main() {
       c.lineWidth = 3
       c.stroke()
     }
+    for (const stop of palaceStops) dot(palacePoint(stop.x, stop.z), '#ffdc82', full ? 16 : 4)
     dot(balapanPoint(0, 0), '#ffedd3', full ? 16 : 4)
     for (const platform of train.platforms) dot(platform.center, '#ffedd3', full ? 15 : 4)
     for (const stop of busStops) dot(waitingPoint(stop), '#f29843', full ? 10 : 4)
@@ -1131,7 +1145,7 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="2550" height="2060"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="' + overview.width / 2 + '" height="' + overview.height / 2 + '"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
     $('#purwosari').onclick = () => {
       spawn(-2640, -898, 0, -1)
@@ -1158,6 +1172,20 @@ async function main() {
       el = .045
       zoom = cam.aspect < 1 ? 2.48 : 1.4
       close()
+    }
+    for (const { id, name, x, z, dir } of palaceStops) {
+      const button = document.createElement('button')
+      button.id = id
+      button.textContent = name
+      button.className = 'yellow'
+      button.onclick = () => {
+        const [a, b] = palaceAxis
+        spawn(...palacePoint(x, z), -dir * b, dir * a)
+        el = .07
+        zoom = cam.aspect < 1 ? 2.25 : 1.45
+        close()
+      }
+      $('.stations').append(button)
     }
     if (atBalapan(x, z)) $('#platform').textContent = 'Peron Solo Balapan'
     $('#platform').onclick = () => {
@@ -2053,7 +2081,7 @@ async function main() {
           ? 'Lintas Solo • Solo Kota'
           : Math.hypot(x - 156, z + 1421) < 32 ? 'Stasiun Solo Balapan'
           : inStadium(x, z) ? 'Stadion Manahan'
-          : location.n || 'Jalan lokal • Solo')
+          : palaceArea(x, z)?.name || location.n || 'Jalan lokal • Solo')
       mapDraw(ctx, false)
       prevMap = now
     }

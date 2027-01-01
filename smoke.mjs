@@ -1,5 +1,5 @@
 // Test each input on a controlled animation frame so software WebGL can run in CI.
-import { overview } from './src/map.mjs'
+import { overview, palaceStops } from './src/map.mjs'
 const mapX = x => .5 + (x - overview.x) / overview.width
 const mapY = z => .5 + (z - overview.z) / overview.height
 import { chromium } from 'playwright'
@@ -121,22 +121,26 @@ async function run() {
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
-  if (process.env.MANAHAN_ONLY) {
+  if (process.env.MANAHAN_ONLY || process.env.KERATON_ONLY) {
+    const palace = process.env.KERATON_ONLY
+    const stops = palace ? palaceStops : [{ id: 'manahan', name: 'Stadion Manahan' }]
     await p.keyboard.press('m')
     const box = await p.locator('#bigmap').boundingBox()
-    await p.mouse.click(box.x + box.width * mapX(-1525), box.y + box.height * mapY(-1584))
+    await p.mouse.click(box.x + box.width * mapX(palace ? 879 : -1525), box.y + box.height * mapY(palace ? 900 : -1584))
     await step()
-    assert.equal(await p.innerText('#road'), 'Stadion Manahan')
+    assert.equal(await p.innerText('#road'), palace ? 'Keraton Surakarta' : 'Stadion Manahan')
     await shot('offline')
     for (const [w, h, label] of [[393, 793, 'potret'], [793, 393, 'lanskap']]) {
       await resize(w, h)
-      await tap('#map')
-      await p.locator('#manahan').scrollIntoViewIfNeeded()
-      await shot('peta-' + label)
-      await tap('#manahan')
-      await step()
-      assert.equal(await p.innerText('#road'), 'Stadion Manahan')
-      await shot(label)
+      for (const {id, name} of stops) {
+        await tap('#map')
+        await p.locator('#' + id).scrollIntoViewIfNeeded()
+        if (id === 'manahan' || id === 'keraton') await shot('peta-' + label)
+        await tap('#' + id)
+        await step()
+        assert.equal(await p.innerText('#road'), name)
+        await shot(palace ? id + '-' + label : label)
+      }
       await tap('#interact')
       for (let i = 0; i < 8; i++) await step()
       assert(await p.locator('body.onFoot').count())

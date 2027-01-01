@@ -271,12 +271,14 @@ export function grove(scene, trees, mats, texture) {
   for (const m of [mats.canopy, wood, woodDepth, leafDepth]) sway(m, wind)
   const sections = new Map()
   for (const t of trees) {
-    const block = Math.floor(t.x / 40)
+    // Trees on different streets may share an easting but be over 1 km apart.
+    // Keep each level-of-detail group near the trees it actually contains.
+    const block = Math.floor(t.x / 40) + ',' + Math.floor(t.z / 65)
     if (!sections.has(block)) sections.set(block, [])
     sections.get(block).push(t)
   }
   const groups = []
-  for (const [block, list] of sections) {
+  for (const list of sections.values()) {
     const stems = new Batch(),
       crowns = new Batch(),
       far = new Batch()
@@ -316,7 +318,7 @@ export function grove(scene, trees, mats, texture) {
     crown.customDepthMaterial = leafDepth
     scene.add(trunk, crown, distant)
     groups.push({
-      x: block * 40 + 20,
+      x: Math.floor(list[0].x / 40) * 40 + 20,
       z: list.reduce((sum, t) => sum + t.z, 0) / list.length,
       trunk,
       crown,

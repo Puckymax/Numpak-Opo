@@ -1,3 +1,4 @@
+import { palaceAxis, palacePoint, palaceLocal, palaceStops } from './src/map.mjs'
 import { runnerAt, lapLength } from './src/manahan-track.mjs'
 import { seatRows, walkingLanes } from './src/balapan-layout.mjs'
 import { parkingRush } from './parking-rush.mjs'
@@ -14,7 +15,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
 
   window.journey={
-    stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
+    palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     activity,traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     approachShelter(stop,i,deg){
@@ -170,7 +171,7 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN,
+    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON,
     deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
@@ -233,6 +234,99 @@ try {
         }
       }
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
+    }
+    assert.deepEqual(errors, [])
+  } else if (process.env.KERATON) {
+    const step = dt => p.evaluate(t => journey.step(t), dt)
+    const shot = async name => {
+      console.log(name)
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) return
+      await p.evaluate(() => journey.render())
+      await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 94 })
+    }
+    const walk = (x,z) => p.evaluate(([x,z]) => journey.walk(journey.palacePoint(x,z)), [x,z])
+    const samples = await p.evaluate(({ stops, axis }) => {
+      const { world, clipsShelter, fleet, palacePoint: at } = journey
+      const yaw = Math.atan2(axis[1], -axis[0])
+      for (let i = 0; i < fleet.length; i++) {
+        for (const { x,z,dir } of stops) {
+          if (clipsShelter(...at(x,z), yaw + (dir < 0 ? Math.PI : 0), i))
+            throw Error('Blocked arrival ' + [i,x,z])
+        }
+        if (!clipsShelter(...at(74,38),yaw,i) || !clipsShelter(...at(50,710),yaw,i))
+          throw Error('Missing gate collision for ' + i)
+      }
+      let count = 0
+      for (const {x,z,a,b,l,w,n} of world.roads) {
+        if (n !== 'Alun-Alun Selatan') continue
+        for (let d = 0; d < l; d += .5) {
+          const u = x + a*d, v = z + b*d
+          if (world.blocked(u,v,w/2) || world.furniture.blocked(u,v,w/2) ||
+              clipsShelter(u,v,Math.atan2(-a,-b),7)) throw Error('Blocked road ' + [u,v])
+          count++
+        }
+      }
+      return count
+    }, {stops: palaceStops, axis: palaceAxis})
+    console.log(samples, 'road samples clear, 10 vehicles checked at each gate and arrival')
+    for (const stop of palaceStops) {
+      await p.keyboard.press('m')
+      if (stop.id === 'alunUtara') await shot('peta')
+      await p.locator('#' + stop.id).click()
+      await step(.25)
+      assert.equal(await p.innerText('#road'), stop.name)
+      await shot(stop.id)
+      await p.keyboard.press('x')
+      assert((await step(1)).walking)
+      if (stop.id === 'keraton') {
+        await walk(71, 1)
+        await walk(74, 19)
+        await shot('pelataran')
+        await walk(74, 34)
+      } else if (stop.id === 'alunUtara') {
+        await walk(71, -194)
+        await walk(74, -181)
+      } else {
+        await walk(48, 669)
+        await walk(45, 635)
+      }
+      await p.keyboard.press('r')
+      assert.equal((await step(.2)).action, 'enter')
+      await p.keyboard.press('x')
+      assert(!(await step(1)).walking)
+    }
+    // Direct steering over the old southern boundary and through Gading.
+    for (const [name, start, crossed] of [
+      ['batas', [954, 763, -.611, .792], state => state.z > 770],
+      ['gerbang', [...palacePoint(45, 722), palaceAxis[1], -palaceAxis[0]], state => palaceLocal(state.x,state.z)[1] < 707],
+    ]) {
+      await p.evaluate(start => journey.spawn(...start), start)
+      await p.keyboard.down('w')
+      const state = await step(2.6)
+      await p.keyboard.up('w')
+      assert(crossed(state) && state.velocity > 0, JSON.stringify(state))
+      await shot(name)
+    }
+    if (screenshots) await p.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
+    for (const [name,eye,target] of [
+      ['kori', [91,3,13], [73,5.6,41]],
+      ['menara', [86,8,1], [60,13,44]],
+      ['pagelaran', [68,4,-217], [74,8,-158]],
+      ['gading', [61,3.4,733], [45,5,710]],
+      ['utara', [42,67,-362], [74,0,-230]],
+      ['selatan', [81,61,632], [45,1,568]],
+    ]) {
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) continue
+      await p.evaluate(([eye, target]) => {
+        const {cam, world, palacePoint} = journey
+        const pt = ([x,y,z]) => { const [u,v] = palacePoint(x,z); return [u,y,v] }
+        const [x,y,z] = pt(eye)
+        cam.position.set(x,y,z)
+        cam.lookAt(...pt(target))
+        world.show(x,z)
+        journey.activity(journey.state.clock, x, z, cam)
+      }, [eye,target])
+      await shot(name)
     }
     assert.deepEqual(errors, [])
   } else if (process.env.MANAHAN) {

@@ -1,3 +1,5 @@
+import { keraton } from './keraton'
+import { palaceArea } from './map.mjs'
 import { manahan } from './manahan'
 import { balapan } from './balapan'
 import { soloKota } from './solo-kota'
@@ -252,10 +254,12 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   }
   const furniture = neighbourhoodIndex()
   const roadsideTrees = []
+  let placePalace = false
   function tree(x, z, h, maxWidth = Infinity, roadside = false) {
     // Intersect two different elevations at the centre of the trunk.
     const rot = rnd() * PI,
       wide = Math.min(maxWidth, h * ((roadside ? 0.636 : 0.54) + rnd() * 0.23))
+    if (!placePalace && palaceArea(x, z)) return
     if (x > 222 && x < 270 && z > -111 && z < -78) return
     furniture.circle(x, z, Math.min(0.39, h * 0.027), h)
     if (roadside) {
@@ -331,7 +335,11 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     for (let z = 1200; z <= 2100; z += 100)
       strip(x, z, 1, 0, 0, 0, 100.04, 100.04, -0.033, 0xdfd7ca, 'pavers')
 
-  for (const p of data.parks) fill(p, -0.015, 0x759749)
+  mat('palaceGrass')
+  for (const p of data.parks) {
+    const local = palaceArea(...p[0])
+    fill(p, local ? -.022 : -.015, local ? 0x829453 : 0x759749, local ? 'palaceGrass' : 'flat')
+  }
   for (const [n, w, p] of data.roads)
     edges(p, (x, z, a, b, l) => {
       const seg = { n, w, x, z, a, b, l }
@@ -406,6 +414,11 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
     const tint = pick([0xfffbee, 0xffe0bd, 0xe7eee7, 0xe9e2d7, 0xffefdc])
     const tile = pick([1, 2, 4, 5, 1, 2, 5, 0, 3]),
       m = 'b' + tile
+    // The custom pavilion keeps the surveyed collider and the old decoration seed.
+    if (name === 'Pagelaran Karaton Surakarta') {
+      rnd()
+      continue
+    }
     const ridge = Math.min(2.7, Math.sqrt(Math.abs(winding)) * 0.185)
     if (p.length === 4 && h < 9 && ridge > 1.2) {
       const corners = p.map(([x, z]) => [x, h, z])
@@ -1097,6 +1110,8 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   balapan(data.north, { quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture,
     parked: parkBike, edges, fill, along })
   manahan({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked: parkBike })
+  placePalace = true
+  keraton({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture })
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []
@@ -1115,6 +1130,8 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
         'asphalt',
         'avenueRoad',
         'sloLand',
+        'palaceField',
+        'palaceGrass',
         'sloFloor',
         'shopGlass',
         'walk',

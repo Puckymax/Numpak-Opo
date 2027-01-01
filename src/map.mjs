@@ -23,6 +23,10 @@ export function mapPoint(x, y) {
 // can miss the short access road, especially in portrait. Select the forecourt
 // for clicks on a landmark label or marker.
 export function stationShortcut(x, z) {
+  for (const { id, label: [left, bottom] } of palaceStops)
+    if (x >= left - 14 && x <= left + 510 && z >= bottom - 62 && z <= bottom + 16) return id
+  const area = palaceArea(x, z)
+  if (area) return area.id
   if (inStadium(x, z) || (x >= -1710 && x <= -1430 && z >= -1610 && z <= -1540))
     return 'manahan'
   if (Math.hypot(x - 1804, z - 620) <= 35 || (x >= 1660 && x <= 1920 && z >= 710 && z <= 765))
@@ -95,4 +99,19 @@ export function palacePoint(x, z) {
 export function palaceLocal(x, z) {
   const [u, v] = palaceAxis
   return [u * (x - 810) + v * (z - 795), u * (z - 795) - v * (x - 810)]
+}
+
+// Forecourts are on the street side of the gates. Direction is local +/-Z.
+export const palaceStops = [
+  { id: 'alunUtara', name: 'Alun-Alun Utara', x: 74, z: -200, dir: 1, label: [781, 532] },
+  { id: 'keraton', name: 'Keraton Surakarta', x: 74, z: -7, dir: 1, label: [665, 924] },
+  { id: 'alunSelatan', name: 'Alun-Alun Selatan', x: 45, z: 675, dir: -1, label: [456, 1372] },
+]
+
+export function palaceArea(x, z) {
+  if (x < 400 || x > 1160 || z < 350 || z > 1550) return
+  const [u, v] = palaceLocal(x, z)
+  if (u >= -22 && u <= 172 && v >= -415 && v < -181) return palaceStops[0]
+  if (u >= 0 && u <= 145 && v >= -181 && v < 295) return palaceStops[1]
+  if (u >= -30 && u <= 130 && v >= 460 && v < 725) return palaceStops[2]
 }

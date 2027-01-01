@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 3c679a2 • Peta dan jaringan jalan dari pusat kota ke Gading.
 - 5514b40 • Rilis HTML 3D, titik awal Keraton.
 - 533d1ff • Lingkungan olahraga, warga dan pelari. Sumber gim HTML offline 3D.
 - fe1d0d6 • Stadion, gerbang A, akses lapangan, pintasan peta dan uji kontrol sentuh.
@@ -547,7 +548,8 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 TAHAP 3E • KERATON SURAKARTA
 
 - Jaringan • Proxy masih menolak api.openstreetmap.org dengan HTTP 403. Gunakan GraphML yang ditautkan di README dan jalankan keraton.py setelah manahan.py. Kunci keraton menambah 496 ruas OSMnx pada x 0…1210 dan z 770…1800. Empat ruas Alun-Alun Selatan dan 2.053 bidang bangunan adalah simulasi. Build dan 77 tes lulus. Uji graf menghubungkan Gading, dua alun-alun, Gladag dan tiga stasiun. Gunakan palacePoint dan palaceLocal di src/map.mjs untuk menyesuaikan sumbu kawasan.
-- Berikutnya • Model, pintasan, lingkungan, perjalanan dan HTML mandiri. Pertahankan uji regresi Manahan dan stasiun.
+- Model dan kunjungan • M → Alun-Alun Utara, Keraton Surakarta atau Alun-Alun Selatan. X untuk turun, R lalu X untuk kembali. Arsitektur Pagelaran, Kori Kamandungan Lor, Panggung Sangga Buwana dan Gapura Gading adalah interpretasi visual. Pelataran luar terbuka, bagian dalam tertutup. Gunakan KERATON=1 QUALITY=medium SHOTS=screenshots/keraton node journey.mjs dan OFFLINE=1 KERATON_ONLY=1 SHOTS=screenshots/keraton-off node smoke.mjs setelah build. 78 tes lulus, 1.697 titik ruas simulasi diperiksa, tiga pintasan dan perjalanan PC lulus. Kontrol sentuh potret dan lanskap lulus di Chromium. Regenerasi Manahan dan Keraton identik.
+- Berikutnya • Pedagang, pejalan kaki, becak, tinjau gambar akhir dan perbarui HTML mandiri. Pertahankan uji regresi Manahan dan stasiun.
 
 TAHAP 3D • MANAHAN
 
@@ -719,7 +721,7 @@ TAHAP 3 — PERLUASAN PETA (AKTIF)
 - Stasiun Solo Kota • 3B, prototipe selesai di Chromium PC.
 - Stasiun Solo Balapan • 3C, prototipe kunjungan dan HTML offline lulus uji Chromium.
 - Manahan • 3D, prototipe kunjungan Stadion Manahan dan HTML offline teruji di Chromium.
-- Keraton Surakarta • 3E aktif, sambungan jalan teruji.
+- Keraton Surakarta • 3E aktif, sambungan jalan dan kunjungan teruji di Chromium.
 - Pasar Gede.
 - The Heritage Palace.
 - Kawasan Kartasura.

@@ -12,6 +12,14 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3E • Keraton Surakarta Hadiningrat
 
+Buka **M** atau ketuk ikon peta. Pilih salah satu tujuan berikut, atau ketuk namanya di peta.
+
+- **Alun-Alun Utara** menghadap Pagelaran. Ikuti jalur tengah ke utara untuk melihat sepasang beringin berpagar.
+- **Keraton Surakarta** menghadap Kori Kamandungan Lor. Turun dengan **X** dan dekati pintu biru untuk melihat ornamen dan menara Panggung Sangga Buwana. Kunjungan terbatas pada pelataran luar.
+- **Alun-Alun Selatan** menghadap lapangan. Berbalik ke selatan untuk melewati Gapura Gading menuju Jl. Veteran.
+
+Tekan **R** lalu **X** untuk kembali ke mobil. Di layar sentuh, pilih **Peta → Kendaraan saya → Masuk**. Pindah lokasi lewat peta membatalkan perjalanan aktif. Bangunan adalah interpretasi visual dengan bentuk, warna, ornamen dan ukuran perkiraan. Pagelaran menggunakan tapak yang sudah ada di peta pusat.
+
 Peta diperluas sampai Jl. Veteran dan Gading. Dari Gladag, ikuti jalan ke Alun-Alun Utara. Gunakan jalan di sisi timur kompleks untuk menuju selatan. Sambungan jalan dari dua alun-alun ke tiga stasiun diuji pada graf tanpa memperhitungkan arah lalu lintas.
 
 Setelah `manahan.py`, jalankan `python keraton.py surakarta_drive.graphml` dengan Shapely 2 dan [ekstrak OSMnx Surakarta](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) oleh Gardasvara Mistortoify. Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Kunci `keraton` memuat 496 ruas dari ekstrak. Jalan keliling Alun-Alun Selatan dan tiga akses bernama `Alun-Alun Selatan` serta 2.053 bidang bangunan merupakan simulasi.
