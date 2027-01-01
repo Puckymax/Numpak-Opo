@@ -387,6 +387,7 @@ export function vehicle(id, color, low = false, gt) {
     parts.steer = []
     const axles = []
     car.traverse((o) => {
+      if (o.name === 'BodyWindshieldWipers') parts.wipers = o
       if (/^Wheel(Front|Rear)[LR]$/.test(o.name)) axles.push(o)
       if (!o.isMesh) return
       o.castShadow = true

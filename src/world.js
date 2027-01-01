@@ -1,3 +1,4 @@
+import { flutter } from './atmosphere'
 import { grove } from './trembesi.mjs'
 import { avenue } from './avenue'
 import { busStops } from './bus-sim.mjs'
@@ -116,6 +117,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   mat('asphalt', asphalt)
   pavement(mat, texture, asphalt)
   mat('flat')
+  mat('flag')
   shops.anisotropy = 6
   mat('shops', shops)
   mat('trees', foliage, { alphaTest: 0.5 })
@@ -732,8 +734,13 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       z + b * i * 0.32 - a * sin(i * 1.5) * 0.14,
     ]
     for (let i = 0; i < 5; i++)
-      for (let j = 0; j < 2; j++)
-        quad('flat', j ? 0xffffff : 0xf5131e, pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1))
+      for (let j = 0; j < 2; j++) {
+        const c = j ? 0xffffff : 0xf5131e
+        const u = i / 5,
+          v = (i + 1) / 5
+        tri('flag', c, pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), [u, 0, v, 0, v, 1])
+        tri('flag', c, pt(i + 1, j + 1), pt(i, j + 1), pt(i, j), [v, 1, u, 1, u, 0])
+      }
   }
   // Low roadside planters and benches along the pedestrian walk.
   function planter(X, s) {
@@ -1002,6 +1009,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   }
   triwindu()
   const showTrees = grove(scene, roadsideTrees, mats, texture)
+  const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []
   for (const [key, cell] of cells) {
     let [x, z] = key.split(',').map(Number),
@@ -1013,6 +1021,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       geo.setAttribute('color', new T.Float32BufferAttribute(g.color, 3))
       geo.computeVertexNormals()
       const mesh = new T.Mesh(geo, mats[m])
+      if (m === 'flag') mesh.customDepthMaterial = flagDepth
       mesh.castShadow = ![
         'asphalt',
         'avenueRoad',

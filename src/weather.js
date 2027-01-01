@@ -1,3 +1,4 @@
+import { clouds } from './atmosphere'
 import { tileSize, frameCount, period, rippleFrames } from './ripples.mjs'
 import * as T from 'three'
 import { skyProbe } from './sky'
@@ -114,13 +115,13 @@ function lightShafts(material, strength, compact) {
   }
 }
 
-function wetSurface(material, pools, rain, time, ripples) {
+function wetSurface(material, pools, rain, time, ripples, storm) {
   const previous = material.onBeforeCompile
   material.onBeforeCompile = (shader) => {
     previous(shader)
-    Object.assign(shader.uniforms, { pools: { value: pools }, rain, time, ripples })
+    Object.assign(shader.uniforms, { pools: { value: pools }, rain, time, ripples, storm })
     shader.fragmentShader =
-      'uniform float rain,time; uniform sampler2D pools; uniform highp sampler2DArray ripples;\n' +
+      'uniform float rain,time,storm; uniform sampler2D pools; uniform highp sampler2DArray ripples;\n' +
       shader.fragmentShader.replace(
         '#include <normal_fragment_maps>',
         `
@@ -128,8 +129,8 @@ function wetSurface(material, pools, rain, time, ripples) {
         if(rain>0.) {
           vec2 uv=vRoughnessMapUv;
           float wet=smoothstep(.415,.615,texture2D(pools,uv).r);
-          roughnessFactor=mix(roughnessFactor*.52,.085,wet);
-          diffuseColor.rgb*=mix(.72,.44,wet);
+          roughnessFactor=mix(roughnessFactor,mix(roughnessFactor*.52,.085,wet),rain);
+          diffuseColor.rgb*=mix(1.,mix(.72,.44,wet),rain);
           // Both surfaces are horizontal. World-space normals keep the rings
           // round across mirrored sidewalks, road seams and camera rotations.
           vec3 positionWS=cameraPosition-transpose(mat3(viewMatrix))*vViewPosition;
@@ -138,9 +139,9 @@ function wetSurface(material, pools, rain, time, ripples) {
           vec2 a=texture(ripples,vec3(tile,floor(frame))).rg;
           vec2 b=texture(ripples,vec3(tile,mod(floor(frame)+1.,${frameCount}.))).rg;
           vec2 n=(mix(a,b,fract(frame))*255.-128.)/127.;
-          n*=wet*.82*(1.-smoothstep(5.,18.,length(vViewPosition)));
+          n*=storm*wet*.82*(1.-smoothstep(5.,18.,length(vViewPosition)));
           vec3 surface=mat3(viewMatrix)*vec3(n.x,sqrt(max(0.,1.-dot(n,n))),n.y);
-          normal=normalize(mix(normal,surface,wet));
+          normal=normalize(mix(normal,surface,wet*rain));
           // Bright crests scatter a little of the overcast sky into the eye.
           diffuseColor.rgb+=vec3(.36,.45,.55)*length(n);
         }`,
@@ -154,16 +155,17 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
   // probe explicitly so each surface can have its own reflection intensity.
   for (const key of ['shopGlass', 'avenueRoad', 'walk']) materials[key].envMap = scene.environment
   const rain = { value: 0 },
+    storm = { value: 0 },
     haze = { value: 0 },
     time = { value: 0 }
   const pools = grain(texture)
   pools.colorSpace = T.NoColorSpace
   const ripples = { value: null }
   const drops = rainfall(compact, time)
-  scene.add(drops)
+  scene.add(drops, clouds(pools, time, storm))
   for (const key of ['avenueRoad', 'walk', 'flat', 'plaster', 'shops', 'asphalt'])
     lightShafts(materials[key], haze, compact)
-  for (const key of ['avenueRoad', 'walk']) wetSurface(materials[key], pools, rain, time, ripples)
+  for (const key of ['avenueRoad', 'walk']) wetSurface(materials[key], pools, rain, time, ripples, storm)
   // Fade in the proxy only beyond the local directional shadow coverage.
   materials.shade.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -213,7 +215,8 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
     if (wet && !ripples.value) ripples.value = rippleMap()
     for (const key of ['avenueRoad', 'walk'])
       materials[key].envMapIntensity = wet ? 1.45 : scene.environmentIntensity
-    rain.value = Number(wet)
+    storm.value = Number(wet)
+    if (wet) rain.value = 1
     haze.value = dawn ? 0.0022 : 0
     drops.visible = wet
     renderer.domElement.style.filter = dawn
@@ -231,7 +234,12 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
     get current() {
       return current
     },
+    get moisture() {
+      return rain.value
+    },
     update(clock, interior) {
+      if (!drops.visible) rain.value = Math.max(0, rain.value - Math.max(0, clock - time.value) / 36)
+      time.value = clock
       materials.canopy.userData.wind.value.set(clock, drops.visible ? .14 : .078)
       if (!drops.visible) return
       for (const [i, cabin] of cabins.entries()) {
@@ -243,7 +251,6 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
           Math.sin(rotation.y),
         )
       }
-      time.value = clock
       drops.material.uniforms.minRange.value = interior ? 3.5 : 1.2
     },
   }

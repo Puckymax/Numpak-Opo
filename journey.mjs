@@ -10,7 +10,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
   window.journey={
     world,foot,line,train,bus,busStops,waitingPoint,coachPitch,doorOffset,
-    traffic,cam,climate,scene,
+    traffic,cam,climate,scene,mist,
     resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     parkAcross(X=210){
       spawn(...world.mainAt(X,-3.15))
@@ -109,7 +109,48 @@ try {
     undefined,
     { polling: 200 },
   )
-  if (process.env.CAST) {
+  if (process.env.STORM) {
+    await p.addStyleTag({ content: '#notice{visibility:hidden!important}' })
+    await p.evaluate(() => {
+      journey.resetAt(145)
+      journey.climate.choose(2)
+    })
+    const frame = async (name, t) => {
+      const result = await p.evaluate((t) => {
+        const { velocity } = journey.step(t)
+        const { pane, spray } = journey.mist
+        return {
+          ...journey.render(),
+          velocity,
+          pane: pane.visible,
+          spray: spray.visible,
+          wet: journey.climate.moisture,
+        }
+      }, t)
+      console.log(name, result)
+      if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
+      assert.deepEqual(errors, [])
+      return result
+    }
+    assert(!(await frame('diam', 0.05)).spray)
+    await p.keyboard.down('w')
+    const moving = await frame('percikan', 1.4)
+    assert(moving.spray && !moving.pane)
+    await p.keyboard.up('w')
+    await p.keyboard.press('c')
+    assert((await frame('wiper', 0.27)).pane)
+    await p.evaluate(() => journey.climate.choose(0))
+    const after = await frame('reda', 0.1)
+    assert(!after.pane && after.wet > 0.95 && after.wet < 1)
+    const dry = await p.evaluate(() => {
+      const { climate, state } = journey
+      climate.update(state.clock + 18, false)
+      const half = climate.moisture
+      climate.update(state.clock + 37, false)
+      return [half, climate.moisture]
+    })
+    assert(Math.abs(dry[0] - 0.5) < 0.01 && dry[1] === 0)
+  } else if (process.env.CAST) {
     await p.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
     for (const [name, X, from, to] of [
       ['warga', 168, [166, -11, 1.41], [168, -13.7, 1.24]],
@@ -228,7 +269,7 @@ try {
       if (screenshots) await p.screenshot({ path: screenshots + '/' + name + '.jpg', quality: 95 })
       assert.deepEqual(errors, [])
     }
-    // With a fixed camera, only the canopy should move between these frames.
+    // With a fixed camera, verify the wind uniform advances with the clock.
     const wind = await p.evaluate(() => {
       const { world, climate, state } = journey
       const breeze = world.materials.canopy.userData.wind.value

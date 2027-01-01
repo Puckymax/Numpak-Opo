@@ -1,3 +1,4 @@
+import { roadMist } from './atmosphere'
 import { graphics, lighting, qualities } from './lighting'
 import { sunlight } from './shadows'
 import { weather } from './weather'
@@ -220,6 +221,7 @@ async function main() {
     quality.level < 2,
     [coach.g, ...train.cabins],
   )
+  const mist = roadMist(scene, quality.level < 2)
   function chooseWeather(i) {
     climate.choose(i)
     const title = 'Cuaca • ' + climate.names[i] + ' (1–3)'
@@ -1132,6 +1134,7 @@ async function main() {
     studio.remove(vehicles[showIndex].g)
     showIndex = (i + fleet.length) % fleet.length
     const obj = vehicles[showIndex].g
+    if (vehicles[showIndex].parts.wipers) vehicles[showIndex].parts.wipers.visible = true
     if (vehicles[showIndex].parts.rider) vehicles[showIndex].parts.rider.visible = false
     studio.add(obj)
     obj.visible = true
@@ -1426,6 +1429,9 @@ async function main() {
     coach.draw(bus, cam, busView, az, el, zoom)
     climate.update(clock, bus.role ? busView !== 2 : line.role ? railView !== 2 : !foot.active && mode === 1)
     const driving = !line.role && !bus.role && !foot.active && !foot.taxi
+    const spray = driving && [0, 1, 2, 3, 6, 7, 8, 9].includes(id)
+    mist.update(clock, climate, model, fleet[id], driving && mode === 1 && id === 0, spray ? velocity : 0)
+    if (player.parts.wipers) player.parts.wipers.visible = !mist.pane.visible
     const lamps = driving && climate.current !== 0 && [0, 1, 2, 6, 7, 8].includes(id)
     if (player.parts.headlight) player.parts.headlight.emissiveIntensity = lamps ? 3.8 : 0.52
     if (beam) {
