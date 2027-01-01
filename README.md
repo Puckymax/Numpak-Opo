@@ -4,6 +4,8 @@ Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skatebo
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
+[Galeri 2.5H–2.5M](docs/visual) · [Kualitas grafis dan efek hujan](#detail-koridor-dan-pilihan-grafis)
+
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
 ## Tahap 2.5 — Realisme Jalan Slamet Riyadi
@@ -100,6 +102,50 @@ Ketiga jalur diuji di Chromium dengan SwiftShader. Angka berikut memakai Basic o
 | Zebra Cross | 518 → 524 | 479.578 → 489.809 |
 
 Angka ini tidak mengukur biaya shader PCSS, FPS atau memori ponsel. Periksa juga transisi antarjenis pohon dan kestabilan tepi daun saat berkendara pada perangkat fisik.
+
+### Detail koridor dan pilihan grafis
+
+![Sport GT melintas di Ngarsopuro pada kualitas Tinggi](docs/visual/tinggi.jpg)
+
+- **2.5H** • [Trembesi](docs/visual/trembesi.jpg) memiliki variasi batang, tajuk, akar, semak dan serasah. Hembusan angin menggerakkan daun dan ranting. Saat hujan, gerakannya lebih kuat.
+- **2.5I** • [Aspal dan paving](docs/visual/aspal.jpg) memakai normal map yang dibuat saat memuat game. Di dekat kerb dan marka tampak bekas ban, noda, tutup saluran dan cat yang aus.
+- **2.5J** • [Angkringan dan pertokoan](docs/visual/angkringan.jpg) mendapat papan dua sisi, barang di etalase, pintu gulung, unit AC dan kabel. Detail toko merupakan ilustrasi.
+- **2.5K** • ACES mengatur rentang terang dan gelap. Pada kualitas Tinggi dan Ultra, SSAO mempergelap pertemuan permukaan dan bloom menambah cahaya tipis di sekitar bagian terang jika GPU mendukung target HDR.
+- **2.5L** • Periksa lapisan cat, pelek dan rem kendaraan dari dekat. [Lampu kendaraan](docs/visual/lampu.jpg) menyala saat pagi dan hujan. Sorot ke jalan aktif mulai kualitas Sedang pada kendaraan bermotor tertentu. [Warga](docs/visual/warga.jpg) berkedip dan melirik. [Karakter pemain](docs/visual/pejalan.jpg) memiliki detail tangan, jaket dan ransel.
+- **2.5M** • Lapisan awan rendah dan bendera bergerak. Saat mengendarai Sport GT, tekan **3** untuk melihat [percikan ban](docs/visual/percikan.jpg), lalu **C** dari kamera belakang untuk melihat wiper menyapu kaca. Tekan **1** untuk menghentikan hujan. [Jalan dan paving](docs/visual/reda.jpg) mengering dalam 36 detik simulasi. Wiper aktif khusus kokpit Sport GT. Percikan mengikuti kendaraan yang dikendalikan pemain saat melaju maju.
+
+![Wiper Sport GT saat melintasi Ngarsopuro](docs/visual/wiper.jpg)
+
+**Mengatur grafis.** Saat eksplorasi bebas, buka [Jeda](docs/visual/grafis.jpg), pilih **Kualitas grafis**, lalu **Terapkan & mulai ulang**. Permainan dimulai lagi dari awal. Pilihan berlaku di URL tersebut. Mode Otomatis memilih Rendah pada renderer perangkat lunak yang terdeteksi, Sedang pada jendela dengan lebar di bawah 800 piksel dan Tinggi untuk perangkat lainnya. Pilihan `?shadows=` tetap bisa digunakan untuk menguji bayangan secara terpisah.
+
+| Kualitas | Parameter URL | Bayangan | Batas piksel gambar | Sampel SSAO dan bloom |
+| --- | --- | --- | ---: | ---: |
+| Rendah | `?quality=low` | Basic | 595.000 | 0 |
+| Sedang | `?quality=medium` | PCF | 1.100.000 | 0 |
+| Tinggi | `?quality=high` | PCSS | 1.800.000 | 10 |
+| Ultra | `?quality=ultra` | PCSS | 2.600.000 | 16 |
+
+Tanpa `EXT_color_buffer_float`, game melewati SSAO dan bloom. Peta pantulan langit tetap dihitung hanya saat berganti cuaca. Pada renderer perangkat lunak, peta bayangan dapat tertinggal saat angin bertiup karena pembaruannya dibatasi.
+
+**Beban visual.** Hasil `METRICS=1` di Chromium SwiftShader, 390 × 780, kualitas Rendah setelah pemanasan.
+
+| Kamera | Panggilan render 2.5G → 2.5M | Segitiga 2.5G → 2.5M |
+| --- | ---: | ---: |
+| Ngarsopuro | 566 → 575 | 544.322 → 554.897 |
+| Zebra Cross | 524 → 534 | 489.809 → 499.614 |
+
+Jumlah segitiga meningkat sekitar 2% pada kedua kamera. Biaya shader, FPS, memori dan suhu pada ponsel fisik masih perlu diukur.
+
+Pengujian Chromium untuk web dan HTML mandiri lulus, masing-masing dengan 38 tes simulasi dan 39 screenshot. Uji grafis memeriksa [menu potret](docs/visual/grafis-potret.jpg) dan [kokpit lanskap](docs/visual/kokpit-lanskap.jpg). Chromium di lingkungan pengujian memblokir pembukaan langsung lewat `file://`. Untuk memeriksa muat ulang tanpa jaringan, Playwright membaca HTML mandiri dari disk dan menjawab permintaan dokumen dengan isinya.
+
+Untuk mengulang pemeriksaan, jalankan perintah berikut setelah build dan server aktif.
+
+    TREES=quick QUALITY=high SHOTS=screenshots/angin node journey.mjs
+    SURFACES=1 SHOTS=screenshots/toko node journey.mjs
+    SETTINGS=1 QUALITY=low SHOTS=screenshots/grafis node journey.mjs
+    CAST=1 QUALITY=high SHOTS=screenshots/warga node journey.mjs
+    STORM=1 QUALITY=high SHOTS=screenshots/hujan node journey.mjs
+    GRAPHICS_ONLY=1 OFFLINE=1 SHOTS=screenshots/grafis-mobile node smoke.mjs
 
 ## Menjalankan prototipe
 

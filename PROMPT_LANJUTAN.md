@@ -13,10 +13,18 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Empat tambahan 2.5G selesai untuk pengujian Chromium. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
+Titik simpan terbaru • Tahap visual 2.5H–2.5M selesai dan lulus pengujian Chromium. Lihat docs/visual/ dan README.md. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 9aa65fd • Uji pilihan grafis dan kokpit Sport GT di layar sempit.
+- c813b1d • 2.5M • Awan bergerak, bendera, wiper, percikan ban dan jalan mengering.
+- fa579bf • 2.5L • Kendaraan, lampu, pakaian dan gerak warga.
+- 60eda58 • 2.5K • ACES, SSAO, bloom dan pilihan kualitas di menu Jeda.
+- 6eccbda • 2.5J • Etalase, kabel, AC dan papan angkringan dua sisi.
+- 577e54a • 2.5I • Relief dan detail permukaan jalan.
+- 227f2c4 • 2.5H • Trembesi, akar dan angin.
+- 746032f • Hasil pengujian akhir tambahan 2.5G.
 - 9b10c90 • Uji antrean lima halte serta papan Sriwedari dan Gladag.
 - 1e42ebc • Dokumentasi, perbandingan dan screenshot pohon di docs/pohon/.
 - db9fc31 • PCSS, opsi Basic dan PCF, pengaturan lapisan shade.
@@ -373,7 +381,7 @@ Material • SURFACES=1 SHOTS=screenshots/material node journey.mjs mengambil em
 
 2.5F • TRANSFER lulus. Mulai dari BST Radya Pustaka. Pesan turun di Ngarsopuro, atur antrean mobil di lajur sebelah, jalan ke becak, naik sampai Pasar Pon, jalan ke pintu kedua kereta dan turun di Gladag. Lihat docs/transfer-25f.jpg dan docs/pintu-25f.jpg. Uji sentuh offline memeriksa pilihan arah dalam kedua orientasi. Arah memakai jarak lurus, belum ada perutean pejalan kaki. Bila titik turun bus terhalang, coba posisi lain di tepi halte atau tunggu sambil menjaga pintu terbuka.
 
-2.5G • Cerah, Pagi dan Hujan. src/sky.js menggunakan panorama JPEG CC0 di repo, matahari sintetis dan integrasi volume 12 sampel. Unduhan HDRI asli Poly Haven mendapat HTTP 403. Cubemap dihitung saat cuaca dipilih, dengan HalfFloatType bila didukung. Awan diam di antara pergantian cuaca. src/weather.js menangani kabut, hamburan dengan peta bayangan, transmisi daun, warna dan partikel. src/surfaces.js menyiapkan pola plester dan genangan. src/ripples.mjs menghasilkan normal map 24 lapis 128 × 128. Riak tidak terikat satu per satu pada partikel hujan. Lihat docs/pagi-25g.jpg, docs/hujan-25g.jpg dan docs/riak-25g.jpg.
+2.5G • Cerah, Pagi dan Hujan. src/sky.js menggunakan panorama JPEG CC0 di repo, matahari sintetis dan integrasi volume 12 sampel. Unduhan HDRI asli Poly Haven mendapat HTTP 403. Cubemap dihitung saat cuaca dipilih, dengan HalfFloatType bila didukung. Lapisan awan pada cubemap diam di antara pergantian cuaca. Lapisan bergerak ditambahkan di 2.5M. src/weather.js menangani kabut, hamburan dengan peta bayangan, transmisi daun, warna dan partikel. src/surfaces.js menyiapkan pola plester dan genangan. src/ripples.mjs menghasilkan normal map 24 lapis 128 × 128. Riak tidak terikat satu per satu pada partikel hujan. Lihat docs/pagi-25g.jpg, docs/hujan-25g.jpg dan docs/riak-25g.jpg.
 
 Pengujian 2.5G • Regresi awal Chromium di web dan HTML mandiri dengan TEST_DPR=.45 lulus, masing-masing 35 tes dan 39 screenshot sebelum penyempurnaan riak. Web Audio 35 MP3 lulus untuk keduanya. Pada 90212f4, build dan 36 tes simulasi lulus. WEATHER=1 RIPPLES=1 SHOTS=screenshots/rain node journey.mjs menguji ulang hujan dan dua foto berjarak 0,12 detik. Uji sentuh offline lulus pada 390 × 780 dan 780 × 390 dengan pergantian cuaca di BST dan panduan antarmoda. Lihat docs/bst-hujan-25g.jpg. Periksa performa nyata saat pergantian cuaca dan ulangi regresi penuh saat melanjutkan.
 
@@ -391,6 +399,19 @@ Verifikasi Chromium dengan SwiftShader
 - RUSH lulus lagi dengan 24 kendaraan di Ngarsopuro. SHELTERS menempatkan 16 kendaraan dalam dua antrean per halte dengan mobil parkir melintang selama 18 detik. Semua kendaraan melewati lokasi penghalang setelah mobil dipindahkan. Jarak minimum satu lajur selama hambatan 1,10 m. Papan samping Sriwedari dan Gladag digeser ke tiang dekat jalan agar terbaca dari arah antrean.
 - TRANSFER dan perjalanan biasa lulus, termasuk pemeriksaan akses lima halte, sepuluh tangga dan 30 posisi pintu. WEATHER dengan PCSS lulus dari Cerah ke Pagi, Hujan dan kembali ke Cerah. Dua foto berselang 0,12 detik memperlihatkan perubahan riak.
 - Regresi akhir 2.5G • Build lulus. npm test dan OFFLINE=1 npm test dengan TEST_DPR=.45 masing-masing lulus 38 tes dan smoke Chromium dengan 39 screenshot. Uji sentuh BST offline lulus di 390 × 780 serta 780 × 390. Kedua uji Web Audio memicu 35 MP3, puncak sekitar 0,45 dan sinyal akhir nol. Belum ada penilaian dengan headphone atau pengukuran pada ponsel fisik.
+
+PENYEMPURNAAN VISUAL TAHAP 2.5H–2.5M
+
+- 2.5H • src/trembesi.mjs menambahkan variasi tajuk, kemiringan batang, akar dan tanaman bawah. Gerak daun dan ranting memakai waktu simulasi serta shader kedalaman. Posisi tanam dan kolisi tetap.
+- 2.5I • src/pavement.js membuat normal map aspal dan paving saat dimuat. Bekas pengereman, noda, tutup saluran dan marka aus mengikuti arah jalan.
+- 2.5J • src/shopfronts.js memakai tekstur bersama untuk rak, pintu gulung, AC dan detail etalase. Ada kabel dan papan angkringan dua sisi. Semua detail tambahan dibuat di kode dengan aset yang tersedia.
+- 2.5K • src/lighting.js mengatur ACES, batas resolusi dan SSAO serta bloom pada Tinggi dan Ultra bila tersedia EXT_color_buffer_float. Jeda saat eksplorasi bebas → Kualitas grafis → Terapkan & mulai ulang. Perubahan memuat ulang sesi dari awal. URL ?quality=low, medium, high atau ultra. Otomatis memilih Rendah pada SwiftShader, Sedang bila lebar awal di bawah 800 piksel pada renderer perangkat keras, selebihnya Tinggi. Parameter shadows mengesampingkan pilihan filter bayangan.
+- 2.5L • Cat, detail rem dan pelek kendaraan dekat, helm, wajah, jaket dan ransel. Warga berkedip dan melirik. Satu lampu sorot mengikuti kendaraan bermotor tertentu saat pagi dan hujan mulai kualitas Sedang. Sport GT juga memakai material lampu yang menyala.
+- 2.5M • src/atmosphere.js menggerakkan lapisan awan rendah dan bendera. Peta pantulan langit tetap dihitung saat cuaca berubah. Saat hujan, Sport GT memiliki tetesan dan wiper di kokpit. Percikan di belakang ban mengikuti kendaraan pemain yang melaju maju. Jalan dan paving mengering selama 36 detik simulasi. Saat renderer perangkat lunak menyimpan peta bayangan antarbingkai, gerak bayangan dapat tertinggal.
+- Galeri di docs/visual/. Lihat README.md untuk perintah pengujian ulang. TREES=quick, SURFACES, SETTINGS, CAST dan STORM lulus. Periksa tangkapan layar selain hasil otomatis. STORM memeriksa posisi kamera, visibilitas efek serta tingkat kebasahan setelah hujan.
+- METRICS=1 di Chromium SwiftShader 390 × 780, Rendah. Ngarsopuro 566 → 575 panggilan render dan 544.322 → 554.897 segitiga. Zebra Cross 524 → 534 panggilan dan 489.809 → 499.614 segitiga. Angka tersebut belum mengukur FPS atau biaya shader.
+- Build, npm test dan OFFLINE=1 npm test dengan TEST_DPR=.45 lulus, masing-masing 38 tes simulasi dan 39 screenshot Chromium. Kedua uji Web Audio mengaktifkan 35 MP3 dengan puncak 0,449 dan sinyal akhir nol. WEATHER dengan kualitas Tinggi, SHELTERS, RUSH, TRANSFER dan perjalanan biasa lulus.
+- GRAPHICS_ONLY di web dan HTML mandiri lulus pada 390 × 780 lalu 780 × 390. BUS_ONLY offline lulus dalam kedua orientasi. Kebijakan Chromium di lingkungan ini memblokir file://. Playwright memuat isi HTML mandiri dengan jaringan dimatikan. Saat menguji muat ulang menu grafis, Playwright menyajikan HTML dari disk untuk URL dokumen tersebut. Ulangi pembukaan file langsung di perangkat fisik.
 
 Prioritas lanjutan sebelum Tahap 3
 
@@ -493,6 +514,7 @@ TAHAP 2.5 — REALISME VISUAL JALAN SLAMET RIYADI (AKTIF)
 - 2.5D selesai untuk pengujian Chromium web, offline, perpindahan moda, audio dan beban render. Jalankan METRICS=1 node journey.mjs untuk mengulang pengukuran. Hasil ini belum membuktikan target FPS pada perangkat fisik. Lanjutkan prioritas bagian 7 sebelum Tahap 3.
 - 2.5E dan 2.5F mencakup antrean padat, material jalan dan etalase serta panduan antarmoda.
 - 2.5G • Cuaca, riak, trembesi prosedural, percabangan fraktal, alpha masking dan PCSS selesai di Chromium. Lihat batas pengujian di bagian 7.
+- 2.5H–2.5M • Detail vegetasi, permukaan, toko, pencahayaan, kendaraan, warga dan cuaca selesai untuk pengujian Chromium. Lihat bagian 7 dan docs/visual/.
 - Gunakan foto publik sebagai referensi visual. Etalase adalah ilustrasi orisinal. Belum ada verifikasi satu per satu terhadap kondisi setiap toko di lapangan.
 
 TAHAP 3 — PERLUASAN PETA
@@ -645,7 +667,7 @@ Berikan laporan singkat mengenai:
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru. Lanjutkan verifikasi lapangan dan uji perpindahan moda dalam lalu lintas padat sesuai prioritas bagian 7 sebelum masuk Tahap 3. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru dan hasil 2.5H–2.5M di bagian 7. Lanjutkan verifikasi lapangan dan uji perpindahan moda dalam lalu lintas padat sesuai prioritas bagian 7 sebelum masuk Tahap 3. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 
