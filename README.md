@@ -37,6 +37,10 @@ Angka ini menggambarkan dua sudut kamera di lingkungan pengujian. FPS, penggunaa
 
 [Kontrol bus saat layar diputar horizontal](docs/bst-horizontal-25d.jpg)
 
+**2.5E • Antrean di Ngarsopuro.** Kendaraan menunggu di depan zebra cross jika ruang keluar belum cukup. Sudut parkir memengaruhi lebar jalur yang terhalang. Jalankan `RUSH=1 SHOTS=screenshots/rush node journey.mjs` untuk mengulang simulasi 24 kendaraan di tiga lajur dengan sebuah mobil melintang.
+
+![Antrean BST, motor, becak dan mobil di Ngarsopuro](docs/antrean-25e.jpg)
+
 ## Menjalankan prototipe
 
 Gunakan Node.js 22+, npm, Python 3 dan browser dengan WebGL 2.

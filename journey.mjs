@@ -1,3 +1,4 @@
+import { rush } from './rush.mjs'
 // Exercise the actual simulation with a deterministic clock. Only tests inject
 // this controller, so the production build exposes no teleport or debug API.
 import { chromium } from 'playwright'
@@ -9,6 +10,16 @@ if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
   window.journey={
     world,foot,line,train,bus,busStops,waitingPoint,coachPitch,doorOffset,
+    traffic,cam,
+    parkAcross(){
+      spawn(...world.mainAt(210,-3.15))
+      angle+=Math.PI/2
+      onFoot(...world.mainAt(196,-8.85).slice(0,2),angle-Math.PI/2)
+    },
+    clearParking(){
+      select(0)
+      resetAt(510)
+    },
     cycleInQueue(){
       // Same start and vehicle as M → City Walk with a car stopped just ahead.
       select(3)
@@ -94,7 +105,10 @@ try {
     undefined,
     { polling: 200 },
   )
-  if (process.env.METRICS) {
+  if (process.env.RUSH) {
+    await rush(p, screenshots)
+    assert.deepEqual(errors, [])
+  } else if (process.env.METRICS) {
     // Warm the shadow map once, then count the next draw without advancing time.
     const sample = async (name) =>
       console.log(

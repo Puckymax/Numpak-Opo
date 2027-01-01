@@ -13,7 +13,7 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Regresi Chromium Tahap 2.5D selesai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
+Titik simpan terbaru • Uji antrean Tahap 2.5E selesai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
 Pengguna menyetujui tahap ini sebelum perluasan peta. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
@@ -338,6 +338,7 @@ OFFLINE=1 SHOTS=screenshots/offline npm test
 node audio.test.mjs
 OFFLINE=1 node audio.test.mjs
 SHOTS=screenshots/journey node journey.mjs
+RUSH=1 SHOTS=screenshots/rush node journey.mjs
 BUS_ONLY=1 OFFLINE=1 SHOTS=screenshots/mobile node smoke.mjs
 
 Tes simulasi saja:
@@ -346,6 +347,8 @@ node --test crossings.test.mjs riders.test.mjs transit.test.mjs foot.test.mjs bu
 
 Periksa error console, loading aset, rendering WebGL dan screenshot secara langsung.
 Rendering dengan SwiftShader bisa lambat. TEST_DPR dapat dipakai untuk mengurangi resolusi screenshot pada smoke.mjs.
+
+2.5E • Di Ngarsopuro, uji RUSH menempatkan 24 kendaraan di tiga antrean. Setelah 18 detik parkir melintang dan 105 detik pemulihan, semua kendaraan sudah melintas. Jarak minimum satu lajur 1,10 m. Tidak terdeteksi kendaraan berhenti di zebra cross atau melintas bersamaan dengan warga dalam sampel 0,1 detik. Lihat docs/antrean-25e.jpg. Posisi awal diatur oleh pengujian.
 
 Prioritas berikutnya:
 

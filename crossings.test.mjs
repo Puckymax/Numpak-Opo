@@ -63,3 +63,25 @@ test('a blocked crossing holds red until pedestrians have cleared it', () => {
   advance(c, 15)
   assert.equal(c.light, 0)
 })
+
+test('even on green, a queue must leave space for the entire vehicle beyond the zebra crossing', () => {
+  const c = makeCrossing(8, road, 0)
+  for (const dir of [-1, 1])
+    for (const half of [0.95, 1.47, 2.17, 4.18]) {
+      const car = { X: -20 * dir, spd: dir * 8, half }
+      const clear = 20 + 0.8 * (half + 2)
+      const limit = c.distance(car, clear - 0.1)
+      assert.ok(Math.abs(limit - (20 - 0.8 * (half + 3.6))) < 1e-6)
+      car.X += dir * limit
+      assert.ok(c.distance(car, clear - limit - 0.1) < 1e-6)
+      assert.equal(c.distance(car, clear - limit + 0.1), Infinity)
+      car.X += dir * 0.2
+      assert.equal(c.distance(car, 0), Infinity)
+    }
+})
+
+test('a becak waiting to respawn cannot hold pedestrians on red', () => {
+  const c = makeCrossing(8, road, 0)
+  advance(c, 36, [{ X: 0, half: 1.49, returnIn: 15 }])
+  assert.equal(c.light, 0)
+})

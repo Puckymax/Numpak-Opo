@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { blockedBerth, busService, busStops, timetable, stopCenter } from './src/bus-sim.mjs'
+import { parkingRoom, blockedBerth, busService, busStops, timetable, stopCenter } from './src/bus-sim.mjs'
 function simulate() {
   const bus = busService({ X: -1000 })
   const go = (seconds, input = 0, room = Infinity) => {
@@ -80,4 +80,22 @@ test('a stranded driver can reset to the last stop without moving the bus or ope
   assert.equal(bus.returnToStop(), null)
   go(2)
   assert(bus.car.X > x)
+})
+
+test('a bus brakes for transverse parking, and clears a parallel car on either side of the avenue', () => {
+  for (const dir of [-1, 1]) {
+    const lane = [0, 0, 0.8, 0.6]
+    const bus = { half: 4.2, spd: dir * 10, stops: [] }
+    const parked = {
+      x: dir * 8 - 0.6 * 2.7,
+      z: dir * 6 + 0.8 * 2.7,
+      angle: Math.atan2(-0.8, -0.6),
+      half: 2.6,
+      width: 1,
+    }
+    assert.equal(parkingRoom(lane, parked, bus), Infinity)
+    parked.angle += Math.PI / 2
+    assert.ok(Math.abs(parkingRoom(lane, parked, bus) - (10 - 4.2 - 1 - 0.6) * 0.8) < 1e-6)
+    assert.equal(parkingRoom(lane, parked, { ...bus, spd: -dir * 10 }), Infinity)
+  }
 })

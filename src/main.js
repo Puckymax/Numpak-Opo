@@ -1,5 +1,14 @@
 import { transitBus } from './bus'
-import { busService, busStops, timetable, busLane, stopCenter, blockedBerth, curb } from './bus-sim.mjs'
+import {
+  busService,
+  busStops,
+  timetable,
+  busLane,
+  stopCenter,
+  blockedBerth,
+  parkingRoom,
+  curb,
+} from './bus-sim.mjs'
 import { soundscape } from './sfx.mjs'
 import { explore } from './explore'
 import { doorOffset } from './foot.mjs'
@@ -882,7 +891,7 @@ async function main() {
             // Move the chase camera clear of the rank directly behind the car.
             az = -PI / 2 + (i === 0 ? 0.18 : 0.29)
             el = 0.165
-            zoom = i === 0 ? .86 : 0.96
+            zoom = i === 0 ? 0.86 : 0.96
           } else if (i === 6) {
             resetAt(264)
             az = 0.85
@@ -1450,8 +1459,7 @@ async function main() {
     if (id === 5) {
       const { base, boom, stick } = player.parts
       base.rotation.y += dt * input('q', 'e')
-      if (mode !== 3)
-        boom.rotation.x = clamp(boom.rotation.x + input('j', 'k') * dt * 0.64, -0.282, 0.66)
+      if (mode !== 3) boom.rotation.x = clamp(boom.rotation.x + input('j', 'k') * dt * 0.64, -0.282, 0.66)
       stick.rotation.x = boom.rotation.x * -0.28
     }
   }
@@ -1484,8 +1492,6 @@ async function main() {
         } else if (distance < 19) step = Math.min(step, dt * Math.sqrt(4.8 * distance), distance)
       }
       let spaceLeft = Infinity
-      for (const crossing of world.lights.crossings)
-        spaceLeft = Math.min(spaceLeft, crossing.distance(car))
       for (const other of traffic) {
         if (other.returnIn) continue
         const gap = (other.X - car.X) * dir
@@ -1493,13 +1499,8 @@ async function main() {
           spaceLeft = Math.min(spaceLeft, Math.max(0, gap - car.half - other.half - 1.1))
       }
       const parked = foot.parked
-      if (parked && Math.abs(parked.x - cx) < 22) {
-        const dx = parked.x - cx,
-          dz = parked.z - cz
-        const gap = (dx * tx + dz * tz) * dir
-        if (gap > 0 && Math.abs(dz * tx - dx * tz) < parked.width + 1)
-          spaceLeft = Math.min(spaceLeft, Math.max(0, gap - parked.half - car.half - 0.6))
-      }
+      if (parked && Math.abs(parked.x - cx) < 22)
+        spaceLeft = Math.min(spaceLeft, parkingRoom([cx, cz, tx, tz], parked, car))
       if (foot.taxi && car !== foot.taxi) {
         const gap = (foot.taxi.X - car.X) * dir
         if (gap > 0 && Math.abs(car.offset - foot.taxi.offset) < (car.stops ? 2.1 : 1.6))
@@ -1507,6 +1508,8 @@ async function main() {
       }
       if (!line.role && !bus.role && !foot.taxi && ahead >= 0 && lateral < r + 1.35)
         spaceLeft = Math.min(spaceLeft, Math.max(0, ahead - base - car.half - 0.8))
+      for (const crossing of world.lights.crossings)
+        spaceLeft = Math.min(spaceLeft, crossing.distance(car, spaceLeft))
       step = Math.min(step, spaceLeft, dt * Math.sqrt(7 * spaceLeft))
       car.brake.emissiveIntensity = step < Math.abs(car.spd) * dt ? 3.6 : 0.4
       if (car === bus.car) {

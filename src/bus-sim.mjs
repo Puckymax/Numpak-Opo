@@ -10,17 +10,33 @@ export const busLane = -4.84
 export const curb = -7.57
 // Approximate the parked vehicle as an oriented rectangle in road coordinates.
 // A summoned service must not materialise on top of a parked vehicle.
-export function blockedBerth([u, v, a, b], parked) {
+function parkingProjection([u, v, a, b], parked) {
   const dx = parked.x - u,
     dz = parked.z - v
-  const along = Math.abs(a * dx + b * dz)
+  const along = a * dx + b * dz
   const across = Math.abs(a * dz - b * dx)
   const c = Math.abs(a * Math.sin(parked.angle) + b * Math.cos(parked.angle))
   const s = Math.abs(b * Math.sin(parked.angle) - a * Math.cos(parked.angle))
-  return (
-    along < 4.2 + c * parked.half + s * parked.width &&
-    across < 1.31 + c * parked.width + s * parked.half
-  )
+  return {
+    along,
+    across,
+    half: c * parked.half + s * parked.width,
+    width: c * parked.width + s * parked.half,
+  }
+}
+export function blockedBerth(road, parked) {
+  const p = parkingProjection(road, parked)
+  return Math.abs(p.along) < 4.2 + p.half && p.across < 1.31 + p.width
+}
+
+// Project the parked vehicle onto the lane, including vans parked at an angle.
+// The movement budget in moveTraffic is measured on the east axis.
+export function parkingRoom(road, parked, car) {
+  const p = parkingProjection(road, parked)
+  const gap = p.along * Math.sign(car.spd)
+  const width = car.stops ? 1.31 : car.parts?.cab ? 0.8 : car.half < 1 ? 0.46 : 1
+  if (gap <= 0 || p.across >= p.width + width) return Infinity
+  return Math.max(0, gap - car.half - p.half - 0.6) * road[2]
 }
 export const stopCenter = (stop) => stop.X - 2.9
 const maxSpeed = 11.11
