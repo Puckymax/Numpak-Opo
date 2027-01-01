@@ -88,6 +88,24 @@ function lettering(c, w, h) {
   c.fillText(text, 0, 125)
 }
 export function factoryMaterials({ mat, texture }) {
+  mat(
+    'courtStone',
+    texture(
+      256,
+      256,
+      (c) => {
+        c.fillStyle = '#cbbda8'
+        c.fillRect(0, 0, 256, 256)
+        for (let j = 0; j < 8; j++)
+          for (let i = 0; i < 8; i++) {
+            const v = 218 + Math.round(8 * Math.cos(i * 321 + j * 244))
+            c.fillStyle = 'rgb(' + v + ',' + (v - 3) + ',' + (v - 7) + ')'
+            c.fillRect(i * 32, j * 32, 31, 31)
+          }
+      },
+      true,
+    ),
+  )
   mat('limewash', texture(512, 512, plaster, true))
   mat('factoryPane', texture(192, 1024, panes))
   mat('heritageLetters', texture(2048, 224, lettering), { alphaTest: 0.38, emissive: 0x4e3004 })

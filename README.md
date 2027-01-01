@@ -12,6 +12,8 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3G • The Heritage Palace
 
+[Galeri 3G](docs/verifikasi/heritage) · [Halaman](docs/verifikasi/heritage/halaman.jpg) · [Cerobong](docs/verifikasi/heritage/pabrik.jpg) · [Tiba dengan Sport GT](docs/verifikasi/heritage/tiba.jpg)
+
 Buka **Peta → The Heritage Palace** (M di PC). Gunakan X atau **Turun** di ponsel untuk masuk ke serambi. Kembali ke mobil dengan R lalu X di PC.
 
 Rekonstruksi memakai [foto pelataran dan sayap museum](https://github.com/ivonabawi/tempat_wisata_solo/tree/b349f74645dbbcf14dd5ac34503064ae3470823b/images) dan [tampak muka](https://github.com/rizalanggoro/wisata_solo/blob/0410638f4f10575649712cc9fc7f38e5af6b504f/images/The_Heritage_Palace.jpg) sebagai referensi visual. Pilar, kisi-kisi, permukaan plester tua, tulisan emas dan cerobong dibuat secara prosedural. Detail dan tinggi bangunan merupakan perkiraan. Eksplorasi dalam gedung terbatas sampai serambi.
@@ -19,6 +21,10 @@ Rekonstruksi memakai [foto pelataran dan sayap museum](https://github.com/ivonab
 Dari Jl. Samratulangi menuju barat, ikuti koridor Brigjen Slamet Riyadi dan Jenderal Ahmad Yani. Belok ke utara di Simpang Empat Gembongan, lalu ambil akses sisi timur kompleks. Peta ini untuk eksplorasi dalam gim. Akses pengunjung di lapangan bisa berbeda.
 
 [Riwayat bangunan 327001636](https://www.openstreetmap.org/way/327001636/history) mencatat The Heritage Palace di versi 2 dan Rasamadu Heritage di versi 3. [Batas bekas pabrik gula](https://www.openstreetmap.org/way/327001630) mencakup enam tapak bangunan. Jalur [timur](https://www.openstreetmap.org/way/814825993) dan [selatan](https://www.openstreetmap.org/way/1273238430) mengikuti jalan servis OSM. Koridor baru mencakup 1.830 ruas jalan, 54 tapak bangunan sekitar dari OSM serta 1.374 bidang bangunan simulasi. Tinggi dan lebar jalan diperkirakan. Jalan layang Purwosari belum dibuat.
+
+**Pelataran** • Amati selasar lengkung, lampu besi bercabang, pot pakis, bendera Merah Putih, sebelas pengunjung dan tiga mobil klasik pajangan. Jalur tengah tetap bebas untuk berkendara.
+
+**Akses data** • Jalankan `python3 check_osm.py` bila perlu memeriksa API OSM dan Overpass. Skrip membaca sampel kecil Gembongan, memeriksa referensi simpul dan mencari nama lokasi tanpa menulis ke peta. Gim dan build biasa berjalan tanpa permintaan ke kedua API.
 
 **Reproduksi peta** • Setelah `pasar_gede.py`, jalankan `python heritage.py surakarta_drive.graphml` dengan Shapely 2 dan GraphML yang ditautkan di bagian 3F. `heritage-osm.json` menyimpan geometri terpilih dalam meter lokal dari Overpass. Data © kontributor OpenStreetMap, [ODbL 1.0](https://www.openstreetmap.org/copyright). Untuk memperbarui geometri, simpan hasil kueri berikut sebagai JSON dan masukkan jalurnya sebagai argumen kedua. Periksa ulang bentuk dan sambungan bila data berubah.
 

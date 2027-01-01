@@ -370,7 +370,7 @@ async function main() {
     if (u < -1200 && v < -1200) {
       const [along, across] = stadiumLocal(u, v)
       if (Math.abs(along) < 8 + width && Math.abs(across - 116) < 7.2 + half) return true
-      checkObstacles = along > -300 && along < 160 && Math.abs(across) < 180
+      checkObstacles ||= along > -300 && along < 160 && Math.abs(across) < 180
     }
     if (checkObstacles) {
       // Cover long vehicles with overlapping discs at the stadium and palace gates.
@@ -588,7 +588,7 @@ async function main() {
     }
     c.restore()
     for (let w of [0, 7, 10]) {
-      c.lineWidth = full ? [3, 6, 10][[0, 7, 10].indexOf(w)] : w === 10 ? 11 : w === 7 ? 7 : 3.2
+      c.lineWidth = full ? [5, 9, 14][[0, 7, 10].indexOf(w)] : w === 10 ? 11 : w === 7 ? 7 : 3.2
       c.strokeStyle = w === 0 ? '#495762' : w === 7 ? '#75818b' : '#abb5ba'
       c.beginPath()
       for (const [, width, points] of data.roads) {
@@ -625,13 +625,13 @@ async function main() {
       streets(c, true)
       // The lower left is outside the playable area.
       c.fillStyle = '#ffcc28'
-      c.font = '70px R'
-      c.fillText('SOLO', -2710, 320)
+      c.font = '174px R'
+      c.fillText('SOLO  •  KARTASURA', -7280, 115)
       c.fillStyle = '#c1d2df'
-      c.font = 'bold 50px Arial'
-      c.fillText('Purwosari  →  Solo Kota', -2710, 405)
-      c.fillRect(-2710, 535, 500, 9)
-      c.fillText('500 m', -2170, 559)
+      c.font = 'bold 132px Arial'
+      c.fillText('Gembongan  →  Purwosari  →  Solo Kota', -7280, 352)
+      c.fillRect(-7280, 626, 500, 19)
+      c.fillText('500 m', -6690, 680)
     } else {
       const scale = 1.46
       if (Math.max(Math.abs(x - centerX), Math.abs(z - centerZ)) * scale > margin) {
@@ -648,8 +648,7 @@ async function main() {
       mapFrame(c, scale, x, z, false)
     }
     if (full) {
-      c.font = 'bold 56px Arial'
-      c.lineWidth = 8
+      c.lineWidth = 12
       c.strokeStyle = '#151d25'
       c.fillStyle = 'white'
       for (let [name, a, b] of [
@@ -677,6 +676,7 @@ async function main() {
         ['Jl. Veteran', 175, 1455],
         ['Monumen Pers', -389, -621],
       ]) {
+        c.font = a < -2830 ? 'bold 98px Arial' : 'bold 72px Arial'
         c.strokeText(name, a, b)
         c.fillText(name, a, b)
       }

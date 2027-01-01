@@ -1,9 +1,10 @@
+import { courtyard } from './heritage-court'
 import { heritagePoint as at, heritageAxis } from './heritage-layout.mjs'
 import { stationKit } from './station-kit'
 import { factoryMaterials } from './heritage-materials'
 
 const plaster = 0xc3bdb7,
-  basalt = 0x635f61,
+  basalt = 0x8b8888,
   chalk = 0xe6dfd7,
   iron = 0x2b2926,
   ash = 0x8c8782
@@ -68,6 +69,16 @@ export function heritage({ factory, paths }, kit) {
   block(0, 0, -12.7, 6.3, 16.2, 5.8, plaster, 'limewash')
   solid(0, -12.7, 6.3, 5.8)
   block(0, 5.44, -5, 6.32, 10.76, 10.1, plaster, 'limewash')
+  for (const s of [-1, 1]) {
+    const x = s * 3.09
+    quad('limewash', plaster, p(x, 0, 0), p(x, 0, -9.8), p(x, 5.4, -9.8), p(x, 5.4, 0), 2, 1)
+    block(x, 0, -5, 0.1, 1.03, 9.7, basalt)
+    for (let z = -1; z >= -9; z -= 2) {
+      block(x, 0, z, 0.32, 5.44, 0.34, chalk)
+      block(x, 1, z, 0.4, 0.15, 0.45, ash)
+      beam([x, 5.31, z], [-x, 5.31, z], 0.17, iron)
+    }
+  }
   ground(0, -4, 6.5, 12, 0.022, 0xe0c8ac, 'pavers')
   block(0, 0, -9.67, 5, 4.12, 0.2, iron)
   for (const s of [-1, 1]) {
@@ -150,6 +161,76 @@ export function heritage({ factory, paths }, kit) {
   }
   facade(-15.9, 0.11, 1, 0, 5, 6.36, 2)
   facade(18.2, 2, 0, 1, 11, 7.15)
+  // Street-facing south wall and service entrance. The passage is centred
+  // at x=67, following the second short service way.
+  facade(58.2, -15.68, -1, 0, 11, 6.59)
+  facade(58.39, -15.4, 0, 1, 3, 5.14)
+  // Narrow steel windows along the wall by the south entrance.
+  for (let x = 73; x < 88; x += 2.44) {
+    quad(
+      'factoryPane',
+      0xffffff,
+      p(x, 2, -3.15),
+      p(x + 1.55, 2, -3.15),
+      p(x + 1.55, 11, -3.15),
+      p(x, 11, -3.15),
+    )
+    for (const y of [1.8, 11]) block(x + 0.78, y, -3.1, 1.98, 0.19, 0.48, chalk)
+  }
+  for (const x of [61.8, 72.2]) {
+    block(x, 0, -6, 1.18, 6.86, 1.18, plaster, 'limewash')
+    solid(x, -6, 1.18, 1.18)
+    for (const [y, w] of [
+      [0, 1.47],
+      [1.04, 1.33],
+      [6.35, 1.5],
+      [6.76, 1.71],
+    ])
+      block(x, y, -6, w, 0.31, w, chalk)
+  }
+  block(67, 5.12, -6, 10, 1.25, 0.42, iron)
+  for (const x of [60.5, 73.5]) kit.flag(...at(x, -8), ...heritageAxis)
+  for (const x of [60.3, 74]) kit.tree(...at(x, -12), 9, 6, true)
+
+  quad(
+    'heritageLetters',
+    0xffffff,
+    p(71.46, 5.18, -6.33),
+    p(62.54, 5.18, -6.33),
+    p(62.54, 6.31, -6.33),
+    p(71.46, 6.31, -6.33),
+  )
+  // Pitched factory bays, narrow raised roof lights and ridge flashing.
+  function shed(x, z, y, w, d) {
+    for (const s of [-1, 1]) {
+      const e = x + (w * s) / 2
+      quad(
+        'roof',
+        0x827572,
+        p(e, y, z),
+        p(e, y, z + d),
+        p(x, y + 2.45, z + d),
+        p(x, y + 2.45, z),
+        d / 6,
+        w / 9,
+      )
+      for (const v of [z, z + d]) tri('flat', ash, p(e, y, v), p(x, y, v), p(x, y + 2.45, v))
+    }
+    block(x, y + 2.4, z + d / 2, 0.38, 0.16, d, basalt)
+    if (d > 18) {
+      block(x, y + 2.08, z + d / 2, 1.87, 0.94, d - 6, 0x4c585c)
+      block(x, y + 3, z + d / 2, 2.34, 0.15, d - 5.6, ash)
+      for (let i = 3; i <= d - 3; i += 4) block(x, y + 2.08, z + i, 1.94, 0.94, 0.16, chalk)
+    }
+  }
+  for (let i = 0; i < 3; i++) {
+    shed(27 + 13.7 * i, 2.6, 16.2, 13.6, 79)
+    shed(78.6 + 13.9 * i, -1, 14.5, 13.8, 49)
+  }
+  for (let i = 0; i < 5; i++) shed(-7 + 14.4 * i, -15.42, 16.2, 14.36, 15)
+  shed(140, -6, 8.7, 15.6, 108)
+  shed(123.5, 62, 9.5, 12, 38)
+  shed(121, -6, 8, 13, 43)
   // The chimney rises above a pediment on the long factory roof.
   const chimney = (i, r, y) => p(26.5 + Math.cos((i * tau) / 32) * r, y, 33 + Math.sin((i * tau) / 32) * r)
   for (let i = 0; i < 32; i++) {
@@ -185,7 +266,8 @@ export function heritage({ factory, paths }, kit) {
     beam([s * 4.15, 5.2, 3], [s * 4.15, 6.59, 3], 0.048, iron)
   }
   face(0, 5.42, 3.11, 15.7, 1.86, 0xffffff, 'heritageLetters')
-  ground(1, 41, 34, 82, 0.017, 0xcdb393)
+  ground(1, 41, 34, 82, 0.017, 0xf1d9b6, 'courtStone')
   for (let i = -1; i <= 1; i++)
     for (let j = 0; j < 12; j++) ground(i * 9.1, 4 + j * 6.36, 1.56, 1.56, 0.023, 0xf3d59f)
+  courtyard(local, kit)
 }

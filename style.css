@@ -1262,6 +1262,9 @@ nav button { transition-property: color, background, transform; }
 
 /* Keep the whole city and landmark buttons visible together on wide screens. */
 @media (min-width: 680px) {
+  dialog:has(#bigmap) {
+    width: min(1180px, 94vw);
+  }
   #content:has(#bigmap) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 162px;

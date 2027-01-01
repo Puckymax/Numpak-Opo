@@ -230,8 +230,8 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       pt(1, 0.5),
       pt(1, -0.5),
       pt(0, -0.5),
-      m === 'staBallast' ? l / 2 : m === 'walk' ? l / 12 : m === 'asphalt' ? l / 9 : m === 'pavers' ? l / 3 : m === 'palaceField' ? l / 32 : 1,
-      m === 'asphalt' ? w / 9 : m === 'pavers' ? w / 3 : m === 'palaceField' ? w / 32 : 1,
+      m === 'staBallast' ? l / 2 : m === 'walk' ? l / 12 : m === 'asphalt' ? l / 9 : m === 'courtStone' ? l / 5 : m === 'pavers' ? l / 3 : m === 'palaceField' ? l / 32 : 1,
+      m === 'asphalt' ? w / 9 : m === 'courtStone' ? w / 5 : m === 'pavers' ? w / 3 : m === 'palaceField' ? w / 32 : 1,
     )
   }
   function wall(x, z, u, v, y, h, c, m = 'flat', w = 1, n = 1) {
@@ -558,7 +558,13 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
         const top = [x, h, z], end = [u, h, v]
         tri('roof', roof, top, end, peak, [0, 0, 3, 0, 1.5, 2])
         const base = i === 0 ? Math.min(h, 5) : 0
-        if (base) bay(pick([0, 1, 2, 3, 4, 6, 7]), [x, 0, z], [u, 0, v], [u, base, v], [x, base, z])
+        if (base) {
+          const index = pick([0, 1, 2, 3, 4, 6, 7])
+          // Parcels either side of a road have opposite winding.
+          if ((u-x)*(zs[2]-z) > (v-z)*(xs[2]-x))
+            bay(index, [u, 0, v], [x, 0, z], [x, base, z], [u, base, v])
+          else bay(index, [x, 0, z], [u, 0, v], [u, base, v], [x, base, z])
+        }
         if (base < h) wall(x, z, u, v, base, h - base, tint, tile, 2, Math.ceil((h - base) / 4))
       }
     }
@@ -1122,6 +1128,18 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   keraton({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture })
   pasarGede({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked: parkBike })
   heritage(data.heritage, { quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, edges, fill })
+  // Keep the crowns off the centre of each carriageway and leave junctions open.
+  const westRoads = roads.filter(r => r.x < -2770)
+  for (const { x, z, a, b, l, w } of westRoads) {
+    if (x >= -2830 || w < 8) continue
+    for (const sign of [-1, 1]) {
+      for (let d = 7 + rnd()*9; d < l - 4; d += 16 + rnd()*15) {
+        const [u,v] = along(x,z,a,b,d,sign*(w/2+1.45))
+        if (nearest(u,v,westRoads).dist < w/2+1) continue
+        tree(u,v,7+rnd()*5,7)
+      }
+    }
+  }
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []

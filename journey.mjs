@@ -266,9 +266,48 @@ try {
     assert.equal(await p.innerText('#road'), 'The Heritage Palace')
     await shot('tiba')
     await p.evaluate(() => {
-      const { state, clipsShelter, fleet } = journey
-      for (let i = 0; i < fleet.length; i++)
-        if (clipsShelter(state.x, state.z, state.angle, i)) throw Error('Arrival ' + i)
+      const { state, clipsShelter, fleet, world, heritagePoint } = journey
+      for (let i = 0; i < fleet.length; i++) {
+        for (let z = 12.5; z <= 68; z += 0.5)
+          if (clipsShelter(...heritagePoint(0, z), state.angle, i)) throw Error('Aisle ' + [i, z])
+        for (const [x, z] of [
+          [10, 20],
+          [-6.35, 24],
+          [-5.44, 30],
+          [11.8, 37],
+          [10.6, 54],
+        ])
+          if (!clipsShelter(...heritagePoint(x, z), state.angle, i))
+            throw Error('Missed obstacle ' + [i, x, z])
+      }
+      // Discard each road segment whose centreline lacks 1.2 m clearance.
+      const key = (x, z) => x.toFixed(1) + ',' + z.toFixed(1)
+      const network = new Map()
+      const edge = (a, b) => {
+        if (!network.has(a)) network.set(a, [])
+        network.get(a).push(b)
+      }
+      for (const { x, z, a, b, l } of world.roads) {
+        if (x > -2820) continue
+        let clear = true
+        for (let j = 0; j <= Math.ceil(l); j++) {
+          const t = Math.min(j, l),
+            u = x + a * t,
+            v = z + b * t
+          if (world.blocked(u, v, 1.2) || world.furniture.blocked(u, v, 1.2)) {
+            clear = false
+            break
+          }
+        }
+        if (!clear) continue
+        const start = key(x, z),
+          end = key(x + a * l, z + b * l)
+        edge(start, end)
+        edge(end, start)
+      }
+      const reached = new Set([key(-2830, -1077.5)])
+      for (const id of reached) for (const next of network.get(id) || []) reached.add(next)
+      if (!reached.has(key(-7158.2, -1626.2))) throw Error('Road obstruction, reached ' + reached.size)
     })
     await p.keyboard.press('x')
     assert((await step(1)).walking)
@@ -291,12 +330,13 @@ try {
     for (const [name, eye, target] of [
       ['fasad', [-1, 2, 29], [0, 7, 0]],
       ['halaman', [-10, 6, 47], [5, 6, 12]],
-      ['pabrik', [-8, 2.4, 20], [18, 10, 37]],
+      ['pabrik', [-9, 2.4, 9], [18, 14, 36]],
       ['pintu', [8, 1.67, 15], [0, 5, 0]],
       ['udara', [-32, 94, 92], [38, 0, 32]],
-      ['jalan', [80, 3, -36], [57, 7, 7]],
+      ['jalan', [73, 2.2, -22], [64, 5, -5]],
       ['selasar', [-10, 1.7, 55], [-11, 2, 12]],
-      ['mobil', [4, 1.4, 32], [11, 1.72, 21]],
+      ['mobil', [6.8, 1.04, 27], [10, 1.34, 20]],
+      ['koleksi', [8.6, 0.78, 42], [12, 1, 37]],
     ]) {
       if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) continue
       await p.evaluate(
