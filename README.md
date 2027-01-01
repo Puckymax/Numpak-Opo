@@ -4,7 +4,7 @@ Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skatebo
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
-[Galeri 2.5H–2.5M](docs/visual) · [Kualitas grafis dan efek hujan](#detail-koridor-dan-pilihan-grafis)
+[Galeri armada offline](#galeri-armada-offline) · [Galeri 2.5H–2.5M](docs/visual) · [Kualitas grafis dan efek hujan](#detail-koridor-dan-pilihan-grafis)
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
@@ -280,6 +280,20 @@ Tekan **M → Zebra Cross** untuk berhenti di dekat simpang Ngarsopuro. Coba seg
 Sembilan titik penyeberangan memakai siklus lampu yang berbeda waktu mulainya. Kendaraan simulasi dari kedua arah mengerem saat kuning atau merah. Kendaraan yang telanjur melewati garis boleh melanjutkan perjalanan. Warga menunggu jalur kosong dan lampu tetap merah sampai mereka tiba di seberang. Jika pemain berhenti di atas zebra cross, kosongkan area itu agar penyeberang bisa melanjutkan perjalanan.
 
 Tiang lampu berornamen dan umbul-umbul bermotif kawung menghiasi kedua sisi jalan. Penempatan dekorasi, penyeberangan dan waktu lampu merupakan interpretasi untuk permainan. Simulasi hanya mengatur arus sepanjang koridor, tanpa lalu lintas dari jalan samping.
+
+## Galeri armada offline
+
+[Unduh Galeri-Armada.html dari GitHub](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/armada/Galeri-Armada.html) (4,2 MiB). Simpan dan buka berkas HTML di browser yang mendukung JavaScript. Galeri memuat 12 moda, 24 gambar studio dan 25 rekaman tanpa peta atau koneksi internet.
+
+1. Pilih kendaraan, lalu tekan **Bandingkan**. Ketuk foto A atau B untuk memilih kolom yang ingin diganti. Pilih kendaraan lain di bawahnya.
+2. **Depan** dan **Belakang** mengubah kedua gambar sekaligus. Setiap gambar disesuaikan dengan bingkai sehingga perbandingan ukuran antarkendaraan tidak berskala.
+3. Putar klakson, bel, mesin, bunyi gerak atau sirene damkar. Ketuk lagi untuk berhenti. Tombol **←** dan **→** mengganti kendaraan, **Z** membunyikan klakson atau bel dan **Esc** menghentikan suara.
+
+Galeri memutar satu rekaman per giliran. Untuk mendengar campuran suara pada berbagai kecepatan, jalankan gim. Sebagian rekaman berasal dari kendaraan sejenis. Sumber dan lisensi tersedia di **Kredit**.
+
+[Tampak tunggal](docs/verifikasi/galeri.jpg) · [Perbandingan desktop](docs/verifikasi/banding.jpg) · [Perbandingan ponsel](docs/verifikasi/banding-ponsel.jpg) · [Batara Kresna di ponsel](docs/verifikasi/kereta-ponsel.jpg)
+
+Setelah mengubah sumber di `gallery/`, foto studio atau audio, jalankan `npm run build` lalu `node gallery/check.mjs`. Uji ini membuka isi HTML di Chromium dengan jaringan dimatikan. Salin `dist/Galeri-Armada.html` ke `docs/armada/Galeri-Armada.html` untuk memperbarui unduhan.
 
 ## Armada Solo
 

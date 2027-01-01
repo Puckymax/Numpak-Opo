@@ -13,10 +13,11 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • Penyempurnaan kendaraan dan klakson sebelum Tahap 3 berlangsung. Lihat bagian 7 dan galeri docs/armada. Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses pintu BST saat terhalang kendaraan parkir sudah tersimpan. Verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat 10 gambar di docs/verifikasi/parkir-padat dan pengujian PARKING_RUSH di bagian 7. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
+Titik simpan terbaru • Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat bagian 7 dan docs/armada/Galeri-Armada.html. Setelah 2.5M, kontinuitas NPC, kamera, uji performa dan akses pintu BST saat terhalang kendaraan parkir sudah tersimpan. Verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat 10 gambar di docs/verifikasi/parkir-padat dan pengujian PARKING_RUSH di bagian 7. Lihat bagian 7, docs/verifikasi/ dan README.md. Tahap 3 belum dimulai. Verifikasi perangkat fisik dan uji dengar masih terbuka.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 83ffe0a • Klakson 12 moda diuji di web dan offline. Bilah tombol dirapikan pada layar kecil.
 - a737ed1 • Studio angkutan umum dan empat gambar tambahan.
 - d530ebc • Detail sepeda, skateboard, becak dan Sport GT. Sepuluh model garasi selesai.
 - 53699b0 • Bodi dan detail tiga motor, enam gambar.
@@ -366,7 +367,7 @@ Progres terbaru:
 - journey.mjs lulus di Chromium. Skenario pertama menguji keluar dari mobil, lari, naik becak, berjalan ke peron Pasar Pon, naik kereta ke Gladag, turun dan kembali ke mobil. Skenario kedua mulai lewat menu BST Ngarsopuro. Sesudah turun di Pasar Pon, pemain berjalan ke pangkalan becak lalu tangga dan peron tanpa menu. Lihat docs/bst-becak-25d.jpg.
 - Fungsi gerak pejalan kaki diuji di lima titik tunggu bus, sepuluh tangga dan 30 posisi pintu peron. Uji DOORS di bawah melengkapi pemeriksaan ini dengan interaksi melalui setiap pintu. Di City Walk, sepeda berhenti saat terhalang dan melaju kembali saat mobil di depan bergerak. Tes akselerasi terpisah di Triwindu tetap dipertahankan.
 - Uji sentuh BST offline lulus di 390 × 780 dan 780 × 390, termasuk pesan dan batal turun serta ganti peran. Lihat docs/bst-horizontal-25d.jpg.
-- npm test dan OFFLINE=1 npm test lulus penuh dari awal dengan TEST_DPR=0.45 di Chromium, masing-masing 55 tes dan 39 tangkapan layar. Pengecekan mencakup lima kamera kereta, becak, sepeda dan sirene damkar. Uji terpisah node audio.test.mjs pada web dan HTML mandiri lulus. Belum ada pengukuran pada perangkat fisik.
+- npm test dan OFFLINE=1 npm test lulus penuh dari awal dengan TEST_DPR=0.45 di Chromium, masing-masing 58 tes dan 39 tangkapan layar. Pengecekan mencakup lima kamera kereta, becak, sepeda dan sirene damkar. Uji terpisah node audio.test.mjs pada web dan HTML mandiri lulus. Belum ada pengukuran pada perangkat fisik.
 - Tes perjalanan membuat bundle sementara dengan jam simulasi yang dapat dikendalikan. Build produksi tidak menyertakan pengendali tersebut. Tes ini tidak mengukur FPS perangkat pengguna.
 
 Perintah dari direktori project:
@@ -505,9 +506,15 @@ MODEL KENDARAAN SEBELUM TAHAP 3
 
 - Studio angkutan umum • MODELS=transit SHOTS=screenshots/angkutan node fleet-studio.mjs menghasilkan tampak depan dan belakang BST serta kedua ujung Batara Kresna. Empat gambar sudah diperiksa di Chromium dan disimpan di docs/armada. Kereta menampilkan satu kereta berkabin pada tiap ujung. Gim tetap memakai tiga kereta dalam satu rangkaian.
 
+GALERI ARMADA OFFLINE SESUDAH 2.5M
+
+- docs/armada/Galeri-Armada.html • Berkas mandiri untuk membandingkan dua moda tanpa memuat kota. Pilih A atau B lalu kendaraan, ubah sisi dengan Depan atau Belakang. Ada 12 klakson dan bel, 12 suara mesin atau gerak serta sirene damkar dari 47 MP3 gim. Rekaman diputar bergantian. Uji campuran saat berkendara tetap dilakukan di gim.
+- npm run build lalu node gallery/check.mjs • Lulus di Chromium tanpa jaringan dengan isi HTML lewat setContent. Semua 24 gambar dan 25 rekaman diuji. Lebar layar 320, 390, 780 dan 1280 piksel diperiksa. Empat gambar hasil uji ditinjau di docs/verifikasi/galeri.jpg, banding.jpg, banding-ponsel.jpg dan kereta-ponsel.jpg. Setelah perubahan galeri, perbarui juga unduhan dari dist/Galeri-Armada.html seperti di README.
+- Regresi gim • 58 tes dan 39 gambar per versi web dan offline, BUS_ONLY offline lulus. Uji ulang node --test *.test.mjs lulus 59 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. Uji perangkat fisik dan pendengaran masih terbuka.
+
 Prioritas lanjutan sebelum Tahap 3
 
-1. Uji pada ponsel fisik melalui Jeda → Uji performa → Mulai uji 30 dtk. Buka Jeda → Hasil uji → Unduh hasil sebelum memuat ulang. Catat model ponsel dan browser. File unduhan kini menyertakan riwayat orientasi, resolusi render, moda, jalan atau halte, kamera, cuaca dan status suara saat detik aktif berubah. Perubahan singkat di antara sampel dapat terlewat. Gunakan kondisi yang sama saat membandingkan kualitas grafis. Heap JS hanya perkiraan memori JavaScript jika tersedia. Periksa juga kontrol sentuh dan pembukaan langsung HTML mandiri.
+1. Uji pada ponsel fisik melalui Jeda → Uji performa → Mulai uji 30 dtk. Buka Jeda → Hasil uji → Unduh hasil sebelum memuat ulang. Catat model ponsel dan browser. File unduhan kini menyertakan riwayat orientasi, resolusi render, moda, jalan atau halte, kamera, cuaca dan status suara saat detik aktif berubah. Perubahan singkat di antara sampel dapat terlewat. Gunakan kondisi yang sama saat membandingkan kualitas grafis. Heap JS hanya perkiraan memori JavaScript jika tersedia. Periksa juga kontrol sentuh dan pembukaan langsung Numpak-Opo.html serta Galeri-Armada.html dari penyimpanan ponsel.
 2. Verifikasi potret dan lanskap lima halte dengan antrean selesai di Chromium. Untuk pemeriksaan lanjutan gunakan PARKING_RUSH dan bandingkan dengan parkir manual di ponsel, terutama Sriwedari. Uji BLOCKED_DOORS=all menempatkan kendaraan secara langsung dan beberapa model dapat bertumpang tindih, terutama di Sriwedari. Uji ini khusus memaksa kondisi pintu tertutup dan melewati pemeriksaan posisi berkendara.
 3. Uji dengar dengan headphone untuk semua kendaraan, idle, akselerasi, deselerasi, perpindahan gigi, volume, sambungan loop, klakson atau sirene, pintu, langkah dan pergantian moda. Pertahankan lisensi serta atribusi aset.
 4. Cari data rute dan rekaman asli armada BST berlisensi. Lanjutkan perluasan peta setelah stabil.

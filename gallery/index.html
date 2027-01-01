@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10151c">
+  <link rel="icon" href="data:,">
+  <title>Galeri Armada • Numpak Opo?</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <header>
+    <div class="logo"><i></i>NUMPAK <b>OPO?</b></div>
+    <span class="place">SOLO, INDONESIA</span>
+    <button id="info" aria-haspopup="dialog">ⓘ &nbsp;Kredit</button>
+  </header>
+  <main>
+    <div class="heading">
+      <h1>Galeri armada</h1>
+      <button id="compare" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 6H3v12h5M16 6h5v12h-5"/></svg><span>Bandingkan</span></button>
+    </div>
+    <section id="stage" aria-label="Studio kendaraan"></section>
+    <div class="bar">
+      <h2 id="guide">Pilih kendaraan</h2>
+      <div class="switch" aria-label="Sudut pandang" role="group">
+        <button aria-pressed="true" id="front">Depan</button>
+        <button aria-pressed="false" id="back">Belakang</button>
+      </div>
+    </div>
+    <section id="grid" aria-labelledby="guide"></section>
+    <footer>12 moda &nbsp; / &nbsp; 24 tampilan studio <span>← &nbsp; → &nbsp; Ganti kendaraan &nbsp; · &nbsp; Z &nbsp; Klakson atau bel</span></footer>
+    <p role="status" id="message"></p>
+  </main>
+  <dialog aria-labelledby="credit-title">
+    <form method="dialog"><h2 id="credit-title">Kredit dan lisensi</h2><button>Tutup</button></form>
+    <p>Setiap tombol memainkan potongan rekaman dari gim. Beberapa bunyi berasal dari kendaraan sejenis. Foto kereta memperlihatkan satu unit di tiap ujung rangkaian. Ukuran gambar menyesuaikan bingkai studio.</p>
+    <pre></pre>
+  </dialog>
+  <script>/* content */</script>
+</body>
+</html>

@@ -61,3 +61,5 @@ const html = readFileSync('index.html', 'utf8')
       '</script>',
   )
 writeFileSync('dist/Numpak-Opo.html', html)
+
+await import('./gallery/build.mjs')
