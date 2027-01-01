@@ -92,7 +92,10 @@ export function neighbourhood(scene, world) {
       rot.setFromUnitVectors(axis, dir.normalize()),
     )
   }
+  const nearby = []
+  world.nearPeople = (x, z, r) => nearby.some(([u, v]) => (u - x) ** 2 + (v - z) ** 2 < (r + 0.214) ** 2)
   return (time, cx, cz) => {
+    nearby.length = 0
     sphere.count = shadows.count = 0
     for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker } of people) {
       if (Math.abs(cx - X) > 124) continue
@@ -105,6 +108,7 @@ export function neighbourhood(scene, world) {
       if (!walker && S > 0 && atPlatform(x0)) continue
       const [x, z, a, b] = walker ? crossing.at(walker.d, walker.s) : mainAt(x0, S)
       if ((cx - x) ** 2 + (cz - z) ** 2 > 10000 || sphere.count > 2250) continue
+      if (!walker && Math.abs(x - cx) < 35) nearby.push([x, z])
       const turn = speed
         ? Math.PI *
           (T.MathUtils.smoothstep(travel, 31.45, 32.55) + T.MathUtils.smoothstep(travel, 63, 64))

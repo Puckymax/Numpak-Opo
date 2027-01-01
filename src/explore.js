@@ -35,6 +35,9 @@ export function explore(scene, world, train, traffic, trips, soft) {
   })
   const state = {
     active: false,
+    transition: null,
+    begin,
+    advance,
     parked: null,
     taxi: null,
     first: false,
@@ -51,6 +54,25 @@ export function explore(scene, world, train, traffic, trips, soft) {
     ride,
     finish,
     exit,
+  }
+  // Keep simulation coordinates on the safe side of the door while the
+  // visible character leans, steps over the sill and straightens up.
+  function begin(x, z, vehicle, done = null) {
+    const dx = vehicle.x - x,
+      dz = vehicle.z - z
+    const d = Math.max(0.001, hypot(dx, dz))
+    const length = Math.min(1.24, d, clearance(vehicle, x, z) + 0.13)
+    state.first = false
+    state.transition = { dx: (dx * length) / d, dz: (dz * length) / d, t: 0, done }
+  }
+  function advance(dt) {
+    const tr = state.transition
+    if (!tr) return
+    tr.t = Math.min(1, tr.t + dt / 0.56)
+    if (tr.t === 1) {
+      state.transition = null
+      tr.done?.()
+    }
   }
   function platform(x, z) {
     return closest(train.platforms, (p) => distance(x, z, p.center))
@@ -76,6 +98,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
     if (parts.rider) parts.rider.visible = false
   }
   function unpark() {
+    state.transition = null
     state.parked = null
     state.active = false
     avatar.g.visible = arrow.visible = false
@@ -85,9 +108,12 @@ export function explore(scene, world, train, traffic, trips, soft) {
     const p = platform(x, z).sample(x, z)
     if (Math.abs(p.height - height) > 0.205 || p.furniture) return false
     if (p.deck || p.steps) return p.side > 1.88 && p.side < 4.95
+    if (world.furniture.blocked(x, z, radius) || world.nearPeople?.(x, z, radius)) return false
     if (line.blocks(x, z, radius) || world.blocked(x, z, radius)) return false
     if (state.parked && clearance(state.parked, x, z) < radius) return false
-    if (traffic.some((c) => Math.abs(c.X - x) < 12 && clearance(position(c), x, z) < radius))
+    if (
+      traffic.some((c) => !c.returnIn && Math.abs(c.X - x) < 12 && clearance(position(c), x, z) < radius)
+    )
       return false
     return !world.lights.crossings.some((c) => c.blocks(x, z, radius))
   }
@@ -147,6 +173,8 @@ export function explore(scene, world, train, traffic, trips, soft) {
     if (!cab.returnIn && clearance(position(cab), x, z) < 1.7)
       return { label: 'Naik becak → ' + cab.point.end, type: 'cab', cab }
     if (state.parked && clearance(state.parked, x, z) < 1.59) return { type: 'enter' }
+    const stopDist = distance(x, z, s.target)
+    if (stopDist < 36) return { label: 'Tangga ' + s.station.name + ' • ' + Math.ceil(stopDist) + ' m' }
     return { label: 'Dekati kendaraan atau peron' }
   }
   function ride(cab) {
@@ -183,7 +211,19 @@ export function explore(scene, world, train, traffic, trips, soft) {
     if (active) {
       avatar.g.position.set(x, y, z)
       avatar.g.rotation.set(0, angle, 0)
-      avatar.pose(speed, state.travel, time)
+      const tr = state.transition
+      let lean = 0
+      if (tr) {
+        const t = tr.t * tr.t * (3 - 2 * tr.t)
+        const offset = tr.done ? t : 1 - t
+        lean = Math.sin(Math.PI * tr.t)
+        avatar.g.position.x += tr.dx * offset
+        avatar.g.position.z += tr.dz * offset
+        avatar.g.position.y += 0.105 * offset
+        const facing = Math.atan2(-tr.dx, -tr.dz)
+        avatar.g.rotation.y += Math.atan2(sin(facing - angle), cos(facing - angle)) * offset
+      }
+      avatar.pose(speed, state.travel, time, false, lean)
       state.travel = 0
       const [u, v] = p.target
       if (
@@ -205,12 +245,22 @@ export function explore(scene, world, train, traffic, trips, soft) {
       for (let step = 0.4; step < length; step += 0.25) {
         const u = x + sin(yaw) * step,
           v = z + cos(yaw) * step
-        if (line.blocks(u, v, 0.14) || world.blocked(u, v, 0.12)) {
+        if (
+          line.blocks(u, v, 0.14) ||
+          world.blocked(u, v, 0.12) ||
+          world.furniture.blocked(u, v, 0.105, target + 0.52 + pitch * step) ||
+          (parked && clearance(parked, u, v) < 0.12 && target + pitch * step < 2.1)
+        ) {
           d = Math.max(0.28, step - 0.2)
           break
         }
       }
-      if (d < 1) avatar.g.visible = false
+      if (d < 1) {
+        avatar.g.visible = false
+        cam.position.set(x, y + 1.63, z)
+        cam.rotation.set(0.18 - pitch, yaw, 0, 'YXZ')
+        return
+      }
       cam.position.set(
         x + sin(yaw) * d,
         Math.min(p.deck || p.steps ? 4.26 : 10, target + 0.52 + pitch * d),

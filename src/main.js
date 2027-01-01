@@ -60,7 +60,7 @@ async function main() {
     dbg = gl.getExtension('WEBGL_debug_renderer_info')
   const soft = dbg && /SwiftShader|llvmpipe|software/i.test(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = soft ? T.PCFSoftShadowMap : T.PCFShadowMap
+  renderer.shadowMap.type = soft ? T.BasicShadowMap : T.PCFShadowMap
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(55, 1, 0.05, 460),
     loader = new T.TextureLoader()
@@ -195,6 +195,7 @@ async function main() {
     foot.park(id, x, z, angle, model, player.parts)
   }
   function onFoot(u, v, yaw) {
+    foot.transition = null
     park()
     keys = {}
     foot.active = true
@@ -226,14 +227,17 @@ async function main() {
     toast('Peron ' + p.station.name + ' • X untuk berinteraksi')
   }
   function interact() {
+    if (foot.transition) return
     if (line.role) return alight()
     if (foot.taxi) {
-      const point = foot.exit(foot.position(foot.taxi))
+      const taxi = foot.position(foot.taxi)
+      const point = foot.exit(taxi)
       if (!point) return toast('Belum ada ruang untuk turun')
       const stop = foot.taxi.point
       const arrived = foot.taxi.X >= stop.Y - 0.001
       foot.finish()
       onFoot(...point, angle)
+      foot.begin(x, z, taxi)
       if (arrived) toast('Tiba di ' + stop.end)
       return
     }
@@ -245,12 +249,13 @@ async function main() {
       const point = foot.exit({ x, z, angle, width: fleet[id][4], half: fleet[id][3] })
       if (!point) return toast('Cari ruang kosong untuk turun')
       onFoot(...point, angle)
+      foot.begin(x, z, foot.parked)
       return
     }
     const action = foot.action(x, z)
     switch (action.type) {
       case 'enter':
-        return enterParked()
+        return foot.begin(x, z, foot.parked, enterParked)
       case 'terminal':
         return trainMenu()
       case 'wait':
@@ -260,13 +265,15 @@ async function main() {
         if (line.boardAt(action.station)) rideTrain(action.door)
         return
       case 'cab':
-        foot.ride(action.cab)
-        ;({ x, z, angle } = foot.position(action.cab))
-        keys = {}
-        velocity = az = 0
-        foot.first = false
-        document.body.classList.remove('onFoot')
-        document.body.classList.add('byCab')
+        foot.begin(x, z, foot.position(action.cab), () => {
+          foot.ride(action.cab)
+          ;({ x, z, angle } = foot.position(action.cab))
+          keys = {}
+          velocity = az = 0
+          foot.first = false
+          document.body.classList.remove('onFoot')
+          document.body.classList.add('byCab')
+        })
         return
       default:
         toast(action.label)
@@ -524,6 +531,7 @@ async function main() {
     if (e.target === modal && e.clientX < modal.getBoundingClientRect().left) close()
   }
   function trainMenu() {
+    if (foot.transition) return
     if (foot.taxi) return toast('Turun dari becak terlebih dahulu')
     if (line.role) {
       dialog(
@@ -657,6 +665,7 @@ async function main() {
     )
   }
   function bigmap() {
+    if (foot.transition) return
     if (foot.taxi) return toast('Turun dari becak terlebih dahulu')
     if (line.role) return trainMenu()
     dialog(
@@ -747,6 +756,7 @@ async function main() {
     select(i)
   }
   function garage() {
+    if (foot.transition) return
     if (foot.taxi) return toast('Turun dari becak terlebih dahulu')
     if (line.role) return trainMenu()
     if (!photos) {
@@ -866,6 +876,7 @@ async function main() {
     $('#count').textContent = String(showIndex + 1).padStart(2, '0') + ' / ' + fleet.length
   }
   function inspect() {
+    if (foot.transition) return
     close()
     inspection = true
     keys = {}
@@ -1158,6 +1169,9 @@ async function main() {
       z = v
       velocity = line.speed
       if (requestedStop && line.canLeave) alight()
+    } else if (foot.transition) {
+      velocity = 0
+      foot.advance(dt)
     } else if (foot.active) {
       ;[x, z, angle, velocity] = foot.walk(
         dt,
@@ -1208,7 +1222,8 @@ async function main() {
         foot.platform(u, v).sample(u, v).height > 0 ||
         (train.motion.blocks(u, v, r) && !train.motion.blocks(x, z, r)) ||
         world.lights.crossings.some((c) => c.blocks(u, v, base) && !c.blocks(x, z, base)) ||
-        traffic.some(({ g, parts }) => {
+        traffic.some(({ g, parts, returnIn }) => {
+          if (returnIn) return false
           const dx = g.position.x - u,
             dz = g.position.z - v
           return (
@@ -1296,6 +1311,7 @@ async function main() {
       for (const crossing of world.lights.crossings)
         spaceLeft = Math.min(spaceLeft, crossing.distance(car))
       for (const other of traffic) {
+        if (other.returnIn) continue
         const gap = (other.X - car.X) * dir
         if (gap > 0 && Math.abs(car.offset - other.offset) < 0.6)
           spaceLeft = Math.min(spaceLeft, Math.max(0, gap - car.half - other.half - 1.1))
@@ -1321,7 +1337,7 @@ async function main() {
       if (car.X > 962) car.X = -1075
       if (car.X < -1080) car.X = 962
       let [u, v, a, b] = world.mainAt(car.X, car.offset)
-      car.g.visible = Math.hypot(u - x, v - z) < (car.parts ? 90 : 222)
+      car.g.visible = !car.returnIn && Math.hypot(u - x, v - z) < (car.parts ? 90 : 222)
       if (car.parts && car.g.visible) {
         const cycle = car.parts.pedal(step)
         car.parts.pose(dt, dt > 0 ? step / dt : 0, 0, false, cycle)
@@ -1342,10 +1358,14 @@ async function main() {
         : foot.active
           ? (action.label ?? 'Masuk ' + fleet[id][0])
           : 'Turun'
-      $('#interact span').textContent = label
+      $('#interact span').textContent = foot.transition
+        ? foot.transition.done
+          ? 'Naik…'
+          : 'Turun…'
+        : label
       $('#interact').classList.toggle('ready', !!action?.type || !!cab)
       $('#interact kbd').hidden = foot.active && !action.type
-      $('#interact').disabled = !!(foot.active && !action.type)
+      $('#interact').disabled = !!foot.transition || !!(foot.active && !action.type)
       if (foot.active || cab) {
         const p = foot.platform(x, z).sample(x, z)
         $('#footTitle').textContent = cab

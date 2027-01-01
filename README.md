@@ -75,11 +75,11 @@ Di tiap peron, pintu geser sisi kanan membuka. Penumpang turun lebih dulu. Di st
 
 ![Penumpang naik dari peron Ngarsopuro](docs/batara-peron.jpg)
 
-Pemain naik melalui menu dan menggunakan posisi kamera tetap di dalam kereta. Saat turun, pemain kembali ke kendaraan semula di jalan dekat stasiun. Pilih **N** lagi untuk memulai perjalanan baru. Saat pemain berkendara di jalan, rangkaian tiga gerbong tetap melintas dan berhenti di stasiun. Titik merah di peta menunjukkan kepala kereta dan titik krem menunjukkan peron.
+Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan dengan **WASD**, tahan **Shift** untuk berlari, lalu tekan **X** di samping becak pangkalan atau kendaraan sendiri. Tombol interaksi, arah dan Lari juga tersedia di layar sentuh. **M** menyediakan pintasan ke pangkalan dan peron. Naiki tangga di ujung peron, dekati pintu, lalu tekan **X** untuk menunggu atau naik ketika pintu terbuka. Tekan **E** untuk turun di peron atau memesan turun. Gunakan **R** saat berjalan untuk kembali ke dekat kendaraan yang diparkir, lalu **X** untuk masuk. Pilih **N** lagi untuk memulai perjalanan baru. Saat pemain berkendara di jalan, rangkaian tiga gerbong tetap melintas dan berhenti di stasiun. Titik merah di peta menunjukkan kepala kereta dan titik krem menunjukkan peron.
 
 ## Usulan pengembangan berikutnya
 
-1. **Jalan kaki dan pindah moda di Ngarsopuro.** Mulai dengan satu perjalanan utuh dari turun becak, berjalan ke peron, naik melalui pintu terbuka, sampai turun di Pasar Pon. Pertahankan menu perjalanan cepat.
+1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Bus kota yang bisa dinaiki dan dikemudikan.** Sambungkan dua halte ke pangkalan becak dan peron. Pakai kembali aturan pintu dan antrean penumpang.
 3. **Perluasan jalur kereta.** Verifikasi geometri rel dan letak stasiun Purwosari–Solo Kota, tambahkan perjalanan balik, lalu perluas bertahap menuju Wonogiri. Ukur performa di ponsel sebelum memperbesar peta.
 4. **Misi dan progres tersimpan.** Beri pemain pilihan pekerjaan antarmoda, tarif, penilaian ketepatan waktu dan penyimpanan lokal. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.

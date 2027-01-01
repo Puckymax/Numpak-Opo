@@ -1,3 +1,4 @@
+import { neighbourhoodIndex } from './space.mjs'
 import { routes, atPlatform } from './transit-sim.mjs'
 import { shopfronts, sideWalls } from './shopfronts'
 import { pavement } from './pavement'
@@ -228,11 +229,13 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     for (let i = 0; i < 4; i++)
       quad('flat', c, point(a, i), point(a, i + 1), point(b, i + 1), point(b, i))
   }
+  const furniture = neighbourhoodIndex()
   function tree(x, z, h, maxWidth = Infinity) {
     // Intersect two different elevations at the centre of the trunk.
     const rot = rnd() * PI,
       wide = Math.min(maxWidth, h * (0.54 + rnd() * 0.23))
     if (x > 222 && x < 270 && z > -111 && z < -78) return
+    furniture.circle(x, z, Math.min(0.39, h * 0.027), h)
     for (let i = 0; i < 2; i++) {
       const theta = rot + (i * PI) / 2,
         a = cos(theta),
@@ -530,7 +533,19 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     [298, 11.1, 'market'],
     [885, -8.95, 'glad'],
   ]
+  function row(X, S, half, r, h) {
+    const [x, z, a, b] = mainAt(X, S)
+    const count = Math.max(1, Math.ceil((half * 2) / r))
+    for (let i = 0; i <= count; i++)
+      furniture.circle(...along(x, z, a, b, ((2 * i) / count - 1) * half, 0), r, h)
+  }
   for (const [X, S, id] of stops) {
+    row(X, S, 1.9, 0.24, 0.8)
+    for (const d of [-3, 0, 3])
+      for (const n of [-1, 1]) {
+        const [x, z, a, b] = mainAt(X, S + n)
+        furniture.circle(...along(x, z, a, b, d, 0), 0.106, 3.5)
+      }
     const { tube, face, panel, cap } = place(X, S)
     const dark = 0x364244,
       orange = 0xc75921
@@ -548,6 +563,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   const stalls = [-747, -448, -249, -107, 65, 168, 246, 411, 593, 752],
     benches = []
   for (let X of stalls) {
+    row(X, -13.8, 0.45, 0.91, 2.4)
     const { tube, panel, face, cap } = place(X, -13.8)
     const red = 0xa84220
     for (let s of [-1, 1]) for (let d of [-1, 1]) tube([d, 0, s], [d, 2.35, s], 0.045, 0x563423)
@@ -581,6 +597,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   for (let X = -1060; X < 945; X += 23) {
     if (atPlatform(X) || close(X, 14) || [-729, -394, -595].some((t) => Math.abs(t - X) < 7)) continue
     benches.push(X)
+    row(X, X < -820 ? 12.9 : 10.35, 0.89, 0.305, 1.16)
     const { tube } = place(X, X < -820 ? 12.7 : 10.15)
     for (let i = 0; i < 4; i++) tube([-1, 0.52, i * 0.136], [1, 0.52, i * 0.136], 0.084, 0x834021)
     for (let y of [0.82, 1.03]) tube([-1, y, 0.46], [1, y, 0.46], 0.09, 0x74422a)
@@ -597,6 +614,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     const angle = Math.atan2(b, a) + slant,
       s = sin(angle),
       c = cos(angle)
+    for (const d of [-0.58, 0, 0.58]) furniture.circle(x + c * d, z + s * d, 0.3, 1.15)
     const point = (d, y, w) => [x + c * d - s * w, y + 0.03, z + s * d + c * w]
     const line = (p, q, r, color) => bar(point(...p), point(...q), r, color)
     for (let j of [-1, 1]) {
@@ -630,6 +648,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
       parked(X + j * 1.18, side, -1.14 + 0.29 * sin(j + X), [0x293849, 0xb62017, 0xf4f4f4, 0x3a3a3a][j])
   }
   function pole(x, z, a, b, side) {
+    furniture.circle(x, z, 0.18, 8)
     const tip = (d, s, y) => [x + a * d - b * s, y, z + b * d + a * s]
     bar(tip(0, 0, 0), tip(0, 0, 8), 0.126, 0x313e3d)
     bar(tip(0, 0, 6.4), tip(0, -side * 1.3, 7.8), 0.07, 0x2a3739)
@@ -638,6 +657,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     bar(tip(0, 0, 0), tip(0, 0, 1.3), 0.21, 0x213833)
   }
   function flag(x, z, a, b) {
+    furniture.circle(x, z, 0.07, 5.4)
     bar([x, 0, z], [x, 5.4, z], 0.05, 0xd7d2c6)
     const pt = (i, j) => [
       x + a * i * 0.32 + b * sin(i * 1.5) * 0.14,
@@ -651,6 +671,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
   // Low roadside planters and benches along the pedestrian walk.
   function planter(X, s) {
     if (s < 0 && routes.some(([, pickup]) => Math.abs(X + 1.5 - pickup) < 2.8)) return
+    row(X + 1.43, s, 1.25, 0.41, 0.66)
     const [x, z, a, b] = mainAt(X, s)
     for (let i of [-1, 1]) {
       let [u, v] = along(x, z, a, b, 0, i * 0.38),
@@ -757,7 +778,7 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
         bar(pt(i), pt(i + 1), 0.029, 0x221d21)
       }
   }
-  cityWalk({ mat, texture, place, close, stops })
+  cityWalk({ mat, texture, place, close, stops, row })
   const lights = signals(scene, junctions, mainAt, strip, bar)
   function guide(X, left, forward) {
     const [x, z, a, b] = mainAt(X),
@@ -928,9 +949,11 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
     chunks.push({ x: x * 130 + 65, z: z * 130 + 65, group })
   }
   cells.clear()
+  const buildings = neighbourhoodIndex(32)
+  for (const c of colliders) buildings.insert(c)
   function blocked(x, z, r) {
-    for (const c of colliders) {
-      if (x < c.x - r || x > c.u + r || z < c.z - r || z > c.v + r) continue
+    return buildings.hits(x, z, r, (c) => {
+      if (x < c.x - r || x > c.u + r || z < c.z - r || z > c.v + r) return false
       let inside = false,
         p = c.p
       for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
@@ -942,11 +965,11 @@ export function makeCity(scene, data, asphalt, shops, foliage) {
           t = clamp(((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1), 0, 1)
         if ((a + t * dx - x) ** 2 + (b + t * dz - z) ** 2 < r * r) return true
       }
-      if (inside) return true
-    }
-    return false
+      return inside
+    })
   }
   return {
+    furniture,
     roads,
     lights,
     mainAt,

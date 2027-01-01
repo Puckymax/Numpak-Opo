@@ -115,3 +115,12 @@ test('all vehicles use packaged recordings and only the fire truck uses the sire
   assert.equal(layers(6, 0, 0, false, false).length, 1)
   for (const id of [3, 4, 9, 'foot']) assert.deepEqual(layers(id, 0, 0, false, false), [])
 })
+
+import { neighbourhoodIndex } from './src/space.mjs'
+test('street furniture blocks feet across cell boundaries but low props clear the camera', () => {
+  const grid = neighbourhoodIndex()
+  grid.circle(-16.2, 31.9, 0.23, 1.15)
+  assert(grid.blocked(-15.89, 32.06, 0.29))
+  assert(!grid.blocked(-15.89, 32.06, 0.29, 1.4))
+  assert(!grid.blocked(-15.12, 32, 0.29))
+})

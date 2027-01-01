@@ -1,6 +1,6 @@
 import { atPlatform } from './transit-sim.mjs'
 // Original kawung-inspired cloth, drawn once for all lamp posts.
-export function cityWalk({ mat, texture, place, close, stops }) {
+export function cityWalk({ mat, texture, place, close, stops, row }) {
   mat(
     'kawung',
     texture(256, 768, (c) => {
@@ -48,7 +48,9 @@ export function cityWalk({ mat, texture, place, close, stops }) {
       continue
     for (const side of [-1, 1]) {
       if (side > 0 && atPlatform(X)) continue
-      const { tube, panel, cap } = place(X, side < 0 ? -8.35 : X < -820 ? 12.7 : 10.4)
+      const offset = side < 0 ? -8.35 : X < -820 ? 12.7 : 10.4
+      row(X, offset, 0, 0.19, 6)
+      const { tube, panel, cap } = place(X, offset)
       const iron = 0x183531,
         brass = 0xd09a42
       tube([0, 0, 0], [0, 5.97, 0], 0.098, iron)

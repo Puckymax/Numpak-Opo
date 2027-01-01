@@ -65,18 +65,28 @@ export function traveller(scene) {
     box(shoe, cream, 0, -0.077, -0.051, 0.155, 0.036, 0.274, 0.013)
     box(shoe, cream, 0, 0.002, -0.106, 0.112, 0.038, 0.041, 0.011)
     batch(shoe)
-    return (phase, moving, run, seated) => {
+    const kneecap = joint(g, 0, 0, 0)
+    egg(kneecap, denim, 0, 0, 0, 0.085, 0.088, 0.083)
+    egg(elbow, ochre, 0, 0, 0, 0.07, 0.072, 0.071)
+    egg(elbow, skin, -s * 0.043, -0.28, -0.043, 0.021, 0.046, 0.025)
+    return (phase, moving, run, seated, transfer, idle) => {
       const swing = Math.cos(phase) * s * moving
-      shoulder.rotation.x = seated ? 0.38 : -swing * (0.52 + 0.33 * run) - 0.16 * run - 0.08
-      elbow.rotation.x = seated ? 0.99 : 0.27 + run * 0.81 + 0.13 * moving
-      hip.set(s * 0.109, torso.position.y, 0)
+      shoulder.rotation.x = seated
+        ? 0.38
+        : -swing * (0.52 + 0.33 * run) - 0.16 * run - 0.08 + idle * 0.039 + transfer * 0.36
+      elbow.rotation.x = seated ? 0.99 : 0.26 + run * 0.89 + 0.13 * moving + transfer * 0.46
+      hip.set(s * 0.095 + torso.position.x, torso.position.y, 0)
       if (seated) {
         knee.set(s * 0.132, 0.765, -0.365)
         ankle.set(s * 0.132, 0.493, -0.452)
       } else {
         // The supporting foot moves backwards while the other clears the ground.
         const lift = Math.max(0, -s * Math.sin(phase)) * moving
-        ankle.set(s * 0.121, 0.097 + lift * (0.14 + 0.22 * run), -swing * (0.32 + 0.15 * run))
+        ankle.set(
+          s * 0.121,
+          0.098 + lift * (0.116 + 0.19 * run) + (s === 1 ? 0.13 : 0) * transfer,
+          -swing * (0.31 + 0.122 * run) - s * 0.126 * transfer,
+        )
         const dz = ankle.z,
           dy = hip.y - ankle.y,
           len = Math.hypot(dy, dz)
@@ -85,13 +95,21 @@ export function traveller(scene) {
         knee.z -= dy * bend
         knee.y -= dz * bend
       }
+      kneecap.position.copy(knee)
+      shoe.rotation.x = seated ? 0 : -0.43 * Math.max(0, -s * Math.sin(phase)) * moving
       thigh(hip, knee)
       shin(knee, ankle)
       shoe.position.copy(ankle)
     }
   })
-  let phase = 0
-  function pose(speed, distance, time, seated = false) {
+  let phase = 0,
+    previous = 0,
+    pace = 0
+  function pose(speed, distance, time, seated = false, transfer = 0) {
+    const dt = Math.max(0, time - previous)
+    previous = time
+    pace = seated ? 0 : pace + (speed - pace) * (1 - Math.exp(-dt * 12))
+    speed = pace
     const moving = Math.min(1, speed / 1.6),
       run = Math.max(0, Math.min(1, (speed - 2) / 2.5))
     phase = (phase + (distance * Math.PI) / (0.76 + 0.58 * run)) % (2 * Math.PI)
@@ -102,14 +120,19 @@ export function traveller(scene) {
         Math.sin(time * 3) * 0.005 -
         moving * 0.029 -
         Math.cos(2 * phase) * moving * (0.026 + 0.022 * run)
+    const idle = Math.sin(time * 1.68) * (1 - moving) * Number(!seated)
+    torso.position.x = 0.023 * idle + Math.sin(phase) * moving * 0.021
+    torso.position.y -= transfer * 0.146
     torso.rotation.set(
-      seated ? -0.065 : -moving * 0.06 - run * 0.17,
+      seated ? -0.065 : -moving * 0.06 - run * 0.17 - transfer * 0.39,
       Math.cos(phase) * moving * 0.135,
       Math.sin(phase) * moving * 0.042,
     )
     head.rotation.x = -torso.rotation.x
-    head.rotation.y = -torso.rotation.y * 0.65
-    for (const move of limbs) move(phase, moving, run, seated)
+    head.rotation.y = -torso.rotation.y * 0.65 + idle * 0.14
+    pack.rotation.z = torso.rotation.z * -0.4
+    pack.position.y = 0.26 + 0.016 * moving * Math.cos(2 * phase)
+    for (const move of limbs) move(phase, moving, run, seated, transfer, idle)
   }
   g.visible = false
   return { g, pose }
