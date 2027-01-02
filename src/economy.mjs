@@ -1,3 +1,4 @@
+import { validRailReceipt, maxRailIncome } from './rail-duty.mjs'
 import { validShift } from './shift.mjs'
 // Prices are game rules, independent of actual local fares.
 export const legacyKey = 'numpak-opo:dompet:v1'
@@ -60,8 +61,9 @@ function valid(data, jobs, legacy = false) {
   let amount = 0,
     stars = 0
   for (const item of data.history) {
-    if (!legacy && item?.kind === 'bst') {
-      if (!validShift(item)) return false
+    if (!legacy && (item?.kind === 'bst' || item?.kind === 'rail')) {
+      const verify = item.kind === 'bst' ? validShift : validRailReceipt
+      if (!verify(item)) return false
       amount += item.total
       stars += item.stars
       continue
@@ -87,7 +89,7 @@ function valid(data, jobs, legacy = false) {
   const earlier = data.count - data.history.length
   return (
     data.balance >= amount &&
-    data.balance <= amount + earlier * 55000 &&
+    data.balance <= amount + earlier * (legacy ? 55000 : maxRailIncome) &&
     data.stars >= stars + earlier &&
     data.stars <= stars + earlier * 5
   )
@@ -129,8 +131,8 @@ export function wallet(jobs, storage) {
       return saved
     },
     credit(receipt) {
-      const entry = receipt.kind === 'bst' ? receipt : { ...receipt, kind: 'becak' }
-      const income = entry.kind === 'bst' ? entry.total : entry.price + entry.tip
+      const entry = { kind: 'becak', ...receipt }
+      const income = entry.kind === 'becak' ? entry.price + entry.tip : entry.total
       if (!valid({ balance: income, count: 1, stars: entry.stars, history: [entry] }, jobs))
         throw Error('Invalid receipt')
       if (saved) {

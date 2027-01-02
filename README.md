@@ -10,6 +10,18 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 4C • Masinis Batara Kresna
+
+**Dalam pengembangan.** Simulasi dan dompet sudah mendukung lima pilihan tugas. Menu dan rilis HTML masih dikerjakan.
+
+| Tugas | Perjalanan | Target simulasi | Gaji maksimum |
+| --- | --- | --- | --- |
+| Lintas kota | Purwosari → Solo Kota | 10 menit | Rp90.000 |
+| Antarkota | Purwosari → Wonogiri atau sebaliknya | 50 menit | Rp250.000 |
+| Pulang pergi | Mulai dari Purwosari atau Wonogiri | 100 menit | Rp500.000 |
+
+Gaji simulasi terdiri dari gaji pokok, Rp5.000 per ruas antarstasiun, bonus tepat waktu dan bonus kenyamanan. Setiap penggunaan rem darurat mulai 4 m/s mengurangi satu bintang hingga minimum satu. Bonus kenyamanan penuh untuk lima bintang, separuh untuk empat dan nol di bawahnya. Rem biasa dan bantuan rem otomatis tidak mengurangi bintang.
+
 ## Tahap 4B • Shift sopir Batik Solo Trans
 
 [Galeri 21 gambar](docs/verifikasi/bst-4b) · [Mulai shift](docs/verifikasi/bst-4b/shift.jpg) · [Gaji](docs/verifikasi/bst-4b/gaji.jpg) · [Potongan](docs/verifikasi/bst-4b/potongan.jpg) · [Lanskap kecil](docs/verifikasi/bst-4b/gaji-568.jpg)
@@ -625,7 +637,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Sesudah 4B** • Pekerjaan masinis 4C menjadi usulan berikutnya. Pertahankan perjalanan bebas dan mode penumpang Batara Kresna serta riwayat becak dan BST.
+**Tahap 4C** • Pekerjaan masinis sedang dikembangkan. Pertahankan perjalanan bebas dan mode penumpang Batara Kresna serta riwayat becak dan BST.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

@@ -1,3 +1,4 @@
+import { railContracts, railDuty } from './rail-duty.mjs'
 import { quote, wallet, meter, rupiah } from './economy.mjs'
 // Service points use the same east coordinate as the map shortcuts.
 export const routes = [
@@ -183,6 +184,7 @@ export function bataraNetwork(points, extension) {
 export const exchangeTime = 8
 export function trainMotion(rail, crossings, initial, city = [], network) {
   const plans = network?.plans ?? { city }
+  let duty = null, closeRequested = false
   let stations = city, route = 'city', direction = 1, returning = false, start = city[0]
   function use(key) {
     stations = plans[key]
@@ -205,6 +207,7 @@ export function trainMotion(rail, crossings, initial, city = [], network) {
     return { c, s: rail.project(x, z).s }
   })
   function arrive(station) {
+    duty?.arrive()
     front = station.s
     speed = traction = dwell = closing = 0
     current = station
@@ -212,6 +215,35 @@ export function trainMotion(rail, crossings, initial, city = [], network) {
   }
   return {
     plans,
+    get duty() { return duty },
+    startDuty(code) {
+      if (!Object.hasOwn(railContracts,code)) return false
+      const {route, round, legs} = railContracts[code]
+      if (plans[route]?.length !== legs / (round ? 2 : 1) + 1 || (round && (!plans.out || !plans.back))) return false
+      if (!this.board(0, 'driver', route, round)) return false
+      duty = railDuty(code)
+      return true
+    },
+    cancelDuty() {
+      if (!duty) return false
+      duty = null
+      closeRequested = false
+      return true
+    },
+    get readyToClose() { return !!(duty && current && next && dwell >= exchangeTime && !closing && !closeRequested) },
+    closeDoors() {
+      if (!this.readyToClose) return false
+      closeRequested = true
+      return true
+    },
+    finishDuty(account) {
+      if (!duty || next || returning || !current || dwell < 4.5) return null
+      const slip = duty.receipt()
+      if (!slip) return null
+      duty = null
+      account.credit(slip)
+      return slip
+    },
     get stations() { return stations },
     get route() { return route },
     get direction() { return direction },
@@ -262,6 +294,7 @@ export function trainMotion(rail, crossings, initial, city = [], network) {
       if (dwell < 4.5) return 'Penumpang turun'
       if (!next) return returning ? 'Bersiap balik arah' : 'Stasiun akhir'
       if (dwell < exchangeTime) return 'Penumpang naik'
+      if (duty) return 'Tutup pintu • K'
       return role === 'driver' ? 'Tahan Maju / W' : 'Siap berangkat'
     },
     board(index, mode, key = 'city', roundTrip = false) {
@@ -297,10 +330,10 @@ export function trainMotion(rail, crossings, initial, city = [], network) {
       return true
     },
     switchRole() {
-      if (role) role = role === 'driver' ? 'passenger' : 'driver'
+      if (role && !duty) role = role === 'driver' ? 'passenger' : 'driver'
     },
     leave() {
-      if (!role || !this.canLeave) return false
+      if (!role || duty || !this.canLeave) return false
       role = null
       returning = false
       return true
@@ -310,6 +343,7 @@ export function trainMotion(rail, crossings, initial, city = [], network) {
       return p.distance < r + 1.48 && p.s > front - trainLength - r && p.s < front + r
     },
     advance(dt, x, z, r, control = 0, waitingAt = null) {
+      if (duty && (next || returning || !current || dwell < 4.5)) duty.update(dt,speed,control)
       let room = next ? (next.s - front) * direction : Infinity
       if (!role) {
         const player = rail.project(x, z)
@@ -337,11 +371,12 @@ export function trainMotion(rail, crossings, initial, city = [], network) {
         }
         // Closing takes a full second and cannot be interrupted by throttle.
         if (
-          closing ||
-          (dwell >= exchangeTime &&
+          closing || closeRequested ||
+          (!duty && dwell >= exchangeTime &&
             (next || (!role && route === 'city')) &&
             (manual ? control > 0 : dwell >= (!role && waitingAt === current ? 24 : 10)))
         ) {
+          closeRequested = false
           closing += dt
           if (closing >= 1) {
             current = null

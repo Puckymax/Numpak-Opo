@@ -114,3 +114,119 @@ test('3K • a long vehicle stops before the arm but can exit a closed crossing'
   assert(!stops(0, 1))
   assert(!stops(setback - 0.1, setback + 0.1))
 })
+
+import { railPay, railContracts } from './src/rail-duty.mjs'
+import { service } from './src/transit-sim.mjs'
+import { legacyKey, walletKey } from './src/economy.mjs'
+
+function driveDuty(code, account, delay = 0) {
+  const line = simulation()
+  assert(line.startDuty(code))
+  assert(!line.startDuty(code))
+  const { route, round, legs } = railContracts[code]
+  const visits = [line.current]
+  const go = (dt, input = 1) => line.advance(dt, 0, 0, 0, input)
+  for (let i = 0; i < legs; i++) {
+    assert(!line.finishDuty(account))
+    if (!line.next) {
+      assert(line.willReturn)
+      go(11.9)
+      assert(!line.closeDoors())
+      assert(!line.finishDuty(account))
+      go(0.2)
+      assert(!line.willReturn)
+    }
+    go(7.9 - line.dwell)
+    assert(!line.closeDoors())
+    go(0.2 + (i === 0 ? delay : 0))
+    assert(line.current && line.door === 1 && line.speed === 0)
+    assert(line.closeDoors())
+    assert(!line.closeDoors())
+    go(0.5)
+    assert(line.speed === 0 && line.door === 0.5 && !line.canLeave)
+    go(0.5)
+    assert(!line.current)
+    for (let j = 0; j < 15000 && !line.current; j++) go(0.1)
+    assert(line.current)
+    visits.push(line.current)
+    assert.equal(line.duty.arrivals, i + 1)
+  }
+  assert.deepEqual(visits, round ? [...plans[route], ...plans[route].slice(0, -1).reverse()] : plans[route])
+  go(4.4)
+  assert(!line.finishDuty(account))
+  assert(!line.leave())
+  go(0.2)
+  const result = line.finishDuty(account)
+  assert(result)
+  assert(!line.finishDuty(account))
+  assert(line.leave())
+  return result
+}
+for (const code of ['city', 'out', 'back', 'outPP', 'backPP']) {
+  test(
+    '4C • ' + code + ' requires closed doors at every departure and pays once at the final platform',
+    () => {
+      const paid = []
+      const slip = driveDuty(code, { credit: (s) => paid.push(s) })
+      assert.deepEqual(paid, [slip])
+      assert.equal(slip.total, code === 'city' ? 90000 : code.endsWith('PP') ? 500000 : 250000)
+      assert.equal(slip.stars, 5)
+    },
+  )
+}
+test('4C • role lock, emergency brake edge and cancellation preserve free driving', () => {
+  const t = simulation()
+  assert(!t.startDuty('unknown'))
+  assert(t.startDuty('city'))
+  t.advance(8.2, 0, 0, 0, 1)
+  t.switchRole()
+  assert.equal(t.role, 'driver')
+  assert(!t.leave())
+  assert(t.closeDoors())
+  for (const input of [1, 1, 1, 1, 1, 1, -1, 1]) t.advance(1, 0, 0, 0, input)
+  assert.equal(t.duty.emergency, 0)
+  for (let i = 0; i < 5; i++) t.advance(0.1, 0, 0, 0, -2)
+  assert.equal(t.duty.emergency, 1)
+  assert(t.cancelDuty())
+  assert(!t.cancelDuty())
+  t.switchRole()
+  assert.equal(t.role, 'passenger')
+  for (let i = 0; i < 6000; i++) t.advance(0.1, 0, 0, 0)
+  assert.equal(t.current.name, 'Solo Kota')
+  assert.equal(t.finishDuty(null), null)
+})
+test('4C • late arrival and comfort bonuses are independent', () => {
+  const late = driveDuty('city', { credit() {} }, 300)
+  assert.equal(late.total, 80000)
+  assert.equal(late.punctual, 0)
+  assert.equal(railPay('city', 600, 1).total, 85000)
+  assert.equal(railPay('city', 601, 7).total, 70000)
+  assert.equal(railPay('city', 601, 7).stars, 1)
+})
+test('4C • v1 history, long shifts beyond the last five and invalid receipts', () => {
+  const v1 = JSON.stringify({
+    balance: 10000,
+    count: 1,
+    stars: 5,
+    history: [{ job: 2, price: 8000, tip: 2000, stars: 5, impacts: 0, detour: false }],
+  })
+  const map = new Map([[legacyKey, v1]])
+  const load = () =>
+    service((x, z) => [x, z], { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) })
+      .account
+  const account = load()
+  const slip = driveDuty('outPP', account)
+  assert.deepEqual(
+    load().data.history.map((i) => i.kind),
+    ['rail', 'becak'],
+  )
+  for (let i = 0; i < 6; i++) account.credit(slip)
+  assert.equal(load().data.balance, 3510000)
+  assert.equal(load().data.history.length, 5)
+  const saved = map.get(walletKey)
+  for (const bad of [{ seconds: -1 }, { total: 1 }, { code: '__proto__' }, { emergency: 0.5 }, { plan: 2 }]) {
+    assert.throws(() => account.credit({ ...slip, ...bad }))
+    assert.equal(map.get(walletKey), saved)
+  }
+  assert.equal(map.get(legacyKey), v1)
+})
