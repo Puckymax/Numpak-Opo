@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ambience, nearestSound } from './src/ambience.mjs'
+import { ambience, nearestSound, streetSound, puddleAt } from './src/ambience.mjs'
 
 const mix = (opts) =>
   Object.fromEntries(ambience({ minute: 600, ...opts }).layers.map((l) => [l.name.slice(5), l.gain]))
@@ -44,4 +44,26 @@ test('Desis dan percikan membutuhkan laju, ban dan jalan basah, termasuk saat mu
   }
   assert(mix({ ...wet, puddle: 0 })['jalan-basah'])
   assert.equal(ambience({ ...wet, puddle: 0 }).splash, 0)
+})
+
+test('Arah lalu lintas mengikuti kendaraan sekitar, tanpa menghitung bus sendiri', () => {
+  const bus = { g: { visible: true, position: { x: 5, z: 0 } } }
+  const road = { dist: 0, w: 10 }
+  const passing = streetSound(road, [bus], 0, 0, 1, 0)
+  assert(passing.trafficPan > 0)
+  assert(passing.traffic > streetSound(road, [bus], 0, 0, 1, 0, bus).traffic)
+  assert.equal(streetSound(road, [bus], 0, 0, -1, 0).trafficPan, -passing.trafficPan)
+  assert.equal(streetSound({ dist: 90 }, [bus], 0, 0, 1, 0, bus).traffic, 0)
+})
+
+test('Genangan memakai UV berulang di sisi kanan jalan dan surut saat mengering', () => {
+  const texels = new Uint8Array(256 * 256)
+  const road = { avenue: true, dist: 4, w: 16, u: -1, v: 10, a: 1, b: 0 }
+  texels[248 + 192 * 256] = 158
+  assert.equal(puddleAt(texels, road, -1, 14, 1), 1)
+  assert.equal(puddleAt(texels, road, -1, 6, 1), 0)
+  assert.equal(puddleAt(texels, { ...road, u: 31 }, 31, 14, 1), 1)
+  assert(puddleAt(texels, road, -1, 14, 0.3) < 0.5)
+  assert.equal(puddleAt(texels, road, -1, 14, 0), 0)
+  assert.equal(puddleAt(texels, { ...road, avenue: false }, -1, 14, 1), 0)
 })

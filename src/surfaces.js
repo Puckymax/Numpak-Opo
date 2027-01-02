@@ -14,7 +14,7 @@ function noise(x, y, size) {
     b * ((1 - a) * value(i, j + 1) + a * value(i + 1, j + 1))
   )
 }
-export function grain(texture, plaster = false) {
+export function grain(texture, plaster = false, samples) {
   return texture(
     256,
     256,
@@ -29,6 +29,9 @@ export function grain(texture, plaster = false) {
           const v = plaster ? 221 + 28 * n + 14 * layer(256) - 13 * noise(x / 3, y / 64, 256) : n * 255
           pixels.data.set([v, v, plaster ? v - 4 : v, 255], i)
         }
+      if (samples) {
+        for (let i = 0; i < w * h; i++) samples[i] = pixels.data[i * 4]
+      }
       c.putImageData(pixels, 0, 0)
     },
     true,

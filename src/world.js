@@ -391,7 +391,10 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
       roads.push(seg)
       if (w >= 7 && Math.min(z, z + b * l) < 770 && Math.max(z, z + b * l) > -880 && x >= -1100 && x + a * l >= -1100 && Math.min(x, x + a * l) < 1210) major.push(seg)
       const sr = n === 'Jl. Slamet Riyadi' && z < 1800 && x < 960 && x >= -2830
-      if (sr) main.push(seg)
+      if (sr) {
+        seg.avenue = true
+        main.push(seg)
+      }
       let y = 0.001 * w
       if (w >= 7) strip(x, z, a, b, -0.3, 0, l + 0.6, sr ? 28 : w + 5, -0.007, 0xeee9dd, 'pavers')
       if (sr)

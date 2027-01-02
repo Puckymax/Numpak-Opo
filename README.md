@@ -12,7 +12,12 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 5E • Suara lingkungan nyata
 
-Sebelas potongan [rekaman CC0 dan kredit sumber](assets/CREDITS.txt) menambah suara angin di pepohonan, kicau burung, serangga, lalu lintas, pasar, stasiun, gerimis, hujan deras, hujan di kabin, jalan basah dan percikan. Rekaman berasal dari berbagai negara, termasuk suasana pasar di Sri Lanka dan Stasiun Euston di London. Desis ban dan percikan memadukan rekaman kendaraan lewat saat hujan dengan suara air. Pemutar dan aset sudah diuji terpisah. Integrasi peta dan rilis HTML menyusul.
+Sebelas potongan [rekaman CC0 dan kredit sumber](assets/CREDITS.txt) menambah suara angin di pepohonan, kicau burung, serangga, lalu lintas, pasar, stasiun, gerimis, hujan deras, hujan di kabin, jalan basah dan percikan. Rekaman berasal dari berbagai negara, termasuk suasana pasar di Sri Lanka dan Stasiun Euston di London. Desis ban dan percikan memadukan rekaman kendaraan lewat saat hujan dengan suara air.
+**Tekan V atau ikon pengeras suara** untuk mengaktifkan audio. Coba **2 → M → Pasar Gede**, putar kamera dan bandingkan dengan **Stasiun Solo Balapan** saat malam. Volume mengikuti jarak dan arah kamera di enam pasar dan enam stasiun. Burung lebih aktif saat pagi, serangga muncul saat gelap, keramaian pasar mereda menjelang malam. Posisi kendaraan sekitar turut mengatur suara lalu lintas.
+
+Tekan **3** lalu **C** di Sport GT untuk mendengar hujan di dalam kabin. Suara luar lebih redup di kabin tertutup, termasuk BST dan Batara Kresna. Desis ban mengikuti kecepatan dan sisa air di jalan. Di ruas utama Jl. Slamet Riyadi, percikan mengikuti tekstur genangan.
+
+[Dengarkan demo stereo 29 detik](https://raw.githubusercontent.com/Puckymax/Numpak-Opo/main/docs/verifikasi/suara-5e/demo.mp3) · [Panduan, gambar dan hasil uji](docs/verifikasi/suara-5e)
 
 ## Tahap 5D • Cuaca dinamis
 
@@ -851,7 +856,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan Tahap 5E** • Lengkapi suasana Solo dengan rekaman lingkungan berlisensi yang sesuai, termasuk hujan, lalu lintas dan suasana jalan. Pertahankan suara kendaraan, sirene dan pengumuman yang sudah ada.
+**Usulan Tahap 6A** • Tingkatkan fasad khas Solo dan aktivitas warga di koridor Slamet Riyadi. Periksa kembali anggaran render di PC dan ponsel sebelum memperluas detail ke kawasan lain.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

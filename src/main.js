@@ -58,6 +58,7 @@ import {
   curbPoints,
   nearestDoor,
 } from './bus-sim.mjs'
+import { ambience, nearestSound, streetSound } from './ambience.mjs'
 import { soundscape } from './sfx.mjs'
 import { explore } from './explore'
 import { transferGuide, busLanding, doorClear, shelterPoint } from './transfer.mjs'
@@ -2783,6 +2784,32 @@ async function main() {
       car.g.rotation.y = Math.atan2(-a, -b) + (car.spd < 0 ? PI : 0)
     }
   }
+  const markets = [
+    pasarPoint(0, -50), [242, -95],
+    ...[...kartasuraStops, ...southStops, ...wonogiriStops]
+      .filter(site => site.name.startsWith('Pasar ')).map(site => site.at(0, -8)),
+  ]
+  const stations = [
+    balapanPoint(0, 0),
+    ...train.platforms.filter(p => network.plans.out.includes(p.station)).map(p => p.center),
+  ]
+  const right = new T.Vector3()
+  let nextEnvironment = 0
+  function listen(source) {
+    if (clock < nextEnvironment) return
+    nextEnvironment = clock + 0.08
+    right.set(1, 0, 0).applyQuaternion(cam.quaternion)
+    const cabin = source === 'bus' ? busView !== 2 : source === 'rail' ? railView !== 2
+      : mode === 1 && [0, 5, 6, 7, 10, 11].includes(source)
+    const tyres = location.dist <= location.w / 2 && [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 'bus'].includes(source)
+    sounds.environment(ambience({
+      minute: daylight.minute, rain: climate.front.rain, water: climate.moisture,
+      speed: velocity, cabin, tyres, puddle: tyres ? climate.puddle(location, x, z) : 0,
+      market: nearestSound(markets, x, z, right.x, right.z, 115),
+      station: nearestSound(stations, x, z, right.x, right.z, 145),
+      ...streetSound(location, traffic, x, z, right.x, right.z, bus.role ? bus.car : null),
+    }))
+  }
   let lastLit = 0
   function writeText(selector, value) {
     const element = $(selector)
@@ -2978,6 +3005,7 @@ async function main() {
         foot.stepDistance,
         network.gates.reduce((max,g)=>g.warning ? Math.max(max,1-Math.hypot(g.x-x,g.z-z)/100) : max,0),
       )
+      listen(source)
     }
     foot.stepDistance = 0
   }

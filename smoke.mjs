@@ -46,7 +46,7 @@ async function run() {
       return 1
     }
   }
-  if (process.env.OFFLINE && (process.env.SOLAR_ONLY || process.env.FORECAST_ONLY || process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
+  if (process.env.OFFLINE && (process.env.AMBIENCE_ONLY || process.env.SOLAR_ONLY || process.env.FORECAST_ONLY || process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)
@@ -807,7 +807,7 @@ async function run() {
     assert.deepEqual(errors, [])
     return
   }
-  if (process.env.HORNS_ONLY) {
+  if (process.env.HORNS_ONLY || process.env.AMBIENCE_ONLY) {
     // Observe the actual decoded buffers passed to Web Audio, including the
     // standalone build's data URLs. No playback or game methods are stubbed.
     await p.evaluate(() => {
@@ -838,6 +838,70 @@ async function run() {
         window.played.push(names.get(this.buffer))
       }
     })
+    if (process.env.AMBIENCE_ONLY) {
+      const hear = async name => {
+        try {
+          await p.waitForFunction(n => played.includes('alam-' + n), name, { polling: 50, timeout: 8000 })
+        } catch {
+          assert.fail(name + ' • ' + await p.evaluate(() => played.join(', ')) + ' ' + errors)
+        }
+      }
+      const key = async k => { await p.keyboard.press(k); await step() }
+      const visit = async (id, clip) => {
+        await p.keyboard.press('m')
+        await click('#' + id)
+        await step()
+        await hear(clip)
+        await shot(id)
+      }
+      await key('2')
+      assert.deepEqual(await p.evaluate(() => played), [])
+      await key('v')
+      await hear('angin')
+      await hear('burung')
+      await hear('lalu-lintas')
+      await key('3')
+      await hear('deras')
+      assert(!await p.evaluate(() => played.includes('alam-kabin')))
+      await tap('#cam')
+      await step()
+      await hear('kabin')
+      await p.keyboard.down('w')
+      for (let i = 0; i < 9; i++) await step()
+      await p.keyboard.up('w')
+      await hear('jalan-basah')
+      await shot('kabin')
+      await key('2')
+      await visit('pasarGede', 'pasar')
+      await visit('balapan', 'stasiun')
+      await p.keyboard.press('5')
+      await p.locator('#solarRange').fill('1360')
+      await click('#solarApply')
+      await step()
+      await hear('serangga')
+      await shot('malam')
+      await resize(390, 780)
+      await step()
+      await tap('#audio')
+      await step()
+      const before = await p.evaluate(() => [...played])
+      await key('3')
+      assert.deepEqual(await p.evaluate(() => played), before)
+      await p.evaluate(() => played.length = 0)
+      await tap('#audio')
+      await step()
+      await hear('deras')
+      await hear('stasiun')
+      await shot('sentuh')
+      await p.keyboard.press('6')
+      await click('[data-sky="3"]')
+      await click('#applyWeather')
+      for (let i = 0; i < 13; i++) await step()
+      await hear('gerimis')
+      console.log('Audio OK', before, await p.evaluate(() => played))
+      assert.deepEqual(errors, [])
+      return
+    }
     const horns = () => p.evaluate(() => played.filter((x) => x?.startsWith('klakson-')))
     const honk = async (name, keyboard = false) => {
       const count = (await horns()).length

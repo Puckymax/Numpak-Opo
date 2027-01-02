@@ -1,3 +1,4 @@
+import { puddleAt } from './ambience.mjs'
 import { forecast } from './forecast.mjs'
 import { solarClock, sunAt } from './solar.mjs'
 import { clouds } from './atmosphere'
@@ -164,7 +165,8 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
     storm = { value: 0 },
     haze = { value: 0 },
     time = { value: 0 }
-  const pools = grain(texture)
+  const samples = new Uint8Array(256 * 256)
+  const pools = grain(texture, false, samples)
   pools.colorSpace = T.NoColorSpace
   const ripples = { value: null }
   const front = forecast()
@@ -305,6 +307,7 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
     get current() {
       return current
     },
+    puddle: (road, x, z) => puddleAt(samples, road, x, z, rain.value),
     get moisture() {
       return rain.value
     },
