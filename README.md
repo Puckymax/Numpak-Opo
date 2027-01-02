@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 5C • Lalu lintas
+
+Sumber gim sedang dikembangkan. Lampu rem mobil, motor dan bus NPC merespons perlambatan dan antrean. Bus memberi sein kiri saat mendekati halte dan kanan sebelum berangkat. Ketika damkar mendekat dari belakang dengan sirene aktif (**H**), mobil dan motor searah memberi isyarat sebelum bergeser sedikit ke kiri dalam lajur, kemudian kembali setelah sirene menjauh.
+
 ## Tahap 5B • Lampu malam Kota Solo
 
 Tekan **5 → Malam → Terapkan**. Tekan **3** untuk mencoba hujan. Coba juga senja dengan laju **120×**. Lampu di Slamet Riyadi, City Walk, Keraton, Pasar Gede, Manahan, The Heritage Palace dan sejumlah stasiun mengikuti ketinggian matahari. Saat hujan lampu mulai menyala lebih awal. Lampu etalase dan jendela meredup larut malam. Jadwal dan intensitas merupakan simulasi.
@@ -819,7 +823,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 5C** • Perluas pencahayaan kendaraan pada malam hari, terutama lampu depan dan belakang kendaraan lalu lintas. Jaga keterbacaan lampu rem, sein dan sinyal persimpangan.
+**Tahap 5C** • Uji pencahayaan kendaraan di jalan kering dan basah sebelum merilis HTML.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

@@ -1,3 +1,4 @@
+import { lampState, updateLamps, stopSignal, yieldSignal } from './npc-lamps.mjs'
 import { cityLights } from './city-lights'
 import { clockLabel } from './solar.mjs'
 import { timePanel } from './time-panel'
@@ -235,6 +236,7 @@ async function main() {
     traffic.push({
       g,
       brake,
+      lampKind: bike ? 'bike' : 'car',
       half: bike ? 0.95 : 2.17,
       X: i === 1 ? 179 : i === 2 ? 191 : i === 3 ? 219 : -1080 + i * 71,
       offset: dir < 0 ? 1.55 : bike ? -5.35 : -2.05,
@@ -242,7 +244,7 @@ async function main() {
     })
   }
   const coach = transitBus(soft)
-  const bus = busService({ ...coach, X: -652, half: 4.18, offset: busLane, spd: 11.11, stops: [] })
+  const bus = busService({ ...coach, lampKind: 'bst', X: -652, half: 4.18, offset: busLane, spd: 11.11, stops: [] })
   scene.add(coach.g)
   traffic.push(bus.car)
   {
@@ -257,6 +259,7 @@ async function main() {
     traffic.push({
       g,
       brake,
+      lampKind: 'bus',
       half: 4.2,
       X: 222,
       offset: 1.55,
@@ -2692,11 +2695,14 @@ async function main() {
     }
   }
   function moveTraffic(dt, base, r) {
+    const emergency = siren && id === 6 && !foot.active && !foot.taxi && !bus.role && !line.role
     for (const car of traffic) {
-      const [cx, cz, tx, tz] = world.mainAt(car.X, car.offset)
+      const dir = Math.sign(car.spd)
+      const lights = car.lampKind && (car.lamps ??= lampState())
+      const [cx, cz, tx, tz] = world.mainAt(car.X, car.offset - dir * (lights?.shift ?? 0))
       const ahead = ((x - cx) * tx + (z - cz) * tz) * Math.sign(car.spd)
       const lateral = Math.abs((z - cz) * tx - (x - cx) * tz)
-      const dir = Math.sign(car.spd)
+      let stopDistance = Infinity
       let step = Math.abs(car.spd) * dt
       if (car.rank) {
         if (foot.taxi !== car) {
@@ -2709,7 +2715,7 @@ async function main() {
       }
       if (car.stops && car !== bus.car) {
         const stop = car.stops.find((X) => X !== car.served && (X - car.X) * dir >= 0)
-        const distance = Math.abs(stop - car.X)
+        const distance = stopDistance = Math.abs(stop - car.X)
         if (car.pause > 0) {
           car.pause -= dt
           step = 0
@@ -2739,7 +2745,7 @@ async function main() {
       for (const crossing of world.lights.crossings)
         spaceLeft = Math.min(spaceLeft, crossing.distance(car, spaceLeft))
       step = Math.min(step, spaceLeft, dt * Math.sqrt(7 * spaceLeft))
-      car.brake.emissiveIntensity = step < Math.abs(car.spd) * dt ? 3.6 : 0.4
+      const previousX = car.X
       if (car === bus.car) {
         const command = keys[' '] ? -2 : keys.s ? -1 : keys.w ? 1 : 0
         bus.advance(
@@ -2748,11 +2754,24 @@ async function main() {
           spaceLeft,
           bus.role ? stopRequested : foot.active && groundStop(x, z) === bus.current,
         )
-        car.brake.emissiveIntensity = bus.speed < 0.1 || command < 0 ? 3.6 : 0.52
-      } else car.X += dir * step
+        const distance = bus.next ? stopCenter(bus.next) - car.X : Infinity
+        const side = stopSignal(lights, distance, bus.current, bus.dwell > 1 && bus.door < 1, Math.abs(car.X - previousX))
+        updateLamps(lights, dt, bus.speed, spaceLeft, bus.role === 'driver' && command < 0, side)
+      } else {
+        car.X += dir * step
+        if (lights) {
+          const behind = emergency && ahead < 0 && ahead > -45 && lateral < 4.6 &&
+            (-sin(angle) * tx - cos(angle) * tz) * dir > .7
+          const side = car.stops
+            ? stopSignal(lights, stopDistance, car.pause > 0, car.pause <= 1, step)
+            : yieldSignal(lights, dt, step, behind, car.lampKind === 'bike' ? .46 : .28)
+          updateLamps(lights, dt, dt ? step / dt : 0, spaceLeft, false, side)
+        }
+      }
       if (car.X > 962) car.X = -1075
       if (car.X < -1080) car.X = 962
-      let [u, v, a, b] = world.mainAt(car.X, car.offset)
+      let [u, v, a, b] = world.mainAt(car.X, car.offset - dir * (lights?.shift ?? 0))
+      if (lights) car.brake.emissiveIntensity = lights.brake ? 3.6 : .4
       car.g.visible = !car.returnIn && Math.hypot(u - x, v - z) < (car.parts ? 90 : 222)
       if (car.parts && car.g.visible) {
         const cycle = car.parts.pedal(step)
