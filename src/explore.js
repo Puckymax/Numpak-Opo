@@ -1,3 +1,4 @@
+import { wonogiriArea } from './wonogiri-layout.mjs'
 import { southArea } from './sukoharjo-layout.mjs'
 import { kartasuraArea } from './kartasura-layout.mjs'
 import { heritageHint, inHeritage } from './heritage-layout.mjs'
@@ -190,7 +191,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
     const stopDist = distance(x, z, s.target)
     if (stopDist < 36)
       return { hint: true, label: 'Tangga ' + s.station.name + ' • ' + Math.ceil(stopDist) + ' m' }
-    const site = kartasuraArea(x,z) || southArea(x,z)
+    const site = kartasuraArea(x,z) || southArea(x,z) || wonogiriArea(x,z)
     if (!state.guide && site) {
       const [u,v] = site.local(x,z)
       const inside = site.id === 'pasarKartasura' && Math.abs(u)<4 && v < -6

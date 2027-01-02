@@ -1,5 +1,5 @@
 import { mall, jamu, pasar, alun, southArea } from './sukoharjo-layout.mjs'
-import { stationKit } from './station-kit'
+import { stationKit, frontage } from './station-kit'
 import { limasan } from './kartasura'
 
 const stone = 0xe6d4b1,
@@ -9,18 +9,6 @@ const stone = 0xe6d4b1,
   red = 0xa63227,
   glass = 0x316174
 const sides = [-1, 1]
-
-function frontage(site, kit) {
-  const local = stationKit(site.at, ...site.axis, kit)
-  function fixture(x, z, w, d, h) {
-    kit.furniture.rectangle(...site.at(x, z), ...site.axis, w / 2, d / 2, h)
-  }
-  function title(key, text, bg, ink, x, y, z, w, h) {
-    local.sign(key, text, bg, ink, 128)
-    local.face(x, y, z, w, h, 0xffffff, key)
-  }
-  return { ...local, fixture, title }
-}
 
 function square(local, kit, sites) {
   const { block, ground, fixture, title, beam } = local

@@ -1,3 +1,4 @@
+import { wonogiri } from './wonogiri'
 import { wonogiriStrips } from './wonogiri-layout.mjs'
 import { sukoharjo } from './sukoharjo'
 import { southStrips } from './sukoharjo-layout.mjs'
@@ -1193,7 +1194,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   const districtKit = { mats, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, edges, fill, roads, nearest, parked: parkBike }
   const kartasuraSignals = kartasura(data.kartasura, districtKit)
   sukoharjo(data.sukoharjo, districtKit)
-  for (const [x,z,h] of data.wonogiri.trees) tree(x,z,h)
+  wonogiri(data.wonogiri, districtKit)
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []

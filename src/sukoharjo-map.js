@@ -1,4 +1,4 @@
-import { wonogiriView } from './wonogiri-layout.mjs'
+import { wonogiriView, projectWonogiri, wonogiriStops } from './wonogiri-layout.mjs'
 import { southView, southPin, southStops } from './sukoharjo-layout.mjs'
 
 export function drawSouth(c, data, footprint, playerX, playerZ, angle, wonogiri) {
@@ -72,20 +72,21 @@ export function drawSouth(c, data, footprint, playerX, playerZ, angle, wonogiri)
       ['Sukoharjo', 9890, 2040],
     ])
       text(name, u, v, 173, '#baceda')
-    for (const site of southStops) {
-      const [u, v] = site.label
-      const [a, b] = southPin(site)
-      c.strokeStyle = c.fillStyle = '#ffdc82'
-      c.lineWidth = 15
-      c.beginPath()
-      c.moveTo(a, b)
-      c.lineTo(u + 980, v + (v > b ? -225 : 70))
-      c.stroke()
-      c.beginPath()
-      c.arc(a, b, 80, 0, 2 * Math.PI)
-      c.fill()
-      text(site.name, u, v, 201, '#ffdc82')
-    }
+  }
+  const factor = wonogiri ? 1.56 : 1
+  for (const site of wonogiri ? wonogiriStops : southStops) {
+    const [u, v] = site.label
+    const [a, b] = wonogiri ? projectWonogiri(...site.at(0, 0)) : southPin(site)
+    c.strokeStyle = c.fillStyle = '#ffdc82'
+    c.lineWidth = 15
+    c.beginPath()
+    c.moveTo(a, b)
+    c.lineTo(u + 980 * factor, v + (v > b ? -225 : 70) * factor)
+    c.stroke()
+    c.beginPath()
+    c.arc(a, b, 80 * factor, 0, 2 * Math.PI)
+    c.fill()
+    text(site.name, u, v, 201 * factor, '#ffdc82')
   }
   const dx = playerX - x,
     dz = playerZ - z

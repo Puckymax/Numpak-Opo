@@ -1,4 +1,4 @@
-import { wonogiriPoint } from './wonogiri-layout.mjs'
+import { wonogiriPoint, wonogiriStops, wonogiriShortcut, wonogiriArea } from './wonogiri-layout.mjs'
 import { southPoint, southStops, southShortcut, southArea } from './sukoharjo-layout.mjs'
 import { drawSouth } from './sukoharjo-map'
 import { kartasuraStops, kartasuraArea } from './kartasura-layout.mjs'
@@ -1283,6 +1283,10 @@ async function main() {
           spawn(...site.at(...site.arrival), b, -a)
           el = cam.aspect < 1 ? .19 : .1
           zoom = cam.aspect < 1 ? 2.55 : 1.55
+          if (stops === wonogiriStops) {
+            el = cam.aspect < 1 ? .16 : .075
+            zoom = Math.min(cam.aspect < 1 ? 2.45 : 1.65,(site.id === 'pasarWonogiri' ? 11 : 16) / fleet[id][6])
+          }
           if (stops === southStops) {
             // Keep the lens off the opposite shopfront on narrow approaches.
             el = cam.aspect < 1 ? .135 : .058
@@ -1296,7 +1300,8 @@ async function main() {
     }
     const destinations = stopButtons(kartasuraStops)
     const southern = stopButtons(southStops)
-    $('.stations').after(destinations,southern)
+    const eastern = stopButtons(wonogiriStops)
+    $('.stations').after(destinations,southern,eastern)
     if (atBalapan(x, z)) $('#platform').textContent = 'Peron Solo Balapan'
     $('#platform').onclick = () => {
       if (atBalapan(x, z)) {
@@ -1333,6 +1338,7 @@ async function main() {
       region = value
       destinations.hidden = region !== 'city'
       southern.hidden = region !== 'south'
+      eastern.hidden = region !== 'wonogiri'
       for (const name of ['city','south','wonogiri'])
         $('#'+name+'View').setAttribute('aria-pressed', region === name)
       const c = cv.getContext('2d')
@@ -1348,7 +1354,7 @@ async function main() {
     cv.onclick = (e) => {
       const rect = cv.getBoundingClientRect()
       const px = (e.clientX - rect.left) / rect.width, py = (e.clientY - rect.top) / rect.height
-      const destination = region === 'south' && southShortcut(px,py)
+      const destination = region === 'wonogiri' ? wonogiriShortcut(px,py) : region === 'south' && southShortcut(px,py)
       if (destination) return $('#'+destination).click()
       const [u, v] = ({south:southPoint, wonogiri:wonogiriPoint, city:mapPoint})[region](px,py)
       if (!inCity(u, v, 0)) {
@@ -2217,7 +2223,7 @@ async function main() {
           ? 'Lintas Solo • Solo Kota'
           : Math.hypot(x - 156, z + 1421) < 32 ? 'Stasiun Solo Balapan'
           : inStadium(x, z) ? 'Stadion Manahan'
-          : kartasuraArea(x,z)?.name || southArea(x,z)?.name || (inHeritage(x,z) ? 'The Heritage Palace'
+          : kartasuraArea(x,z)?.name || southArea(x,z)?.name || wonogiriArea(x,z)?.name || (inHeritage(x,z) ? 'The Heritage Palace'
           : inPasar(x,z) ? 'Pasar Gede'
           : palaceArea(x, z)?.name || location.n || (z >= 12900 ? 'Koridor Wonogiri' : z >= 1800 ? 'Koridor Sukoharjo' : x < -7400 ? 'Jalan lokal • Kartasura' : 'Jalan lokal • Solo')))
       mapDraw(ctx, false)

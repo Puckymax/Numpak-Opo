@@ -70,3 +70,15 @@ export function stationKit(stationPoint, a, b, { quad, bar, strip, colliders, ma
   }
   return { point, beam, face, ground, block, solid, sign }
 }
+
+export function frontage(site, kit) {
+  const local = stationKit(site.at, ...site.axis, kit)
+  function fixture(x, z, w, d, h) {
+    kit.furniture.rectangle(...site.at(x, z), ...site.axis, w / 2, d / 2, h)
+  }
+  function title(key, text, bg, ink, x, y, z, w, h) {
+    local.sign(key, text, bg, ink, 128)
+    local.face(x, y, z, w, h, 0xffffff, key)
+  }
+  return { ...local, fixture, title }
+}

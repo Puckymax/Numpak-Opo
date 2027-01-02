@@ -1,3 +1,4 @@
+import { wonogiriStops } from './src/wonogiri-layout.mjs'
 import { southStops } from './src/sukoharjo-layout.mjs'
 import { kartasuraStops } from './src/kartasura-layout.mjs'
 // Test each input on a controlled animation frame so software WebGL can run in CI.
@@ -123,14 +124,15 @@ async function run() {
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
-  if (process.env.KARTASURA_ONLY || process.env.SUKOHARJO_ONLY) {
-    const stops = process.env.SUKOHARJO_ONLY ? southStops : kartasuraStops
+  if (process.env.WONOGIRI_ONLY || process.env.KARTASURA_ONLY || process.env.SUKOHARJO_ONLY) {
+    const stops = process.env.WONOGIRI_ONLY ? wonogiriStops : process.env.SUKOHARJO_ONLY ? southStops : kartasuraStops
     for (const [w,h,label] of [[393,793,'potret'],[793,393,'lanskap']]) {
       await resize(w,h)
       for (const site of stops) {
         await tap('#map')
-        if (stops === southStops && await p.getAttribute('#southView','aria-pressed') === 'false') {
-          await tap('#southView')
+        const tab = stops === wonogiriStops ? '#wonogiriView' : '#southView'
+        if (stops !== kartasuraStops && await p.getAttribute(tab,'aria-pressed') === 'false') {
+          await tap(tab)
         }
         await p.locator('#'+site.id).scrollIntoViewIfNeeded()
         if (site === stops[0]) await shot('peta-'+label)

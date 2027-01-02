@@ -1,3 +1,4 @@
+import { nguter, pasarKota, terminalGiri, giriKrida } from './wonogiri-layout.mjs'
 import { mall, pasar as pasarSelatan, alun } from './sukoharjo-layout.mjs'
 import { pasar as pasarBarat, terminal, petilasan } from './kartasura-layout.mjs'
 import { heritagePoint, heritageAxis } from './heritage-layout.mjs'
@@ -163,6 +164,18 @@ export function neighbourhood(scene, world) {
     placeVisitor(mall,s*6+1,10,'talk',Math.PI)
     placeVisitor(pasarSelatan,s*1.75,-17,'walk',0,1.12)
     for(let j=0;j<5;j++) placeVisitor(pasarSelatan,s*3.3,-4-6*j,'talk',s<0?Math.PI:0)
+  }
+  for (const s of [-1,1]) {
+    for (const site of [nguter,pasarKota]) {
+      placeVisitor(site,s*1.5,-18,'walk',0,1.06+s*.1)
+      for (let j=0;j<5;j++) placeVisitor(site,s*3.05,-4-j*6,'talk',s<0?Math.PI:0)
+    }
+    placeVisitor(terminalGiri,s*4.8,-6,'talk',0)
+    placeVisitor(terminalGiri,s*4.8+1,-6,'talk',Math.PI)
+    placeVisitor(terminalGiri,s*2.4,16,'walk',0,1.08+s*.08)
+    placeVisitor(giriKrida,s*1.7,-36,'walk',0,1.44+s*.06)
+    placeVisitor(giriKrida,s*8,-8,'talk',0)
+    placeVisitor(giriKrida,s*8+1,-8,'talk',Math.PI)
   }
   const fabric = [
     0xae4132, 0xe2b346, 0x497674, 0x263c55, 0xe2d5bb, 0x297d52, 0x842f3d, 0x35414c, 0x6286a2, 0xd17b41,

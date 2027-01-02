@@ -311,14 +311,16 @@ function busStation(local, kit, sites) {
     }
   }
   // Static intercity coaches. Do not register them as active BST services.
-  for (const [x, c] of [
-    [-22.68, 0x204f62],
-    [-13.72, 0xb63721],
-    [9.24, 0x18715f],
-    [22.68, 0xc86720],
-  ]) {
-    const z = 21.3
-    furniture.rectangle(...terminal.at(x, z), ...terminal.axis, 1.36, 5.86, 3.62)
+  parkedCoaches(local, kit, terminal, 'ksCoach', 21.3, [
+    [-22.68, 0x204f62], [-13.72, 0xb63721], [9.24, 0x18715f], [22.68, 0xc86720],
+  ])
+}
+
+export function parkedCoaches(local, kit, site, board, z, coaches) {
+  const { furniture } = kit
+  const { block, face, ground, beam, point: p } = local
+  for (const [x,c] of coaches) {
+    furniture.rectangle(...site.at(x, z), ...site.axis, 1.36, 5.86, 3.62)
     ground(x, z, 5.4, 16, 0.032, 0xffffff, 'shade')
     block(x, 0.41, z, 2.52, 3.08, 11.6, 0xf5eddc)
     block(x, 0.4, z, 2.56, 1.09, 11.64, c)
@@ -345,7 +347,7 @@ function busStation(local, kit, sites) {
       block(x + s * 0.91, 0.69, z + 5.86, 0.54, 0.22, 0.1, 0xfff5cd)
     }
     block(x, 1.36, z + 5.81, 2.42, 1.94, 0.06, 0x1a2c37)
-    face(x, 2.91, z + 5.86, 2.18, 0.32, 0xffffff, 'ksCoach')
+    face(x, 2.91, z + 5.86, 2.18, 0.32, 0xffffff, board)
     block(x, 1.26, z + 5.84, 2.46, 0.08, 0.07, ivory)
     for (const s of [-1, 1]) {
       for (const y of [0.65, 1.24, 1.47]) block(x + s * 1.289, y, z, 0.035, 0.074, 11.43, ivory)

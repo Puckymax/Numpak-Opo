@@ -14,11 +14,18 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Buka **M → Sukoharjo → Wonogiri**. Garis kuning mengikuti 19,30 km jalan dari Jl. Veteran di Sukoharjo, melewati Nguter, jembatan di jalan raya utama dan Terminal Giri Adipura, hingga Jl. Pemuda di utara Alun-Alun Giri Krida Bakti. Di tab ini tenggara berada di kanan. Sentuh jalan untuk berpindah dan membatalkan perjalanan aktif. Unduhan HTML masih 3I selama pengerjaan 3J.
 
+Pilih penanda atau tombol tujuan, lalu gunakan **X** atau **Turun** untuk berjalan. Tekan **R** lalu **X** atau pilih **Peta → Kendaraan saya** dan **Masuk** untuk kembali.
+
+- **Pasar Nguter** punya los jamu, jahe, kunir dan rempah.
+- **Terminal Giri Adipura** punya ruang tunggu dan tiga bus antarkota statis.
+- **Pasar Wonogiri** punya lorong pejalan kaki, los kebutuhan harian dan pengunjung.
+- **Alun-Alun Giri Krida Bakti** bisa dijelajahi dari Jl. Pemuda sampai pendopo.
+
 Sembilan bidang peta menambah 2.939 ruas jalan, 1.842 tapak bangunan sekitar dari OSM serta 2.967 bidang simulasi. Cakupannya terbatas pada koridor dan pusat kota. Lebar jalan, tinggi bangunan, vegetasi, permukaan air dan tampilan lingkungan merupakan perkiraan. Jalur BST dan Batara Kresna tetap sama.
 
 Data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright) berlisensi [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Lihat [kueri Overpass](wonogiri.overpassql) dan [ekstrak](wonogiri-osm.json.gz). Dengan Shapely 2, jalankan `python3 wonogiri.py` setelah `sukoharjo.py`. Keduanya memakai [corridor.py](corridor.py). Berikan respons JSON mentah sebagai argumen pertama untuk menyegarkan ekstrak. Periksa kembali sambungan dan arah jalan saat mengganti data.
 
-Jalankan `WONOGIRI=1 QUALITY=medium SHOTS=screenshots/wg node journey.mjs` setelah build dengan server lokal aktif untuk menguji perjalanan.
+Jalankan `WONOGIRI=1 QUALITY=medium SHOTS=screenshots/wg node journey.mjs` setelah build dengan server lokal aktif untuk menguji perjalanan. Uji sentuh memakai `OFFLINE=1 WONOGIRI_ONLY=1 SHOTS=screenshots/wg-touch node smoke.mjs`.
 
 ## Tahap 3I • Koridor Sukoharjo
 

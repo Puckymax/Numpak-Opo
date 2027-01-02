@@ -600,3 +600,28 @@ test('Wonogiri links Veteran, Nguter and Pemuda across each seam and river cross
   assert(reached.has('2699.6,12900'))
   assert(reached.has('11659.3,26981.2'))
 })
+
+test('All Wonogiri shortcuts land on roads connected to Nguter, including on compact screens', async () => {
+  const { wonogiriStops, wonogiriView, wonogiriShortcut, wonogiriArea, projectWonogiri } =
+    await import('./src/wonogiri-layout.mjs')
+  const { roads } = JSON.parse(readFileSync('assets/solo.json')).wonogiri
+  const reached = connectedPoints(roads.map(r=>r[2]), [2707.1,12900])
+  for (const site of wonogiriStops) {
+    const [x,z] = site.at(...site.arrival)
+    assert.equal(wonogiriArea(x,z),site)
+    assert(roads.some(([,width,points])=>reached.has(String(points[0])) && points.some(([u,v],i)=>{
+      if(!i) return false
+      const dx=points[i-1][0]-u, dz=points[i-1][1]-v
+      const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)))
+      return Math.hypot(x-u-dx*t,z-v-dz*t)<width/2
+    })),site.name)
+    for(const [u,v] of [site.label,projectWonogiri(x,z),projectWonogiri(...site.at(0,0))]) {
+      for(const width of [260,320,500,960]) {
+        const height=width*wonogiriView.height/wonogiriView.width
+        const col=Math.round(u/wonogiriView.width*width)/width
+        const row=Math.round(v/wonogiriView.height*height)/height
+        assert.equal(wonogiriShortcut(col,row),site.id)
+      }
+    }
+  }
+})
