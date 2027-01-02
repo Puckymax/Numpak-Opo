@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 9c2d6b7 • Simulasi shift, 107 tes otomatis lulus sebelum integrasi UI.
 - 3527ef2 • Migrasi dompet 4A dan perhitungan pendapatan BST.
 - 167e36e • Rilis 4A dan awal pengembangan 4B.
 - b768ca0 • Sumber HTML Tahap 4A dengan penyesuaian layar kecil. Lihat git log untuk commit rilis.
@@ -586,6 +587,10 @@ TAHAP 4B • SHIFT SOPIR BATIK SOLO TRANS
 
 - Simulasi 4B • src/bus-sim.mjs menangani shift manual dari Sriwedari sampai pertukaran terakhir di Gladag. Dua penumpang tetap dan satu penumpang per keberangkatan. Pengereman otomatis tidak mengurangi kenyamanan. Penggantian peran, turun dan kembali ke halte perlu pembatalan shift. Build dan 107 tes otomatis lulus, termasuk pembayaran tunggal, pembatalan, benturan, halte terlewat dan pergantian penumpang. Berikutnya integrasikan menu, HUD dan struk.
 
+TITIK LANJUT 4B • SIMPAN ATAS PERMINTAAN PEMILIK
+- Menu shift di src/bst-job.js, integrasi src/main.js, src/jobs.js, index.html dan style.css sudah dibuat dan npm run build berhasil. Gunakan Y → Shift sopir atau 4 → BST 01. Tahan W hingga tiba di Gladag dan tunggu 4,9 detik. Y saat shift menampilkan status, lewati halte dan batal dengan konfirmasi. H dan turun membuka menu shift sebelum kembali ke mode bebas. Lihat git log -1 untuk commit terakhir.
+- Belum selesai • Uji perjalanan berbayar lengkap di Chromium dengan lalu lintas hidup. Tambahkan skenario SHIFT=1 di journey.mjs mengikuti JOBS=1. Cek waktu target, antrean, penalti, pembatalan, tidak ada pembayaran ganda, migrasi saldo 4A, riwayat campuran dan muat ulang. Cek tombol dan tangkapan layar sentuh potret/lanskap, terutama #shiftMenu, #jobBST, #shiftGo, #shiftData, #shiftHistory dan #shiftExit. Ulangi OFFLINE=1 BUS_ONLY=1 node smoke.mjs serta JOBS_ONLY=1, perbaiki masalah yang ditemukan. Rilis HTML 4B, galeri, README dan prompt setelah lulus. docs/Numpak-Opo.html masih rilis stabil 4A. Jangan mulai 4C sebelum 4B teruji.
+
 TAHAP 4A • PENGEMUDI BECAK DAN DOMPET
 - Sumber ekonomi di src/economy.mjs dan src/transit-sim.mjs. Empat pangkalan berbagi waktu tunggu 40 detik antara pilihan pendek dan jauh. Pertahankan rute taksi NPC lama. Simpan hanya hasil antar yang selesai di numpak-opo:dompet:v1. Baca aturan di README. Build dan 40 tes ekonomi serta transit lulus. Menu Kerja becak (4), pilihan jarak dekat dan jauh, rincian pembayaran, riwayat dan pembatalan tersedia di src/jobs.js. B masih menjemput untuk rute dekat.
 - Uji 4A • 99 tes otomatis lulus. JOBS=1 SHOTS=screenshots/jobs node journey.mjs memakai kemudi, gas dan rem dengan jam simulasi dipercepat di Chromium. Delapan rute selesai dan total penghasilan Rp110.000 dengan tip maksimum. OFFLINE=1 JOBS_ONLY=1 SHOTS=screenshots/jobs-m node smoke.mjs lulus pada emulasi 393 × 793, 793 × 393 dan 320 × 568. Chromium memblokir navigasi file langsung. HTML mandiri diuji tanpa jaringan lewat Playwright route.fulfill. Uji muat ulang di browser PC lulus. Saldo, total bintang, jumlah perjalanan dan urutan lima transaksi terakhir sama setelah dimuat ulang.
@@ -990,7 +995,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TAHAP 4A dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A di bagian 7 dan lanjutkan sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TITIK LANJUT 4B dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4B di bagian 7 dan lanjutkan sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 

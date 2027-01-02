@@ -1457,3 +1457,93 @@ dialog:has(.jobs) .heading { margin-bottom: 14px; }
   #work b { font-size: 12px; }
   body:has(#fare:not([hidden])) #work { padding: 0 6px; }
 }
+
+/* Pekerjaan BST 01 */
+#alight[hidden], #shiftData[hidden] { display:none; }
+#journey #shiftData { font: 14px B; color: #7aedd4; padding: 3px 0; }
+dialog:has(.bstJob) { width:min(554px,94vw); }
+dialog:has(.bstJob .bill) { width:min(440px,94vw); }
+dialog:has(.bstJob) .heading { margin-bottom: 14px; }
+.bstLink {
+  margin-top: 12px;
+  padding: 0 14px;
+  width: 100%;
+  height: 46px;
+  background: #253948;
+  border: 1px solid #64d8d85c;
+  border-radius: 12px;
+  font: 17px H;
+}
+.bstLink b, .lineNumber {
+  display:inline-block;
+  background:#ffcf33;
+  border-radius: 6px;
+  color:#17242d;
+  font: 15px C;
+  letter-spacing:.5px;
+  padding:3px 7px;
+}
+.bstLink span { margin-left:auto; color:#80e9d4; font:15px B; }
+.jobs .cabLabel { font: 21px C; margin: 12px 0 0; }
+.cabLabel + .jobTabs { margin-top: 6px; }
+.bstJob p { line-height:1.42; font-size:15px; margin:12px 0; }
+.bstJob summary { color:#82e3d1; cursor:pointer; font-size:14px; margin-top:14px; }
+.bstJob .shiftWarning { color: #ffb593; }
+.shiftHero {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:linear-gradient(115deg,#18384a,#036666);
+  border:1px solid #7ce7e240;
+  border-radius:15px;
+  padding:17px;
+}
+.shiftHero div { display:flex; align-items:center; gap:8px; color:#80e9d4; letter-spacing:1.3px; font:12px H; }
+.shiftHero strong { display:block; font:25px C; margin:7px 0 3px; }
+.shiftHero > span { font-size:14px; }
+.coachArt { position:absolute; z-index:-1; bottom:0; right:0; width:42%; height:auto; }
+.bstLine { display:flex; justify-content:space-between; margin:18px 0; position:relative; }
+.bstLine:before { content:''; position:absolute; left:10%; right:10%; top:12px; height:2px; background:#465662; }
+.bstLine span { flex:1; text-align:center; position:relative; font:16px C; }
+.bstLine i {
+  display:block;
+  background:#354856;
+  border:1px solid #5e7181;
+  width:26px;
+  border-radius:50%;
+  margin:0 auto 5px;
+  font:14px/24px H;
+}
+.bstLine .done i { background:#6ce6c8; color:#15232b; }
+.bstLine .here i { background:var(--y); color:#15232b; }
+.bstLine .miss i { background:#af3b30; }
+.shiftStats { display:flex; gap:6px; }
+.shiftStats div { text-align:center; background:#223241; padding:12px 3px; border-radius:11px; font:14px B; color:#c7d3de; flex:1; }
+.shiftStats strong { display:block; margin-top:4px; color:white; font:21px C; }
+.shiftStats div:first-child strong { color:#7befd0; }
+.shiftAction { width:100%; }
+.shiftAction:disabled { opacity:.52; cursor:default; }
+.shiftActions { display:flex; gap:8px; margin-top:9px; }
+.shiftActions button { flex:1; padding:0 7px; font-size:15px; }
+#cancelShift, #confirmShift { color:#ffa894; }
+.bill .receiptLine { font:22px C; justify-content:center; gap:10px; }
+@media(max-width:550px) {
+  .bstLine span { font-size:13px; }
+  .shiftHero { padding:12px; }
+  .shiftHero strong { font-size:20px; }
+  .coachArt { width:38%; }
+  .shiftStats strong { font-size:17px; }
+  .shiftStats div, .bstJob p { font-size:13px; }
+  .bstLink { font-size:15px; padding:0 9px; gap:6px; }
+  .bstLink span { font-size:13px; }
+  .bstLink b { font-size:13px; }
+  .bstJob .bill > div { padding:5px 0; }
+  #journey #shiftData { font-size:12px; }
+}
+@media(max-width:365px) {
+  .bstLine span { font-size:12px; }
+  .shiftHero strong { font-size:18px; }
+  .shiftHero div { letter-spacing:.6px; }
+  .shiftStats strong { font-size:15px; }
+  .bstLink span { font-size:12px; }
+}

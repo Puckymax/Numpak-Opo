@@ -18,6 +18,8 @@ Aturan simulasi BST 01 memakai gaji pokok Rp25.000, Rp2.500 per penumpang, bonus
 
 Melewatkan halte mengurangi pendapatan Rp5.000, satu bintang dan bonus ketepatan waktu. Benturan mengurangi Rp7.500 dan dua bintang. Pengereman keras mengurangi satu bintang. Penghasilan tidak bisa negatif. Uji dengan `node --test bus.test.mjs economy.test.mjs exchange.test.mjs`.
 
+**Versi pengembangan 4B** • Tekan **Y → Shift sopir** atau **4 → BST 01**, lalu pilih **Mulai shift dari Sriwedari**. Tahan **W / Maju** untuk berangkat. Gunakan **Y** untuk melihat status, melewati halte antara atau membatalkan shift tanpa bayaran. Tunggu penumpang turun di Gladag agar laporan gaji muncul. Mode pengemudi bebas dan penumpang tetap tersedia. Build berhasil. Pengujian perjalanan lengkap dan rilis HTML 4B masih tertunda. Unduhan di atas masih 4A.
+
 ## Tahap 4A • Pengemudi becak dan dompet
 
 [Galeri 11 gambar](docs/verifikasi/becak-4a) · [Rute dekat](docs/verifikasi/becak-4a/pekerjaan.jpg) · [Rute jauh](docs/verifikasi/becak-4a/jauh.jpg) · [Struk](docs/verifikasi/becak-4a/struk.jpg) · [Riwayat](docs/verifikasi/becak-4a/riwayat.jpg)

@@ -24,7 +24,7 @@ const illustration = `<svg viewBox="0 0 210 100" aria-hidden="true">
   <path stroke="#ffde71" stroke-width="3" d="M109 29 164 25"/>
   </g></svg>`
 
-export function jobBoard({ trips, dialog, close, begin, time }) {
+export function jobBoard({ trips, dialog, close, begin, time, openBST }) {
   const $ = (selector) => document.querySelector(selector)
   const { jobs, account } = trips
   const route = (job) => `${job.point.name} <b>→</b> ${job.end}`
@@ -43,7 +43,7 @@ export function jobBoard({ trips, dialog, close, begin, time }) {
       <span>${count} perjalanan <i>•</i> <b>★ ${count ? (stars / count).toFixed(1).replace('.', ',') : '–'}</b></span>
       ${illustration}</div>`
   }
-  function board(tab = 0) {
+  function board(tab = 0, back = null) {
     const { current } = trips
     const history = tab === 2
     const choices = current ? ['Sedang mengantar', 'Riwayat'] : ['Jarak dekat', 'Jarak jauh', 'Riwayat']
@@ -77,13 +77,16 @@ export function jobBoard({ trips, dialog, close, begin, time }) {
             })
             .join('')
     show(
-      'Pengemudi becak',
-      `${summary()}<div class="jobTabs">${tabs}</div>
+      back ? 'Riwayat dompet' : 'Pekerjaan',
+      `${summary()}${back ? '' : '<button id="jobBST" class="bstLink"><b>BST 01</b> Shift sopir <span>Sriwedari → Gladag ›</span></button>'}
+      ${back ? '' : `<h3 class="cabLabel">Becak Solo</h3><div class="jobTabs">${tabs}</div>`}
       <p>${history ? 'Lima perjalanan terakhir' : current ? 'Ikuti garis kuning. Berhenti dalam jarak 8 m lalu tekan B atau ketuk Antar.' : 'Pilih rute untuk langsung berangkat bersama penumpang dari pangkalan.'}</p>
       <div class="offers">${list}</div>
       <p class="saveInfo">${status()}</p>
-      <details><summary>Tarif dan penilaian</summary><p>Rp5.000 + Rp500 per 25 m rute, dibulatkan ke kelipatan terdekat. Mulai dari 5 bintang. Benturan mulai 2 m/s atau memutar lebih dari 35% mengurangi nilai. Tip Rp2.000 untuk 5 bintang, Rp1.000 untuk 4. Menunggu tidak mengurangi nilai. Waktu tunggu pangkalan berjalan saat bermain.</p></details>`,
+      ${back ? '<button id="reportBack" class="yellow shiftAction">Kembali ke laporan</button>' : `<details><summary>Tarif dan penilaian becak</summary><p>Rp5.000 + Rp500 per 25 m rute, dibulatkan ke kelipatan terdekat. Mulai dari 5 bintang. Benturan mulai 2 m/s atau memutar lebih dari 35% mengurangi nilai. Tip Rp2.000 untuk 5 bintang, Rp1.000 untuk 4. Menunggu tidak mengurangi nilai. Waktu tunggu pangkalan berjalan saat bermain.</p></details>`}`,
     )
+    if (back) { $('#reportBack').onclick = back; return }
+    $('#jobBST').onclick = openBST
     document.querySelectorAll('[data-pane]').forEach((b) => (b.onclick = () => board(+b.dataset.pane)))
     document.querySelectorAll('[data-job]').forEach((b) => (b.onclick = () => begin(jobs[+b.dataset.job])))
     if ($('#keepRide')) {

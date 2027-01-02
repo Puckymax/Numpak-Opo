@@ -1,3 +1,5 @@
+import { bstJob } from './bst-job'
+import { clockText, shiftPay } from './shift.mjs'
 import { jobBoard } from './jobs'
 import { rupiah } from './economy.mjs'
 import { prepareRail, crossingVisuals } from './batara-south'
@@ -805,7 +807,7 @@ async function main() {
     $('#work b').textContent = rupiah(trips.account.data.balance)
   }
   const jobs = jobBoard({
-    trips, dialog, close, time: () => clock,
+    trips, dialog, close, time: () => clock, openBST: () => paidBus.overview(),
     begin(job) {
       if (trips.ride || job.point.ready > clock) return
       // Find space in the eastbound lane inside the normal pickup radius.
@@ -938,7 +940,30 @@ async function main() {
     $('#current').textContent = 'Batik Solo Trans'
     changeBusView(bus.role === 'driver' ? 0 : 1)
   }
+  const paidBus = bstJob({
+    bus, account: trips.account, dialog, close,
+    hasFare: () => !!trips.current,
+    leave: () => leaveBus(),
+    history: back => jobs.board(2, back),
+    start() {
+      if (trips.current || bus.role || line.role || foot.taxi || foot.transition) return
+      const parked = parkedVehicle()
+      // A parked player vehicle must not strand the guided bus en route.
+      const from = stopCenter(busStops[0]), end = stopCenter(busStops.at(-1))
+      for (let u = Math.max(from,parked.x-20); u <= Math.min(end,parked.x+20); u+=1) {
+        if (blockedBerth(world.mainAt(u,busLane),parked)) {
+          close()
+          return toast('Kendaraanmu menghalangi lajur BST • Pindahkan dulu')
+        }
+      }
+      if (!berthFree(busStops[0]) || !bus.startShift()) return
+      close()
+      clearBerth()
+      rideBus()
+    },
+  })
   function leaveBus(retry = false) {
+    if (bus.shift) return paidBus.overview()
     if (!retry && (stopRequested || !bus.ready)) {
       stopRequested = !stopRequested
       return
@@ -955,6 +980,7 @@ async function main() {
     toast('Turun di halte ' + bus.current.name)
   }
   function busMenu() {
+    if (bus.shift) return paidBus.overview()
     if (foot.taxi || foot.transition || line.role) return toast('Turun dahulu untuk berganti moda')
     if (bus.role) {
       dialog(
@@ -990,8 +1016,10 @@ async function main() {
        <p>Rute simulasi satu arah. Pilih halte awal. Waktu perkiraan dari Sriwedari dalam menit dan detik, di luar antrean.</p>
        <div class="route bst">${busStops.map((s, i) => '<button data-bst="' + i + '" ' + (i === starts.length ? 'disabled' : '') + ' aria-pressed="' + (s === start) + '">' + s.name + '<small>' + time(timetable[i]) + '</small></button>').join('')}</div>
        <button id="visitBus">Jalan kaki di halte</button>
-       <div class="roles"><button id="rideBus"><strong>Naik sebagai penumpang</strong><small>Perjalanan otomatis • C ganti kamera</small></button><button id="driveBus" class="yellow"><strong>Jadi pengemudi</strong><small>W maju • S rem • Jalur terpandu</small></button></div>`,
+       <div class="roles"><button id="rideBus"><strong>Naik sebagai penumpang</strong><small>Perjalanan otomatis • C ganti kamera</small></button><button id="driveBus" class="yellow"><strong>Jadi pengemudi</strong><small>W maju • S rem • Jalur terpandu</small></button></div>
+       <button class="bstLink" id="shiftMenu"><b>BST 01</b> Shift sopir <span>Hingga Rp55.000 ›</span></button>`,
     )
+    $('#shiftMenu').onclick = paidBus.overview
     const options = document.querySelectorAll('[data-bst]')
     options.forEach(
       (button, i) =>
@@ -1141,6 +1169,7 @@ async function main() {
     $('#railCamera').textContent = views[railView] + ' · C'
   }
   function changeDuty() {
+    if (bus.shift) return paidBus.overview()
     if (bus.role) {
       bus.change()
       return changeBusView(bus.role === 'driver' ? 0 : 1)
@@ -1246,7 +1275,7 @@ async function main() {
           ['Y', 'Batik Solo Trans • penumpang atau pengemudi'],
           ['N', 'Batara Kresna • penumpang atau masinis'],
           ['H', 'Sirene damkar'],
-          ['4', 'Pekerjaan dan dompet becak'],
+          ['4', 'Pekerjaan becak, shift BST dan dompet'],
           ['B', 'Becak • Berhenti untuk jemput / antar'],
           ['C', 'Kejar, pengemudi, sinematik, bebas'],
           ['T', 'Lihat 360° • A / D untuk memilih'],
@@ -1996,6 +2025,13 @@ async function main() {
     if (bus.role) {
       ;({ x, z, angle } = foot.position(bus.car))
       velocity = bus.speed
+      if (bus.shift && !bus.next && bus.current) {
+        const slip = bus.finishShift(trips.account)
+        if (slip) {
+          updateWallet()
+          paidBus.report(slip)
+        }
+      }
       if (stopRequested && bus.ready) leaveBus(true)
     }
     if (foot.taxi) {
@@ -2188,21 +2224,31 @@ async function main() {
   function hud(now) {
     const speed = Math.round(Math.abs(velocity) * 3.6),
       ratio = speed / (bus.role ? 40 : line.role ? 48 : fleet[id][1])
+    if ($('#shiftData').hidden === !!bus.shift) {
+      $('#shiftData').hidden = !bus.shift
+      $('#alight').hidden = !!bus.shift
+    }
     if (bus.role) {
       const manual = bus.role === 'driver'
       document.body.classList.toggle('manualRail', manual)
-      writeText('#duty', 'BST 01   /   ' + (manual ? 'PENGEMUDI' : 'PENUMPANG'))
+      const shift = bus.shift
+      writeText('#duty', 'BST 01   /   ' + (shift ? 'SHIFT SOPIR' : manual ? 'PENGEMUDI' : 'PENUMPANG'))
+      if (shift) {
+        const t = shift.remaining
+        const time = shift.skipped.length ? 'Tanpa bonus waktu' : t < 0 ? 'Lewat ' + clockText(-t) : 'Sisa ' + clockText(t)
+        writeText('#shiftData', shift.passengers + ' penumpang  ·  ★ ' + shiftPay(shift).stars + '  ·  ' + time)
+      }
       writeText('#station', bus.current?.name ??
         '→ ' + bus.next.name + ' · ' + Math.ceil(stopCenter(bus.next) - bus.car.X) + ' m')
       writeText('#boarding', stopRequested && bus.ready
         ? 'Jalur turun terhalang · Menunggu'
         : bus.current
-          ? bus.phase + (bus.next ? ' · ' + bus.next.name : '')
+          ? (shift && !bus.next ? 'Menunggu penumpang turun' : bus.phase) + (bus.next ? ' · ' + bus.next.name : '')
           : manual
             ? 'W maju · S rem · Spasi darurat'
             : 'Perjalanan otomatis')
       $('#railProgress').value = bus.progress
-      writeText('#switchDuty', manual ? 'Jadi penumpang' : 'Jadi pengemudi')
+      writeText('#switchDuty', shift ? 'Shift · Y' : manual ? 'Jadi penumpang' : 'Jadi pengemudi')
       writeText('#alight', stopRequested ? 'Batal turun' : bus.ready ? 'Turun' : 'Pesan turun')
     } else if (!line.role) {
       const action = foot.active ? foot.action(x, z) : null
