@@ -123,3 +123,16 @@ test('A frozen solar clock still admits vehicles. Fast-forward changes demand wi
   assert.equal(flow.value, 1)
   assert(traffic.slice(0, 42).every((c) => Math.abs(c.spd) === 8))
 })
+
+test('A vehicle beyond draw distance still completes both junctions before retirement', () => {
+  const { traffic, flow } = setup(480)
+  const car = traffic.find((c) => !c.feeder && c.demand > 0)
+  for (const X of [148, 204, 255, 315, 345, 385]) {
+    car.X = X
+    flow.update(0.51, 120, -200, 0)
+    assert(!car.returnIn)
+  }
+  car.X = 415
+  flow.update(0.51, 120, -200, 0)
+  assert.equal(car.returnIn, Infinity)
+})

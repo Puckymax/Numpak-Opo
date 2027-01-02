@@ -1,3 +1,4 @@
+import { trafficDemand } from './density.mjs'
 import { arrive, advanceBranch, advanceExit, exitBlocked, follow } from './junction.mjs'
 import { burn, fuelMeter, grades, litres, specs } from './fuel.mjs'
 import { fuelPanel } from './fuel-panel'
@@ -348,6 +349,7 @@ async function main() {
   }
   const mist = roadMist(scene, quality.level < 2)
   const daylight = climate.daylight
+  const density = trafficDemand(traffic, world, daylight.minute)
   let displayedMinute = -1
   function updateTime() {
     const minute = Math.floor(daylight.minute)
@@ -1451,13 +1453,14 @@ async function main() {
     for (const c of traffic) {
       if (
         c === bus.car ||
+        c.returnIn ||
         c.rank ||
         Math.abs(c.offset - busLane) > 1 ||
         Math.abs(c.X - bus.car.X) > c.half + 5
       )
         continue
       let u = -1075
-      while (traffic.some((v) => v !== c && Math.abs(v.offset - busLane) < 1 && Math.abs(v.X - u) < 6))
+      while (traffic.some((v) => v !== c && !v.returnIn && Math.abs(v.offset - busLane) < 1 && Math.abs(v.X - u) < 6))
         u += 7
       c.X = u
     }
@@ -2711,6 +2714,7 @@ async function main() {
     const control = keys[' '] ? -2 : keys.s ? -1 : keys.w ? 1 : 0
     line.advance(dt, x, z, person ? 0.29 : r, control, platform?.deck ? platform.station : null)
     for (const gate of network.gates) gate.update(dt,line)
+    density.update(dt, daylight.minute, x, z, foot.parked)
     world.lights.update(
       dt,
       traffic,
@@ -2940,6 +2944,7 @@ async function main() {
     const emergency = siren && id === 6 && !foot.active && !foot.taxi && !bus.role && !line.role
     const playerBody = line.role || bus.role || foot.taxi ? null : { x, z, angle, half: base, width: r }
     for (const car of traffic) {
+      if (car.returnIn === Infinity) continue
       if (car.feeder) {
         const sideRoad = car.right ? branch.right : branch
         if (car.returnIn) {

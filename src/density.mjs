@@ -132,12 +132,14 @@ export function trafficDemand(traffic, world, minute) {
         if (c.demand === undefined) continue
         if (c.demand > value) {
           // Vehicles already on a side road finish their entire manoeuvre.
-          // Never pull a car from a visible lane, a queue or a crossing.
+          // Keep the entire linked corridor active until the last junction
+          // is clear, even when a tail is beyond the camera draw distance.
           if (c.returnIn === Infinity) continue
           if (c.feeder) {
             if (c.returnIn) rest(c)
           } else if (
             !c.g.visible &&
+            (c.X < 108 || c.X > 402) &&
             Math.abs(c.X - x) > 235 &&
             (c.lamps?.speed ?? 0) > 1 &&
             !world.lights.crossings.some((s) => Math.abs(c.X - s.X) < 26)

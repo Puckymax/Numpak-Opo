@@ -1,3 +1,4 @@
+import { demandAt, flowLabel } from './density.mjs'
 import { clockLabel, phaseName, rates, solarDate, soloTime, sunAt } from './solar.mjs'
 import { Sunrise, Sunset, Sun, Moon, Pause, createElement } from 'lucide'
 
@@ -32,17 +33,27 @@ export function timePanel({ clock, dialog, close, apply }) {
     ['Senja', Sunset],
     ['Malam', Moon],
   ]
+  const profile = Array.from({ length: 49 }, (_, i) => i * 4 + ',' + (27 - 21 * demandAt(i * 30))).join(' ')
   dialog(
     'Waktu Solo',
     `<section class="solarPanel">
-    <div id="horizon">${landscape}</div>
+    <div id="horizon">${landscape}
+      <div class="flowPreview">
+        <span>Arus lalu lintas <b id="flowLabel" aria-live="polite"></b></span>
+        <svg viewBox="-5 0 202 33" aria-hidden="true">
+          <polygon points="0,32 ${profile} 192,32" fill="#48cebe" opacity=".19"/>
+          <polyline points="${profile}" stroke="#8ee5d3" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+          <circle id="flowMarker" r="4.6" fill="#ffcc28" stroke="#171e2a" stroke-width="1.4"/>
+        </svg>
+      </div>
+    </div>
     <div class="solarRead"><strong id="solarHour"></strong><div><b id="solarPhase"></b><small id="solarDate"></small></div></div>
     <input id="solarRange" aria-label="Jam simulasi" type="range" min="0" max="1439" step="1" value="${Math.floor(clock.minute)}">
     <div class="solarMarks"><div>${icon(Sunrise)} Terbit <b id="solarRise"></b></div><div>${icon(Sunset)} Terbenam <b id="solarSet"></b></div></div>
     <div class="solarPresets">${presets.map(([label, shape], i) => `<button data-hour="${i}">${icon(shape)}${label}</button>`).join('')}</div>
     <div class="solarRate"><strong>Laju waktu</strong><small id="solarDuration"></small></div>
     <div class="solarSpeeds">${rates.map((v) => `<button data-rate="${v}" aria-label="${v ? v + ' kali' : 'Bekukan jam'}">${v ? v + '×' : icon(Pause)}</button>`).join('')}</div>
-    <p>Hanya mengubah waktu visual. Jadwal kerja dan misi harian tetap berjalan seperti biasa.</p>
+    <p>Arus berubah bertahap. Jadwal kerja dan misi harian tetap berjalan seperti biasa.</p>
     ${clock.saved ? '' : '<p class="timeWarning">Penyimpanan tidak tersedia. Pengaturan hanya berlaku selama sesi ini.</p>'}
     <footer><button id="solarNow">WIB sekarang</button><button id="solarApply" class="yellow">Terapkan</button></footer>
   </section>`,
@@ -51,6 +62,10 @@ export function timePanel({ clock, dialog, close, apply }) {
   const input = $('#solarRange')
   function update() {
     const m = Number(input.value)
+    const demand = demandAt(m)
+    $('#flowLabel').textContent = flowLabel(demand)
+    $('#flowMarker').setAttribute('cx', (m / 1440) * 192)
+    $('#flowMarker').setAttribute('cy', 27 - 21 * demand)
     const sun = sunAt(date, m)
     const phase = phaseName(sun.altitude, m < date.noon)
     $('#solarHour').textContent = clockLabel(m)

@@ -2070,7 +2070,7 @@ nav #solarTime { padding:0 12px; gap:8px; color:#fff; font:18px C; font-variant-
 dialog:has(.solarPanel) { width:min(510px,94vw); padding:19px; }
 dialog:has(.solarPanel) .heading { margin-bottom:12px; }
 dialog:has(.solarPanel) h2 { font-size:26px; }
-#horizon { border-radius:14px; overflow:hidden; height:128px; }
+#horizon { position:relative; border-radius:14px; overflow:hidden; height:128px; }
 #horizon.blue { background:linear-gradient(#2477ad,#88dbf9 60%,#ffe5bb); }
 #horizon.gold { background:linear-gradient(#644f93,#fc936d 54%,#ffdc73 79%,#f2c57b); }
 #horizon.night {
@@ -2079,6 +2079,19 @@ dialog:has(.solarPanel) h2 { font-size:26px; }
     linear-gradient(#111936,#344a79 66%,#ac7d93);
 }
 #horizon svg { width:100%; height:100%; }
+.flowPreview {
+  position:absolute; inset:auto 0 0; display:flex; align-items:center;
+  background:#0a1525df; padding:3px 12px; gap:10px;
+}
+.flowPreview span { white-space:nowrap; color:#c7d9e5; font-size:14px; }
+.flowPreview b { margin-left:6px; color:var(--y); }
+#horizon .flowPreview svg { height:32px; margin-left:auto; width:min(49%,202px); }
+@media(max-width:430px), (max-height:510px) {
+  .flowPreview { gap:3px; padding:1px 7px; }
+  .flowPreview span { font-size:12px; }
+  .flowPreview b { margin-left:3px; }
+  #horizon .flowPreview svg { min-width:0; height:24px; }
+}
 #orb { fill:#fff4af; }
 .solarRead,.solarRate,.solarMarks { display:flex; align-items:center; justify-content:space-between; gap:6px; }
 .solarRead { margin-top:10px; }

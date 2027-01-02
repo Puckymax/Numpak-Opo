@@ -12,7 +12,15 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6G • Kepadatan lalu lintas
 
-Pola simulasi memakai dua jam sibuk, pukul 06.30–09.00 dan 16.00–18.00 WIB. Arus paling sepi terjadi pukul 23.00–04.00. Jadwal ini merupakan pilihan desain gim. Modul pengatur armada sudah diuji, integrasi dan rilis HTML menyusul.
+Tekan **5** atau ketuk jam di layar. Geser waktu dan lihat titik kuning pada grafik arus lalu lintas. Untuk membandingkan kedua periode, pilih **08.00** atau **02.00**, bekukan jam dengan tombol jeda lalu tekan **Terapkan**. Di luar perjalanan aktif, buka **M → Zebra Cross** untuk mengamati simpang Ngarsopuro. Beri waktu agar kendaraan yang sudah di jalan melewati simpang.
+
+Pola simulasi memakai dua jam sibuk, pukul **06.30–09.00** dan **16.00–18.00 WIB**. Arus paling sepi terjadi pukul **23.00–04.00**. Waktu dan jumlah kendaraan merupakan pilihan desain gim. Grafik menunjukkan target kepadatan sesuai jam, sedangkan panjang antrean di jalan juga bergantung pada lampu, kereta, hujan dan hambatan.
+
+Di koridor Slamet Riyadi, target armada mobil dan motor NPC berubah bertahap dari 11 kendaraan pada dini hari menjadi 27 saat siang dan 42 pada jam sibuk. Angka ini mencakup kedua jalan masuk di simpang Ngarsopuro. Kendaraan yang sedang berbelok menyelesaikan manuvernya. Pengemudi di antara kedua simpang tetap mengikuti antrean hingga keluar koridor. Kamera, tabrakan dan lampu hanya menampilkan atau memperhitungkan kendaraan yang aktif.
+
+Membekukan jam mempertahankan target arus. Kendaraan tetap bergerak dan penyesuaian armada berjalan. Mengubah jam tidak mempercepat kendaraan, jadwal BST, Batara Kresna, hitungan waktu pekerjaan atau kalender misi harian.
+
+Pemeriksaan di Chromium untuk antrean BST, hujan, akses penyeberang dan anggaran bayangan sudah lulus. Rilis HTML masih 6F.
 
 ## Tahap 6F • Ngarsopuro–Teuku Umar
 
@@ -967,7 +975,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 6G aktif** • Variasikan kepadatan jam sibuk dan jam sepi di koridor Ngarsopuro–Teuku Umar. Jalankan `node --test corridor.test.mjs junction.test.mjs` untuk memeriksa prioritas kereta, pemisahan arus, antrean per lajur dan perpanjangan lampu hijau.
+**Tahap 6G aktif** • Uji kepadatan jam sibuk dan jam sepi di koridor Ngarsopuro–Teuku Umar. Jalankan `node --test density.test.mjs corridor.test.mjs junction.test.mjs` untuk memeriksa prioritas kereta, pemisahan arus, antrean per lajur dan perpanjangan lampu hijau.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
