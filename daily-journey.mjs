@@ -5,7 +5,7 @@ import { soloDay } from './src/daily.mjs'
 import { wallet, walletKey } from './src/economy.mjs'
 
 export async function dailyJourney(p, shots) {
-  const click = (selector) => p.locator(selector).click({ timeout: 12000 })
+  const click = (selector) => p.locator(selector).click({ timeout: selector === '#garage' ? 90000 : 12000 })
   const step = (t) => p.evaluate((t) => journey.step(t), t)
   const action = () => p.keyboard.press('b')
   const hold = async (key, dt) => {
@@ -25,6 +25,13 @@ export async function dailyJourney(p, shots) {
     assert.equal(await p.locator('[data-profession]').count(), 8)
   }
   await p.addStyleTag({ content: '*{transition:none!important}' })
+  if (process.env.CAREER) {
+    await click('#garage')
+    await click('[data-lot=personal]')
+    await click('[data-car="3"]')
+    await step(0.1)
+    assert.match(await p.innerText('#current'), /Sepeda/)
+  }
   await board()
   assert(await p.locator('#dayClaim').isDisabled())
   await shot('awal')
@@ -51,6 +58,7 @@ export async function dailyJourney(p, shots) {
   await action()
   await click('#keepDriving')
   await step(0.1)
+  if (process.env.CAREER) assert.match(await p.innerText('#current'), /Sepeda/)
   await board()
   assert.equal(await p.locator('.dayGrid .earned').count(), 1)
   await shot('becak')
@@ -71,6 +79,7 @@ export async function dailyJourney(p, shots) {
   }
   await click('#operatorFree')
   await step(0.2)
+  if (process.env.CAREER) assert.match(await p.innerText('#current'), /Sepeda/)
   await board()
   assert.equal(await p.locator('.dayGrid .earned').count(), 2)
   await click('[data-profession=freight]')
@@ -88,6 +97,7 @@ export async function dailyJourney(p, shots) {
   await step(3.1)
   await click('#haulFree')
   await step(0.2)
+  if (process.env.CAREER) assert.match(await p.innerText('#current'), /Sepeda/)
   const saved = await account()
   assert.equal(saved.count, 3)
   assert.equal(saved.daily.income, saved.balance)

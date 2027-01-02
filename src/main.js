@@ -1,3 +1,5 @@
+import { catalog } from './dealer.mjs'
+import { showroom } from './showroom'
 import { available, soloDay } from './daily.mjs'
 import { freightService, roadPose } from './freight.mjs'
 import { freightBoard, freightHud } from './freight-job'
@@ -82,7 +84,7 @@ import { PI, V, sin, cos, clamp, texture, nearest, makeCity } from './world'
 import { vehicle, fleet, cityBus } from './vehicles'
 const $ = (s) => document.querySelector(s),
   game = $('#game'),
-  modal = $('dialog'),
+  modal = $('body > dialog'),
   ctx = $('#radar').getContext('2d')
 const asset = (file) => window.localAssets?.[file] || 'assets/' + file
 const icons = () =>
@@ -563,7 +565,7 @@ async function main() {
   window.onresize = resize
   resize()
   resetAt()
-  select(0)
+  select(trips.account.garage.active ?? 0)
   az = -0.069
   el = 0.181
   const gauge = []
@@ -1097,6 +1099,7 @@ async function main() {
     calendar = soloDay()
     trips.account.refresh()
     updateWallet()
+    dealer.refresh()
     if (!modal.open) return
     if ($('#dayClaim')) return jobs.daily()
     if ($('#jobDaily')) jobs.board(Number($('.jobTabs [aria-pressed=true]').dataset.pane))
@@ -1839,7 +1842,9 @@ async function main() {
     )
   }
   let photos
-  function chooseVehicle(i) {
+  function chooseVehicle(i, career) {
+    if (!foot.active && clipsShelter(x,z,angle,i)) return toast('Beri jarak dari halte sebelum mengganti kendaraan')
+    if (!trips.account.equip(career ? i : null)) return toast('Kendaraan belum dimiliki')
     if (foot.active) {
       const r = nearest(x, z, world.roads)
       if (
@@ -1850,10 +1855,9 @@ async function main() {
       )
         resetAt()
       else spawn(r.u, r.v, r.a, r.b)
-    } else if (clipsShelter(x, z, angle, i)) {
-      return toast('Beri jarak dari halte sebelum mengganti kendaraan')
     }
     select(i)
+    toast(career ? 'Mode karier • '+fleet[i][0] : 'Mode bebas • '+fleet[i][0])
   }
   function garage() {
     if (freight.current) return shipping.status()
@@ -1899,39 +1903,17 @@ async function main() {
       view(0)
       pipeline.draw()
     }
-    dialog(
-      'Garasi',
-      '<div class="grid">' +
-        fleet
-          .map(
-            ([n, v], i) =>
-              '<button class="' +
-              (id === i ? 'selected' : '') +
-              '"><img src="' +
-              photos[i] +
-              '" alt="">' +
-              n +
-              '<small>' +
-              v +
-              ' km/h</small></button>',
-          )
-          .join('') +
-        '</div><p class="credit">Sport GT · Car Concept © 2024 Darmstadt Graphics Group GmbH / Eric Chadwick · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a> · <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank">Model asli</a> · Mesh dan material disesuaikan.</p>',
-    )
-    const gallery = document.createElement('button')
-    gallery.id = 'inspect'
-    gallery.textContent = 'Lihat 360°'
-    gallery.className = 'yellow'
-    gallery.onclick = inspect
-    $('.heading h2').after(gallery)
-    document.querySelectorAll('.grid button').forEach(
-      (b, i) =>
-        (b.onclick = () => {
-          chooseVehicle(i)
-          close()
-        }),
-    )
+    dealer.board()
   }
+  const dealer = showroom({
+    account:trips.account, fleet, dialog, photos:()=>photos, current:()=>id,
+    updateWallet, preview:inspect,
+    drive(i,career) {
+      if (inspection) leaveStudio()
+      else close()
+      chooseVehicle(i,career)
+    },
+  })
   // Reuse the game's renderer, switching to a small studio without reloading the models.
   const studio = new T.Scene(),
     studioCam = new T.PerspectiveCamera(35, 1, 0.04, 80)
@@ -1971,9 +1953,37 @@ async function main() {
   )
   floor.rotation.x = -PI / 2
   studio.add(floor)
+  // Floor markings for the dealer, scaled to the displayed vehicle's footprint.
+  const dialMap = texture(512,512,c=>{
+    c.translate(256,256)
+    c.lineWidth=2
+    c.strokeStyle='#b3f6eeaa'
+    c.beginPath()
+    c.arc(0,0,234,0,2*PI)
+    c.stroke()
+    for(let i=0;i<120;i++){
+      c.rotate(PI/60)
+      c.fillStyle=i%10 ? '#c4eff293' : '#ffda5c'
+      c.fillRect(-1,238,2,i%10 ? 5 : 12)
+    }
+    c.strokeStyle='#ffd246'
+    c.lineWidth=4
+    for(let i=0;i<4;i++){
+      c.rotate(PI/2)
+      c.beginPath()
+      c.arc(0,0,234,0,.32)
+      c.stroke()
+    }
+  })
+  const markings = new T.Mesh(new T.PlaneGeometry(1,1),
+    new T.MeshBasicMaterial({map:dialMap,transparent:true,depthWrite:false}))
+  markings.rotation.x=-PI/2
+  studio.add(markings)
   studio.fog = new T.Fog(0x637482, 12, 35)
   let inspection = false,
     showIndex = 0,
+    studioPage = null,
+    fromGarage = false,
     spin = 0,
     lift = 0,
     dolly = 1,
@@ -1995,8 +2005,16 @@ async function main() {
     dirty = true
     $('#showName').textContent = fleet[showIndex][0]
     $('#count').textContent = String(showIndex + 1).padStart(2, '0') + ' / ' + fleet.length
+    if (selling()) dealer.detail(showIndex)
   }
-  function inspect() {
+  function selling() {
+    return studioPage==='dealer'||studioPage==='personal'
+  }
+  function browse(delta) {
+    const order=selling()?catalog:null
+    showVehicle(order ? order[(order.indexOf(showIndex)+delta+order.length)%order.length] : showIndex+delta)
+  }
+  function inspect(start=id, page=null) {
     if (freight.current) return shipping.status()
     if (operator.current) return earthworks.status()
     if (fire.current) return brigade.status()
@@ -2009,9 +2027,15 @@ async function main() {
     drag = false
     document.body.classList.add('inspect')
     sounds?.silence()
-    showVehicle(id)
+    fromGarage = page !== null
+    studioPage = page ?? (trips.account.garage.active!==null ? 'personal' : null)
+    $('#studio').classList.toggle('selling',selling())
+    $('#choose').disabled=false
+    $('#choose').textContent='Pakai kendaraan'
+    $('#lotNote').textContent='Seret untuk memutar • Gulir untuk zoom'
+    showVehicle(start)
   }
-  function leaveStudio(use = false) {
+  function leaveStudio() {
     if (vehicles[showIndex].parts.rider) vehicles[showIndex].parts.rider.visible = true
     studio.remove(vehicles[showIndex].g)
     scene.add(model)
@@ -2019,13 +2043,22 @@ async function main() {
     drag = false
     keys = {}
     document.body.classList.remove('inspect')
-    if (use) chooseVehicle(showIndex)
+    $('#studio').classList.remove('selling')
     last = performance.now()
   }
-  $('#prev').onclick = () => showVehicle(showIndex - 1)
-  $('#next').onclick = () => showVehicle(showIndex + 1)
-  $('#choose').onclick = () => leaveStudio(true)
-  $('#back').onclick = () => leaveStudio()
+  function studioBack() {
+    leaveStudio()
+    if (fromGarage) dealer.board(studioPage)
+  }
+  function useStudio() {
+    if (selling()) return dealer.confirm()
+    leaveStudio()
+    chooseVehicle(showIndex,false)
+  }
+  $('#prev').onclick = () => browse(-1)
+  $('#next').onclick = () => browse(1)
+  $('#choose').onclick = useStudio
+  $('#back').onclick = studioBack
   window.addEventListener('resize', () => {
     dirty = true
   })
@@ -2036,7 +2069,17 @@ async function main() {
       h = [0.59, 0.636, 0.604, 0.55, 0.115, 2.59, 1.71, 1.71, 0.63, 0.88, 1.85, 1.7][i]
     const distance = [6.74, 3.12, 3.21, 2.96, 1.39, 14.97, 11.78, 11.78, 3.25, 5.36, 12.2, 12.2][i] * dolly
     studioCam.aspect = cam.aspect
-    const d = distance * Math.max(1, (i === 0 || [5, 6, 7, 10, 11].includes(i) ? 1.62 : 1.1) / cam.aspect)
+    const large = i === 0 || [5,6,7,10,11].includes(i)
+    const compact = innerHeight <= 520
+    // Leave room for the specification strip and both rows of controls.
+    const fit = selling() ? (compact ? (innerHeight < 360 ? 1.67 : 1.46) : (large ? 1.21 : 1.42)) : 1
+    const d = distance * Math.max(fit, (large ? 1.62 : 1.1) / cam.aspect)
+    markings.visible = selling()
+    markings.scale.setScalar([6.55,2.92,2.94,2.68,1.24,12.4,10.25,10.25,2.98,4.6,10.25,10.25][i])
+    markings.position.set(0,.003,i===5?-1.23:0)
+    if (selling() && cam.aspect > 1)
+      studioCam.setViewOffset(innerWidth,innerHeight,0,compact?13:16,innerWidth,innerHeight)
+    else studioCam.clearViewOffset()
     studioCam.far = Math.max(132, d + 24)
     studioCam.updateProjectionMatrix()
     const center = i === 5 ? -1.23 : 0
@@ -2120,12 +2163,12 @@ async function main() {
     const k = key(e)
     if (e.metaKey || e.ctrlKey || e.altKey) return
     if (inspection) {
-      if (e.repeat) return
-      if (k === 'a' || k === 'd') showVehicle(showIndex + (k === 'd' ? 1 : -1))
-      if (k === 'escape' || k === 't') leaveStudio()
+      if (dealer.sale.open || e.repeat) return
+      if (k === 'a' || k === 'd') browse(k === 'd' ? 1 : -1)
+      if (k === 'escape' || k === 't') studioBack()
       if (k === 'enter') {
         e.preventDefault()
-        leaveStudio(true)
+        useStudio()
       }
       return
     }
@@ -2368,6 +2411,13 @@ async function main() {
   }
   const input = (a, b) => (keys[a] || 0) - (keys[b] || 0)
   function tick(dt) {
+    // Return the work vehicle when the player regains control, including after a cancellation.
+    const personal=trips.account.garage.active
+    if (personal!==null && id!==personal && !foot.active && !foot.taxi && !foot.transition &&
+        !bus.role && !line.role && !trips.current && !motorJob() && !operator.current && !fire.current && !freight.current) {
+      if (clipsShelter(x,z,angle,personal) || world.blocked(x,z,fleet[personal][4]) || line.blocks(x,z,fleet[personal][4])) resetAt()
+      select(personal)
+    }
     clock += dt
     const [, , , base, r] = fleet[id]
     const person = foot.active || foot.taxi

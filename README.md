@@ -14,6 +14,23 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Dompet v4 menyalin data versi sebelumnya tanpa menghapusnya. Saldo, hadiah misi, bintang dan lima transaksi terakhir tetap tersedia. Harga simulasi mengikuti skala upah di dalam gim. Sepeda menjadi kendaraan awal gratis. Pembelian menyimpan kepemilikan dan memotong saldo dalam satu penulisan tanpa mengurangi penghasilan misi.
 
+Buka **G** atau ketuk **Garasi**. Ada tiga pilihan.
+
+- **Mode bebas** menyediakan semua kendaraan. Pilih satu untuk kembali berkendara tanpa syarat kepemilikan. Koleksi tetap tersimpan.
+- **Garasi pribadi** menampilkan kendaraan milikmu. Pilih kendaraan untuk mengaktifkan mode karier. Gim mengingat pilihan ini saat dimuat ulang. Kendaraan dinas tersedia selama bekerja.
+- **Dealer** menampilkan model dari harga termurah. Buka satu model, seret untuk memutar, gulir untuk memperbesar, gunakan A/D atau panah layar untuk membandingkan. Periksa harga, kecepatan maksimum, akselerasi dan saldo. Tekan **Beli kendaraan**, periksa sisa saldo lalu pilih **Ya, beli**. Pilih **Pakai di karier** untuk langsung berkendara. Jika uang belum cukup, tombol menampilkan kekurangannya.
+
+| Kendaraan | Harga gim | Kendaraan | Harga gim |
+| --- | ---: | --- | ---: |
+| Sepeda | Gratis | Truk Bak | Rp460.000 |
+| Skateboard | Rp25.000 | Truk Tangki | Rp540.000 |
+| Becak Solo | Rp60.000 | Motor Balap | Rp650.000 |
+| Motor Matic | Rp125.000 | Damkar | Rp850.000 |
+| Motor Mberr | Rp285.000 | Excavator | Rp980.000 |
+| Truk Boks | Rp390.000 | Sport GT | Rp1.250.000 |
+
+Gunakan browser dan alamat gim yang sama untuk melanjutkan simpanan lokal. Jika penyimpanan diblokir, perubahan hanya berlaku selama sesi berjalan. Semua harga dan spesifikasi merupakan nilai permainan.
+
 ## Tahap 4I • Misi harian
 
 Hari berganti pukul 00.00 WIB sesuai jam perangkat. Selesaikan pekerjaan berbayar dari tiga profesi berbeda dan kumpulkan Rp100.000 dari pekerjaan untuk mendapat bonus Rp20.000. Masing-masing dari delapan profesi memberi Rp2.500 untuk penyelesaian pertama hari itu. Pekerjaan berulang tetap menambah penghasilan. Mulai hari kedua berturut-turut, bonus tambahan naik Rp5.000 per hari hingga Rp30.000. Hadiah yang belum diambil tetap tersedia setelah pergantian hari.

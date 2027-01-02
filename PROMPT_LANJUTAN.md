@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- ac93f2e • Dompet v4, kepemilikan kendaraan dan pengujian ekonomi 4J.
 - a758883 • Rilis misi harian 4I.
 - b990a56 • Sumber HTML 4I, panel misi PC dan sentuh. Lihat git log untuk commit rilis beserta galeri.
 - 3ae5c06 • Mesin misi harian, bonus beruntun, migrasi dompet v3 dan tes 4I.
@@ -639,7 +640,10 @@ TITIK LANJUT 4E • KURIR
 - Pemeriksaan tambahan • Paket yang diterima Pasar Pon tetap 100% dan muatan kedua turun menjadi 80% sesudah menabrak mobil uji. Membatalkan sesudah benturan tidak mengubah saldo. Tes dompet membaca lima jenis transaksi bersama. npm test dan uji umum HTML tanpa jaringan lulus. HTML dari 5cbb7bd cocok dengan dist lewat cmp dan node verify-offline.mjs docs/Numpak-Opo.html. Playwright menyajikan salinan lokal ke Chromium tanpa jaringan. Akses langsung file:// dan perangkat fisik belum diuji.
 
 TITIK LANJUT 4J • DEALER DAN GARASI PRIBADI
-- Dompet v4, src/dealer.mjs, src/economy.mjs. Pertahankan ID armada, harga plan 1, sepeda gratis dan migrasi v1–v3. Hitung penghasilan dari saldo + belanja − hadiah yang diklaim. Mode bebas bernilai null, karier menyimpan ID kendaraan milik pemain. Build dan OFFLINE=1 node --test *.test.mjs lulus 152 tes termasuk saldo pas, pembelian ulang, pemuatan simpanan lama, misi dan kuota. Berikutnya integrasi garasi, studio, uji dan HTML.
+- Dompet v4, src/dealer.mjs, src/economy.mjs. Pertahankan ID armada, harga plan 1, sepeda gratis dan migrasi v1–v3. Hitung penghasilan dari saldo + belanja − hadiah yang diklaim. Mode bebas bernilai null, karier menyimpan ID kendaraan milik pemain. Build dan OFFLINE=1 node --test *.test.mjs lulus 152 tes termasuk saldo pas, pembelian ulang, pemuatan simpanan lama, misi dan kuota.
+
+- Garasi, dealer dan konfirmasi ada di src/showroom.js, src/main.js dan style.css. G → Dealer → pilih model → Beli kendaraan → Ya, beli → Pakai di karier. G → Garasi pribadi untuk koleksi dan G → Mode bebas untuk semua model. Studio memakai renderer yang sama. Sepeda gratis. Kendaraan tugas tidak mengubah kepemilikan.
+- DAILY=1 CAREER=1 node journey.mjs lulus. Setelah tiga pekerjaan dengan kendaraan dinas (becak, excavator dan truk), kendaraan pribadi kembali tiap kali dan saldo Rp177.000 setelah klaim bertahan saat dimuat ulang. OFFLINE=1 TRUCKS_ONLY=1 node smoke.mjs lulus. Uji menyeluruh dealer PC dan sentuh serta rilis HTML masih berlangsung.
 
 TITIK LANJUT 4I • MISI HARIAN
 - Fondasi • src/daily.mjs memakai tanggal WIB, tiga profesi dan Rp100.000. Integrasi di wallet.credit untuk delapan jenis transaksi, claimDaily menyimpan hadiah bersama saldo dalam numpak-opo:dompet:v3. Satu kali migrasi dari v2 atau v1. Pertahankan riwayat pekerjaan dan ID lama. Build dan OFFLINE=1 node --test *.test.mjs lulus 147 tes, termasuk klaim sebagian, pembatalan, pergantian hari dan batas beruntun. Bonus per profesi Rp2.500 per hari, bonus target Rp20.000, tambahan Rp5.000 per hari beruntun sejak hari kedua hingga Rp30.000. Jam perangkat, pergantian pukul 00.00 WIB. Hadiah belum diklaim tetap tersedia.
