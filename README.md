@@ -12,6 +12,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3I • Koridor Sukoharjo
 
+[Galeri PC](docs/verifikasi/sukoharjo) · [Peta](docs/verifikasi/sukoharjo/peta.jpg) · [Patung Jamu Gendong](docs/verifikasi/sukoharjo/patung.jpg) · [Pasar Ir. Soekarno](docs/verifikasi/sukoharjo/pasar.jpg)
+
+![Alun-Alun Satya Negara di Sukoharjo](docs/verifikasi/sukoharjo/alun.jpg)
+
 Buka **Peta** dengan **M**, lalu pilih **Solo → Sukoharjo**. Utara ada di kiri. Garis kuning menandai perjalanan 11,52 km dari batas Gading di Jl. Brigjen Sudiarto melalui Grogol, Telukan dan Bulakrejo hingga Jl. Veteran di utara Alun-Alun Satya Negara. Ketuk jalan untuk berpindah atau pilih **Solo & Kartasura** untuk kembali ke peta lama. Perpindahan lewat peta membatalkan perjalanan aktif. HTML unduhan masih 3H selama pengembangan 3I.
 
 Pilih penanda, nama pada peta atau tombol tujuan. Turun dengan **X** atau **Turun**. Kembali lewat **R**, lalu **X**, atau lewat **Peta → Kendaraan saya** dan **Masuk**.
