@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 5C, versi uji](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,82 MB, versi gim dari [`351c284`](https://github.com/Puckymax/Numpak-Opo/commit/351c284269a74412c38c91dc7cc63b7dfa4dd2a3)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 5C](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,82 MB, versi gim dari [`5d0d740`](https://github.com/Puckymax/Numpak-Opo/commit/5d0d740eae55cafd8c9426c9564c4abf87cb58d2)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -12,7 +12,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 5C • Lalu lintas
 
-**Regresi 5C lulus di Chromium** • 164 tes otomatis termasuk audio, empat tingkat grafis, rotasi sentuh dan regresi umum HTML tanpa jaringan sudah diperiksa. Lihat [45 gambar dan pengukuran](docs/verifikasi/lalu-lintas-5c). Tautan di atas masih memakai versi uji hingga salinan rilis diperbarui. [Unduh rilis 5B sebelumnya](https://github.com/Puckymax/Numpak-Opo/raw/0dd6a3891db7992858b8e910f29ef8d876ee3c37/docs/Numpak-Opo.html).
+**Rilis 5C teruji di Chromium** • 164 tes otomatis termasuk audio, empat tingkat grafis, rotasi sentuh dan regresi umum HTML tanpa jaringan sudah diperiksa. Lihat [45 gambar dan pengukuran](docs/verifikasi/lalu-lintas-5c). Berkas 20.817.976 byte identik dengan build. Seluruh 54 aset, termasuk 47 MP3, serta lima font telah diverifikasi. Uji sentuh memakai emulasi. Pembukaan langsung lewat `file://` diblokir Chromium Cloud dan iPhone fisik belum diuji. [Unduh rilis 5B sebelumnya](https://github.com/Puckymax/Numpak-Opo/raw/0dd6a3891db7992858b8e910f29ef8d876ee3c37/docs/Numpak-Opo.html).
 
 Coba **5 → Malam → Terapkan**, lalu **3** untuk hujan di Jalan Slamet Riyadi. Sorot mobil dan bus menyala bertahap menjelang malam dan saat hujan. Lampu depan motor tetap redup pada siang cerah. Pantulan di aspal mengikuti posisi lampu, arah pandang, riak dan sisa air setelah hujan.
 
@@ -831,12 +831,12 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 5C** • Terbitkan HTML mandiri yang telah melewati regresi dan cocokkan salinan GitHub dengan build.
+**Usulan Tahap 5D** • Tambahkan cuaca mendung dan transisi cerah, mendung serta hujan. Pertahankan kontrol manual, jam visual, respons lampu dan pantulan jalan basah.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
 3. **Kereta.** Perbaiki detail fasad tiap stasiun, keberadaan palang di lapangan dan lingkungan sekitar jalur. Periksa performa di ponsel fisik.
-4. **Misi dan progres tersimpan.** Pertahankan riwayat delapan pekerjaan dan progres misi harian serta koleksi kendaraan saat mengubah waktu simulasi. Uji kembali saat menambahkan lampu malam.
+4. **Misi dan progres tersimpan.** Pertahankan riwayat delapan pekerjaan dan progres misi harian serta koleksi kendaraan saat mengubah waktu simulasi. Uji kembali saat menambahkan perubahan cuaca.
 
 ## Pertokoan dan trotoar
 

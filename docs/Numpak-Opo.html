@@ -557,17 +557,22 @@ p {
   .logo i {
     display: none;
   }
-  #notice {
-    width: 80%;
-  }
-}
-@media (max-width: 590px) {
   #extra {
     bottom: auto;
     top: 92px;
   }
+  /* Clear the second row of buttons, which ends at 105px. */
   #notice {
-    top: 17%;
+    top: max(112px, 17%);
+    width: 80%;
+  }
+}
+@media (min-width: 530px) and (max-width: 590px) and (max-height: 510px) {
+  /* Keep short landscape messages between the radar and speedometer. */
+  #notice {
+    width: max-content;
+    max-width: calc(100vw - 346px);
+    padding-inline: 10px;
   }
 }
 @media (max-width: 375px) {
