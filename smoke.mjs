@@ -54,7 +54,11 @@ async function run() {
     account.credit(freightPay(hauls[0], 100, 0))
     await p.addInitScript(([key, data]) => localStorage.setItem(key, JSON.stringify(data)), [garageKey, account.data])
   }
-  if (process.env.OFFLINE && (process.env.FUEL_ONLY || process.env.MARKET_ONLY || process.env.WARUNG_ONLY || process.env.AMBIENCE_ONLY || process.env.SOLAR_ONLY || process.env.FORECAST_ONLY || process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
+  if (process.env.OFFLINE && process.env.FUEL_ONLY && process.env.LOCAL_FILE) {
+    await p.context().setOffline(true)
+    await p.addInitScript(controlledFrames)
+    await p.goto(new URL('./dist/Numpak-Opo.html', import.meta.url).href)
+  } else if (process.env.OFFLINE && (process.env.FUEL_ONLY || process.env.MARKET_ONLY || process.env.WARUNG_ONLY || process.env.AMBIENCE_ONLY || process.env.SOLAR_ONLY || process.env.FORECAST_ONLY || process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)

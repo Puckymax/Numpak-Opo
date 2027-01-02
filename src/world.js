@@ -1187,7 +1187,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
   sukoharjo(data.sukoharjo, districtKit)
   wonogiri(data.wonogiri, districtKit)
   southernRail(network, { ...districtKit, along })
-  const spbu = buildStation(scene, {texture,lamp,furniture,compact})
+  const spbu = buildStation(scene, {texture,lamp,furniture,compact,paving:mats.flat})
   const market = buildMarket(scene, mainAt, {texture, lamp, furniture, compact})
   const warung = buildWarung(mainAt, { quad, tri, bar, mat, texture, lamp, furniture })
   const showTrees = grove(scene, roadsideTrees, mats, texture)

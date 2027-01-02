@@ -1719,6 +1719,7 @@ async function main() {
     if (!filling) return
     ;({az,el,zoom,mode} = filling.camera)
     filling = null
+    world.spbu.readout(0,grades.ron92.rate)
     world.spbu.connect(null)
     $('#fuelProgress').hidden = true
     keys = {}
@@ -1748,11 +1749,11 @@ async function main() {
     const [, , ,half,width] = fleet[id]
     const side = width*.91, back = half*(width<.6 ? -.16 : width>1.1 ? -.17 : .49)
     const delta = angle-world.spbu.yaw
-    world.spbu.connect([u+side*cos(delta)+back*sin(delta),width>1.1?1.04:.84,d+back*cos(delta)-side*sin(delta)])
+    world.spbu.connect([u+side*cos(delta)+back*sin(delta),width>1.1?1.04:.84,d+back*cos(delta)-side*sin(delta)],order.grade,delta)
     mode = 0
-    az = .69
-    el = .16
-    zoom = width>1.1 ? 1.46 : 1.16
+    az = .49-delta
+    el = width>1.1 ? .11 : .259
+    zoom = width>1.1 ? .9 : .93
     $('#fuelProgress').hidden = false
     writeText('#fuelProgress b',grades[order.grade].name+' • Jalur 01')
     advanceFill(0)
@@ -1768,6 +1769,11 @@ async function main() {
     const progress = f.elapsed/f.duration
     const pumped = Math.floor(progress*f.ml)
     if (f.last === pumped) return
+    // Keep canvas uploads below 10 Hz even on a 120 Hz screen.
+    if (f.lastFrame !== Math.floor(f.elapsed*10)) {
+      f.lastFrame = Math.floor(f.elapsed*10)
+      world.spbu.readout(pumped, grades[f.grade].rate)
+    }
     f.last = pumped
     $('#fuelProgress progress').value = progress
     writeText('#fuelProgress span',litres(pumped)+' • '+rupiah(pumped*grades[f.grade].rate))
@@ -1778,6 +1784,7 @@ async function main() {
     if (result !== 'bought') return toast('Pengisian gagal • Periksa saldo dan tangki')
     if (grade === 'aid') return toast('Bantuan darurat • '+litres(ml)+' gratis')
     const {name,rate} = grades[grade]
+    world.spbu.readout(ml,rate)
     dialog('SPBU Manahan',`<section class="fuelPanel" id="fuelDone">
       <div class="fuelLine"><b>Lunas • Jalur 01</b><span>${fleet[id][0]}</span></div>
       <p>${name} • ${litres(ml)} × ${rupiah(1000*rate)} / L</p>
@@ -1812,9 +1819,9 @@ async function main() {
     if (foot.active) select(id)
     const s = world.spbu
     spawn(...s.at(pumpLane,pumpEntry),s.b,-s.a)
-    el = .105
-    az = .19
-    zoom = id === 0 ? 1.32 : 1.1
+    el = .067
+    az = -.095
+    zoom = id === 0 ? 1.57 : 1.2
     toast('SPBU Manahan • Berhenti di jalur 01')
   }
   function bigmap() {
@@ -2622,7 +2629,16 @@ async function main() {
       ? Math.max(dark, .68 * climate.lampDemand) : 0
     if (player.parts.headlight) player.parts.headlight.emissiveIntensity = .52 + 3.28 * lamps
     beam.intensity = lamps * 380
-    if (lamps) {
+    // Reuse the headlamp while the ignition is off. Avoid a new light and
+    // shader recompilation when switching between street and forecourt.
+    beam.angle = filling ? 1.09 : .48
+    if (filling) {
+      const [u,v] = world.spbu.at(-.85,1.5)
+      beam.position.set(u,5.24,v)
+      beam.target.position.set(x,0,z)
+      beam.intensity = 16+dark*68
+      if (player.parts.headlight) player.parts.headlight.emissiveIntensity = .15
+    } else if (lamps) {
       const nose = fleet[id][3]
       beam.position.set(x - sin(angle) * nose, id === 0 ? 0.64 : 0.94, z - cos(angle) * nose)
       beam.target.position.set(x - sin(angle) * (nose + 8), 0, z - cos(angle) * (nose + 8))

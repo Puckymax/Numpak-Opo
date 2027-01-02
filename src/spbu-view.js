@@ -5,7 +5,7 @@ import { grades } from './fuel.mjs'
 
 // Custom forecourt on the surveyed lot. Separate instanced structural and
 // short-range batches so labels, hoses and fittings never cast city shadows.
-export function buildStation(scene, { texture, lamp, furniture, compact }) {
+export function buildStation(scene, { texture, lamp, furniture, compact, paving }) {
   const site = stationSite()
   const root = new T.Group(),
     close = new T.Group(),
@@ -155,7 +155,12 @@ export function buildStation(scene, { texture, lamp, furniture, compact }) {
   )
   apron.setIndex([0, 2, 1, 0, 3, 2])
   apron.computeVertexNormals()
-  const slab = new T.Mesh(apron, new T.MeshLambertMaterial({ color: 0xa6a6a0 }))
+  const concrete = new T.Color(0xa6a6a0).toArray()
+  apron.setAttribute(
+    'color',
+    new T.Float32BufferAttribute([...concrete, ...concrete, ...concrete, ...concrete], 3),
+  )
+  const slab = new T.Mesh(apron, paving)
   slab.receiveShadow = true
   root.add(slab)
   for (let i = -3; i < 4; i++) box(i * 3.8, 0.038, i * 1.32, 0.018, 0.002, 33, 0x747777)
@@ -218,7 +223,7 @@ export function buildStation(scene, { texture, lamp, furniture, compact }) {
     box(x, 2.15, 0, 1.06, 0.2, 1.59, navy)
     for (const s of [-1, 1]) {
       const u = x + 0.493 * s
-      sign('reader', u, 1.27, 0, 0.81, 0.69, (s * Math.PI) / 2)
+      if (x !== 1.75 || s > 0) sign('reader', u, 1.27, 0, 0.81, 0.69, (s * Math.PI) / 2)
       sign('board', x + 0.512 * s, 0.48, 0, 0.81, 0.24, (s * Math.PI) / 2)
       for (let k = 0; k < 12; k++)
         trim(
@@ -242,7 +247,7 @@ export function buildStation(scene, { texture, lamp, furniture, compact }) {
       trim(v, 1.27, 0.858, 0.14, 0.39, 0.18, s === 1 ? green : navy)
       tube([v, 1.61, 0.89], [v, 1.76, 0.74], 0.035, grey)
     }
-    sign('reader', x, 1.22, 0.762, 0.68, 0.8)
+    if (x !== 1.75) sign('reader', x, 1.22, 0.762, 0.68, 0.8)
     tube([x + 0.39, 0.23, 1.85], [x + 0.39, 0.93, 1.85], 0.131, red)
     trim(x + 0.39, 0.92, 1.85, 0.22, 0.08, 0.094, black)
   }
@@ -294,18 +299,71 @@ export function buildStation(scene, { texture, lamp, furniture, compact }) {
     close.add(g)
     solid(5.29, d, 0.94, 2.24, 1.72)
   }
+  // Only update the two faces of the active dispenser. Keep the main atlas static.
+  const lcd = texture(256, 240, () => {})
+  lcd.generateMipmaps = false
+  lcd.minFilter = T.LinearFilter
+  const display = new T.MeshBasicMaterial({ map: lcd })
+  const lcdSide = new T.Mesh(new T.PlaneGeometry(0.81, 0.69), display)
+  lcdSide.rotation.y = -Math.PI / 2
+  lcdSide.position.set(1.255, 1.615, 0)
+  const lcdFront = new T.Mesh(new T.PlaneGeometry(0.68, 0.8), display)
+  lcdFront.position.set(1.75, 1.62, 0.764)
+  close.add(lcdSide, lcdFront)
+  const digits = new Intl.NumberFormat('id-ID')
+  const volume = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 3 })
+  site.readout = (ml, rate) => {
+    const c = lcd.image.getContext('2d')
+    c.fillStyle = '#263341'
+    c.fillRect(0, 0, 256, 240)
+    const values = [digits.format(ml * rate), volume.format(ml / 1000), digits.format(rate * 1000)]
+    for (const [i, label] of ['RUPIAH', 'LITER', 'Rp / L'].entries()) {
+      const y = 9 + i * 76
+      c.fillStyle = '#d1e9c3'
+      c.fillRect(10, y, 236, 68)
+      c.fillStyle = '#192c23'
+      c.font = 'bold 18px sans-serif'
+      c.textAlign = 'left'
+      c.fillText(label, 17, y + 21)
+      c.font = 'bold 39px monospace'
+      c.textAlign = 'right'
+      c.fillText(values[i], 237, y + 60, 216)
+    }
+    lcd.needsUpdate = true
+  }
+  site.readout(0, grades.ron92.rate)
   // Flexible line runs from the pump down to the side of the parked vehicle.
   const hose = new T.InstancedMesh(rod, new T.MeshLambertMaterial({ color: 0x1d2228 }), 16)
   hose.frustumCulled = false
   detail.add(hose)
-  site.connect = (end) => {
+  const gun = new T.Group()
+  const grip = new T.Mesh(new T.BoxGeometry(0.19, 0.18, 0.113), new T.MeshLambertMaterial())
+  const spout = new T.Mesh(
+    new T.CylinderGeometry(0.033, 0.033, 0.32, 10),
+    new T.MeshLambertMaterial({ color: 0xbdc7ce }),
+  )
+  spout.rotation.z = -1.22
+  spout.position.set(0.075, 0.025, 0)
+  grip.rotation.z = 0.34
+  grip.position.set(0.274, 0.093, 0)
+  const guard = new T.Mesh(new T.TorusGeometry(0.098, 0.018, 6, 12), hose.material)
+  guard.position.set(0.28, 0.018, 0)
+  gun.add(grip, spout, guard)
+  detail.add(gun)
+  site.connect = (end, grade, delta = 0) => {
+    gun.visible = !!end
     hose.visible = !!end
     if (!end) return
+    gun.position.copy(vec(end))
+    gun.rotation.y = delta
+    grip.material.color.set(grades[grade].color)
+    const tip = new T.Vector3(0.36, 0.07, 0).applyQuaternion(gun.quaternion).add(gun.position)
     const path = new T.CatmullRomCurve3([
       vec([1.23, 1.74, 0.6]),
       vec([0.93, 0.45, 0.84]),
-      vec([0.44, 0.19, 0.95]),
-      vec(end),
+      vec([0.56, 0.23, 0.45 + tip.z * 0.45]),
+      vec([tip.x + 0.19, 0.38, tip.z]),
+      tip,
     ])
     const points = path.getPoints(16)
     for (let i = 0; i < 16; i++) {
@@ -332,6 +390,7 @@ export function buildStation(scene, { texture, lamp, furniture, compact }) {
     close.visible = r2 < (compact ? 65 : 99) ** 2
     detail.visible = r2 < (compact ? 24 : 39) ** 2
     night.value = 1 - T.MathUtils.smoothstep(elevation, -5, 13)
+    body.emissive.setRGB(0.047 * night.value, 0.06 * night.value, 0.073 * night.value)
   }
   return site
 }

@@ -1,3 +1,4 @@
+import { lane, stationSite } from './src/spbu.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { wallet, walletKey } from './src/economy.mjs'
@@ -81,17 +82,52 @@ test('Tolak ledger rusak tanpa menimpa saldo', () => {
   }
 })
 
-import { lane, stationSite } from './src/spbu.mjs'
-test('Jalur 01 sejajar jalan, tolak pompa dari jalur sebelah dan arah terbalik',()=>{
-  const s=stationSite()
-  for(const [u,d] of [[lane,0],[lane,11.4],[4,0],[.5,6]]){
-    const [x,z]=s.at(u,d)
-    const [i,j]=s.local(x,z)
-    assert(Math.hypot(i-u,j-d)<1e-10)
-    assert.equal(s.bay(x,z,s.yaw)==='Isi BBM',d===0&&u===lane)
-    assert.notEqual(s.bay(x,z,s.yaw+Math.PI),'Isi BBM')
+test('Jalur 01 sejajar jalan, tolak pompa dari jalur sebelah dan arah terbalik', () => {
+  const s = stationSite()
+  for (const [u, d] of [
+    [lane, 0],
+    [lane, 11.4],
+    [4, 0],
+    [0.5, 6],
+  ]) {
+    const [x, z] = s.at(u, d)
+    const [i, j] = s.local(x, z)
+    assert(Math.hypot(i - u, j - d) < 1e-10)
+    assert.equal(s.bay(x, z, s.yaw) === 'Isi BBM', d === 0 && u === lane)
+    assert.notEqual(s.bay(x, z, s.yaw + Math.PI), 'Isi BBM')
   }
-  s.obstacles.push([1.75,0,.76,3.14])
-  assert(!s.blocked(...s.at(lane,0),s.yaw,4.3,1.31))
-  assert(s.blocked(...s.at(lane,0),s.yaw+1,4.3,1.31))
+  s.obstacles.push([1.75, 0, 0.76, 3.14])
+  assert(!s.blocked(...s.at(lane, 0), s.yaw, 4.3, 1.31))
+  assert(s.blocked(...s.at(lane, 0), s.yaw + 1, 4.3, 1.31))
+})
+
+test('Konsumsi perjalanan sama pada 30 dan 120 langkah per detik, tersimpan saat pindah', () => {
+  function travel(hz) {
+    const { load } = setup(),
+      account = load(),
+      tank = fuelMeter(account)
+    for (let i = 0; i < hz * 6; i++) tank.move(1, 1 / hz, 14, 14)
+    assert(load().data.fuel.tanks[1] < 3000)
+    const end = tank.amount(1)
+    tank.move(7, 1 / hz, 12, 12, 5)
+    assert.equal(load().data.fuel.tanks[1], end)
+    tank.flush()
+    const next = load().data
+    tank.flush()
+    assert.deepEqual(load().data, next)
+    return end
+  }
+  assert.equal(travel(30), travel(120))
+})
+test('Pengisian pas sampai penuh, tolak pesanan lama bila tangki sudah berubah', () => {
+  const { load } = setup(),
+    a = load(),
+    b = load()
+  a.credit(freightPay(hauls[0], 100, 0))
+  a.consumeFuel(1, 7)
+  assert.equal(b.refuel(1, 'ron90', 2000, 3000, 0), 'stale')
+  assert.equal(b.refuel(1, 'ron90', 2007, 2993, 0), 'bought')
+  assert.equal(b.refuel(1, 'ron90', 1, 5000, 1), 'invalid')
+  assert.equal(load().data.balance, 49930)
+  assert.equal(load().data.fuel.tanks[1], 5000)
 })

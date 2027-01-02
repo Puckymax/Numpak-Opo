@@ -48,6 +48,10 @@ export async function fuelJourney(p, shots, touch) {
   await click('#goSpbu')
   await step(0.12)
   assert.match(await gauge(), /Maju/)
+  if (shots)
+    await p.waitForFunction(() => getComputedStyle(document.querySelector('#notice')).opacity === '0', null, {
+      polling: 100,
+    })
   await shot('depan')
   await move('w', touch ? 1.24 : 1.32)
   if (touch) await move('s', 0.8)
@@ -74,7 +78,7 @@ export async function fuelJourney(p, shots, touch) {
     await shot('lanskap')
   }
   await click('#fillFuel')
-  assert.equal((await move('w', 0.65)).velocity, 0)
+  assert.equal((touch ? await step(0.65) : await move('w', 0.65)).velocity, 0)
   await click('#fuelProgress button', '7')
   assert.deepEqual(await wallet(), before)
   await p.evaluate(() => journey.climate.daylight.set(1170, 0))
@@ -83,6 +87,12 @@ export async function fuelJourney(p, shots, touch) {
   await click('[data-ml="5000"]')
   await click('#fillFuel')
   await step(2.4)
+  assert(
+    await p.evaluate(() => {
+      const panel = document.querySelector('#fuelProgress').getBoundingClientRect()
+      return panel.top >= innerHeight * 0.7 && panel.bottom <= innerHeight && panel.left > 0
+    }),
+  )
   await shot('pengisian')
   await step(2)
   assert.match(await p.textContent('#fuelDone'), /Lunas/)
@@ -116,6 +126,34 @@ export async function fuelJourney(p, shots, touch) {
     j.step(0.4)
   })
   await shot('motor')
+  if (!touch) {
+    await p.evaluate(() => {
+      const j = journey,
+        s = j.world.spbu
+      j.spawn(...s.at(11.2, 11.4), s.b, -s.a)
+      j.step(0.4)
+      j.orbit(0.74, 0.17, 1.28)
+    })
+    await shot('harga')
+  }
+  await p.evaluate(() => {
+    const j = journey,
+      s = j.world.spbu
+    j.select(7)
+    j.spawn(...s.at(-1.55, 0), s.b, -s.a)
+    j.climate.choose(2)
+    j.step(0.4)
+  })
+  await menu()
+  await click('[data-ml="saldo"]')
+  await click('#fillFuel')
+  await step(1.4)
+  await shot('solar')
+  await step(2)
+  assert.equal((await wallet()).balance, 2)
+  assert.equal((await wallet()).fuel.sold.solar, 714)
+  await click('#fuelLeave')
+  await p.evaluate(() => journey.climate.choose(0))
   await p.evaluate(() => {
     journey.select(0)
     journey.resetAt()
@@ -128,12 +166,28 @@ export async function fuelJourney(p, shots, touch) {
   await menu()
   await click('#fuelAid')
   assert.equal((await wallet()).fuel.tanks[0], 500)
-  assert.equal((await wallet()).balance, 5000)
+  assert.equal((await wallet()).balance, 2)
   await menu()
   await click('#findFuel')
   assert((await move('w', 0.8)).velocity > 0)
   await p.evaluate(() => journey.select(3))
+  // A returning driver must not be charged for the company scooter.
+  await p.evaluate(() => {
+    journey.select(1)
+    journey.trips.account.consumeFuel(1, 5000)
+    journey.ojek.start(journey.ojek.jobs[0])
+    journey.step(0.016)
+  })
+  assert.match(await gauge(), /Dinas/)
+  assert((await move('w', 0.5)).velocity > 0)
+  await p.evaluate(() => {
+    journey.ojek.cancel()
+    journey.select(1)
+    journey.step(0.016)
+  })
+  assert.equal(await gauge(), 'Habis')
   const saved = await wallet()
+  assert.equal(saved.fuel.tanks[1], 0)
   assert(saved.fuel.tanks[0] < 500)
   await p.reload()
   await p.waitForFunction(() => !!window.journey?.step, null, { polling: 200, timeout: 240000 })

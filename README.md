@@ -12,6 +12,8 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6D • SPBU Manahan
 
+[Galeri SPBU Manahan di Chromium](docs/verifikasi/spbu-6d)
+
 Peta **M → SPBU Manahan** membawa kendaraan ke jalur 01 di dekat Jl. Mayor Jenderal MT. Haryono. Tapak mengikuti [OpenStreetMap way 329257083](https://www.openstreetmap.org/way/329257083) © kontributor OpenStreetMap. Arsitektur, tata pompa, petugas dan antrean motor merupakan interpretasi untuk gim.
 
 **Cara mengisi** • Ikuti panah, lalu rem sampai indikator di atas speedometer menampilkan **Isi BBM**. Ketuk indikator atau tekan **7**, pilih produk dan volume, kemudian tekan **Isi dan bayar**. Saldo baru dipotong saat pengisian selesai. Tombol **Batal** melepas selang tanpa membebankan biaya. Tombol **Saldo** menyesuaikan volume dengan uang yang tersedia dan ruang tangki. Minimum 0,5 L kecuali sisa ruang lebih kecil.
@@ -19,6 +21,17 @@ Peta **M → SPBU Manahan** membawa kendaraan ke jalur 01 di dekat Jl. Mayor Jen
 **Di perjalanan** • Tekan **7** untuk melihat tangki dan perkiraan jangkauan. Pada 10% muncul peringatan. Saat kosong, kendaraan meluncur hingga berhenti. Rem dan buka menu BBM untuk meminta bantuan gratis 0,5 L atau 2 L untuk kendaraan berat. BBM kendaraan dinas ditanggung pemberi kerja. Sepeda, skateboard dan becak tidak memakai BBM.
 
 Sembilan kendaraan bermotor memiliki tangki masing-masing. Isi awal tangki 60%. Harga dan kapasitas merupakan simulasi. Data tangki dan biaya BBM memakai bagian `fuel` opsional di dompet v5. Jalankan `node --test fuel.test.mjs` untuk memeriksa transaksi, konsumsi dan bantuan darurat.
+
+Konsumsi mengikuti laju, akselerasi dan muatan. Untuk excavator, gerak rantai dan kerja hidraulik dihitung per waktu. Kendaraan yang diam tanpa aktivitas tidak memakai BBM. Pengisian dipercepat untuk gim. Selang dan nosel tersambung selama transaksi. Layar dispenser di jalur 01 mengikuti volume dan biaya. Antrean motor jalur 02 merupakan dekorasi statis.
+
+| Kendaraan | Kapasitas | Pilihan BBM |
+| --- | --- | --- |
+| Sport GT, Motor Balap, Motor Mberr | 65, 17, 7 L | Bensin 92 / 98 |
+| Motor Matic | 5 L | Bensin 90 / 92 |
+| Excavator, Damkar, Truk Tangki | 300, 160, 180 L | Solar / Diesel 51 |
+| Truk Boks, Truk Bak | 120, 140 L | Solar / Diesel 51 |
+
+Setelah `npm run build` dan `npm start`, jalankan `FUEL=pc node journey.mjs` atau `FUEL=touch node journey.mjs` di terminal lain. Uji HTML tanpa jaringan dengan `OFFLINE=1 FUEL_ONLY=1 TEST_DPR=.33 node smoke.mjs`. Tambahkan `LOCAL_FILE=1` hanya di lingkungan yang mengizinkan Chromium membuka berkas lokal.
 
 ## Tahap 6C • Minimarket
 
@@ -924,7 +937,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Setelah 6C** • Usulan 6D adalah SPBU interaktif dan sistem bahan bakar kendaraan.
+**Setelah 6D** • Usulan 6E adalah persimpangan aktif di koridor Slamet Riyadi. Mulai dengan arus dari satu jalan samping, sein sebelum berbelok, prioritas penyeberang dan ruang berhenti untuk BST.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
