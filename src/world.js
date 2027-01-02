@@ -1,3 +1,4 @@
+import { buildWarung } from './warung-view'
 import { stalls as menus, paintMenus, cart } from './angkringan.mjs'
 import { southernRail } from './batara-south'
 import batara from './batara-data.json'
@@ -1184,6 +1185,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
   sukoharjo(data.sukoharjo, districtKit)
   wonogiri(data.wonogiri, districtKit)
   southernRail(network, { ...districtKit, along })
+  const warung = buildWarung(mainAt, { quad, tri, bar, mat, texture, lamp, furniture })
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []
@@ -1255,6 +1257,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
   return {
     materials: mats,
     fixtures,
+    warung,
     roadsideTrees,
     furniture,
     shelterBlocked: shelterParking(stops, mainAt, furniture, busStops),

@@ -84,3 +84,17 @@ test('Customer crosses the doorway twice per visit without any jump', () => {
   }
   assert.equal(crossings, 4)
 })
+test('A customer waits when the player blocks the doorway, then resumes at walking speed', () => {
+  const site = warungSite(() => [106, -20, 0.8, 0.6])
+  for (let i = 1; i <= 850; i++) {
+    site.advance(i * 0.01, 0.01, ...site.at(-0.92, 0))
+    assert(!site.occupied(...site.at(-0.92, 0), 0.29))
+  }
+  const before = site.visitor.d
+  assert(!site.visitor.walk && before > -0.75 && before < -0.7)
+  for (let i = 851; i <= 1000; i++) {
+    site.advance(i * 0.01, 0.01, ...site.at(0, 0))
+    assert(!site.occupied(...site.at(0, 0), 0.29))
+  }
+  assert(site.visitor.d > 0 && site.visitor.d - before < 2.26)
+})

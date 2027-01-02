@@ -12,9 +12,13 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6B • Warung Sari
 
-Fondasi warung simulasi di dekat Ngarsopuro sudah tersedia di kode. Dompet v5 menyalin simpanan v1–v4 saat pertama kali dibuka, lalu mencatat jumlah setiap makanan yang dibeli. Saldo berkurang sesuai harga, penghasilan misi, rating, garasi dan riwayat perjalanan tetap. Simpanan lama tidak dihapus. Lanjutkan bermain di versi terbaru agar progres konsisten.
+Buka **M → Warung Sari** atau ikuti trotoar sisi utara Jl. Slamet Riyadi sekitar 26 m ke barat dari Ngarsopuro. Masuk lewat pintu tengah dengan **W** atau tombol maju. Tekan **C** untuk melihat dari mata pemain. Di depan kasir, tekan **X** atau ketuk **Pesan makanan**, pilih hidangan lalu konfirmasi harga. Keluar lewat pintu yang sama. **R** membawa pemain kembali ke samping kendaraan. Tekan **X** untuk naik.
 
-Interior dan interaksi masih dikembangkan. Unduhan HTML masih 6A.
+Warung ini fiktif. Nasi liwet Rp12.000, timlo Solo Rp10.000, serabi Rp5.000 dan es teh Rp3.000 dibayar dari hasil pekerjaan di gim. Pembelian menghasilkan konfirmasi dan mengurangi saldo. Belum ada efek lapar atau stamina.
+
+Dompet v5 menyalin simpanan v1–v4 saat pertama kali dibuka, lalu mencatat jumlah setiap makanan yang dibeli. Saldo berkurang sesuai harga, penghasilan misi, rating, garasi dan riwayat perjalanan tetap. Simpanan lama tidak dihapus. Lanjutkan bermain di versi terbaru agar progres konsisten.
+
+Jalankan `WARUNG=pc SHOTS=screenshots/warung-pc node journey.mjs` dan `WARUNG=touch SHOTS=screenshots/warung-touch node journey.mjs` setelah build dan server aktif. Keduanya memeriksa pintu, perabot, kasir, saldo kurang, pembatalan, pembayaran, keluar, kembali ke kendaraan dan muat ulang di Chromium. Unduhan HTML masih 6A.
 
 ## Tahap 6A • Fasad dan kehidupan kota
 
@@ -883,7 +887,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 6B aktif** • Mulai dari satu warung yang bisa dimasuki. Uji ambang pintu, kamera, interaksi dan biaya render di PC dan ponsel sebelum memperluas ke toko lain.
+**Tahap 6B aktif** • Warung Sari lulus uji keyboard dan sentuh di Chromium. Regresi dan rilis HTML masih berjalan.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

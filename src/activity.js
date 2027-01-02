@@ -1,3 +1,4 @@
+import { visitorU } from './warung.mjs'
 import { counterPose } from './warung-poses.mjs'
 import { kawungShirts } from './kawung'
 import { nguter, pasarKota, terminalGiri, giriKrida } from './wonogiri-layout.mjs'
@@ -182,6 +183,10 @@ export function neighbourhood(scene, world) {
     placeVisitor(giriKrida,s*8,-8,'talk',0)
     placeVisitor(giriKrida,s*8+1,-8,'talk',Math.PI)
   }
+  const shop = { ...world.warung, axis: [world.warung.a, world.warung.b] }
+  placeVisitor(shop, 0, 7.08, 'stir', Math.PI / 2)
+  for (const s of [-1, 1]) placeVisitor(shop, 3.32 * s, 2.71, s < 0 ? 'sit' : 'phone', Math.PI / 2)
+  placeVisitor(shop, visitorU, 0, 'walk', -Math.PI / 2)
   const fabric = [
     0xae4132, 0xe2b346, 0x497674, 0x263c55, 0xe2d5bb, 0x297d52, 0x842f3d, 0x35414c, 0x6286a2, 0xd17b41,
     0x51405c,
@@ -300,6 +305,8 @@ export function neighbourhood(scene, world) {
                     : Math.abs(cx - X) > 124
       )
         continue
+      if (place === shop && !shop.near(cx, cz, 32)) continue
+      const visit = place === shop && job === 'walk' ? world.warung.visitor : null
       const run = job === 'run',
         sit = job === 'sit' || job === 'phone',
         talk = job === 'talk' || job === 'serve'
@@ -323,7 +330,7 @@ export function neighbourhood(scene, world) {
         : place && speed
           ? [...place.at(X, S + x0 - X), -place.axis[1], place.axis[0]]
           : place
-            ? [...place.at(X, S), ...place.axis]
+            ? [...place.at(X, visit?.d ?? S), ...place.axis]
             : heritage && speed
               ? [...heritagePoint(X, S + x0 - X), -heritageAxis[1], heritageAxis[0]]
               : heritage
@@ -343,7 +350,7 @@ export function neighbourhood(scene, world) {
                             : mainAt(x0, S)
       const distance2 = (cx - x) ** 2 + (cz - z) ** 2
       if (distance2 > 10000) continue
-      if (!walker && Math.abs(x - cx) < 35) nearby.push([x, z])
+      if (!walker && !visit && Math.abs(x - cx) < 35) nearby.push([x, z])
       if (shadows.count >= shadows.instanceMatrix.count) continue
       sphere = distance2 < 16 * 16 ? closePeople : farPeople
       if (sphere.count > sphere.instanceMatrix.count - 72) continue
@@ -356,9 +363,9 @@ export function neighbourhood(scene, world) {
         speed && !lane
           ? Math.PI * (T.MathUtils.smoothstep(travel, 31.45, 32.55) + T.MathUtils.smoothstep(travel, 63, 64))
           : 0
-      const theta = Math.atan2(b, a) + yaw + turn + (walker ? (walker.dir * Math.PI) / 2 : 0)
-      const moving = speed || walker?.walking
-      const phase = walker ? walker.s * 4.86 : t * (run ? 3.91 : 4.86),
+      const theta = Math.atan2(b, a) + yaw + turn + (visit?.turn ?? 0) + (walker ? (walker.dir * Math.PI) / 2 : 0)
+      const moving = visit?.walk || speed || walker?.walking
+      const phase = visit ? visit.phase : walker ? walker.s * 4.86 : t * (run ? 3.91 : 4.86),
         swing = moving ? Math.sin(phase) : 0
       const idle = Math.sin(time * 3 + id)
       // The station paving is above the ballast. Keep shoes and contact
@@ -400,7 +407,7 @@ export function neighbourhood(scene, world) {
         shape(run ? 0xf6e8c4 : hair, foot + 0.053, level, k, 0.148, 0.071, 0.076)
         shape(0xcac1b3, foot + 0.054, level - 0.043, k, 0.139, 0.021, 0.072)
         const l = side * 0.199
-        const pose = id < atCounter ? counterPose(job, side, time, id) : null
+        const pose = id < atCounter || (place === shop && vendor) ? counterPose(job, side, time, id) : null
         const elbow = pose ? pose[0] * 0.46 : lean - step * 0.178 - (run ? 0.09 : 0),
           ey = hip + (pose ? 0.16 + pose[1] * 0.27 : 0.2)
         const hand = pose

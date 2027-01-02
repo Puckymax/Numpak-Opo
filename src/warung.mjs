@@ -31,6 +31,28 @@ export function warungSite(mainAt) {
     const [u, d] = local(X, Z)
     return Math.abs(u) < 4.8 && d > 0 && d < 8.4
   }
+  // Advance on the simulation clock even when the camera looks away.
+  // Yield to someone standing in the aisle. Never catch up in one jump.
+  let delay = 0
+  let visitor = customer(0)
+  function advance(time, dt, x, z) {
+    if (!near(x, z, 46)) return
+    const next = customer(time - delay)
+    const [u, d] = local(x, z)
+    if (
+      Math.abs(u - visitorU) < 0.66 &&
+      Math.abs(d - next.d) < 0.72 &&
+      Math.abs(d - next.d) < Math.abs(d - visitor.d)
+    ) {
+      delay += dt
+      visitor.walk = false
+    } else visitor = next
+  }
+  function occupied(x, z, radius) {
+    if (!near(x, z)) return false
+    const [u, d] = local(x, z)
+    return (u - visitorU) ** 2 + (d - visitor.d) ** 2 < (radius + 0.25) ** 2
+  }
   function action(X, Z) {
     if (!near(X, Z)) return
     const [u, d] = local(X, Z)
@@ -39,11 +61,28 @@ export function warungSite(mainAt) {
     if (inside(X, Z))
       return { hint: true, label: 'Dekati kasir • ' + Math.ceil(Math.hypot(u, 5.6 - d)) + ' m' }
   }
-  return { at, local, inside, near, action, x, z, a, b, yaw: Math.atan2(-b, a) }
+  return {
+    advance,
+    occupied,
+    get visitor() {
+      return visitor
+    },
+    at,
+    local,
+    inside,
+    near,
+    action,
+    x,
+    z,
+    a,
+    b,
+    yaw: Math.atan2(-b, a),
+  }
 }
 
 // One customer walks through the left half of the doorway, waits and
 // returns to the pavement. Ease into turns without snapping at the loop.
+export const visitorU = -0.92
 export function customer(time) {
   const t = time % 24
   const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t))
@@ -53,6 +92,6 @@ export function customer(time) {
     d: distance - 4,
     turn: Math.PI * facing,
     walk: t < 9 || (t >= 12 && t < 21),
-    phase: distance * 4.86,
+    phase: distance * ((14 * Math.PI) / 9),
   }
 }

@@ -1,3 +1,4 @@
+import { orderMeal } from './warung-panel'
 import { weatherControls } from './weather-panel'
 import { npcOptics } from './npc-optics'
 import { lampState, updateLamps, stopSignal, yieldSignal } from './npc-lamps.mjs'
@@ -297,6 +298,7 @@ async function main() {
     world.materials,
     quality.level < 2,
     [coach.g, ...train.cabins],
+    world.warung,
   )
   const illuminateCity = cityLights(scene, world, climate)
   const illuminateTraffic = npcOptics(scene, world, climate, traffic, cam, quality)
@@ -411,6 +413,8 @@ async function main() {
     }
     const action = foot.action(x, z)
     switch (action.type) {
+      case 'meal':
+        return orderMeal(trips.account, dialog, close, updateWallet)
       case 'rideBus':
         if (bus.board(action.stop)) rideBus(action.door)
         return
@@ -480,6 +484,14 @@ async function main() {
   // reach of the excavator arm separately from the tracks.
   function clipsShelter(u, v, yaw, i = id, swivel = vehicles[i].parts.base?.rotation.y) {
     const [, , , half, width] = fleet[i]
+    if (world.warung.near(u, v, 18)) {
+      const n = Math.ceil(half / width)
+      for (let j = -n; j <= n; j++) {
+        const d = j * half / n
+        const [across, depth] = world.warung.local(u + sin(yaw) * d, v + cos(yaw) * d)
+        if (Math.abs(across) < 5 + width && depth > -1.25 - width && depth < 8.5 + width) return true
+      }
+    }
     const market = inPasar(u,v)
     if (market) {
       const [across,depth] = pasarLocal(u,v)
@@ -1676,7 +1688,7 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="' + overview.width / 4 + '" height="' + overview.height / 4 + '"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="' + overview.width / 4 + '" height="' + overview.height / 4 + '"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button class="yellow" id="goWarung">Warung Sari</button><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
     $('#purwosari').onclick = () => {
       spawn(-2640, -898, 0, -1)
@@ -1785,6 +1797,12 @@ async function main() {
       const index = train.platforms.indexOf(foot.platform(x, z))
       close()
       goPlatform(index)
+    }
+    $('#goWarung').onclick = () => {
+      close()
+      onFoot(...world.warung.at(0, -4.6), world.warung.yaw)
+      el = .03
+      zoom = cam.aspect < 1 ? 1.85 : 1.48
     }
     $('#rank').onclick = () => {
       const cab = foot.ranks[2]
@@ -2468,6 +2486,7 @@ async function main() {
     }
     climate.daylight.advance(dt)
     clock += dt
+    world.warung.advance(clock, dt, x, z)
     const [, , , base, r] = fleet[id]
     const person = foot.active || foot.taxi
     const platform = foot.active ? foot.platform(x, z).sample(x, z) : null
@@ -2886,6 +2905,7 @@ async function main() {
         if (!cab) guideHud(p, action)
         $('#footTitle').textContent = cab
           ? 'Becak • ' + cab.point.end
+          : world.warung.inside(x,z) ? 'Warung Sari'
           : balapanVisit ? 'Peron Solo Balapan'
           : p.deck
             ? 'Peron ' + p.station.name

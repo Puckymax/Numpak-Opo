@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 86a3332 • Fondasi Warung Sari dan simpanan v5.
 - 19ad5db • Rilis 6A dan galeri.
 - 791f0c8 • Sumber HTML 6A, optimasi bayangan teruji. Commit rilis ada di git log.
 - 022e3b9 • Gerak di lapak, pakaian dan cahaya kota pada warga.
@@ -680,7 +681,8 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 
 TITIK LANJUT 6B • WARUNG SARI
 - Warung simulasi di X 106, S -20 sisi utara Slamet Riyadi. src/warung.mjs memuat proyeksi, jalur pelanggan dan menu. Dompet v5 menyalin simpanan v1–v4. Jaga urutan harga menu karena jumlah per item digunakan untuk menghitung belanja pada saat muat ulang. Belanja tidak memengaruhi misi dan lima transaksi kerja.
-- Build dan OFFLINE=1 node --test *.test.mjs lulus 184 tes. Lanjutkan interior, NPC, menu belanja, uji akses, kamera, performa dan rilis HTML. Unduhan masih 6A.
+- src/warung-view.js memakai kelompok geometri kota dan detail petak 32 m. Penjual, dua warga duduk dan satu pelanggan berjalan berbagi model aktivitas. Pelanggan mengalah saat pemain menghalangi jalurnya. Pintu selalu terbuka untuk pejalan kaki. Kamera memakai pembatas perabot. Atap melindungi interior dari hujan.
+- M → Warung Sari, W ke kasir, X untuk menu, S keluar, R lalu X untuk naik kendaraan. src/warung-panel.js memakai harga simulasi. Belum ada sistem lapar. Build dan OFFLINE=1 node --test *.test.mjs lulus 185 tes. WARUNG=pc dan WARUNG=touch node journey.mjs lulus termasuk simpan, kembali naik kendaraan dan muat ulang. Lanjutkan regresi dan rilis HTML. Unduhan masih 6A.
 
 TITIK LANJUT 6A • FASAD DAN KEHIDUPAN KOTA
 - Optimasi 6A • Marka dan lapisan tipis fasad dilewati saat menghitung bayangan di profil ringan, mobil dan motor NPC memakai bentuk bayangan bersama di profil ponsel. MOBILE_METRICS=1 di Chromium Ultra (393 × 793, DPR 1) lulus, ketiga kamera 235 panggilan dan 250.803 segitiga untuk bayangan. METRICS=1 Ngarsopuro 534 dan 470.297, Crossing 499 dan 426.233. Jangan samakan dengan FPS fisik. OFFLINE=1 node --test *.test.mjs lulus 179 tes, node audio.test.mjs web lulus. TRANSFER, BLOCKED_DOORS=all dan PARKING_RUSH lulus.
@@ -690,7 +692,7 @@ TITIK LANJUT 6A • FASAD DAN KEHIDUPAN KOTA
 - Build dan 176 tes otomatis lulus pada iterasi awal. Kamera uji SOLAR=street QUALITY=high TEST_DPR=.62 SHOTS=screenshots/6a node journey.mjs. Lima gambar fasad awal di docs/verifikasi/kota-6a. Sebelum perubahan pada 158278d, kamera batik 153 panggilan dan 113.714 segitiga, buku 155 dan 113.028, jalan 363 dan 283.997. METRICS=1 node journey.mjs sebelum perubahan memberi Ngarsopuro 532 dan 486.789, Crossing 498 dan 447.446. Angka tersebut bukan FPS perangkat fisik.
 - Rilis HTML 6A • OFFLINE=1 TEST_DPR=.45 npm test lulus 177 tes dan pemeriksaan umum dengan 39 gambar. AVENUE dan BUS_ONLY offline lulus, termasuk pergantian peran, cuaca, pembatalan turun dan panduan antarmoda. Emulasi Chromium tanpa jaringan. Uji perangkat fisik iPhone 14 Pro, speaker, FPS dan file:// masih tertunda.
 - docs/Numpak-Opo.html disalin dari dist setelah pengujian, sumber 791f0c8. cmp dan verify-offline.mjs memeriksa 65 aset termasuk 58 MP3, lima font dan kredit. SHA-256 4fc80383cd1dc60b1f292640007fe93287f6502e2e441b1e5e6763ede706ebdf. Gambar dan perintah uji ada di docs/verifikasi/kota-6a.
-- Prioritas berikutnya mengikuti pemilik. Usulan 6B adalah satu interior warung yang bisa dimasuki. Saat ini pemain melihat etalase dan aktivitas warga dari luar. Jaga jalur pejalan kaki, akses BST, waktu, cuaca, audio, karier, kontrol sentuh dan batas MOBILE_METRICS. Ukur lagi sebelum menambah interior lain.
+- Fasad 6A dilanjutkan dengan satu interior Warung Sari di 6B. Jaga jalur pejalan kaki, akses BST, waktu, cuaca, audio, karier, kontrol sentuh dan batas MOBILE_METRICS. Ukur lagi sebelum menambah interior lain.
 
 TITIK LANJUT 5E • SUARA LINGKUNGAN NYATA
 - Sebelas potongan CC0 tercatat di assets/CREDITS.txt. Rekaman dari luar Solo mewakili suasana setempat. Desis roda dan percikan memadukan suara kendaraan lewat dan air. src/ambience.mjs mengatur lapisan, src/sfx.mjs memuat sesuai kebutuhan.
@@ -1080,7 +1082,7 @@ TAHAP 5 — WAKTU, CUACA, PENCAHAYAAN DAN SUARA LINGKUNGAN (5A–5E TERUJI DI CH
 TAHAP 6 — REALISME KOTA DAN NPC
 
 6A • Fasad, etalase, sepuluh lapak, gerak dan pakaian warga, optimasi bayangan dan HTML offline teruji di Chromium.
-6B • Warung Sari aktif, fondasi transaksi dan tata letak tersimpan.
+6B • Warung Sari teruji di Chromium. Rilis HTML dan regresi masih berjalan.
 
 - Peningkatan fasad bangunan.
 - Bangunan khas Solo yang lebih akurat.

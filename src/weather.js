@@ -21,7 +21,7 @@ function rippleMap() {
   return map
 }
 
-function rainfall(compact, time, storm) {
+function rainfall(compact, time, storm, site) {
   const positions = [],
     ends = []
   let seed = 184
@@ -43,11 +43,13 @@ function rainfall(compact, time, storm) {
       time,
       storm,
       minRange: { value: 1 },
+      warung: { value: new T.Vector4(site.x, site.z, site.a, site.b) },
       cabins: { value: Array.from({ length: 4 }, () => new T.Vector4()) },
     },
     vertexShader: `
       attribute float tip;
       uniform float time,minRange,storm;
+      uniform vec4 warung;
       uniform vec4 cabins[4];
       varying float alpha;
       void main(){
@@ -58,6 +60,9 @@ function rainfall(compact, time, storm) {
         float r=length(p);
         alpha=(.33-tip*.23)*(.46+.54*storm)*smoothstep(minRange,minRange+1.,r)*(1.-smoothstep(10.,18.,r));
         p+=cameraPosition;
+        vec2 w=p.xz-warung.xy;
+        float depth=dot(w,vec2(warung.w,-warung.z));
+        if(abs(dot(w,warung.zw))<5.12 && depth> -1.3 && depth<8.8 && p.y<4.1) alpha=0.;
         // The four oriented roofs follow the bus and the three rail coaches.
         for(int i=0;i<4;i++){
           vec4 roof=cabins[i];
@@ -156,7 +161,7 @@ function wetSurface(material, pools, rain, time, ripples, storm) {
   }
 }
 
-export function weather(renderer, scene, sky, street, sun, hemi, materials, compact, cabins) {
+export function weather(renderer, scene, sky, street, sun, hemi, materials, compact, cabins, site) {
   const probe = skyProbe(renderer, scene, sky, street, compact)
   // Three uses scene.environmentIntensity for implicit envMaps. Bind the
   // probe explicitly so each surface can have its own reflection intensity.
@@ -170,7 +175,7 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
   pools.colorSpace = T.NoColorSpace
   const ripples = { value: null }
   const front = forecast()
-  const drops = rainfall(compact, time, storm)
+  const drops = rainfall(compact, time, storm, site)
   const cover = { value: 0 }
   const daylight = solarClock()
   const solar = { value: new T.Vector3() }

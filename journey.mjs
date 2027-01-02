@@ -1,3 +1,4 @@
+import { warungJourney } from './warung-journey.mjs'
 import { walletKey } from './src/economy.mjs'
 import { streetViews } from './streets-journey.mjs'
 import { forecastJourney, forecastDrive } from './forecast-journey.mjs'
@@ -255,8 +256,8 @@ const browser = await chromium.launch({
 })
 try {
   const p = await browser.newPage({
-    viewport: process.env.FREIGHT_TOUCH || process.env.OPERATOR_TOUCH || process.env.FIRE_TOUCH || process.env.COURIER_TOUCH || process.env.OJEK_TOUCH || process.env.DUTY_TOUCH || process.env.MOBILE_METRICS || process.env.SHIFT_TOUCH ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.SOLAR && !process.env.DAILY && !(process.env.FREIGHT && !process.env.FREIGHT_TOUCH) && !(process.env.OPERATOR && !process.env.OPERATOR_TOUCH) && !(process.env.FIRE && !process.env.FIRE_TOUCH) && !(process.env.COURIER && !process.env.COURIER_TOUCH) && !(process.env.OJEK && !process.env.OJEK_TOUCH) && !(process.env.DUTY && !process.env.DUTY_TOUCH) && !(process.env.SHIFT && !process.env.SHIFT_TOUCH) && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
+    viewport: process.env.WARUNG === 'touch' || process.env.FREIGHT_TOUCH || process.env.OPERATOR_TOUCH || process.env.FIRE_TOUCH || process.env.COURIER_TOUCH || process.env.OJEK_TOUCH || process.env.DUTY_TOUCH || process.env.MOBILE_METRICS || process.env.SHIFT_TOUCH ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
+    hasTouch: process.env.WARUNG !== 'pc' && !process.env.SOLAR && !process.env.DAILY && !(process.env.FREIGHT && !process.env.FREIGHT_TOUCH) && !(process.env.OPERATOR && !process.env.OPERATOR_TOUCH) && !(process.env.FIRE && !process.env.FIRE_TOUCH) && !(process.env.COURIER && !process.env.COURIER_TOUCH) && !(process.env.OJEK && !process.env.OJEK_TOUCH) && !(process.env.DUTY && !process.env.DUTY_TOUCH) && !(process.env.SHIFT && !process.env.SHIFT_TOUCH) && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
     deviceScaleFactor: process.env.SOLAR || process.env.FREIGHT || process.env.OPERATOR || process.env.FIRE || process.env.COURIER || process.env.OJEK || process.env.DUTY || process.env.SHIFT || process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
@@ -294,7 +295,10 @@ try {
     undefined,
     { polling: 200 },
   )
-  if (process.env.MOBILE_METRICS) {
+  if (process.env.WARUNG) {
+    await warungJourney(p, screenshots, process.env.WARUNG === 'touch')
+    assert.deepEqual(errors, [])
+  } else if (process.env.MOBILE_METRICS) {
     for (const [name, view] of [['mobil', null], ['jendela', 4], ['luar', 2]]) {
       if(view === 4) {
         await p.keyboard.press('n')

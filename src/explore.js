@@ -121,6 +121,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
     const p = platform(x, z).sample(x, z)
     if (Math.abs(p.height - height) > 0.205 || p.furniture) return false
     if (p.deck || p.steps) return p.side > 1.88 && p.side < 4.95
+    if (world.warung.occupied(x, z, radius)) return false
     if (world.furniture.blocked(x, z, radius) || world.nearPeople?.(x, z, radius)) return false
     if (line.blocks(x, z, radius) || world.blocked(x, z, radius)) return false
     if (state.parked && clearance(state.parked, x, z) < radius) return false
@@ -155,6 +156,17 @@ export function explore(scene, world, train, traffic, trips, soft) {
             break
           }
         }
+      } else if (world.warung.inside(x, z)) {
+        // Slide parallel to the counter instead of drifting along a world axis.
+        const shop = world.warung
+        const [a, b] = shop.local(x, z)
+        const [across, depth] = shop.local(u, v)
+        for (const q of [shop.at(across, b), shop.at(a, depth)]) {
+          if (distance(x, z, q) > .0001 && free(...q, height)) {
+            ;[nx, nz] = q
+            break
+          }
+        }
       } else if (dx && free(u, z, height)) nx = u
       else if (dz && free(x, v, height)) nz = v
     }
@@ -166,6 +178,8 @@ export function explore(scene, world, train, traffic, trips, soft) {
     return [nx, nz, angle, dt ? length / dt : 0]
   }
   function action(x, z) {
+    const meal = world.warung.action(x, z)
+    if (meal && !meal.hint) return meal
     const p = platform(x, z),
       s = p.sample(x, z)
     if (s.deck) {
@@ -193,6 +207,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
     // The end of a parked car can be within reach of the other, open door.
     if (!boarding?.atDoor && state.parked && clearance(state.parked, x, z) < 1.59) return { type: 'enter' }
     if (boarding) return boarding
+    if (meal) return meal
     const stopDist = distance(x, z, s.target)
     if (stopDist < 36)
       return { hint: true, label: 'Tangga ' + s.station.name + ' • ' + Math.ceil(stopDist) + ' m' }
@@ -267,7 +282,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
       state.travel = 0
       const [u, v] = p.target
       if (
-        !state.guide &&
+        !state.guide && !world.warung.near(x, z, 10) &&
         ((!p.deck && distance(x, z, p.target) < 40) ||
           (p.deck && !p.nearDoor && line.current === p.station))
       ) {
