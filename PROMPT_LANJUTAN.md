@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 8bac804 • Ojek dan kurir dengan Laras 110, pembelian, BBM dinas dan pemulihan simpanan.
 - a32b213 • Panel penuh dan indikator gigi Laras 110 selaras dengan HUD dan audio.
 - 3307345 • Galeri armada offline, 15 moda.
 - 9f55fb4 • Model Laras 110, garasi, dealer dan BBM.
@@ -726,7 +727,8 @@ TITIK LANJUT 7A • MOTOR BEBEK
 - OFFLINE=1 node --test *.test.mjs lulus 253 tes. OFFLINE=1 BEBEK_ONLY=1 SHOTS=screenshots/7a/studio node smoke.mjs berhasil di Chromium. Sepuluh gambar ditinjau termasuk potret dan lanskap sentuh emulasi. Sebagian ada di docs/verifikasi/bebek-7a. SOLAR=audit-map dan SOLAR=audit-park lulus. Belum diuji di perangkat fisik.
 - Pekerjaan 7A • jobBike memakai Motor Bebek ID 12 bila dipilih di mode bebas atau aktif di garasi pribadi, selain itu memakai pinjaman Matic ID 1. motorSeat mengikuti pengendara aktif dan dilepas saat selesai atau batal. Tangki dinas terpisah dari dompet v5. OJEK=1 dan COURIER=1 dengan TEST_DPR=.4 node journey.mjs lulus untuk Matic termasuk pemulihan saldo serta paket rusak.
 - BEBEK=pc dan BEBEK=touch dengan node journey.mjs lulus di Chromium. Uji membeli motor lalu memakai tangki dinas saat tangki pribadi kosong. Ojek Rp8.500 dan kurir Gramedia Rp21.000, tiga paket 100%. Setelah pengisian 4,2 L di SPBU, saldo Rp32.500 dan data simpanan pulih. Lihat docs/verifikasi/bebek-7a. OFFLINE=1 node --test *.test.mjs lulus 254 tes.
-- Sebelum 7B, rapatkan posisi nosel di bodi Bebek, selesaikan regresi HTML, salin hasil build ke docs dan perbarui catatan rilis.
+- Pengisian 7A • src/bebek.js menyimpan letak leher tangki dan engsel jok di parts.filler. Selama pengisian, pengendara yang duduk disembunyikan. Belum ada animasi turun. SPBU memiringkan nosel sesuai motor dan memakai sudut normal untuk kendaraan lain. Uji PC dan sentuh memeriksa jok dan pengendara saat isi, batal dan selesai. Pembatalan mempertahankan saldo dan BBM.
+- Sebelum 7B, selesaikan regresi HTML, salin hasil build ke docs dan perbarui catatan rilis.
 - Panel 7A • HUD dan dial memakai bebekIndicator, bersumber dari bebekGear. Kecepatan dibulatkan ke bawah agar angka 40 tidak muncul saat masih di gigi 2. OFFLINE=1 BEBEK_ONLY=1 SHOTS=screenshots/7a/panel node smoke.mjs lulus. Gambar menunjukkan panel penuh dan gigi 2 di kedua indikator pada 39 km/jam. Potret dan lanskap emulasi lulus.
 - Galeri 7A • MODELS=12,10,11 node fleet-studio.mjs lalu npm run build dan node gallery/check.mjs. Galeri-Armada.html di docs/armada sudah memuat Bebek serta dua truk 4H. Chromium tanpa jaringan lulus untuk 15 moda, 30 foto, 32 tombol audio, 27 rekaman unik dan empat ukuran layar. HTML gim utama menyusul sesudah integrasi.
 

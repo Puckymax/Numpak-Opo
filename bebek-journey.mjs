@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { freightPay, hauls } from './src/freight.mjs'
 
 export async function bebekJourney(p, shots, touch) {
-  p.setDefaultTimeout(90000)
   await p.addStyleTag({ content: '*{transition:none!important}' })
   const click = async (selector, key) => {
     if (touch) await p.tap(selector)
@@ -146,8 +145,18 @@ export async function bebekJourney(p, shots, touch) {
   assert.equal(await p.innerText('#volume'), '4,2 L')
   await click('#fillFuel')
   await p.evaluate(() => journey.step(2))
+  assert((await seat()).open && !(await seat()).riderVisible)
   await shot('isi-bbm')
+  await click('#fuelProgress button')
+  await step()
+  assert(!(await seat()).open && (await seat()).riderVisible)
+  assert.deepEqual(await wallet(), saved)
+  await click('#fuel', '7')
+  await click('[data-ml="full"]')
+  await click('#fillFuel')
+  await p.evaluate(() => journey.step(2))
   await p.evaluate(() => journey.step(2.1))
+  assert(!(await seat()).open && (await seat()).riderVisible)
   const refilled = await wallet()
   assert.equal(refilled.fuel.tanks[12], 4200)
   assert.equal(refilled.balance, saved.balance - 42000)

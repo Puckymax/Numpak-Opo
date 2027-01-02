@@ -222,9 +222,11 @@ export function bebek(body, bars, brake, wheels, parts, kit) {
   rod(body, ink, [-0.102, 0.277, 0.074], [-0.246, 0.277, 0.074], 0.012)
   rod(body, steel, [-0.244, 0.277, 0.146], [-0.244, 0.282, -0.084], 0.012)
   disk(body, ink, -0.25, 0.282, -0.084, 0.015, 0.058)
-  // One-piece textured saddle with piping, retaining strap and grab rail.
+  // Lift the complete cushion around its front hinge. The grab rail stays on the frame.
+  const hinge = put(body, new T.Group(), 0, 0.755, 0.015)
+  const saddle = put(hinge, new T.Group(), 0, -0.755, -0.015)
   loft(
-    body,
+    saddle,
     rubber,
     [
       [-0.042, 0.76, 0.028, 0.018],
@@ -240,7 +242,7 @@ export function bebek(body, bars, brake, wheels, parts, kit) {
   )
   for (const s of sides) {
     pipe(
-      body,
+      saddle,
       silver,
       0.004,
       [s * 0.108, 0.757, -0.01],
@@ -260,7 +262,7 @@ export function bebek(body, bars, brake, wheels, parts, kit) {
     )
   }
   pipe(
-    body,
+    saddle,
     ink,
     0.014,
     [-0.17, 0.765, 0.387],
@@ -271,6 +273,27 @@ export function bebek(body, bars, brake, wheels, parts, kit) {
     [0.176, 0.843, 0.387],
     [0.17, 0.765, 0.387],
   )
+  merge(saddle)
+  const tank = put(body, new T.Group(), 0, 0, 0)
+  const neck = 0.54
+  box(tank, graphite, 0, 0.748, 0.43, 0.268, 0.063, 0.61, 0.028)
+  box(tank, ink, 0, 0.775, 0.252, 0.197, 0.026, 0.214, 0.012)
+  for (const side of sides) {
+    box(tank, silver, side * 0.105, 0.781, neck, 0.019, 0.009, 0.236, 0.003)
+    rod(tank, silver, [side * 0.084, 0.777, 0.673], [side * 0.084, 0.788, 0.673], 0.009)
+  }
+  rod(tank, silver, [0, 0.773, neck], [0, 0.801, neck], 0.073, 32)
+  rod(tank, ink, [0, 0.801, neck], [0, 0.804, neck], 0.051, 32)
+  merge(tank)
+  tank.visible = false
+  parts.filler = {
+    side: 0, back: neck, height: 0.804, tilt: 0.55,
+    open(value) {
+      hinge.rotation.x = value ? -1.59 : 0
+      tank.visible = value
+    },
+    get exposed() { return tank.visible && hinge.rotation.x < -1.5 },
+  }
   box(body, ink, 0, 0.676, 0.815, 0.245, 0.128, 0.119, 0.027)
   box(body, brake, 0, 0.69, 0.86, 0.207, 0.087, 0.082, 0.021)
   box(body, ink, 0, 0.497, 0.899, 0.215, 0.278, 0.027, 0.013).rotation.x = -0.26

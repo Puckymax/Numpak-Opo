@@ -350,12 +350,12 @@ export function buildStation(scene, { texture, lamp, furniture, compact, paving 
   guard.position.set(0.28, 0.018, 0)
   gun.add(grip, spout, guard)
   detail.add(gun)
-  site.connect = (end, grade, delta = 0) => {
+  site.connect = (end, grade, delta = 0, tilt = 0) => {
     gun.visible = !!end
     hose.visible = !!end
     if (!end) return
     gun.position.copy(vec(end))
-    gun.rotation.y = delta
+    gun.rotation.set(0, delta, tilt, 'YXZ')
     grip.material.color.set(grades[grade].color)
     const tip = new T.Vector3(0.36, 0.07, 0).applyQuaternion(gun.quaternion).add(gun.position)
     const path = new T.CatmullRomCurve3([

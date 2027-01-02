@@ -1764,6 +1764,7 @@ async function main() {
     ;({az,el,zoom,mode} = filling.camera)
     filling = null
     world.spbu.readout(0,grades.ron92.rate)
+    player.parts.filler?.open(false)
     world.spbu.connect(null)
     $('#fuelProgress').hidden = true
     keys = {}
@@ -1791,13 +1792,16 @@ async function main() {
     filling = {...order, elapsed:0, duration:2.8+Math.min(7,order.ml/3800), camera:{az,el,zoom,mode}}
     const [u,d] = world.spbu.local(x,z)
     const [, , ,half,width] = fleet[id]
-    const side = width*.91, back = half*(width<.6 ? -.16 : width>1.1 ? -.17 : .49)
+    const port = player.parts.filler
+    port?.open(true)
+    const side = port?.side ?? width*.91, back = port?.back ?? half*(width<.6 ? -.16 : width>1.1 ? -.17 : .49)
+    const height = port ? port.height + .036 : width>1.1 ? 1.04 : .84
     const delta = angle-world.spbu.yaw
-    world.spbu.connect([u+side*cos(delta)+back*sin(delta),width>1.1?1.04:.84,d+back*cos(delta)-side*sin(delta)],order.grade,delta)
+    world.spbu.connect([u+side*cos(delta)+back*sin(delta),height,d+back*cos(delta)-side*sin(delta)],order.grade,delta,port?.tilt)
     mode = 0
-    az = .49-delta
-    el = width>1.1 ? .11 : .259
-    zoom = width>1.1 ? .9 : .93
+    az = (port ? .79 : .49)-delta
+    el = port ? .41 : width>1.1 ? .11 : .259
+    zoom = port ? (innerWidth < innerHeight ? .78 : .62) : width>1.1 ? .9 : .93
     $('#fuelProgress').hidden = false
     writeText('#fuelProgress b',grades[order.grade].name+' • Jalur 01')
     advanceFill(0)
@@ -2597,7 +2601,8 @@ async function main() {
     )
     const truck = !!player.parts.truckWheel
     const motorcycle = Boolean(player.parts.fork)
-    if (player.parts.rider) player.parts.rider.visible = mode !== 1
+    const openSeat = filling && player.parts.filler
+    if (player.parts.rider) player.parts.rider.visible = mode !== 1 && !openSeat
     model.visible = mode !== 1 || id === 0 || id === 9 || motorcycle || truck
     driver.visible = mode === 1 && id !== 0 && id !== 9 && !motorcycle && !truck
     if (freight.current && mode === 0 && freight.current.phase !== 'drive') {
@@ -2668,7 +2673,7 @@ async function main() {
       const y = h * 0.82 + dist * sin(pitch)
       cam.position.set(x + sin(spin) * dist * cos(pitch), y, z + cos(spin) * dist * cos(pitch))
       // Keep both helmets and the scooter in frame when orbiting a passenger.
-      const focus = motorJob() ? (innerWidth < 360 ? 1.05 : 1.25) : h * 1.36
+      const focus = openSeat ? .94 : motorJob() ? (innerWidth < 360 ? 1.05 : 1.25) : h * 1.36
       followVehicle(cam.position, x, focus, z, clock, fleet[id][3] + 0.85)
       cam.lookAt(x, focus, z)
     }

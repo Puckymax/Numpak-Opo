@@ -20,7 +20,7 @@ Klik gambar untuk membandingkan dengan tampilan sentuh 393 × 793.
 
 Pengujian menyiapkan saldo Rp140.000 dari dua pembayaran angkutan, membeli motor Rp95.000 lewat dealer lalu mengosongkan tangki pribadi. Perjalanan ojek menghasilkan Rp8.500. Ketiga paket tiba dengan kondisi 100% dan menghasilkan Rp21.000. Pembatalan tidak membayar upah. Uji memeriksa jumlah paket setelah setiap penyerahan, pelepasan rak dan penumpang, pergantian kamera dan saldo.
 
-Sesudah dinas, tangki pribadi tetap kosong. Penguji menempatkan motor di pompa SPBU Manahan lalu memilih RON 90. Pengisian 4,2 L seharga Rp42.000 menyisakan Rp32.500. Saldo, riwayat, BBM dan motor aktif diperiksa lagi setelah halaman dimuat ulang.
+Sesudah dinas, tangki pribadi tetap kosong. Penguji menempatkan motor di pompa SPBU Manahan lalu memilih RON 90. Saat jok terangkat, nosel masuk ke mulut tangki. Saat dibatalkan, jok menutup dan pengendara kembali tanpa perubahan saldo maupun BBM. Pengisian ulang 4,2 L seharga Rp42.000 menyisakan Rp32.500. Saldo, riwayat, BBM dan motor aktif diperiksa lagi setelah halaman dimuat ulang.
 
 ## Uji ulang
 

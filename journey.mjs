@@ -46,7 +46,7 @@ const control = `
     seat(){
       const [rack, passenger] = motorSeat.children
       return {bike:id, mounted:!!motorSeat.parent && motorSeat.parent===player.parts.rider,
-        riderVisible:player.parts.rider?.visible,pillion:passenger.visible,cargo:rack.visible,
+        riderVisible:player.parts.rider?.visible,open:player.parts.filler?.exposed,pillion:passenger.visible,cargo:rack.visible,
         packages:rack.children.filter(child=>child.isGroup && child.visible).length}
     },
     haulTo(left) {
