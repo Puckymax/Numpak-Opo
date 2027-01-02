@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5 aktif. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Regresi akhir 5C dan rilis HTML offline selesai di Chromium. Fondasi 5D teruji. Lihat TITIK LANJUT 5D di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5 aktif. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Regresi akhir 5C dan rilis HTML offline selesai di Chromium. Kontrol 5D teruji, HTML menyusul. Lihat TITIK LANJUT 5D di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 934d6a4 • Awan, pencahayaan, hujan, wiper dan galeri Ngarsopuro.
 - af3e96a • Fondasi cuaca dinamis dan lima tes.
 - 76ca78c • Rilis HTML offline 5C.
 - 5d0d740 • Sumber HTML rilis 5C, galeri dan verifikasi akhir. Lihat git log untuk hash rilis.
@@ -669,7 +670,8 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 
 TITIK LANJUT 5D • CUACA DINAMIS
 - src/forecast.mjs mengatur lima kondisi, perpindahan manual, siklus otomatis dan air di permukaan. Gunakan detik permainan aktif, terpisah dari laju matahari dan kalender misi. Build dan OFFLINE=1 node --test *.test.mjs lulus 169 tes termasuk audio. SOLAR=front menguji sebelas sudut dan kondisi di Ngarsopuro. Kamera dan lalu lintas diatur oleh penguji untuk perbandingan. Uji WEATHER dan STORM lulus. Lihat docs/verifikasi/cuaca-5d.
-- Sejak 5D src/sky.js memanggang kubus dasar sekali. Awan dan atmosfer berubah di shader langit. Jangan menghitung ulang enam sisi setiap transisi. Jumlah tetes, riak, lampu, jarak pandang dan wiper menyesuaikan kondisi. Berikutnya integrasi panel, uji PC dan sentuh, regresi dan rilis HTML.
+- Sejak 5D src/sky.js menghitung peta kubus dasar sekali saat memuat gim. Awan dan atmosfer berubah di shader langit. Jangan menghitung ulang enam sisi setiap transisi. Jumlah tetes, riak, lampu, jarak pandang dan wiper menyesuaikan kondisi. SOLAR=front lulus di Low, Medium, High dan Ultra. SOLAR=city serta SOLAR=npc lulus.
+- Panel cuaca lewat 6, tahan ikon 500 ms atau Jeda → Atur cuaca. Pertahankan ketukan singkat dan 1/2/3 untuk akses instan. Otomatis mengikuti waktu bermain aktif, tidak disimpan saat muat ulang. SOLAR=drive lulus di PC. OFFLINE=1 FORECAST_ONLY=1 dan OFFLINE=1 SOLAR_ONLY=1 lulus di empat ukuran layar. Berikutnya selesaikan regresi dan rilis HTML.
 
 TITIK LANJUT 5C
 - Tahap 5C selesai di Chromium. src/npc-lamps.mjs mengatur rem sesuai perlambatan aktual, berhenti dan pedal BST manual. Sein kiri sebelum halte dan kanan saat berangkat, 90 kedipan/menit waktu simulasi. Mobil dan motor memberi jalan pada sirene searah dari belakang dalam lajur sendiri (maks. 28 dan 46 cm). ID lajur antrean tetap. Becak kayuh tidak mendapat lampu motor.
@@ -1026,7 +1028,7 @@ TAHAP 5 — WAKTU, CUACA DAN PENCAHAYAAN
 5A • Siklus waktu, arah matahari dan transisi langit teruji khusus di Chromium pada empat tingkat grafis. Regresi umum, karier dan misi harian lulus.
 5B • Lampu jalan, toko dan bangunan otomatis serta HTML offline teruji di Chromium.
 5C • Lampu depan dan belakang NPC, rem, sein dan pantulan aspal basah. Regresi dan HTML offline teruji di Chromium.
-5D aktif • Fondasi cuaca dinamis teruji.
+5D aktif • Cuaca dinamis dan kontrol teruji, HTML menyusul.
 
 - Siklus pagi, siang, sore dan malam.
 - Matahari dinamis.

@@ -1,3 +1,4 @@
+import { weatherControls } from './weather-panel'
 import { npcOptics } from './npc-optics'
 import { lampState, updateLamps, stopSignal, yieldSignal } from './npc-lamps.mjs'
 import { cityLights } from './city-lights'
@@ -311,7 +312,7 @@ async function main() {
     displayedMinute = minute
     if (climate.current === 1 && minute >= 540) {
       climate.choose(0)
-      weatherLabel(0)
+      skyMenu.refresh()
     }
     const label = clockLabel(minute)
     $('#solarTime time').textContent = label
@@ -326,7 +327,7 @@ async function main() {
         displayedMinute = -1
         if (climate.current === 1) {
           climate.choose(0)
-          weatherLabel(0)
+          skyMenu.refresh()
         }
         toast(clockLabel(daylight.minute)+' WIB • '+(daylight.rate ? daylight.rate+'×' : 'Jam dibekukan')+
           (daylight.saved ? '' : ' • Hanya sesi ini'))
@@ -335,17 +336,6 @@ async function main() {
   }
   $('#solarTime').onclick = openTime
   window.addEventListener('pagehide',daylight.persist)
-  function weatherLabel(i) {
-    const title = 'Cuaca • ' + climate.label + ' (1–3)'
-    $('#weather').title = title
-    $('#weather').setAttribute('aria-label', title)
-  }
-  function chooseWeather(i) {
-    climate.choose(i)
-    weatherLabel(i)
-    toast('Solo • ' + climate.label)
-  }
-  $('#weather').onclick = () => chooseWeather((climate.current + 1) % 3)
   const firstDoor = coachPitch / 2 + doorOffset
   let boardedDoor = firstDoor
   function park() {
@@ -952,6 +942,7 @@ async function main() {
     keys = {}
     last = performance.now()
   }
+  const skyMenu = weatherControls({ climate, dialog, close, toast })
   function updateWallet() {
     $('#work b').textContent = rupiah(trips.account.data.balance)
     $('#work').classList.toggle('rewardReady',available(trips.account.daily)>0)
@@ -1570,7 +1561,7 @@ async function main() {
     dialog(
       'Jeda',
       '<div class="row"><button class="yellow" id="resume">Lanjut main</button><button id="how">Kontrol</button><button id="reset">Kembali ke awal</button><button id="performance"></button></div>' +
-        '<section class="graphics"><div class="displayOptions">' +
+        '<button id="openWeather">Atur cuaca</button><section class="graphics"><div class="displayOptions">' +
         '<label for="quality">Grafis<select id="quality"><option value="auto">Otomatis</option></select></label>' +
         '<label for="resolution">Resolusi<select id="resolution" aria-describedby="renderHint">' +
         '<option value="auto">Otomatis</option><option value="720p">HD 720p</option>' +
@@ -1603,6 +1594,7 @@ async function main() {
     benchmark.menu($('#performance'))
     $('#resume').onclick = close
     $('#how').onclick = help
+    $('#openWeather').onclick = skyMenu.open
     if (fire.current || motorJob()) $('#reset').textContent = fire.current ? 'Tugas damkar' : 'Order aktif'
     if (freight.current) $('#reset').textContent = 'Pengiriman aktif'
     if (operator.current) $('#reset').textContent = 'Kontrak aktif'
@@ -1628,6 +1620,7 @@ async function main() {
           ['X', 'Turun, masuk kendaraan atau naik di peron'],
           ['Shift', 'Tahan untuk lari • WASD berjalan'],
           ['5', 'Waktu Solo dan laju simulasi'],
+          ['6', 'Atur cuaca • tahan ikon cuaca'],
           ['1 / 2 / 3', 'Cerah, pagi atau hujan • ikon cuaca'],
           ['Z', 'Klakson atau bel saat mengemudi • panduan saat berjalan'],
           ['Y', 'Batik Solo Trans • penumpang atau pengemudi'],
@@ -2234,7 +2227,8 @@ async function main() {
     }
     keys[k] = 1
     if (k === '5') return openTime()
-    if (['1', '2', '3'].includes(k)) return chooseWeather(Number(k) - 1)
+    if (k === '6') return skyMenu.open()
+    if (['1', '2', '3'].includes(k)) return skyMenu.quick(Number(k) - 1)
     if (k === 'z' && fire.current && foot.active) return
     if (k === 'z' && foot.active) {
       const next = choices.findIndex((button) => button.dataset.mode === foot.guide) + 1
@@ -2430,6 +2424,7 @@ async function main() {
       m.emissiveIntensity = (siren || fire.current) && Math.floor(clock * 4) % 2 === i ? 3 : .28
     })
     climate.update(clock, bus.role ? busView !== 2 : line.role ? railView !== 2 : !foot.active && mode === 1)
+    skyMenu.refresh()
     const driving = !line.role && !bus.role && !foot.active && !foot.taxi
     const spray = driving && [0, 1, 2, 3, 6, 7, 8, 9, 10, 11].includes(id)
     mist.update(clock, climate, model, fleet[id], driving && mode === 1 && id === 0, spray ? velocity : 0)

@@ -12,7 +12,19 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 5D • Cuaca dinamis
 
-Model simulasi untuk lima kondisi dari cerah hingga hujan deras sudah diuji. Awan terbentuk sebelum hujan dan permukaan jalan mengering bertahap. Langit, lampu, jarak pandang, wiper dan genangan sudah terhubung. Lihat [perbandingan di Ngarsopuro](docs/verifikasi/cuaca-5d). Panel cuaca sedang dikerjakan. Unduhan masih versi 5C.
+Tekan **6**, pilih **Jeda → Atur cuaca** atau tahan ikon cuaca selama setengah detik. Pilih **Cerah**, **Berawan**, **Mendung**, **Gerimis**, **Hujan deras** atau **Otomatis**, lalu tekan **Terapkan**.
+
+- **Manual** mengubah cuaca secara bertahap. Dari cerah ke hujan deras memerlukan 12 detik. Awan datang lebih dulu, lalu jarak pandang berkurang dan air mulai menggenang.
+- **Otomatis** ditandai huruf **A** pada ikon cuaca. Satu langkah perubahan berlangsung 12 detik dengan jeda acak 8–24 detik. Setelah hujan deras cuaca berangsur cerah. Cuaca mengikuti waktu bermain aktif, termasuk ketika jam visual dibekukan.
+- **Pintasan cepat** tetap tersedia. Ketuk singkat ikon cuaca atau tekan **1** untuk cerah, **2** untuk pagi dan **3** untuk hujan langsung dengan jalan basah. Pintasan menghentikan siklus otomatis. Gim mulai dengan cuaca cerah saat halaman dimuat ulang.
+
+Coba **5 → Malam → Terapkan** kemudian pilih **Hujan deras** lewat panel **6**. Perhatikan sorot lampu di genangan, lalu pilih **Cerah**. Air di jalan surut hingga 36 detik setelah hujan berhenti. Indikator hujan dan jalan basah menunjukkan nilai simulasi. Di Sport GT, tekan **C** untuk melihat wiper menyesuaikan intensitas hujan.
+
+[Galeri dan hasil pengujian cuaca](docs/verifikasi/cuaca-5d) · [Panel PC](docs/verifikasi/cuaca-5d/panel-pc.jpg) · [Panel sentuh](docs/verifikasi/cuaca-5d/panel-393.jpg)
+
+![Hujan malam di Ngarsopuro](docs/verifikasi/cuaca-5d/malam.jpg)
+
+Unduhan masih versi 5C.
 
 ## Tahap 5C • Lalu lintas
 
@@ -942,7 +954,8 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | Spasi | Rem tangan |
 | X | Turun, masuk kendaraan, tunggu atau naik di halte dan peron |
 | Shift | Berlari saat berjalan kaki |
-| 1 / 2 / 3 | Cerah, pagi, hujan |
+| 1 / 2 / 3 | Pintasan cerah, pagi, hujan |
+| 6 | Panel cuaca manual dan otomatis |
 | Z | Klakson atau bel saat mengemudi. Saat berjalan kaki, arah BST, becak, kereta, lalu nonaktif |
 | Y | Pilih halte dan peran BST, mulai shift atau periksa status |
 | H | Beralih peran di bus atau kereta, atau nyalakan sirene damkar |

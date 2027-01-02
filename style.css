@@ -2147,3 +2147,64 @@ dialog:has(.solarPanel) h2 { font-size:26px; }
   .solarPanel button { font-size:13px; }
   .solarMarks div { font-size:12px; gap:2px; }
 }
+
+/* Dynamic weather. Keep the existing single weather slot on compact screens. */
+#weather { position:relative; touch-action:manipulation; -webkit-touch-callout:none; }
+#weather.automatic { color:#87f5d7; border-color:#51ceb3; }
+#weather.automatic::after {
+  content:'A'; position:absolute; bottom:-4px; right:-3px; border-radius:5px;
+  font:12px H; color:#0a2730; background:#83f3d7; padding:0 3px;
+}
+#openWeather { width:100%; margin-top:10px; height:40px; background:#233846; color:#a8ffe9; }
+dialog:has(.forecast) { width:min(506px,94vw); padding:20px; }
+dialog:has(.forecast) h2 { font-size:26px; }
+dialog:has(.forecast) .heading { margin-bottom:12px; }
+.forecast { display:grid; gap:15px; }
+.weatherNow { overflow:hidden; border-radius:15px; background:#203344; }
+.weatherSky {
+  padding:16px 20px; display:flex; align-items:center; justify-content:space-between;
+  background:radial-gradient(ellipse at 78% 150%,#ffdaa593,transparent 55%),linear-gradient(120deg,#194365,#468bb7);
+}
+.weatherSky.night { background:linear-gradient(125deg,#182247,#344472); }
+.weatherSky small { font:12px H; letter-spacing:1.7px; color:#d6e9ff; }
+.weatherSky strong { display:block; font:26px R; margin-top:3px; }
+.weatherSky svg { width:54px; height:54px; stroke-width:1.45; color:#fff1b7; }
+.weatherLevels { padding:12px 18px 15px; display:grid; grid-template-columns:1fr 1fr; gap:24px; font-size:14px; }
+.weatherLevels strong { float:right; color:#a6e5ff; }
+.weatherLevels div div { height:5px; border-radius:4px; background:#0e1c28; margin-top:6px; }
+.weatherLevels i { display:block; height:100%; border-radius:4px; background:#78ceff; }
+.weatherOptions { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.weatherOptions button {
+  flex-direction:column; background:#20303d; gap:7px; height:76px;
+  border-radius:12px; font-size:15px; min-width:0;
+}
+.weatherOptions svg { color:#a7d9ff; width:25px; height:25px; stroke-width:1.9; }
+.weatherOptions button:nth-child(-n+2) svg { color:#ffda70; }
+.weatherOptions button[aria-pressed=true] { color:#a1fae5; border-color:#67e3c3; background:#11413e; }
+.weatherOptions button[aria-pressed=true] svg { color:inherit; }
+.weatherFoot { display:flex; gap:15px; align-items:center; }
+.weatherFoot p { flex:1; margin:0; color:#c8d5e1; font:14px/1.32 B; }
+.weatherFoot .yellow { width:38%; }
+@media(max-width:530px),(max-height:510px) {
+  dialog:has(.forecast) { padding:12px; max-height:96dvh; }
+  dialog:has(.forecast) .heading { margin-bottom:8px; }
+  dialog:has(.forecast) h2 { font-size:22px; }
+  .weatherSky { padding:12px; }
+  .weatherSky strong { font-size:21px; }
+  .weatherSky small { font-size:10px; }
+  .weatherSky svg { width:38px; height:38px; }
+  .weatherLevels { gap:12px; padding:10px; font-size:13px; }
+  .weatherOptions { gap:5px; }
+  .weatherOptions button { font-size:13px; height:62px; gap:4px; }
+  .weatherFoot p { font-size:13px; }
+  .forecast,.weatherFoot { gap:10px; }
+}
+@media(max-height:510px) and (min-width:530px) {
+  dialog:has(.forecast) { width:min(730px,96vw); }
+  .forecast { grid-template-columns:1fr 1.18fr; }
+  .weatherFoot { grid-column:1/-1; }
+  .weatherFoot .yellow { height:41px; }
+  .weatherLevels { display:flex; flex-direction:column; gap:6px; padding:6px 12px; }
+  .weatherLevels div div { margin-top:2px; }
+  .weatherSky { padding:6px 12px; }
+}
