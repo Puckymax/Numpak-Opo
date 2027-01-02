@@ -24,6 +24,8 @@ Cahaya langsung, bayangan, kabut, pantulan, warna langit dan bintang mengikuti j
 
 Uji pergantian hari di `daily.test.mjs` memeriksa bahwa melintasi tengah malam pada 120× dan memuat ulang gim mempertahankan kendaraan karier serta bonus yang belum diklaim.
 
+Regresi 5A lulus di Chromium dengan 39 gambar HTML offline. Uji karier dan misi harian mengonfirmasi saldo Rp177.000 sesudah muat ulang dan klaim tunggal. Gunakan `SOLAR=city SHOTS=screenshots/kota node journey.mjs` untuk membandingkan lokasi dengan sudut kamera tetap.
+
 ## Tahap 4J • Dealer kendaraan dan garasi pribadi
 
 Dompet v4 menyalin data versi sebelumnya tanpa menghapusnya. Saldo, hadiah misi, bintang dan lima transaksi terakhir tetap tersedia. Harga simulasi mengikuti skala upah di dalam gim. Sepeda menjadi kendaraan awal gratis. Pembelian menyimpan kepemilikan dan memotong saldo dalam satu penulisan tanpa mengurangi penghasilan misi.

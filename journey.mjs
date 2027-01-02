@@ -1,4 +1,4 @@
-import { solarJourney } from './solar-journey.mjs'
+import { solarJourney, cityViews } from './solar-journey.mjs'
 import { dailyJourney } from './daily-journey.mjs'
 import { freightJourney } from './freight-journey.mjs'
 import { operatorJourney } from './operator-journey.mjs'
@@ -320,7 +320,8 @@ try {
     }
     assert.deepEqual(errors, [])
   } else if (process.env.SOLAR) {
-    await solarJourney(p,screenshots,process.env.SOLAR === "quick")
+    if (process.env.SOLAR === "city") await cityViews(p, screenshots)
+    else await solarJourney(p,screenshots,process.env.SOLAR === "quick")
     assert.deepEqual(errors,[])
   } else if (process.env.DAILY) {
     await dailyJourney(p, screenshots)

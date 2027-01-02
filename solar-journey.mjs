@@ -139,3 +139,45 @@ export async function solarControls(p,resize,step,tap,shot) {
   assert.equal(await p.getAttribute('[data-rate="0"]','aria-pressed'),'true')
   console.log('Jam, tombol 5, sentuh, rotasi, laju, tengah malam dan pemulihan lulus')
 }
+
+// Keep the same camera poses for visual regression after lighting changes.
+// Only the test camera moves. Do not teleport the player or advance the simulation.
+export async function cityViews(p, shots) {
+  const date = solarDate(soloTime(Date.parse('2027-03-21T12:00:00+07:00')).day)
+  const saved = await p.evaluate(() => [journey.state, journey.trips.account.data])
+  const capture = async (name, minute, area, from, to) => {
+    const stats = await p.evaluate(([minute, day, area, from, to]) => {
+      const { climate, cam, world } = journey
+      climate.daylight.set(minute, 0, day)
+      journey.step(0)
+      if (area) {
+        const at = area === 'main' ? world.mainAt : journey[area]
+        const point = ([east, south, height]) => {
+          const [x, z] = at(east, south)
+          return [x, height, z]
+        }
+        cam.position.set(...point(from))
+        cam.lookAt(...point(to))
+        world.show(cam.position.x, cam.position.z)
+      }
+      return journey.render()
+    }, [minute, date.day, area, from, to])
+    console.log(name, stats)
+    if (shots) await p.screenshot({ path: shots + '/' + name + '.jpg', quality: 95 })
+  }
+  await capture('siang', 720)
+  await capture('senja', date.dusk + 8)
+  await capture('malam', 1260)
+  await p.addStyleTag({content:'body > :not(#game){visibility:hidden!important}'})
+  await capture('slamet-riyadi', 1200, 'main', [171, -3, 2.1], [239, 0, 3.4])
+  await capture('etalase', 1200, 'main', [166, -16, 1.67], [181, -24, 2.15])
+  await capture('ngarsopuro', 1200, 'main', [136, -3.5, 2.35], [161, 12, 3])
+  await capture('pasar-pon', 1200, 'main', [247, -4, 2.2], [278, -13, 3])
+  await capture('keraton', 1200, 'palacePoint', [91, 13, 3], [73, 41, 5.6])
+  await capture('balapan', 1200, 'balapanPoint', [18, 21, 2.6], [0, 2, 3.9])
+  await capture('pasar-gede', 1200, 'pasarPoint', [2, -11, 2.7], [0, -40, 8])
+  await p.keyboard.press('3')
+  await capture('hujan', 1200, 'main', [171, -3, 1.5], [239, 0, 3.4])
+  assert.equal(await p.evaluate(() => journey.climate.moisture), 1)
+  assert.deepEqual(await p.evaluate(() => [journey.state, journey.trips.account.data]), saved)
+}
