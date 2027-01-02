@@ -2322,6 +2322,9 @@ dialog:has(.mart) h2 {font-size:24px}
   background:linear-gradient(90deg,var(--gas) var(--fill),#ffffff38 var(--fill));
 }
 body:has(#fuelProgress:not([hidden])) :is(#notice,#extra,#hints,#interact,#touch) { visibility:hidden; }
+@media (max-width:760px) {
+  body:has(#fuelProgress:not([hidden])) #current { visibility:hidden; }
+}
 #fuelProgress {
   position:fixed; bottom:12px; left:50%; transform:translateX(-50%); padding:13px 15px;
   display:grid; grid-template-columns:1fr auto; gap:6px 20px; background:#081421f7;

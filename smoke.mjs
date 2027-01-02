@@ -111,6 +111,15 @@ async function run() {
   assert(await p.locator('#load').isHidden(), errors.join('\n'))
   console.log('WebGL ready')
   if (process.env.OFFLINE && process.env.FUEL_ONLY) {
+    const bebek = process.env.FUEL_ONLY === 'bebek'
+    if (bebek) {
+      await resize(393,793)
+      await step()
+      await click('#garage')
+      await click('[data-car="12"]')
+      await step()
+      assert.match(await p.innerText('#current'), /Motor Bebek/)
+    }
     await click('#map')
     await click('#goSpbu')
     await step()
@@ -119,20 +128,30 @@ async function run() {
       for (let i = 0; i < frames; i++) await step()
       await p.keyboard.up(key)
     }
-    await drive('w',11)
+    await drive('w', bebek ? 15 : 11)
     await drive('Space',7)
     assert.equal(await p.textContent('#fuel b'),'Isi BBM')
     await click('#fuel')
     await click('[data-ml="1000"]')
     await click('#fillFuel')
-    for (let i = 0; i < 29; i++) await step()
+    for (let i = 0; i < 29; i++) {
+      await step()
+      if (bebek && i === 14) {
+        assert(await p.locator('#current').isHidden())
+        assert(await p.locator('#fuelProgress button').isVisible())
+        await shot('tangki-offline')
+      }
+    }
     assert.match(await p.innerText('#fuelDone'),/Lunas/)
+    assert(await p.locator('#current').isVisible())
     const saved = key => p.evaluate(key => JSON.parse(localStorage.getItem(key)), key)
     assert.equal((await saved(garageKey)).balance,70000)
     const data = await saved(walletKey)
-    assert.equal(data.balance,57000)
-    assert.deepEqual(data.fuel.sold,{ ron92:1000 })
-    assert(data.fuel.tanks[0]>39900 && data.fuel.tanks[0]<40000)
+    assert.equal(data.balance, bebek ? 60000 : 57000)
+    assert.deepEqual(data.fuel.sold, bebek ? { ron90:1000 } : { ron92:1000 })
+    const ml = data.fuel.tanks[bebek ? 12 : 0]
+    const limit = bebek ? 3520 : 40000
+    assert(ml > limit - 100 && ml < limit, String(ml))
     assert.deepEqual(errors,[])
     console.log('SPBU offline, cadangan v4 dan BBM v5 lulus')
     return
@@ -326,6 +345,31 @@ async function run() {
     await resize(390,780)
     await step()
     await shot('panel-tegak')
+    await p.addStyleTag({ content: '*{transition:none!important}' })
+    const press = async selector => {
+      await p.locator(selector).scrollIntoViewIfNeeded({timeout:9000})
+      await tap(selector)
+    }
+    for (const courier of [false, true]) {
+      await press('#work')
+      await press(courier ? '#jobCourier' : '#jobOjek')
+      assert.match(await p.innerText('.walletCard'), /Motor Bebek/)
+      if (courier) {
+        await press('[data-route-id="3"]')
+        await press('#routeGo')
+      } else await press('[data-order="1"]')
+      await step()
+      assert.match(await p.innerText('#current'), /Motor Bebek/)
+      assert.match(await p.innerText('#fuel'), /Dinas/)
+      assert(await p.locator('#fare').isVisible())
+      await press('#work')
+      await press(courier ? '#routeBack' : '#cancelOrder')
+      await press(courier ? '#abortRoute' : '#cancelOrder')
+      await step()
+      assert(await p.locator('#fare').isHidden())
+      assert.equal(await p.innerText('#work b'), 'Rp0')
+      assert.doesNotMatch(await p.innerText('#fuel'), /Dinas/)
+    }
     assert.deepEqual(errors,[])
     return
   }

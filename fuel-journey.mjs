@@ -192,5 +192,5 @@ export async function fuelJourney(p, shots, touch) {
   await p.reload()
   await p.waitForFunction(() => !!window.journey?.step, null, { polling: 200, timeout: 240000 })
   assert.deepEqual(await wallet(), saved)
-  console.log('SPBU, 9 kendaraan, pembatalan, bayar, mogok, bantuan, muat ulang lulus')
+  console.log('SPBU,', specs.filter(Boolean).length, 'kendaraan, pembatalan, bayar, mogok, bantuan, muat ulang lulus')
 }

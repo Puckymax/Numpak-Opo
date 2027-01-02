@@ -18,7 +18,7 @@ Panel analog dan indikator HUD menunjukkan N saat berhenti, R saat mundur dan gi
 
 **Untuk bekerja**, aktifkan Motor Bebek di mode bebas atau garasi pribadi, lalu tekan **4 → Ojek online** atau **4 → Kurir**. Kartu pekerjaan menampilkan nama motor. Penumpang naik saat dijemput. Saat mengantar paket, boks mengikuti motor dan jumlah paket berkurang di tiap alamat. Tangki dinas tersedia walau tangki pribadi kosong. Setelah pekerjaan selesai atau dibatalkan, indikator kembali ke tangki pribadi.
 
-**Untuk mengisi BBM**, buka peta dengan **M**, tuju SPBU Manahan lalu berhenti di jalur 01 dan tekan **7**. Saat pengisian, jok terbuka dan nosel terhubung ke tangki di bawahnya. Tombol **Batal** menutup jok tanpa memotong saldo.
+**Untuk mengisi BBM**, buka peta dengan **M**, tuju SPBU Manahan lalu berhenti di jalur 01 dan tekan **7**. Saat pengisian, jok terbuka dan nosel terhubung ke tangki di bawahnya. Tombol **Batal** menutup jok tanpa memotong saldo. Pada [layar potret](docs/verifikasi/bebek-7a/isi-bbm-sentuh.jpg), nama kendaraan disembunyikan sementara agar panel pengisian mudah dibaca.
 
 ![Motor Bebek di studio](docs/verifikasi/bebek-7a/depan.jpg)
 
