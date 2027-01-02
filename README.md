@@ -10,6 +10,20 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 4H • Pengiriman barang
+
+Rute dan sistem upah truk sudah tersedia di kode sumber. Menu permainan dan kendaraan sedang dikerjakan. HTML unduhan masih di 4G.
+
+| Koridor simulasi | Barang | Truk | Beban | Jarak | Target waktu | Maksimum |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Gading → Solo Baru | Batik | Boks | 1,2 t | 1.655 m | 2:45 | Rp70.000 |
+| Kartasura → Kerten | Mebel | Boks | 2,4 t | 5.680 m | 7:50 | Rp95.000 |
+| Solo Baru → Sukoharjo | Pasir | Bak | 5 t | 9.060 m | 13:10 | Rp120.000 |
+| Sukoharjo → Nguter | Sembako | Boks | 3,2 t | 8.385 m | 11:20 | Rp110.000 |
+| Nguter → Wonogiri | Kerikil | Bak | 6 t | 9.350 m | 14:10 | Rp125.000 |
+
+Jarak diukur sepanjang garis tengah jalan. Jalur berasal dari data [© kontributor OpenStreetMap](https://www.openstreetmap.org/copyright) yang sudah ada di `assets/solo.json` (ODbL). `python3 freight_routes.py` menghasilkan ulang `src/freight-paths.json` tanpa internet. Lokasi gudang, arah perjalanan, beban dan tarif adalah simulasi.
+
 ## Tahap 4G • Operator alat berat
 
 Buka **Pekerjaan** dengan tombol **4** atau ketuk ikon dompet. Pilih **Alat berat → lokasi → Mulai kerja**. Excavator langsung berada di lokasi simulasi dan rantainya terkunci selama kontrak. Ikuti tombol kuning di layar.
@@ -726,7 +740,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 4H** • Pengiriman barang setelah kontrak operator alat berat.
+**4H** • Pengiriman barang sedang dikerjakan.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

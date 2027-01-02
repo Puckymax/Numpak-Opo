@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4 AKTIF. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Lihat TITIK LANJUT 4G di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4 AKTIF. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H sedang dikerjakan. Lihat TITIK LANJUT 4H di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 5c140dd • Penutup 4G dan uji saldo gabungan.
 - e342536 • HTML offline 4G dan 17 tangkapan layar. Unduhan GitHub identik dengan build.
 - 70c5236 • Sumber HTML 4G, tiga lokasi excavator, kontrol PC dan sentuh.
 - c15aa84 • Kontrak, tarif dan validator riwayat operator.
@@ -629,6 +630,10 @@ TITIK LANJUT 4E • KURIR
 - COURIER=1 node journey.mjs lulus keempat rute. Saldo Rp65.000 menjadi Rp128.500, pulih sesudah muat ulang. COURIER=1 COURIER_TOUCH=1 node journey.mjs lulus tiga alamat dari Gramedia, +Rp21.000. Kontrol arah disimulasikan. Regresi OJEK, JOBS, SHIFT, DUTY, BATARA dan TRANSFER lulus. OFFLINE=1 COURIER_ONLY=1 node smoke.mjs lulus empat ukuran layar. Lihat docs/verifikasi/kurir-4e.
 - Pemeriksaan tambahan • Paket yang diterima Pasar Pon tetap 100% dan muatan kedua turun menjadi 80% sesudah menabrak mobil uji. Membatalkan sesudah benturan tidak mengubah saldo. Tes dompet membaca lima jenis transaksi bersama. npm test dan uji umum HTML tanpa jaringan lulus. HTML dari 5cbb7bd cocok dengan dist lewat cmp dan node verify-offline.mjs docs/Numpak-Opo.html. Playwright menyajikan salinan lokal ke Chromium tanpa jaringan. Akses langsung file:// dan perangkat fisik belum diuji.
 
+TITIK LANJUT 4H • PENGIRIMAN BARANG
+- src/freight.mjs memuat lima rute, dinamika truk, fase muat dan bongkar, bayaran serta validasi dompet v2. Pertahankan ID dan tarif plan 1. Regenerasi jalur dari peta OSM lokal dengan python3 freight_routes.py. Pekerjaan kurir motor 4E tetap terpisah.
+- Build dan OFFLINE=1 node --test *.test.mjs lulus 139 tes. Lanjutkan model truk bak dan boks, gudang, excavator, antarmuka, uji benturan sepanjang koridor, uji sentuh dan rilis HTML. Salinan docs saat ini masih 4G.
+
 TITIK LANJUT 4G • OPERATOR ALAT BERAT
 - src/operator.mjs mengatur tiga kontrak simulasi di Kartasura, Solo Baru dan Nguter. Tarif plan 1 dan ID kontrak dipakai validator dompet v2. Jangan ubah tarif lama saat menambah versi.
 - Menu 4 → Alat berat → lokasi → Mulai kerja. Kontrak memakai excavator yang sudah ada. Q/E memutar kabin, J/K mengangkat dan menurunkan lengan, B menggali atau menuang, C kamera atas/belakang. Rantai terkunci selama bekerja. Panel lokasi atau 4 membuka status. Saat dibatalkan atau selesai, lokasi simulasi hilang dan rantai bebas. Material hanya dapat dipindah saat kontrak aktif.
@@ -928,7 +933,7 @@ TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI (AKTIF)
 - 4E • Kurir dan HTML offline teruji di Chromium.
 - 4F • Pemadam kebakaran dan HTML offline teruji di Chromium.
 - 4G • Operator alat berat dan HTML offline teruji di Chromium.
-- 4H • Pengiriman barang, usulan berikutnya.
+- 4H • Pengiriman barang, aktif.
 - Sistem uang dan tarif sudah tersedia untuk becak, BST, masinis, ojek, kurir, damkar dan operator.
 - Misi harian.
 - Penyimpanan progres ekonomi lokal tersedia untuk becak, BST, masinis, ojek, kurir, damkar dan operator.
@@ -1062,7 +1067,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TITIK LANJUT 4G dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4G di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TITIK LANJUT 4H dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4G di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 

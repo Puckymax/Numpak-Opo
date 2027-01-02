@@ -1,3 +1,4 @@
+import { validFreightReceipt } from './freight.mjs'
 import { validOperatorReceipt } from './operator.mjs'
 import { validFireReceipt } from './fire.mjs'
 import { validCourierReceipt } from './courier.mjs'
@@ -56,6 +57,7 @@ const verifiers = new Map([
   ['courier', validCourierReceipt],
   ['fire', validFireReceipt],
   ['operator', validOperatorReceipt],
+  ['freight', validFreightReceipt],
 ])
 
 function valid(data, jobs, legacy = false) {

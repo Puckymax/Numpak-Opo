@@ -1,3 +1,4 @@
+import { hauls } from './freight.mjs'
 import { contracts } from './operator.mjs'
 import { calls } from './fire.mjs'
 import { routes as courierRoutes } from './courier.mjs'
@@ -60,6 +61,11 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail,
     const list = history
       ? account.data.history
           .map((item) => {
+            if (item.kind === 'freight') {
+              const job = hauls[item.job]
+              return `<div class="offer"><div>${job.from} → ${job.to}<small>Truk · ${job.goods} · ${item.condition}%</small></div>
+                <div>+${rupiah(item.total)}<small><b>★ ${item.stars}</b></small></div></div>`
+            }
             if (item.kind === 'operator') {
               const job = contracts[item.job]
               return `<div class="offer"><div>Operator · ${job.site}<small>${job.material} · ${item.loads} muatan · ${item.seconds} dtk</small></div>
