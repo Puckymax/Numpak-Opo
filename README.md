@@ -24,6 +24,8 @@ Simulasi jarak dan pengereman diuji dengan `node --test batara.test.mjs`. Kereta
 
 Uji 3K dengan `BATARA=1 TEST_DPR=.82 SHOTS=screenshots/batara node journey.mjs` setelah build dan menjalankan server. Uji waktu simulasi memakai langkah dipercepat di antara stasiun. Untuk berkas mandiri, gunakan `OFFLINE=1 BATARA_ONLY=1 SHOTS=screenshots/rail-touch node smoke.mjs`.
 
+Marka berhenti membantu menjaga jarak dari palang. Simulasi memperhitungkan panjang, lebar, dan sudut kendaraan saat mendekati palang. Kendaraan yang sudah di tengah perlintasan dapat keluar ketika palang mulai menutup.
+
 ## Tahap 3J • Sukoharjo–Nguter–Wonogiri
 
 [Galeri 37 gambar PC dan sentuh](docs/verifikasi/wonogiri) · [Peta](docs/verifikasi/wonogiri/peta.jpg) · [Pasar Nguter](docs/verifikasi/wonogiri/pasar-nguter.jpg) · [Jembatan](docs/verifikasi/wonogiri/sungai.jpg) · [Pusat kota](docs/verifikasi/wonogiri/lapangan.jpg)

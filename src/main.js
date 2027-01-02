@@ -291,7 +291,7 @@ async function main() {
   }
   function goPlatform(index) {
     const p = train.platforms[index]
-    onFoot(...p.at(firstDoor), p.heading + PI / 2)
+    onFoot(...p.at(firstDoor), p.heading + (p.station.outline ? PI - .14 : PI / 2))
     toast('Peron ' + p.station.name + ' • X untuk berinteraksi')
   }
   function interact() {
@@ -1999,7 +1999,7 @@ async function main() {
       (world.blocked(u, v, r) ||
         foot.platform(u, v).sample(u, v).height > 0 ||
         (train.motion.blocks(u, v, r) && !train.motion.blocks(x, z, r)) ||
-        network.gates.some(g=>g.blocks(u,v,r) && !g.blocks(x,z,r)) ||
+        network.gates.some(g => g.stopsVehicle(x, z, u, v, base, r, angle)) ||
         world.lights.crossings.some((c) => c.blocks(u, v, base) && !c.blocks(x, z, base)) ||
         traffic.some(({ g, parts, returnIn }) => {
           if (returnIn) return false
@@ -2248,10 +2248,13 @@ async function main() {
     }
     if (now - prevMap > 95) {
       location = nearest(x, z, world.roads)
+      const station = foot.platform(x, z)
+      const inStation = station.station.outline && Math.hypot(x-station.center[0],z-station.center[1]) < 39
       writeText('#road', bus.role
         ? 'BST 01 • Gladag'
         : line.role
           ? 'Batara Kresna • ' + line.destination.name
+          : inStation ? 'Stasiun ' + station.station.name
           : Math.hypot(x - 156, z + 1421) < 32 ? 'Stasiun Solo Balapan'
           : inStadium(x, z) ? 'Stadion Manahan'
           : kartasuraArea(x,z)?.name || southArea(x,z)?.name || wonogiriArea(x,z)?.name || (inHeritage(x,z) ? 'The Heritage Palace'

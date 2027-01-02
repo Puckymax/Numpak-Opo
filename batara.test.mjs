@@ -101,3 +101,16 @@ test('3K • all barriers close before either cab arrives and reopen only after 
     }
   }
 })
+
+test('3K • a long vehicle stops before the arm but can exit a closed crossing', () => {
+  const gate = levelCrossing(rail, data.gates[0])
+  const { x, z, a, b, setback, s } = gate
+  const pos = (d) => [x + a * d, z + b * d]
+  const stops = (d, n) => gate.stopsVehicle(...pos(d), ...pos(n), 5, 1.2, Math.atan2(a, b))
+  assert(!stops(setback + 5.6, setback + 5.3))
+  gate.update(3, { nose: s, direction: 1, speed: 9 })
+  assert(stops(setback + 5.6, setback + 5.3))
+  assert(stops(-setback - 5.6, -setback - 5.3))
+  assert(!stops(0, 1))
+  assert(!stops(setback - 0.1, setback + 0.1))
+})

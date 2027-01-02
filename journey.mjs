@@ -305,6 +305,15 @@ try {
       await walk(-4,side*6.7)
       await walk(-4,2.65)
       assert((await walk(2.52,2.65)).deck)
+      if(i===0){
+        await p.keyboard.press('x')
+        for(let k=0;k<10;k++)if((await step(1)).action==='train')break
+        assert.equal((await step(.1)).action,'train')
+        await p.keyboard.press('x')
+        assert.equal((await step(.1)).role,'passenger')
+        await p.keyboard.press('e')
+        assert((await step(.1)).deck)
+      }
     }
     await p.keyboard.press('n')
     await click('[data-line=out]')
@@ -331,7 +340,7 @@ try {
         await p.evaluate(()=>{
           const {line,network}=journey
           const gate=network.gates.find(g=>g.s>line.front+350 && g.width>=5)
-          for(let k=0;k<9000 && gate.s-line.nose>22;k++){
+          for(let k=0;k<9000 && gate.s-line.nose>9;k++){
             line.advance(.1,0,0,0)
             gate.update(.1,line)
           }
@@ -1801,7 +1810,8 @@ try {
       return failures
     })
     assert.deepEqual(access, [])
-    console.log('5 shelters, 14 stairways, 42 doors OK')
+    const count = await p.evaluate(()=>journey.train.platforms.length)
+    console.log('5 shelters,',count*2,'stairways,',count*6,'doors OK')
     const step = (t) => p.evaluate((t) => journey.step(t), t)
     const shot = async (name) => {
       console.log(name, await p.evaluate(() => document.querySelector('#interact span').textContent))

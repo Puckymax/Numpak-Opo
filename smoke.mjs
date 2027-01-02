@@ -125,6 +125,8 @@ async function run() {
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
   if(process.env.BATARA_ONLY){
+    // Capture the selected route after the button and notification transitions.
+    await p.addStyleTag({content:'* { transition: none !important; }'})
     const press=async selector=>{
       await p.locator(selector).scrollIntoViewIfNeeded()
       await tap(selector)
@@ -145,6 +147,9 @@ async function run() {
     await step()
     await press('#rail')
     await press('[data-line=back]')
+    assert.equal(await p.getAttribute('[data-line=back]','aria-pressed'),'true')
+    assert.equal(await p.getAttribute('[data-line=out]','aria-pressed'),'false')
+    assert.match(await p.innerText('#itinerary'),/Wonogiri → Purwosari/)
     await shot('rute-lanskap')
     await press('#drive')
     await step()

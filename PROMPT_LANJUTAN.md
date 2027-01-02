@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 4d2f5a2 • Integrasi stasiun, peron, perlintasan dan perjalanan 3K di Chromium.
 - 8bbac19 • Simulasi perjalanan pulang pergi dan logika palang.
 - 375c3da • Ekstrak lintasan, jalan dan tes geometri 3K.
 - 591a563 • Rilis HTML 3J, awal pekerjaan 3K.
@@ -579,6 +580,8 @@ TAHAP 3K • BATARA KRESNA
 - Mesin perjalanan keluar, kembali dan pulang pergi serta logika palang lulus empat tes 3K. Uji mencakup urutan stasiun, enam pintu, kendali manual dan 78 palang dalam dua arah. Lanjutkan integrasi ke gim, uji visual dan HTML.
 
 - Integrasi 3K • Build dan 92 tes lulus termasuk verifikasi sinyal alarm 610/820 Hz di OfflineAudioContext. BATARA=1 di Chromium PC lulus. Jalan kaki ke ruang tunggu dan kembali di ketiga stasiun, perjalanan PP otomatis dari Purwosari dengan perpindahan kabin di Wonogiri, kamera pintu, lampu dan palang sudah diperiksa. Uji memakai jam simulasi dipercepat antarstasiun. Lanjutkan uji sentuh offline dan regresi, kemudian terbitkan HTML dan galeri. Jangan mengklaim geometri setiap detail atau palang identik di lapangan.
+
+- Penyempurnaan 3K • Marka berhenti, jarak aman untuk kendaraan panjang, sawah, pepohonan, penunjuk di radar dan kamera peron. Sebanyak 93 tes lulus. BATARA=1 mencakup interaksi X untuk menunggu dan naik di Sukoharjo. TRANSFER=1 dan WONOGIRI=1 juga lulus, termasuk pemeriksaan 5 halte, 20 tangga, 60 posisi pintu dan 106.050 pemeriksaan kendaraan di koridor jalan.
 
 TAHAP 3J • SUKOHARJO–NGUTER–WONOGIRI
 

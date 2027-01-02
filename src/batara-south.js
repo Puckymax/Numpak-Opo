@@ -98,20 +98,46 @@ export function southernRail(network, kit) {
         }
       }
     })
-  // Keep marker posts and the additional rural tree line clear of every road.
+  // Stop lines live in the road frame, even at oblique crossings.
+  for (const { x, z, a, b, setback, width } of network.gates) {
+    for (const sign of [-1, 1]) {
+      strip(x, z, a, b, sign * (setback + 1.7), 0, 0.29, width - 0.3, 0.052, paper)
+      const [u, v] = along(x, z, a, b, sign * setback, sign * (width / 2 + 0.42))
+      kit.furniture.circle(u, v, 0.31, 3.65)
+    }
+  }
+  // Keep marker posts and vegetation clear of all drivable streets.
   const streets = roads.filter((r) => r.z > 700)
-  for (let d = network.cityEnd + 40; d < network.rail.length; d += 60) {
+  const number = (v) => Math.abs(Math.sin(v * 178.81))
+  for (let d = network.cityEnd + 40; d < network.rail.length; d += 40) {
     const [x, z] = network.rail.at(d),
       [u, v] = network.rail.at(d + 1)
-    if (network.stations.some((p) => Math.abs(p.s - d - 25) < 65)) continue
+    if (network.stations.some((p) => Math.abs(p.s - d - trainLength / 2) < 45)) continue
     for (const s of [-1, 1]) {
       const [X, Z] = along(x, z, u - x, v - z, 0, s * (8 + 7 * Math.abs(Math.sin(d))))
-      if (nearest(X, Z, streets).dist > 10) tree(X, Z, 6.5 + 3 * Math.sin(d * 0.13), 5)
+      if (nearest(X, Z, streets).dist < 10) continue
+      tree(X, Z, 6.5 + 3 * Math.sin(d * 0.13), 5)
+      const [tx, tz] = along(x, z, u - x, v - z, 13, s * (22 + number(d) * 25))
+      if (nearest(tx, tz, streets).dist < 13) continue
+      tree(tx, tz, 6 + number(tz) * 7, 8)
+      // Small stepped paddies and narrow raised bunds beside open sections.
+      if (z < 2460 || Math.abs(z - 20100) < 360 || z > 26300) continue
+      for (let row = 0; row < 3; row++) {
+        const offset = s * (15 + row * 16)
+        const colour = [0x829e45, 0xa7b950, 0xb0b875, 0x99b550][Math.floor(number(d + row) * 3.99)]
+        strip(x, z, u - x, v - z, -19, offset, 38, 15.6, -0.029, colour, 'palaceGrass')
+        strip(x, z, u - x, v - z, -19, offset + s * 7.8, 38, 0.45, -0.028, 0x70763d, 'palaceGrass')
+      }
     }
   }
   for (const [i, station] of network.stations.slice(7).entries()) {
     const platform = platformAt(network.rail, station)
     hall(kit, platform, i)
+    // Keep the side opposite each hall visually distinct from the paved concourse.
+    for (let j = -6; j <= 6; j++) {
+      const [x, z] = platform.at(25 + j * 8, (i === 2 ? 1 : -1) * (14 + number(j) * 6))
+      if (nearest(x, z, streets).dist > 7) tree(x, z, 5 + number(j + i) * 5, 5)
+    }
   }
 }
 
