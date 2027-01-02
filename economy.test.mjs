@@ -1,12 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { service } from './src/transit-sim.mjs'
-import { quote, fare, walletKey, rupiah } from './src/economy.mjs'
+import { quote, fare, walletKey, legacyKey, rupiah } from './src/economy.mjs'
 
 const road = (x, z) => [x, z, 1, 0]
 function store(raw = null) {
   return {
     getItem(key) {
+      if (key === legacyKey) return null
       assert.equal(key, walletKey)
       return raw
     },
@@ -116,4 +117,87 @@ test('invalid data, storage denial and quota errors leave a playable session', (
     assert.equal(trips.account.saved, false)
     assert.equal(trips.account.data.balance, 9500)
   }
+})
+
+import { newShift, shiftPay } from './src/shift.mjs'
+function completeShift() {
+  const shift = newShift(270)
+  for (let i = 0; i < 5; i++) {
+    shift.record(i)
+    shift.update(8, 1, 0, Infinity, true, true)
+    if (i < 4) shift.update(45, 1, 10, Infinity, false, false)
+  }
+  return shift.receipt()
+}
+test('4A wallet is copied once, retains historic prices and paid work shares a five-entry ledger', () => {
+  const previous = JSON.stringify({
+    balance: 10000,
+    count: 1,
+    stars: 5,
+    history: [{ job: 2, price: 8000, tip: 2000, stars: 5, impacts: 0, detour: false }],
+  })
+  const map = new Map([[legacyKey, previous]])
+  const storage = { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) }
+  const trips = service(road, storage)
+  assert.equal(trips.account.data.balance, 10000)
+  assert.equal(map.get(legacyKey), previous)
+  const receipt = completeShift()
+  assert.equal(receipt.total, 55000)
+  trips.account.credit(receipt)
+  trips.act(148, 0, 0, 0)
+  finish(trips)
+  const mixed = service(road, storage).account
+  assert.equal(mixed.data.balance, 74500)
+  assert.deepEqual(
+    mixed.data.history.map((h) => h.kind),
+    ['becak', 'bst', 'becak'],
+  )
+  for (let i = 0; i < 6; i++) mixed.credit(completeShift())
+  const loaded = service(road, storage).account
+  assert.equal(loaded.data.balance, 404500)
+  assert.equal(loaded.data.history.length, 5)
+  assert.equal(loaded.data.count, 9)
+  assert.equal(map.get(legacyKey), previous)
+  assert.throws(() => loaded.credit({ ...receipt, total: 99999 }))
+  assert.equal(loaded.data.balance, 404500)
+})
+test('blocked migration keeps old balance, corrupt v2 does not rewind to legacy data', () => {
+  const storage = {
+    getItem: (k) =>
+      k === legacyKey
+        ? JSON.stringify({
+            balance: 9500,
+            count: 1,
+            stars: 5,
+            history: [{ job: 2, price: 7500, tip: 2000, stars: 5, impacts: 0, detour: false }],
+          })
+        : null,
+    setItem() {
+      throw Error('quota')
+    },
+  }
+  const { account } = service(road, storage)
+  assert.equal(account.saved, false)
+  assert.equal(account.data.balance, 9500)
+  account.credit(completeShift())
+  assert.equal(account.data.balance, 64500)
+  const broken = service(road, { getItem: (k) => (k === walletKey ? 'oops' : storage.getItem(k)) }).account
+  assert.equal(broken.saved, false)
+  assert.equal(broken.data.balance, 0)
+})
+test('BST covers delays in traffic and rejects duplicate boarding at a stop', () => {
+  const s = newShift(270)
+  assert.equal(s.receipt(), null)
+  s.record(0)
+  s.update(7, 1, 0, Infinity, true, false)
+  assert.equal(s.passengers, 2)
+  for (let i = 0; i < 10; i++) s.update(0.1, 1, 0, Infinity, true, true)
+  assert.equal(s.passengers, 3)
+  s.update(90, 1, 0, 0, false, false)
+  assert.equal(s.allowance, 90)
+  assert.equal(s.impacts, 0)
+  const late = { ...completeShift(), seconds: 271 }
+  assert.equal(shiftPay(late).punctual, 0)
+  assert.equal(shiftPay({ ...late, allowance: 1 }).punctual, 10000)
+  assert.equal(shiftPay({ ...late, impacts: 40 }).total, 0)
 })

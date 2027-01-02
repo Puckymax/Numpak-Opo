@@ -337,7 +337,7 @@ try {
     await shot('riwayat')
     assert.equal(await p.locator('.offer').count(),5)
     const saved = await data()
-    assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('numpak-opo:dompet:v1'))),saved)
+    assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('numpak-opo:dompet:v2'))),saved)
     await p.reload()
     await p.waitForFunction(()=>!!window.journey?.step,undefined,{polling:200})
     assert.deepEqual(await data(),saved)

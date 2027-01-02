@@ -39,7 +39,7 @@ export function jobBoard({ trips, dialog, close, begin, time }) {
   function summary() {
     const { balance, count, stars } = account.data
     return `<div class="walletCard">
-      <small>DOMPET BECAK</small><strong>${rupiah(balance)}</strong>
+      <small>DOMPET PEMAIN</small><strong>${rupiah(balance)}</strong>
       <span>${count} perjalanan <i>•</i> <b>★ ${count ? (stars / count).toFixed(1).replace('.', ',') : '–'}</b></span>
       ${illustration}</div>`
   }
@@ -56,6 +56,8 @@ export function jobBoard({ trips, dialog, close, begin, time }) {
     const list = history
       ? account.data.history
           .map((item) => {
+            if (item.kind === 'bst') return `<div class="offer"><div>BST 01 <b>→</b> Gladag<small>${item.passengers} penumpang · ${5-item.skipped.length} halte</small></div>
+              <div>+${rupiah(item.total)}<small><b>★ ${item.stars}</b></small></div></div>`
             const job = jobs[item.job]
             return `<div class="offer"><div>${route(job)}<small>${job.passenger} · Tip ${rupiah(item.tip)}</small></div>
         <div>+${rupiah(item.price + item.tip)}<small><b>★ ${item.stars}</b></small></div></div>`

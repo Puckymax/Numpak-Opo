@@ -1,5 +1,7 @@
+import { validShift } from './shift.mjs'
 // Prices are game rules, independent of actual local fares.
-export const walletKey = 'numpak-opo:dompet:v1'
+export const legacyKey = 'numpak-opo:dompet:v1'
+export const walletKey = 'numpak-opo:dompet:v2'
 const whole = (n) => Number.isSafeInteger(n) && n >= 0
 const formatter = new Intl.NumberFormat('id-ID')
 export const rupiah = (amount) => 'Rp' + formatter.format(amount)
@@ -43,7 +45,7 @@ export function meter(job) {
   }
 }
 
-function valid(data, jobs) {
+function valid(data, jobs, legacy = false) {
   if (
     !data ||
     !whole(data.balance) ||
@@ -58,11 +60,21 @@ function valid(data, jobs) {
   let amount = 0,
     stars = 0
   for (const item of data.history) {
+    if (!legacy && item?.kind === 'bst') {
+      if (!validShift(item)) return false
+      amount += item.total
+      stars += item.stars
+      continue
+    }
     if (
       !item ||
+      (!legacy && item.kind !== 'becak') ||
       !whole(item.job) ||
       !jobs[item.job] ||
-      item.price !== jobs[item.job].price ||
+      !whole(item.price) ||
+      item.price < 5000 ||
+      item.price > 50000 ||
+      item.price % 500 !== 0 ||
       !whole(item.impacts) ||
       typeof item.detour !== 'boolean' ||
       item.stars !== Math.max(1, 5 - item.impacts - Number(item.detour)) ||
@@ -74,8 +86,8 @@ function valid(data, jobs) {
   }
   const earlier = data.count - data.history.length
   return (
-    data.balance >= amount + earlier * 5000 &&
-    data.balance <= amount + earlier * 50000 &&
+    data.balance >= amount &&
+    data.balance <= amount + earlier * 55000 &&
     data.stars >= stars + earlier &&
     data.stars <= stars + earlier * 5
   )
@@ -87,7 +99,17 @@ export function wallet(jobs, storage) {
   let saved = false
   function read() {
     const raw = storage.getItem(walletKey)
-    if (raw === null) return data
+    if (raw === null) {
+      const previous = storage.getItem(legacyKey)
+      if (previous === null) return data
+      const old = JSON.parse(previous)
+      if (!valid(old, jobs, true)) throw Error('Invalid legacy wallet')
+      const migrated = { ...old, history: old.history.map((item) => ({ ...item, kind: 'becak' })) }
+      // Keep the original key available for older offline copies.
+      data = migrated
+      storage.setItem(walletKey, JSON.stringify(migrated))
+      return migrated
+    }
     const value = JSON.parse(raw)
     if (!valid(value, jobs)) throw Error('Invalid wallet')
     return value
@@ -107,6 +129,10 @@ export function wallet(jobs, storage) {
       return saved
     },
     credit(receipt) {
+      const entry = receipt.kind === 'bst' ? receipt : { ...receipt, kind: 'becak' }
+      const income = entry.kind === 'bst' ? entry.total : entry.price + entry.tip
+      if (!valid({ balance: income, count: 1, stars: entry.stars, history: [entry] }, jobs))
+        throw Error('Invalid receipt')
       if (saved) {
         try {
           data = read()
@@ -115,10 +141,10 @@ export function wallet(jobs, storage) {
         }
       }
       data = {
-        balance: data.balance + receipt.price + receipt.tip,
+        balance: data.balance + income,
         count: data.count + 1,
         stars: data.stars + receipt.stars,
-        history: [receipt, ...data.history].slice(0, 5),
+        history: [entry, ...data.history].slice(0, 5),
       }
       if (saved) {
         try {

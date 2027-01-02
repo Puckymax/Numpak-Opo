@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 4B • Shift sopir Batik Solo Trans
+
+Dompet pemain v2 menyatukan pendapatan becak dan BST. Saat pertama kali dibuka dengan asal halaman yang sama, saldo, jumlah perjalanan, bintang dan lima transaksi terakhir dari v1 disalin. Kunci lama dipertahankan. Setiap transaksi menyimpan jenis pekerjaan dan nilai saat perjalanan selesai.
+
 ## Tahap 4A • Pengemudi becak dan dompet
 
 [Galeri 11 gambar](docs/verifikasi/becak-4a) · [Rute dekat](docs/verifikasi/becak-4a/pekerjaan.jpg) · [Rute jauh](docs/verifikasi/becak-4a/jauh.jpg) · [Struk](docs/verifikasi/becak-4a/struk.jpg) · [Riwayat](docs/verifikasi/becak-4a/riwayat.jpg)
