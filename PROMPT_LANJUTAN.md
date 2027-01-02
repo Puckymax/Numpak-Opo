@@ -18,7 +18,8 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
-- 70c5236 • Sumber HTML 4G, tiga lokasi excavator, kontrol PC dan sentuh. Periksa git log untuk hash rilis.
+- e342536 • HTML offline 4G dan 17 tangkapan layar. Unduhan GitHub identik dengan build.
+- 70c5236 • Sumber HTML 4G, tiga lokasi excavator, kontrol PC dan sentuh.
 - c15aa84 • Kontrak, tarif dan validator riwayat operator.
 - 53d23ad • HTML offline dan galeri 4F.
 - 27dbea2 • Sumber HTML 4F, pemadaman, evakuasi dan kontrol PC serta sentuh. Lihat git log untuk hash rilis.
@@ -631,9 +632,9 @@ TITIK LANJUT 4E • KURIR
 TITIK LANJUT 4G • OPERATOR ALAT BERAT
 - src/operator.mjs mengatur tiga kontrak simulasi di Kartasura, Solo Baru dan Nguter. Tarif plan 1 dan ID kontrak dipakai validator dompet v2. Jangan ubah tarif lama saat menambah versi.
 - Menu 4 → Alat berat → lokasi → Mulai kerja. Kontrak memakai excavator yang sudah ada. Q/E memutar kabin, J/K mengangkat dan menurunkan lengan, B menggali atau menuang, C kamera atas/belakang. Rantai terkunci selama bekerja. Panel lokasi atau 4 membuka status. Saat dibatalkan atau selesai, lokasi simulasi hilang dan rantai bebas. Material hanya dapat dipindah saat kontrak aktif.
-- Build dan OFFLINE=1 node --test *.test.mjs lulus 133 tes termasuk empat tes operator. OPERATOR=1 node journey.mjs menguji sembilan muatan di tiga lokasi, satu pembayaran per kontrak dan pemulihan Rp270.000. Tambahkan OPERATOR_TOUCH=1 untuk Kartasura, sentuhan saat menggali dan menuang, pembatalan Solo Baru saat penuh dan pemulihan Rp70.000. Posisi kontrol lama di bawah 590 px menutupi status, diperbaiki dengan top:auto. OFFLINE=1 OPERATOR_ONLY=1 node smoke.mjs menguji area tekan dan pembatalan Nguter di empat ukuran.
-- Uji regresi FIRE, COURIER, OJEK, JOBS, SHIFT, DUTY dan BATARA lulus di Chromium.
-- Galeri docs/verifikasi/operator-4g. HTML mandiri identik dengan dist menurut cmp dan node verify-offline.mjs docs/Numpak-Opo.html, 54 aset termasuk 47 MP3 dan lima font terverifikasi. Playwright menyajikan dokumen lokal dengan jaringan dimatikan, file:// diblokir Chromium cloud. Uji fisik iPhone 14 Pro masih ditunda.
+- Build dan OFFLINE=1 node --test *.test.mjs lulus 134 tes termasuk lima tes operator. OPERATOR=1 node journey.mjs menguji sembilan muatan di tiga lokasi, satu pembayaran per kontrak dan pemulihan Rp270.000. Tambahkan OPERATOR_TOUCH=1 untuk Kartasura, sentuhan saat menggali dan menuang, pembatalan Solo Baru saat penuh dan pemulihan Rp70.000. Posisi kontrol lama di bawah 590 px menutupi status, diperbaiki dengan top:auto. OFFLINE=1 OPERATOR_ONLY=1 node smoke.mjs menguji area tekan dan pembatalan Nguter di empat ukuran.
+- Uji regresi FIRE, COURIER, OJEK, JOBS, SHIFT, DUTY, BATARA dan TRANSFER lulus di Chromium. OFFLINE=1 npm test juga lulus, termasuk uji umum kendaraan dan kontrol kereta. Uji dompet tambahan di operator.test.mjs memulihkan Rp515.000 sesudah tiga pembayaran damkar dan tiga operator. Riwayat memuat lima transaksi terakhir. Data rusak tidak ditimpa.
+- Galeri docs/verifikasi/operator-4g. HTML dari tautan unduhan GitHub identik dengan dist menurut cmp dan node verify-offline.mjs docs/Numpak-Opo.html, 54 aset termasuk 47 MP3 dan lima font terverifikasi. Playwright menyajikan dokumen lokal dengan jaringan dimatikan, file:// diblokir Chromium cloud. Uji fisik iPhone 14 Pro masih ditunda.
 - Usulan 4H adalah pengiriman barang. Pertahankan pekerjaan kurir 4E dan validasi dompet lama.
 
 TITIK LANJUT 4F • PEMADAM KEBAKARAN

@@ -10,6 +10,7 @@ import {
   wages,
   padPoint,
 } from './src/operator.mjs'
+import { calls, firePay } from './src/fire.mjs'
 import { wallet, walletKey } from './src/economy.mjs'
 
 function storage() {
@@ -123,4 +124,47 @@ test('Machine limits keep the heap and bin separate, and key mistakes cost the a
     assert.equal(slip.accuracy, 0)
     assert.equal(slip.misses, 1)
   }
+})
+
+test('Operator earnings preserve a 4F wallet and the five most recent payments across reloads', () => {
+  const db = storage()
+  const old = wallet([], db)
+  for (const [job, call] of calls.entries()) {
+    old.credit({
+      kind: 'fire',
+      plan: 1,
+      job,
+      response: 20,
+      seconds: 50,
+      saved: call.residents,
+      ...firePay(call, 20, 50),
+    })
+  }
+  assert.equal(old.data.balance, 245000)
+  const op = operatorService(wallet([], db))
+  for (const job of contracts) {
+    assert(op.start(job))
+    for (let i = 0; i < job.loads; i++) cycle(op, job)
+  }
+  const restored = wallet([], db)
+  assert(restored.saved)
+  const { balance, count, stars, history } = restored.data
+  assert.deepEqual([balance, count, stars], [515000, 6, 30])
+  assert.deepEqual(
+    history.map(({ kind, job }) => [kind, job]),
+    [
+      ['operator', 2],
+      ['operator', 1],
+      ['operator', 0],
+      ['fire', 2],
+      ['fire', 1],
+    ],
+  )
+  history[0].volume++
+  const corrupted = JSON.stringify(restored.data)
+  db.setItem(walletKey, corrupted)
+  const offline = wallet([], db)
+  assert(!offline.saved)
+  offline.credit(wages(contracts[0], 20, 0))
+  assert.equal(db.getItem(walletKey), corrupted)
 })

@@ -28,7 +28,7 @@ Tekan **C** atau ketuk ikon kamera untuk beralih ke pandangan atas. Tekan **4** 
 
 Dompet menerima upah setelah tuangan terakhir. Setiap muatan bernilai Rp5.000 di atas upah dasar. Selesai tepat waktu dan memakai B tanpa salah masing-masing memberi Rp10.000 dan satu bintang tambahan dari tiga bintang dasar. Pembatalan tidak menghasilkan upah. Dompet menyimpan transaksi selesai secara lokal. Gunakan versi 4G atau lebih baru untuk membaca transaksi operator.
 
-**[Galeri dan hasil uji 4G](docs/verifikasi/operator-4g)** • Di Chromium PC, sembilan muatan menghasilkan Rp270.000 dan tiga transaksi bintang lima. Emulasi sentuh Kartasura menghasilkan Rp70.000. HTML mandiri diuji tanpa jaringan pada empat ukuran layar. Pengujian fisik iPhone masih tertunda.
+**[Galeri dan hasil uji 4G](docs/verifikasi/operator-4g)** • Di Chromium PC, sembilan muatan menghasilkan Rp270.000 dan tiga transaksi bintang lima. Emulasi sentuh Kartasura menghasilkan Rp70.000. Uji dompet dengan enam transaksi damkar dan operator memulihkan saldo Rp515.000 dan lima transaksi terakhir. HTML mandiri diuji tanpa jaringan pada empat ukuran layar. Pengujian fisik iPhone masih tertunda.
 
 ![Excavator menuang pasir di Kartasura](docs/verifikasi/operator-4g/tuang.jpg)
 
