@@ -12,7 +12,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 7B • Motor Trail
 
-**Dalam pengembangan** • Merapi 125 adalah motor enduro dua tak orisinal dengan enam gigi simulasi. Tiga rekaman Honda CR85 dari Olympia_94 (Freesound 704792, CC0) mengikuti putaran, beban gas dan gigi. Klakson berbagi rekaman dengan Motor Balap. Versi unduhan di atas masih 7A.
+**Dalam pengembangan** • Merapi 125 adalah motor enduro dua tak orisinal dengan enam gigi simulasi. Tiga rekaman Honda CR85 dari Olympia_94 (Freesound 704792, CC0) mengikuti putaran, beban gas dan gigi. Klakson berbagi rekaman dengan Motor Balap. HTML gim di atas masih 7A. [Galeri armada](#galeri-armada-offline) sudah memuat Trail.
 
 Tekan **G → Motor Trail** untuk bermain bebas. **T** membuka studio dan **C** menampilkan panel digital. Harga dealer Rp325.000. Tangki 8 L menerima RON 92 dan 98. Kecepatan puncak simulasi 116 km/jam. Garpu depan memendek saat direm, lengan ayun belakang bergerak, dan tangan mengikuti posisi setang. Motor ini berpelana tunggal. Untuk ojek atau kurir, sistem tetap menyediakan pinjaman Matic saat Trail aktif.
 
@@ -1099,7 +1099,7 @@ Tiang lampu berornamen dan umbul-umbul bermotif kawung menghiasi kedua sisi jala
 
 ## Galeri armada offline
 
-[Unduh Galeri-Armada.html dari GitHub](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/armada/Galeri-Armada.html) (5,1 MiB). Simpan dan buka berkas HTML di browser yang mendukung JavaScript. Galeri memuat seluruh 13 kendaraan garasi, BST dan Batara Kresna. Tersedia 30 gambar studio dan 32 tombol untuk 27 rekaman berbeda. [Motor Bebek](docs/verifikasi/bebek-7a/galeri.jpg) punya pilihan klakson, mesin dan langsam.
+[Unduh Galeri-Armada.html dari GitHub](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/armada/Galeri-Armada.html) (5,5 MiB). Simpan dan buka berkas HTML di browser yang mendukung JavaScript. Galeri memuat seluruh 14 kendaraan garasi, BST dan Batara Kresna. Tersedia 32 gambar studio dan 36 tombol untuk 29 rekaman berbeda. [Merapi 125](docs/verifikasi/trail-7b/galeri.jpg) punya klakson dan tiga putaran mesin. [Motor Bebek](docs/verifikasi/bebek-7a/galeri.jpg) punya pilihan klakson, mesin dan langsam.
 
 1. Pilih kendaraan, lalu tekan **Bandingkan**. Ketuk foto A atau B untuk memilih kolom yang ingin diganti. Pilih kendaraan lain di bawahnya.
 2. **Depan** dan **Belakang** mengubah kedua gambar sekaligus. Setiap gambar disesuaikan dengan bingkai sehingga perbandingan ukuran antarkendaraan tidak berskala.
@@ -1135,7 +1135,7 @@ Gunakan `MODELS=transit node fleet-studio.mjs` untuk membuat empat gambar tambah
 
 Rantai excavator bergerak saat maju dan mundur. Tekan **Q/E** untuk memutar kabin serta **J/K** untuk melihat silinder mengikuti sudut lengan.
 
-Gunakan `node fleet-studio.mjs` untuk mengambil gambar studio tanpa memuat geometri kota. Untuk seluruh 13 kendaraan garasi gunakan `MODELS=0,1,2,3,4,5,6,7,8,9,10,11,12 node fleet-studio.mjs`. Gunakan `MODELS=transit node fleet-studio.mjs` untuk bus dan kereta. Pengujian memakai model dan pencahayaan studio yang sama dengan gim. Angka panggilan render berlaku untuk studio terisolasi.
+Gunakan `node fleet-studio.mjs` untuk mengambil gambar studio tanpa memuat geometri kota. Untuk seluruh 14 kendaraan garasi gunakan `MODELS=0,1,2,3,4,5,6,7,8,9,10,11,12,13 node fleet-studio.mjs`. Gunakan `MODELS=transit node fleet-studio.mjs` untuk bus dan kereta. Pengujian memakai model dan pencahayaan studio yang sama dengan gim. Angka panggilan render berlaku untuk studio terisolasi.
 
 ## Eksplorasi visual
 

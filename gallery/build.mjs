@@ -17,6 +17,7 @@ const vehicles = [
   [10, 'Truk Boks', 'Angkutan tertutup', 'tank', 'Mesin'],
   [11, 'Truk Bak', 'Angkutan terbuka', 'tank', 'Mesin'],
   [12, 'Motor Bebek', 'Laras 110 · 4 gigi', 'single1', 'Mesin'],
+  [13, 'Motor Trail', 'Merapi 125 · 6 gigi', 'cr85-1', 'Mesin'],
   ['bus', 'Batik Solo Trans', 'Bus kota', 'bus-drive', 'Mesin'],
   ['rail', 'Batara Kresna', 'Kereta · ujung rangkaian', 'rail', 'Rel'],
 ]
@@ -30,6 +31,7 @@ const data = vehicles.map(([id, name, type, sound, label]) => ({
     clip([3, 4, 9].includes(id) ? 'Bel' : 'Klakson', hornClip(id)),
     clip(label, sound),
     ...(id === 12 ? [clip('Langsam', 'single0')] : []),
+    ...(id === 13 ? [clip('Langsam', 'cr85-0'), clip('Gas', 'cr85-2')] : []),
     ...(id === 6 ? [clip('Sirene', 'siren')] : []),
   ],
 }))

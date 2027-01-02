@@ -28,7 +28,7 @@ try {
   const shot = (name) => page.screenshot({ path: out + '/' + name + '.jpg', quality: 94, fullPage: true })
   const tap = (selector) => page.locator(selector).tap()
   const select = (i) => page.locator('#grid button').nth(i).tap()
-  assert.equal(await page.locator('#grid button').count(), 15)
+  assert.equal(await page.locator('#grid button').count(), 16)
   await shot('galeri')
   await tap('#compare')
   await select(8)
@@ -43,7 +43,7 @@ try {
   await page.setViewportSize({ width: 390, height: 780 })
   await shot('banding-ponsel')
   await tap('.pair article:first-child .focus')
-  await select(14)
+  await select(15)
   await tap('#compare')
   await shot('kereta-ponsel')
   assert.equal(await page.textContent('article h2'), 'Batara Kresna')
@@ -66,12 +66,12 @@ try {
     }
   }
   await page.setViewportSize({ width: 320, height: 568 })
-  await select(14)
+  await select(15)
   assert(await page.evaluate(() => document.querySelector('#stage').getBoundingClientRect().top >= -1))
   await page.setViewportSize({ width: 1280, height: 900 })
   const seen = new Set()
   let played = 0
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 16; i++) {
     await select(i)
     const id = await page.evaluate(() => vehicles[picks[0]].id)
     seen.add(id)
@@ -96,8 +96,17 @@ try {
     }
     if (id === 12) {
       await tap('#front')
-      assert.match(await page.textContent('.count'), /13.*15/)
+      assert.match(await page.textContent('.count'), /13.*16/)
       await shot('bebek')
+    }
+    if (id === 13) {
+      await tap('#front')
+      assert.match(await page.textContent('.count'), /14.*16/)
+      await shot('trail')
+      await page.setViewportSize({width:320,height:568})
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await shot('trail-potret')
+      await page.setViewportSize({width:1280,height:900})
     }
     const buttons = page.locator('.sounds button')
     for (let j = 0; j < (await buttons.count()); j++) {
@@ -110,17 +119,17 @@ try {
       played++
     }
   }
-  assert.equal(seen.size, 15)
-  assert.equal(played, 32)
+  assert.equal(seen.size, 16)
+  assert.equal(played, 36)
   assert.equal(
     await page.evaluate(() => new Set(vehicles.flatMap((v) => v.audio.map((a) => a.source))).size),
-    27,
+    29,
   )
   await page.keyboard.press('z')
   await page.keyboard.press('ArrowRight')
   assert(await page.evaluate(() => !playing))
   assert.deepEqual(errors, [])
-  console.log('15 moda, 30 gambar, 32 tombol audio, 27 rekaman, 4 ukuran layar, tanpa jaringan OK')
+  console.log('16 moda, 32 gambar, 36 tombol audio, 29 rekaman, 4 ukuran layar, tanpa jaringan OK')
 } finally {
   await browser.close()
 }
