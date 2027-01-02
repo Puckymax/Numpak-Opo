@@ -16,6 +16,10 @@ Hari berganti pukul 00.00 WIB sesuai jam perangkat. Selesaikan pekerjaan berbaya
 
 Dompet v3 menyalin saldo, jumlah perjalanan, bintang dan lima transaksi terakhir dari v2 atau v1 tanpa menghapus data lama. Transaksi lama tidak dihitung sebagai misi baru. Hadiah tidak menambah penghasilan misi, jumlah perjalanan atau bintang.
 
+Tekan **4 → Misi harian** atau ketuk **Pekerjaan → Misi harian**. Pilih profesi dari panel. Tanda centang menunjukkan profesi yang sudah menghasilkan uang hari ini. Titik kuning di tombol Pekerjaan menandakan ada hadiah. **Klaim** memindahkan seluruh bonus yang tersedia ke saldo. Kamu boleh mengambil sebagian hadiah lebih awal dan kembali setelah menyelesaikan pekerjaan lain.
+
+Setoran upah dan klaim tersimpan otomatis di browser yang sama. Jika penyimpanan ditolak, panel memberi peringatan dan progres baru hanya berlaku selama sesi berjalan. Gunakan jam perangkat yang benar.
+
 ## Tahap 4H • Pengiriman barang
 
 Garasi **G** menyediakan Truk Boks dan Truk Bak untuk perjalanan bebas. Gunakan **T** untuk melihat model 360° dan **C** untuk berpindah ke kabin. Keduanya memakai rekaman mesin, roda dan klakson truk tangki yang sudah tersedia.

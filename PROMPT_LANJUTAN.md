@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 3ae5c06 • Mesin misi harian, bonus beruntun, migrasi dompet v3 dan tes 4I.
 - 7ae0b9b • Rilis 4H dan titik awal misi harian 4I.
 - 96e9044 • Sumber HTML 4H, animasi bongkar muat, panel progres dan kendali truk.
 - ae7a330 • Kontrak truk, gudang, excavator dan uji lima pengiriman.
@@ -637,6 +638,8 @@ TITIK LANJUT 4E • KURIR
 
 TITIK LANJUT 4I • MISI HARIAN
 - Fondasi • src/daily.mjs memakai tanggal WIB, tiga profesi dan Rp100.000. Integrasi di wallet.credit untuk delapan jenis transaksi, claimDaily menyimpan hadiah bersama saldo dalam numpak-opo:dompet:v3. Satu kali migrasi dari v2 atau v1. Pertahankan riwayat pekerjaan dan ID lama. Build dan OFFLINE=1 node --test *.test.mjs lulus 147 tes, termasuk klaim sebagian, pembatalan, pergantian hari dan batas beruntun. Lanjutkan menu, pengujian Chromium dan rilis HTML.
+
+- Panel 4I di src/daily-board.js. Buka 4 → Misi harian. Uji DAILY=1 node journey.mjs untuk becak, excavator, truk dan klaim. OFFLINE=1 DAILY_ONLY=1 node smoke.mjs menguji data simulasi tiga hari, klaim, rotasi dan pergantian hari di Chromium tanpa jaringan. Tombol klaim kini terlihat tanpa menggulir pada empat ukuran termasuk 320 × 568 dan 568 × 320. Siapkan rilis HTML dan galeri setelah uji umum.
 
 TITIK LANJUT 4H • PENGIRIMAN BARANG
 - src/freight.mjs memuat lima rute, dinamika truk, fase muat dan bongkar, bayaran serta validasi dompet v2. Pertahankan ID dan tarif plan 1. Regenerasi jalur dari peta OSM lokal dengan python3 freight_routes.py. Pekerjaan kurir motor 4E tetap terpisah.

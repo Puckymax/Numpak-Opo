@@ -1,3 +1,4 @@
+import { available, soloDay } from './daily.mjs'
 import { freightService, roadPose } from './freight.mjs'
 import { freightBoard, freightHud } from './freight-job'
 import { freightView } from './freight-view'
@@ -903,6 +904,7 @@ async function main() {
   }
   function updateWallet() {
     $('#work b').textContent = rupiah(trips.account.data.balance)
+    $('#work').classList.toggle('rewardReady',available(trips.account.daily)>0)
   }
   const motorControls = ride => ({
     ride, dialog, close, back: () => jobs.board(),
@@ -1056,6 +1058,7 @@ async function main() {
     },
   })
   const jobs = jobBoard({
+    updateWallet,
     openFreight: shipping.list,
     openOperator: earthworks.list,
     openFire: brigade.list,
@@ -1088,6 +1091,18 @@ async function main() {
     jobs.board()
   }
   updateWallet()
+  // Keep an open board in sync at midnight and after claims in another tab.
+  let calendar = soloDay()
+  function syncWallet() {
+    calendar = soloDay()
+    trips.account.refresh()
+    updateWallet()
+    if (!modal.open) return
+    if ($('#dayClaim')) return jobs.daily()
+    if ($('#jobDaily')) jobs.board(Number($('.jobTabs [aria-pressed=true]').dataset.pane))
+  }
+  window.addEventListener('storage', syncWallet)
+  setInterval(() => { if (calendar !== soloDay()) syncWallet() }, 1000)
   $('#work').onclick = workMenu
   const titles = ['Rendah', 'Sedang', 'Tinggi', 'Ultra']
   const graphicsLabel =

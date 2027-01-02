@@ -1,3 +1,4 @@
+import { dailyBoard, dailyButton } from './daily-board'
 import { hauls } from './freight.mjs'
 import { contracts } from './operator.mjs'
 import { calls } from './fire.mjs'
@@ -29,7 +30,7 @@ const illustration = `<svg viewBox="0 0 210 100" aria-hidden="true">
   <path stroke="#ffde71" stroke-width="3" d="M109 29 164 25"/>
   </g></svg>`
 
-export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail, ojek, openOjek, openCourier, openFire, openOperator, openFreight }) {
+export function jobBoard({ trips, updateWallet, dialog, close, begin, time, openBST, openRail, ojek, openOjek, openCourier, openFire, openOperator, openFreight }) {
   const $ = (selector) => document.querySelector(selector)
   const { jobs, account } = trips
   const route = (job) => `${job.point?.name ?? job.from} <b>→</b> ${job.end}`
@@ -49,6 +50,8 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail,
       ${illustration}</div>`
   }
   function board(tab = 0, back = null) {
+    account.refresh()
+    updateWallet()
     const { current } = trips
     const history = tab === 2
     const choices = current ? ['Sedang mengantar', 'Riwayat'] : ['Jarak dekat', 'Jarak jauh', 'Riwayat']
@@ -113,7 +116,7 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail,
             .join('')
     show(
       back ? 'Riwayat dompet' : 'Pekerjaan',
-      `${summary()}${back ? '' : '<div class="jobLinks"><button id="jobBST" class="bstLink"><b>BST 01</b> Sopir</button><button id="jobRail" class="bstLink"><b>KA</b> Masinis</button><button id="jobOjek" class="bstLink">Ojek online</button><button id="jobCourier" class="bstLink">Kurir</button><button id="jobFire" class="bstLink">Damkar</button><button id="jobOperator" class="bstLink">Alat berat</button><button id="jobFreight" class="bstLink">Pengiriman barang · Truk</button></div>'}
+      `${summary()}${back ? '' : '<div class="jobLinks"><button id="jobBST" class="bstLink"><b>BST 01</b> Sopir</button><button id="jobRail" class="bstLink"><b>KA</b> Masinis</button><button id="jobOjek" class="bstLink">Ojek online</button><button id="jobCourier" class="bstLink">Kurir</button><button id="jobFire" class="bstLink">Damkar</button><button id="jobOperator" class="bstLink">Alat berat</button><button id="jobFreight" class="bstLink">Pengiriman barang · Truk</button>' + dailyButton(account.daily) + '</div>'}
       ${back ? '' : `<h3 class="cabLabel">Becak Solo</h3><div class="jobTabs">${tabs}</div>`}
       <p>${history ? 'Lima perjalanan terakhir' : current ? 'Ikuti garis kuning. Berhenti dalam jarak 8 m lalu tekan B atau ketuk Antar.' : 'Pilih rute untuk langsung berangkat bersama penumpang dari pangkalan.'}</p>
       <div class="offers">${list}</div>
@@ -121,6 +124,7 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail,
       ${back ? '<button id="reportBack" class="yellow shiftAction">Kembali ke laporan</button>' : `<details><summary>Tarif dan penilaian becak</summary><p>Rp5.000 + Rp500 per 25 m rute, dibulatkan ke kelipatan terdekat. Mulai dari 5 bintang. Benturan mulai 2 m/s atau memutar lebih dari 35% mengurangi nilai. Tip Rp2.000 untuk 5 bintang, Rp1.000 untuk 4. Menunggu tidak mengurangi nilai. Waktu tunggu pangkalan berjalan saat bermain.</p></details>`}`,
     )
     if (back) { $('#reportBack').onclick = back; return }
+    $('#jobDaily').onclick = () => daily(tab)
     $('#jobBST').onclick = openBST
     $('#jobFreight').onclick = openFreight
     $('#jobFreight').disabled = !!current
@@ -142,6 +146,16 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail,
         board()
       }
     }
+  }
+  function daily(tab=0) {
+    dailyBoard({
+      account, show, updateWallet, active:!!trips.current, back:()=>board(tab),
+      open:{
+        becak:()=>{ board(); $('.cabLabel').scrollIntoView({block:'start'}) },
+        bst:openBST, rail:openRail, ojek:openOjek, courier:openCourier, fire:openFire,
+        operator:openOperator, freight:openFreight,
+      },
+    })
   }
   function receipt() {
     const item = account.data.history[0]
@@ -166,5 +180,5 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail,
     $('#keepDriving').onclick = close
     $('#moreJobs').onclick = order ? openOjek : () => board()
   }
-  return { board, receipt }
+  return { board, receipt, daily }
 }
