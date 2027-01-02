@@ -1,3 +1,4 @@
+import { available, recordDaily, soloDay, today, validDaily } from './daily.mjs'
 import { validFreightReceipt } from './freight.mjs'
 import { validOperatorReceipt } from './operator.mjs'
 import { validFireReceipt } from './fire.mjs'
@@ -7,7 +8,8 @@ import { validRailReceipt, maxRailIncome } from './rail-duty.mjs'
 import { validShift } from './shift.mjs'
 // Prices are game rules, independent of actual local fares.
 export const legacyKey = 'numpak-opo:dompet:v1'
-export const walletKey = 'numpak-opo:dompet:v2'
+export const previousKey = 'numpak-opo:dompet:v2'
+export const walletKey = 'numpak-opo:dompet:v3'
 const whole = (n) => Number.isSafeInteger(n) && n >= 0
 const formatter = new Intl.NumberFormat('id-ID')
 export const rupiah = (amount) => 'Rp' + formatter.format(amount)
@@ -103,31 +105,34 @@ function valid(data, jobs, legacy = false) {
     amount += item.price + item.tip
     stars += item.stars
   }
+  const earnings = data.balance - (data.daily?.paid ?? 0)
+  if (data.daily !== undefined && !validDaily(data.daily, data.count, earnings)) return false
   const earlier = data.count - data.history.length
   return (
-    data.balance >= amount &&
-    data.balance <= amount + earlier * (legacy ? 55000 : maxRailIncome) &&
+    earnings >= amount &&
+    earnings <= amount + earlier * (legacy ? 55000 : maxRailIncome) &&
     data.stars >= stars + earlier &&
     data.stars <= stars + earlier * 5
   )
 }
 
 // Keep the game playable without storage. Do not overwrite unreadable saves.
-export function wallet(jobs, storage) {
+export function wallet(jobs, storage, day = soloDay) {
   let data = { balance: 0, count: 0, stars: 0, history: [] }
   let saved = false
   function read() {
     const raw = storage.getItem(walletKey)
     if (raw === null) {
-      const previous = storage.getItem(legacyKey)
+      const v2 = storage.getItem(previousKey)
+      const previous = v2 ?? storage.getItem(legacyKey)
       if (previous === null) return data
       const old = JSON.parse(previous)
-      if (!valid(old, jobs, true)) throw Error('Invalid legacy wallet')
-      const migrated = { ...old, history: old.history.map((item) => ({ ...item, kind: 'becak' })) }
-      // Keep the original key available for older offline copies.
-      data = migrated
-      storage.setItem(walletKey, JSON.stringify(migrated))
-      return migrated
+      const legacy = v2 === null
+      if (old?.daily !== undefined || !valid(old, jobs, legacy)) throw Error('Invalid legacy wallet')
+      // Untimed receipts from earlier versions are never replayed as today's work.
+      data = legacy ? { ...old, history: old.history.map((item) => ({ ...item, kind: 'becak' })) } : old
+      storage.setItem(walletKey, JSON.stringify(data))
+      return data
     }
     const value = JSON.parse(raw)
     if (!valid(value, jobs)) throw Error('Invalid wallet')
@@ -140,7 +145,36 @@ export function wallet(jobs, storage) {
   } catch {
     saved = false
   }
+  function refresh() {
+    if (!saved) return
+    try {
+      data = read()
+    } catch {
+      saved = false
+    }
+  }
+  function save(next) {
+    data = next
+    if (!saved) return
+    try {
+      storage.setItem(walletKey, JSON.stringify(data))
+    } catch {
+      saved = false
+    }
+  }
   return {
+    get daily() {
+      return today(data.daily, day())
+    },
+    refresh,
+    claimDaily() {
+      refresh()
+      const d = today(data.daily, day())
+      const amount = available(d)
+      if (!amount) return 0
+      save({ ...data, balance: data.balance + amount, daily: { ...d, paid: d.paid + amount } })
+      return amount
+    },
     get data() {
       return data
     },
@@ -152,26 +186,14 @@ export function wallet(jobs, storage) {
       const income = entry.kind === 'becak' ? entry.price + entry.tip : entry.total
       if (!valid({ balance: income, count: 1, stars: entry.stars, history: [entry] }, jobs))
         throw Error('Invalid receipt')
-      if (saved) {
-        try {
-          data = read()
-        } catch {
-          saved = false
-        }
-      }
-      data = {
+      refresh()
+      save({
         balance: data.balance + income,
         count: data.count + 1,
         stars: data.stars + receipt.stars,
         history: [entry, ...data.history].slice(0, 5),
-      }
-      if (saved) {
-        try {
-          storage.setItem(walletKey, JSON.stringify(data))
-        } catch {
-          saved = false
-        }
-      }
+        daily: recordDaily(data.daily, day(), entry.kind, income),
+      })
     },
   }
 }

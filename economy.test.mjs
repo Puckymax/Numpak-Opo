@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { service } from './src/transit-sim.mjs'
-import { quote, fare, walletKey, legacyKey, rupiah } from './src/economy.mjs'
+import { quote, fare, walletKey, previousKey, legacyKey, rupiah } from './src/economy.mjs'
 
 const road = (x, z) => [x, z, 1, 0]
 function store(raw = null) {
   return {
     getItem(key) {
-      if (key === legacyKey) return null
+      if (key === legacyKey || key === previousKey) return null
       assert.equal(key, walletKey)
       return raw
     },

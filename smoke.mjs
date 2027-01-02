@@ -375,7 +375,7 @@ async function run() {
     await press('#switchDuty')
     await step()
     assert.match(await p.innerText('#duty'),/PENUMPANG/)
-    assert.equal(await p.evaluate(()=>localStorage.getItem('numpak-opo:dompet:v2')),null)
+    assert.equal(await p.evaluate(()=>localStorage.getItem('numpak-opo:dompet:v3')),null)
     assert.deepEqual(errors,[])
     return
   }
@@ -427,7 +427,7 @@ async function run() {
     await step()
     assert(await p.locator('#shiftData').isHidden())
     assert(await p.locator('#alight').isVisible())
-    assert.equal(await p.evaluate(() => localStorage.getItem('numpak-opo:dompet:v2')), null)
+    assert.equal(await p.evaluate(() => localStorage.getItem('numpak-opo:dompet:v3')), null)
     assert.deepEqual(errors, [])
     return
   }

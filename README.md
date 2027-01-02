@@ -10,6 +10,12 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 4I • Misi harian
+
+Hari berganti pukul 00.00 WIB sesuai jam perangkat. Selesaikan pekerjaan berbayar dari tiga profesi berbeda dan kumpulkan Rp100.000 dari pekerjaan untuk mendapat bonus Rp20.000. Masing-masing dari delapan profesi memberi Rp2.500 untuk penyelesaian pertama hari itu. Pekerjaan berulang tetap menambah penghasilan. Mulai hari kedua berturut-turut, bonus tambahan naik Rp5.000 per hari hingga Rp30.000. Hadiah yang belum diambil tetap tersedia setelah pergantian hari.
+
+Dompet v3 menyalin saldo, jumlah perjalanan, bintang dan lima transaksi terakhir dari v2 atau v1 tanpa menghapus data lama. Transaksi lama tidak dihitung sebagai misi baru. Hadiah tidak menambah penghasilan misi, jumlah perjalanan atau bintang.
+
 ## Tahap 4H • Pengiriman barang
 
 Garasi **G** menyediakan Truk Boks dan Truk Bak untuk perjalanan bebas. Gunakan **T** untuk melihat model 360° dan **C** untuk berpindah ke kabin. Keduanya memakai rekaman mesin, roda dan klakson truk tangki yang sudah tersedia.
