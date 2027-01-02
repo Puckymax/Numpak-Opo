@@ -1,0 +1,182 @@
+import assert from 'node:assert/strict'
+
+export async function laneJourney(page, shots) {
+  await page.keyboard.press('m')
+  await page.getByRole('button', { name: 'Danar Hadi', exact: true }).click()
+  await page.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
+  const photo = async (name, from, to) => {
+    if (!shots) return
+    await page.evaluate(
+      ([from, to]) => {
+        const { cam, world, activity } = journey
+        journey.step()
+        const at = ([d, s, y]) => {
+          const [x, z] = world.mainAt(window.subject.X + d, s)
+          return [x, y, z]
+        }
+        cam.position.set(...at(from))
+        cam.lookAt(...at(to))
+        world.show(cam.position.x, cam.position.z, journey.state.clock)
+        activity(journey.state.clock, cam.position.x, cam.position.z, cam)
+        journey.render()
+      },
+      [from, to],
+    )
+    await page.screenshot({ path: shots + '/' + name + '.jpg', quality: 95 })
+  }
+  // First run from the actual map shortcut, using the original fleet.
+  const setup = await page.evaluate(() => {
+    const { traffic, climate } = journey
+    climate.choose(0)
+    climate.daylight.set(480, 0)
+    window.subject = traffic.find((c) => c.X >= -441 && c.X < -440 && c.lampKind === 'car')
+    window.begin = () => {
+      window.stats = { warning: 0, flashes: 0, maxDelta: 0, minGap: Infinity }
+      window.previous = subject.offset
+      window.blink = 0
+    }
+    window.runUntil = (stage) => {
+      const { tick, world, foot } = journey
+      const c = subject
+      for (let i = 0; i < 1250; i++) {
+        tick(0.016)
+        const lane = c.change?.offset ?? c.offset
+        stats.maxDelta = Math.max(stats.maxDelta, Math.abs(lane - previous))
+        previous = lane
+        if (c.change) {
+          const side = Math.sign(c.change.to - c.offset)
+          if (c.lamps.side !== side) throw Error('Sein salah arah')
+          if (!c.change.moving) stats.warning += 0.016
+          if (c.lamps.flash && !blink) stats.flashes++
+          blink = c.lamps.flash
+          const p = foot.position(c)
+          if (
+            Math.abs(p.x - c.g.position.x) + Math.abs(p.z - c.g.position.z) > 1e-6 ||
+            p.angle !== c.g.rotation.y
+          )
+            throw Error('Posisi tabrakan')
+        }
+        const [px, pz] = world.mainAt(-394, c.lampKind === 'car' ? -2.05 : -5.35)
+        const [u, v, a, b] = world.mainAt(c.X, lane)
+        const along = (px - u) * a + (pz - v) * b
+        if (Math.abs(along) < c.half + 2.63) {
+          const gap = Math.abs((pz - v) * a - (px - u) * b) - 1.02 - (c.half < 1 ? 0.42 : 1)
+          stats.minGap = Math.min(gap, stats.minGap)
+        }
+        if (stage === 'signal' && c.change && !c.change.moving && c.lamps.flash) break
+        if (stage === 'steer' && c.change?.distance >= 8 && c.lamps.flash) break
+        if (stage === 'pass' && c.X >= -395) break
+        if (stage === 'end' && c.X >= -382) break
+        if (i === 1249) throw Error(stage + JSON.stringify([stats, c.X, c.offset, c.lamps]))
+      }
+      return { ...stats, X: c.X, offset: c.offset, side: c.lamps.side, steer: c.change?.slope }
+    }
+    begin()
+    return [
+      journey.state.x,
+      subject.spd,
+      traffic.filter((c) => !c.returnIn && c.X > -500 && c.X < -350).map((c) => [c.lampKind, c.X, c.offset]),
+    ]
+  })
+  console.log('Danar Hadi', setup)
+  async function pass(bike) {
+    const name = bike ? 'motor' : 'mobil'
+    const sample = (stage) => page.evaluate((stage) => runUntil(stage), stage)
+    const start = await sample('signal')
+    assert.equal(start.side, bike ? 1 : -1)
+    await photo(name + '-sein', bike ? [-4.6, -5.8, 1.5] : [-6.8, -3.8, 1.7], [4, bike ? -5.3 : -2, 1])
+    const turn = await sample('steer')
+    assert(turn.warning >= 1.2 && turn.flashes >= 3 && Math.sign(turn.steer) === start.side)
+    await photo(name + '-pindah', [-8, bike ? -6.7 : -1, 4.6], [6, -3.8, 0.5])
+    await photo(name + '-atas', [-1, -1, 7.6], [0.6, -3.9, 0])
+    await sample('pass')
+    await photo(name + '-lewat', [10, -3.6, 3.2], [0, -3.6, 0.85])
+    const result = await sample('end')
+    console.log(name, result)
+    assert(result.maxDelta < 0.05 && result.minGap > 0.85)
+    assert.equal(result.offset, bike ? -2.05 : -5.35)
+    assert.equal(result.side, 0)
+  }
+  await pass(false)
+  // Control the initial gaps, leaving steering, brakes and blinkers to the game.
+  const closed = await page.evaluate(() => {
+    const { traffic, tick } = journey
+    const car = subject,
+      bike = traffic.find((c) => !c.feeder && c.spd > 0 && c.lampKind === 'bike')
+    for (const c of traffic) c.g.visible = false
+    traffic.splice(0, traffic.length, car, bike)
+    Object.assign(car, { offset: -2.05, X: -438, spd: 8, lamps: null })
+    Object.assign(bike, { offset: -5.35, X: -475, spd: 11, returnIn: 0, lamps: null })
+    let signalled = false,
+      cancelled = false
+    for (let i = 0; i < 500; i++) {
+      tick(0.016)
+      if (car.lamps.side === -1) signalled = true
+      if (signalled && !car.lamps.side) cancelled = true
+      if (car.change?.moving || car.offset !== -2.05) throw Error('Memotong motor')
+    }
+    window.bike = bike
+    return { signalled, cancelled, speed: car.lamps.speed, brake: car.lamps.brake, X: car.X }
+  })
+  console.log('Celah menutup', closed)
+  assert(closed.signalled && closed.cancelled && closed.brake && closed.speed < 0.1 && closed.X < -399)
+  await photo('batal', [-7, -4.8, 3.4], [4, -3.8, 0.45])
+  const bst = await page.evaluate(() => {
+    const { traffic, bus, busStops, tick } = journey
+    bike.g.visible = false
+    traffic.splice(0, traffic.length, bus.car)
+    bus.wait(busStops[1])
+    for (let i = 0; i < 3500 && bus.car.X < -447; i++) tick(0.016)
+    Object.assign(subject, { X: -438, lamps: null })
+    traffic.push(subject)
+    for (let i = 0; i < 162; i++) {
+      tick(0.016)
+      if (subject.change) throw Error('Memotong BST')
+    }
+    return { bus: bus.car.X, car: subject.X, speed: bus.speed }
+  })
+  console.log('BST', bst)
+  assert(bst.speed > 8 && Math.abs(bst.bus - bst.car) < 5)
+  await photo('prioritas-bst', [14, -2, 4.6], [0, -3, 1])
+  await page.evaluate(() => {
+    const { traffic, world, spawn, toFoot, climate } = journey
+    for (const c of traffic) c.g.visible = false
+    traffic.splice(0, traffic.length, bike)
+    Object.assign(bike, { X: -438, spd: 8, lamps: null, returnIn: 0, demand: 0 })
+    spawn(...world.mainAt(-394, -5.35))
+    const [u, v] = world.mainAt(-394, -10)
+    toFoot(u, v, Math.PI)
+    climate.daylight.set(1140, 0)
+    climate.choose(2)
+    window.subject = bike
+    begin()
+  })
+  await pass(true)
+  // A pedestrian steps into the destination after the rider has committed.
+  const hold = await page.evaluate(() => {
+    const { tick, world, spawn } = journey
+    Object.assign(bike, { X: -438, offset: -5.35, lamps: null })
+    for (let i = 0; i < 260 && !(bike.change?.distance >= 5); i++) tick(0.016)
+    if (!bike.change?.moving) throw Error('Motor tidak mulai berbelok')
+    spawn(...world.mainAt(bike.X + 9, -2.05))
+    for (let i = 0; i < 300 && bike.lamps.speed > 0; i++) tick(0.016)
+    const lateral = bike.change?.offset
+    const X = bike.X
+    for (let i = 0; i < 80; i++) tick(0.016)
+    return {
+      lateral,
+      X,
+      stationary: bike.X === X && bike.change?.offset === lateral,
+      brake: bike.lamps.brake,
+    }
+  })
+  console.log('Menunggu pejalan kaki', hold)
+  assert(hold.stationary && hold.brake && hold.lateral > -5.35 && hold.lateral < -2.05)
+  await photo('pejalan-kaki', [-5, -2.7, 3.5], [3, -3, 0.7])
+  const cleared = await page.evaluate(() => {
+    journey.spawn(...journey.world.mainAt(-394, -10))
+    for (let i = 0; i < 550; i++) journey.tick(0.016)
+    return bike.offset === -2.05 && !bike.change && bike.X > -390
+  })
+  assert(cleared)
+}

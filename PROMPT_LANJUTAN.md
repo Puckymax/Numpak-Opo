@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 47e3d6e • Integrasi 6H dengan simulasi lalu lintas.
 - bb67691 • Logika perpindahan lajur 6H dan tes unit.
 - 3e883a2 • Rilis HTML 6G dan titik awal 6H.
 - 3a4b2aa • Pengukuran 6G dan galeri. Lihat git log untuk hash rilis HTML sesudahnya.
@@ -706,8 +707,8 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 
 TITIK LANJUT 6H • PERPINDAHAN LAJUR NPC
 - Ruas timur Slamet Riyadi di Danar Hadi, di antara penyeberangan X −548 dan −304. src/lane-change.mjs menggunakan proyeksi kendaraan parkir dari bus-sim.mjs. Sein 1,2 detik, cek ulang celah, perlindungan BST, hujan dan kemudi berdasarkan jarak tempuh. node --test lane-change.test.mjs bus.test.mjs density.test.mjs lulus 27 tes termasuk tujuh tes baru. Integrasi di main.js, explore.js dan density.mjs menjaga posisi fisik dan kedua lajur selama perpindahan, termasuk saat permintaan arus berubah.
-- M → Danar Hadi, kendaraan pemain berhenti di X −394. Mobil dari armada biasa bergerak ke kiri. Motor melewati mobil parkir ke kanan dalam skenario hujan. Di Chromium jarak tepi minimum pada dua sampel masing-masing 1,28 m dan 1,86 m. Saat motor mengejar, mobil membatalkan sein dan berhenti di belakang pemain. BST mendapat prioritas. Uji gerak di tengah pengereman dan galeri menyusul.
-- Regresi SOLAR=corridor, spillback, junction dan density lulus dengan arus 23, 16, 14 dan 19 kendaraan. Antrean 24/24 terurai dengan jarak minimal 1,10 m. Simpang hujan 1,40 m. Rilis HTML menunggu pengujian.
+- M → Danar Hadi, kendaraan pemain berhenti di X −394. Mobil dari armada biasa bergerak ke kiri. Motor melewati mobil parkir ke kanan dalam skenario hujan. Di Chromium jarak tepi minimum pada dua sampel masing-masing 1,28 m dan 1,86 m. Saat motor mengejar, mobil membatalkan sein dan berhenti di belakang pemain. BST mendapat prioritas. Ketika pejalan kaki ditempatkan di lajur tujuan di tengah manuver, motor menunggu tanpa bergeser selama 1,28 detik pengamatan lalu menuntaskan manuver. SOLAR=lanes SHOTS=screenshots/lajur node journey.mjs lulus. Lihat 11 gambar di docs/verifikasi/lajur-6h.
+- Regresi SOLAR=corridor, spillback, junction dan density lulus dengan arus 23, 16, 14 dan 19 kendaraan. Antrean 24/24 terurai dengan jarak minimal 1,10 m. Simpang hujan 1,40 m. SOLAR=density-reload memulihkan 11 kendaraan dan menambah 31 saat fajar 120×, interval minimum 1,536 detik. RUSH=1 lulus 24/24 tanpa konflik penyeberang. MOBILE_METRICS=1 TEST_DPR=.5 lulus tiga kamera, masing-masing 242 panggilan dan 252.757 segitiga untuk bayangan. OFFLINE=1 node --test *.test.mjs lulus 232 tes. Rilis HTML menunggu uji mandiri.
 
 TITIK LANJUT 6G • KEPADATAN LALU LINTAS
 - src/density.mjs mengatur target untuk 30 kendaraan jalan utama, delapan dari Diponegoro dan empat dari Gatot Subroto. Jadwal simulasi WIB, puncak 06.30–09.00 dan 16.00–18.00, terendah 23.00–04.00. Pertahankan pola layanan BST, bus balik, becak dan Batara. node --test density.test.mjs corridor.test.mjs junction.test.mjs lulus 23 tes. Integrasi melalui src/main.js dan src/time-panel.js. Tekan 5 atau ketuk jam untuk melihat grafik. Tunda pengurangan kendaraan di X 108–402 hingga melewati simpang berikutnya. Tambahan satu tes perlindungan koridor lulus.
@@ -1165,7 +1166,7 @@ TAHAP 6 — REALISME KOTA DAN NPC
 6E • Simpang Ngarsopuro, fase sinyal, kendaraan dari Jl. Diponegoro dan HTML mandiri teruji di Chromium.
 6F • Koridor Ngarsopuro–Teuku Umar, belok kanan dari Gatot Subroto, kendali antrean dan HTML offline teruji di Chromium.
 6G • Kepadatan sesuai jam sibuk dan jam sepi, grafik waktu dan HTML offline teruji di Chromium.
-6H • Perpindahan lajur di Danar Hadi teruji di Chromium. Regresi tambahan dan HTML dalam proses.
+6H • Perpindahan lajur di Danar Hadi teruji di Chromium. Regresi lalu lintas lulus. HTML dalam proses.
 
 - Peningkatan fasad bangunan.
 - Bangunan khas Solo yang lebih akurat.

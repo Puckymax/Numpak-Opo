@@ -1,3 +1,4 @@
+import { laneJourney } from './lane-journey.mjs'
 import { densityJourney, densityReload } from "./density-journey.mjs"
 import { corridorJourney, spillbackJourney } from "./corridor-journey.mjs"
 import { junctionJourney } from './junction-journey.mjs'
@@ -343,6 +344,7 @@ try {
     if (process.env.SOLAR === "street") await streetViews(p, screenshots)
     else if (process.env.SOLAR === "junction") await junctionJourney(p, screenshots)
     else if (process.env.SOLAR === "density-reload") await densityReload(p, screenshots)
+    else if (process.env.SOLAR === "lanes") await laneJourney(p, screenshots)
     else if (process.env.SOLAR === "density") await densityJourney(p, screenshots)
     else if (process.env.SOLAR === "corridor") await corridorJourney(p, screenshots)
     else if (process.env.SOLAR === "spillback") await spillbackJourney(p,screenshots)
