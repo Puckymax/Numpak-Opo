@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Audit akhir Tahap 6
+
+Coba **M → Danar Hadi** atau **M → Jawa 4–Gambir Anom**. Saat berkendara, kedua pintasan memilih titik kosong jika kendaraan lain menempati lokasi tujuan. Saat berjalan, kamu tiba di trotoar dengan pandangan ke arah lalu lintas. Tekan **R** untuk kembali ke dekat kendaraan yang diparkir, lalu **X** untuk masuk.
+
 ## Tahap 6J • Jawa 4–Gambir Anom
 
 [Galeri 6J dan pengujian](docs/verifikasi/jawa-6j) · [Dari trotoar](docs/verifikasi/jawa-6j/trotoar.jpg) · [Prioritas BST](docs/verifikasi/jawa-6j/prioritas-bst.jpg)

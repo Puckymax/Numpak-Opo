@@ -1,4 +1,4 @@
-import { arrivalSlot, danarHadi, jawaGambir, passingZone } from './passing-zones.mjs'
+import { arrivalSlot, danarHadi, innerOccupied, jawaGambir, passingZone } from './passing-zones.mjs'
 import { advanceChange, changeRoom, planChange, roadBody, sharesLane } from './lane-change.mjs'
 import { trafficDemand } from './density.mjs'
 import { arrive, advanceBranch, advanceExit, exitBlocked, follow } from './junction.mjs'
@@ -1034,8 +1034,7 @@ async function main() {
       const berth = [45, 52, 38, 60, 31, 68, 25].map(dx => world.mainAt(job.X - dx, -2.05))
         .find(([u,v,a,b]) => !clipsShelter(u,v,Math.atan2(-a,-b),1) && !world.blocked(u,v,.38) &&
           !world.lights.crossings.some(c => c.blocks(u,v,1.35)) &&
-          !traffic.some(car => !car.returnIn && Math.abs(car.offset + 2.05) < 2.3 &&
-            Math.abs(car.X - u) < car.half + 2.4))
+          !innerOccupied(traffic, u - 2.05 * b, 2.4, 2.3))
       close()
       if (!berth) return toast('Jalan padat • Coba lagi setelah jalan kosong')
       select(1)
@@ -1097,7 +1096,7 @@ async function main() {
       const berth=[0,-9,9,-18,18,-27,27,-36,36].map(dx=>world.mainAt(job.start+dx,-2.05))
         .find(([u,v,a,b])=>!clipsShelter(u,v,Math.atan2(-a,-b),6) && !world.blocked(u,v,1.31) &&
           !world.lights.crossings.some(c=>c.blocks(u,v,4.1)) &&
-          !traffic.some(car=>!car.returnIn && Math.abs(car.offset+2.05)<2.7 && Math.abs(car.X-u)<car.half+5))
+          !innerOccupied(traffic, u - 2.05 * b, 5))
       close()
       if (!berth) return toast('Lajur penuh • Coba lagi setelah jalan kosong')
       if (!fire.start(job)) return
@@ -1193,8 +1192,7 @@ async function main() {
         .find(([u,v,a,b]) => Math.hypot(u-job.point.start[0], v-job.point.start[1]) <= 8 &&
           !clipsShelter(u,v,Math.atan2(-a,-b),9) && !world.blocked(u,v,.81) &&
           !world.lights.crossings.some(c => c.blocks(u,v,1.79)) &&
-          !traffic.some(car => !car.returnIn && Math.abs(car.offset + 2.05) < 2.3 &&
-            Math.abs(car.X - u) < car.half + 2.4))
+          !innerOccupied(traffic, u - 2.05 * b, 2.4, 2.3))
       close()
       if (!berth) return toast('Pangkalan padat • Coba lagi setelah jalan kosong')
       select(9)
@@ -1891,7 +1889,7 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="' + overview.width / 4 + '" height="' + overview.height / 4 + '"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button><button id="jawaGambir">Jawa 4–Gambir Anom</button></div><div class="shortcuts"><button class="yellow" id="goWarung">Warung Sari</button><button id="goMarket">Minimarket Laras</button><button id="goSpbu">SPBU Manahan</button><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="' + overview.width / 4 + '" height="' + overview.height / 4 + '"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button id="danarHadi">Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button><button id="jawaGambir">Jawa 4–Gambir Anom</button></div><div class="shortcuts"><button class="yellow" id="goWarung">Warung Sari</button><button id="goMarket">Minimarket Laras</button><button id="goSpbu">SPBU Manahan</button><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
     $('#purwosari').onclick = () => {
       spawn(-2640, -898, 0, -1)
@@ -2083,13 +2081,14 @@ async function main() {
     document.querySelectorAll('.row button').forEach(
       (b, i) =>
         (b.onclick = () => {
-          if (b.id === 'jawaGambir') {
+          if (b.id === 'jawaGambir' || b.id === 'danarHadi') {
+            const zone = b.id === 'jawaGambir' ? jawaGambir : danarHadi
             // Stay on the sidewalk on foot. Face approaching traffic from
             // the front of the player's vehicle without moving any NPC.
             if (foot.active) {
-              // The frontage narrows opposite the vehicle arrival point.
-              // Look up the street from the wider pavement west of it.
-              const spot = [-195, -196, -194, -197, -198, -193].map(X => world.mainAt(X, -9.2))
+              // Avoid narrow storefronts and leave room to start walking.
+              const pavement = zone === jawaGambir ? -195 : zone.arrival
+              const spot = [0, -1, 1, -2, -3, 2, 3].map(dx => world.mainAt(pavement + dx, -9.2))
                 .find(([u, v, tx, tz]) => foot.free(u, v) && foot.free(u - tx, v - tz))
               if (!spot) {
                 close()
@@ -2101,22 +2100,22 @@ async function main() {
               foot.first = true
               el = .23
             } else {
-              const X = arrivalSlot(jawaGambir, traffic, fleet[id][3])
+              const X = arrivalSlot(zone, traffic, fleet[id][3])
               if (X === null) {
                 close()
-                return toast('Jawa 4–Gambir Anom sedang padat. Coba lagi sebentar.')
+                return toast(b.textContent + ' sedang padat. Coba lagi sebentar.')
               }
               resetAt(X)
-              az = PI - .23
-              el = .29
-              zoom = 1.17
+              az = zone === jawaGambir ? PI - .23 : -PI / 2 + .29
+              el = zone === jawaGambir ? .29 : .165
+              zoom = zone === jawaGambir ? 1.17 : .96
             }
           } else if (i === 3) {
             spawn(242, -95, 0.969, 0.247)
             el = 0.046
             zoom = 1.19
-          } else if (i === 0 || i === 4 || i === 5) {
-            resetAt(i === 0 ? -729 : i === 4 ? -595 : danarHadi.arrival)
+          } else if (i === 0 || i === 4) {
+            resetAt(i === 0 ? -729 : -595)
             // Move the chase camera clear of the rank directly behind the car.
             az = -PI / 2 + (i === 0 ? 0.18 : 0.29)
             el = 0.165
@@ -3341,14 +3340,14 @@ async function main() {
     if (now - prevMap > 95) {
       location = nearest(x, z, world.roads)
       const station = foot.platform(x, z)
-      const onJawaWalk = foot.active && passingZone(x) === jawaGambir &&
+      const onPassingWalk = foot.active && passingZone(x) &&
         Math.abs(z - world.mainAt(x, -10)[1]) < 2.6
       const inStation = station.station.outline && Math.hypot(x-station.center[0],z-station.center[1]) < 39
       writeText('#road', bus.role
         ? 'BST 01 • Gladag'
         : line.role
           ? 'Batara Kresna • ' + line.destination.name
-          : onJawaWalk ? 'Trotoar • Jl. Slamet Riyadi'
+          : onPassingWalk ? 'Trotoar • Jl. Slamet Riyadi'
           : inStation ? 'Stasiun ' + station.station.name
           : Math.hypot(x - 156, z + 1421) < 32 ? 'Stasiun Solo Balapan'
           : world.spbu.near(x,z,16) ? 'SPBU Manahan'

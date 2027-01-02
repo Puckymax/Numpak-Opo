@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 198b802 • Rilis HTML 6J sebelum audit.
 - 820b01c • Sumber rilis 6J, titik tiba pejalan kaki dan galeri. Cari commit rilis HTML sesudahnya dengan git log dan cocokkan dengan git ls-remote origin refs/heads/main.
 - f3d78e9 • Pintasan Jawa 4–Gambir Anom, uji dua ruas dan perbaikan titik berhenti.
 - 4a40b36 • Batas dua ruas dan uji geometri 6J.
@@ -712,6 +713,10 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 - Papan arah, pohon, sorot Keraton dan Balapan disesuaikan. Pantulan lampu memakai sudut pandang, kekasaran dan riak pada jalan dan trotoar basah. SOLAR=city lulus lagi dengan 13 gambar di docs/verifikasi/lampu-5b. Uji memastikan 966 pijar dalam satu kelompok, padam siang, menyala senja, toko dan rumah meredup dini hari. Pemain dan dompet tidak berubah. SOLAR=quick awal lulus Low hingga Ultra, satu panggilan render tambahan saat malam. Hasil build 8240378 cocok dengan docs/Numpak-Opo.html melalui cmp serta node verify-offline.mjs docs/Numpak-Opo.html. Semua 54 aset termasuk 47 MP3 dan lima font cocok.
 
 - Verifikasi akhir 5B • OFFLINE=1 node --test *.test.mjs lulus 159 tes. OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs lulus termasuk tombol 5, sentuh, rotasi, pergantian hari dan muat ulang. HTML disajikan Playwright tanpa jaringan. Perangkat fisik dan file:// belum diuji. SOLAR=quick TEST_DPR=.5 dengan QUALITY=low, medium, high dan ultra lulus lagi. Pada posisi awal 587 panggilan render siang dan 588 malam. SwiftShader 592 × 354, bukan angka FPS. Lihat galeri 26 tampilan di docs/verifikasi/lampu-5b. OFFLINE=1 TEST_DPR=.45 npm test lulus 158 tes dan regresi umum HTML 5B, 39 gambar sudah ditinjau. Salinan HTML di origin/main cocok dengan dist menurut cmp.
+
+AUDIT AKHIR TAHAP 6
+- SOLAR=audit-map node journey.mjs menunggu kendaraan dari arus asli masuk ke titik tujuan pada pukul 08.00. Pada 198b802 pintasan Danar Hadi menempatkan pemain di atas mobil yang sedang melintas. Perbaikan memakai arrivalSlot di kedua ruas. Uji ulang menghasilkan titik kosong 8,40 m dan 8,33 m dari tujuan. Pemain berjalan 0,925 m dalam 0,5 detik di masing-masing trotoar dan bisa kembali ke kendaraan yang diparkir.
+- src/passing-zones.mjs memeriksa lajur asal dan tujuan NPC saat memulai pekerjaan becak, ojek, kurir atau damkar. OFFLINE=1 node --test *.test.mjs lulus 251 tes. Lanjutkan skenario misi, parkir, pejalan kaki dan pemeriksaan HTML sebelum Tahap 7.
 
 TITIK LANJUT 6J • JAWA 4–GAMBIR ANOM
 - src/passing-zones.mjs menyimpan batas dan titik tujuan kedua ruas. Danar Hadi X −505 sampai −337. Ruas timur tambahan pada Jl. Slamet Riyadi X −224 sampai −129, di antara akses X −233,4 dan −120,6 dekat Jl. Jawa 4 dan Jl. Gambir Anom. Titik tujuan X −183. Sumber assets/solo.json © kontributor OpenStreetMap. Jalan selebar 14 m dalam gim, rel sejajar di selatan, di luar halte serta zebra cross X −304 dan −24. Batas ini untuk simulasi.

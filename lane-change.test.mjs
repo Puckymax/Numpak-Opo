@@ -1,6 +1,6 @@
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import { arrivalSlot, danarHadi, jawaGambir, passingZone } from './src/passing-zones.mjs'
+import { arrivalSlot, danarHadi, innerOccupied, jawaGambir, passingZone } from './src/passing-zones.mjs'
 import { busStops } from './src/bus-sim.mjs'
 import assert from 'node:assert/strict'
 import { lampState, updateLamps } from './src/npc-lamps.mjs'
@@ -370,3 +370,22 @@ test('Jawa 4 • Pintasan menghindari kendaraan yang diam atau sedang pindah laj
   jam[3].returnIn = Infinity
   assert.equal(arrivalSlot(jawaGambir, jam, 2.63), X)
 })
+
+for (const zone of [danarHadi, jawaGambir]) {
+  test('Pintasan dan posisi awal pekerjaan menghindari lajur tujuan NPC di X ' + zone.arrival, () => {
+    const X = zone.arrival
+    const bike = driver(true, X)
+    for (const moving of [false, true]) {
+      bike.change = { to: -2.05, moving }
+      assert(innerOccupied([bike], X, 2.4, 2.3))
+      assert(innerOccupied([bike], X, 5))
+      assert.equal(arrivalSlot(zone, [bike], 4.3), X - 8)
+      assert(!innerOccupied([bike], X + 9, 5))
+    }
+    const returning = driver(false, X)
+    returning.change = { to: -5.35, moving: true }
+    assert(innerOccupied([returning], X, 2.4))
+    const jam = Array.from({ length: 7 }, (_, i) => driver(false, X + (i - 3) * 8))
+    assert.equal(arrivalSlot(zone, jam, 1.35), null)
+  })
+}

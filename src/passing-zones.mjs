@@ -15,18 +15,26 @@ export function passingZone(X, margin = 0) {
   return null
 }
 
+// Reserve the approach and destination lanes while a vehicle is signalling
+// or steering. Use the centreline X, not the offset model's world coordinate.
+export function innerOccupied(traffic, X, space, lateral = 2.7) {
+  return traffic.some(
+    (c) =>
+      !c.returnIn &&
+      !c.branch &&
+      !c.depart &&
+      (Math.abs(c.offset - inner) <= lateral || c.change?.to === inner) &&
+      Math.abs(c.X - X) < c.half + space,
+  )
+}
+
 // Pick a free slot on the inner lane, including traffic turning into it.
 // Only evaluated when visiting the shortcut, never move an NPC to make room.
 export function arrivalSlot(zone, traffic, half) {
   for (const delta of [0, -8, 8, -16, 16, -24, 24]) {
     const X = zone.arrival + delta
     if (X - half < zone.start || X + half > zone.finish) continue
-    const occupied = traffic.some((c) => {
-      if (c.returnIn || c.branch || c.depart) return false
-      if (Math.abs(c.offset - inner) > 2.7 && c.change?.to !== inner) return false
-      return Math.abs(c.X - X) < c.half + half + 2
-    })
-    if (!occupied) return X
+    if (!innerOccupied(traffic, X, half + 2)) return X
   }
   return null
 }

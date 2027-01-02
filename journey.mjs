@@ -1,3 +1,4 @@
+import { auditJourney } from "./audit-journey.mjs"
 import { laneJourney } from './lane-journey.mjs'
 import { densityJourney, densityReload } from "./density-journey.mjs"
 import { corridorJourney, spillbackJourney } from "./corridor-journey.mjs"
@@ -37,7 +38,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
 
   window.journey={
-    network,sun,showCabs,heritagePoint,pasarPoint,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
+    density,network,sun,showCabs,heritagePoint,pasarPoint,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     activity,traffic,tick,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     trips,ojek,courier,fire,operator,inCity,freight,roadPose,
@@ -347,7 +348,8 @@ try {
     }
     assert.deepEqual(errors, [])
   } else if (process.env.SOLAR) {
-    if (process.env.SOLAR === "street") await streetViews(p, screenshots)
+    if (process.env.SOLAR.startsWith("audit")) await auditJourney(p, screenshots, process.env.SOLAR)
+    else if (process.env.SOLAR === "street") await streetViews(p, screenshots)
     else if (process.env.SOLAR === "junction") await junctionJourney(p, screenshots)
     else if (process.env.SOLAR === "density-reload") await densityReload(p, screenshots)
     else if (process.env.SOLAR === "lanes" || process.env.SOLAR === "jawa")
