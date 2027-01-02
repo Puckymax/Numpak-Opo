@@ -11,16 +11,17 @@ export const busLane = -4.84
 export const curb = -7.57
 // Approximate the parked vehicle as an oriented rectangle in road coordinates.
 // A summoned service must not materialise on top of a parked vehicle.
-function parkingProjection([u, v, a, b], parked) {
+export function parkingProjection([u, v, a, b], parked) {
   const dx = parked.x - u,
     dz = parked.z - v
   const along = a * dx + b * dz
-  const across = Math.abs(a * dz - b * dx)
+  const side = a * dz - b * dx
   const c = Math.abs(a * Math.sin(parked.angle) + b * Math.cos(parked.angle))
   const s = Math.abs(b * Math.sin(parked.angle) - a * Math.cos(parked.angle))
   return {
     along,
-    across,
+    side,
+    across: Math.abs(side),
     half: c * parked.half + s * parked.width,
     width: c * parked.width + s * parked.half,
   }

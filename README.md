@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 6H • Perpindahan lajur NPC
+
+Pengembangan dimulai di ruas searah dekat Danar Hadi. Logika pemilihan celah dan lintasan sudah diuji terpisah. Integrasi gim dan HTML menyusul.
+
 ## Tahap 6G • Kepadatan lalu lintas
 
 [Galeri dan pengukuran empat waktu](docs/verifikasi/arus-6g) · [Grafik jam sibuk](docs/verifikasi/arus-6g/jam-sibuk.jpg) · [Panel sentuh](docs/verifikasi/arus-6g/panel-393.jpg)
@@ -983,7 +987,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 6G selesai di Chromium** • Usulan 6H adalah menguji pengemudi NPC saat berpindah lajur untuk melewati kendaraan berhenti. Mulai pada satu ruas lurus, di luar zebra cross dan area halte. Pertahankan jarak aman, sein, hak jalan BST dan perlindungan rel. Jalankan `node --test density.test.mjs corridor.test.mjs junction.test.mjs` untuk memeriksa prioritas kereta, pemisahan arus, antrean per lajur dan perpanjangan lampu hijau.
+**Tahap 6G selesai di Chromium** • Tahap 6H menguji pengemudi NPC saat berpindah lajur untuk melewati kendaraan berhenti. Mulai pada satu ruas lurus, di luar zebra cross dan area halte. Pertahankan jarak aman, sein, hak jalan BST dan perlindungan rel. Jalankan `node --test density.test.mjs corridor.test.mjs junction.test.mjs` untuk memeriksa prioritas kereta, pemisahan arus, antrean per lajur dan perpanjangan lampu hijau.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
