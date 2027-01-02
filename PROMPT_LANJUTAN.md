@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4 AKTIF. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Lihat TITIK LANJUT SETELAH 4C di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4 AKTIF. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Fondasi 4D ojek online teruji. Lihat TITIK LANJUT 4D di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- d53db39 • Rilis HTML 4C, masinis.
 - 23dfba5 • Sumber HTML 4C dengan Kunci Maju. Periksa git log untuk commit rilis.
 - f216442 • Menu dinas, kontrol pintu, laporan dan uji masinis PC serta sentuh.
 - febbbfb • Fondasi 4C, pintu dan ekonomi lima pilihan dinas.
@@ -602,8 +603,9 @@ TITIK LANJUT 4C • TUGAS MASINIS BATARA KRESNA SELESAI DI CHROMIUM
 - Uji akhir • DUTY=1 node journey.mjs dan DUTY=1 DUTY_TOUCH=1 node journey.mjs lulus dengan Kunci Maju. Durasi simulasi 8 min 23 s dan 94 min 52 s. Lihat docs/verifikasi/masinis-4c. HTML dari 23dfba5 cocok dengan dist lewat cmp dan node verify-offline.mjs docs/Numpak-Opo.html.
 - OFFLINE=1 DUTY_ONLY=1 node smoke.mjs lulus pada empat ukuran layar. Chromium dengan jaringan dimatikan menerima HTML melalui Playwright karena file:// diblokir. Lihat galeri untuk batas pengujian.
 
-TITIK LANJUT SETELAH 4C
-- Tahap 4 aktif. Usulan berikutnya 4D ojek online, belum dimulai. Ikuti arahan pemilik dan baca bagian 8. Pertahankan riwayat campuran, validasi tarif lama dan satu pembayaran per tugas. Uji JOBS, SHIFT, DUTY, BATARA serta TRANSFER saat mengubah ekonomi atau moda. Verifikasi iPhone fisik masih ditunda.
+TITIK LANJUT 4D • OJEK ONLINE
+- src/ojek-routes.mjs menyimpan lima ID dan tarif tetap. Pertahankan urutan untuk validasi kuitansi dompet v2. src/ojek.mjs membutuhkan dua pemberhentian dalam radius 8 m dengan laju maksimal 0,15 m/s. Tip dan penalti mengikuti becak sejak naik. Pembatalan tidak dibayar.
+- Build dan OFFLINE=1 node --test *.test.mjs lulus 120 tes. Berikutnya integrasikan menu, model penumpang, pengujian Chromium dan HTML offline. Ikuti arahan pemilik dan baca bagian 8. Pertahankan riwayat campuran, validasi tarif lama dan satu pembayaran per tugas. Uji JOBS, SHIFT, DUTY, BATARA serta TRANSFER saat mengubah ekonomi atau moda. Verifikasi iPhone fisik masih ditunda.
 
 TAHAP 4B • SHIFT SOPIR BATIK SOLO TRANS
 - Fondasi 4B • src/shift.mjs menghitung pendapatan dan penilaian. src/economy.mjs menyalin numpak-opo:dompet:v1 ke numpak-opo:dompet:v2 satu kali. Jangan menghapus data v1 atau mengubah urutan pekerjaan becak. Build dan 17 tes ekonomi serta BST lulus saat fondasi dibuat.
@@ -887,7 +889,7 @@ TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI (AKTIF)
 - 4A • Prototipe pengemudi becak dan dompet selesai di Chromium.
 - 4B • Shift sopir BST, dompet bersama dan HTML offline teruji di Chromium.
 - 4C • Dinas masinis dan HTML offline selesai di Chromium.
-- 4D • Usulan ojek online, belum dimulai.
+- 4D • Fondasi ojek online teruji, integrasi berjalan.
 - Kurir.
 - Pemadam kebakaran.
 - Operator alat berat.

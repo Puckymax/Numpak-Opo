@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 4D • Ojek online
+
+Fondasi simulasi sudah diuji. Lima order di Jl. Slamet Riyadi memakai tarif tetap dalam gim Rp7.500–Rp16.500. Penilaian dimulai setelah menjemput penumpang. Dompet bersama menerima satu pembayaran saat pengantaran selesai. Menu dan HTML 4D masih dalam pengerjaan.
+
 ## Tahap 4C • Masinis Batara Kresna
 
 Tekan **4 → Masinis** atau **N → Dinas masinis**. Pilih arah dan jenis perjalanan. Dinas selalu dimulai dari stasiun pertama pada rute yang dipilih. Selesaikan pekerjaan becak lebih dulu.
@@ -647,7 +651,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 4D** • Ojek online setelah pekerjaan masinis. Pertahankan perjalanan bebas dan mode penumpang Batara Kresna serta riwayat becak dan BST.
+**Usulan 4E** • Kurir setelah ojek online. Pertahankan perjalanan bebas dan mode penumpang Batara Kresna serta riwayat becak dan BST.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

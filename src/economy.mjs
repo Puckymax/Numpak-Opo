@@ -1,3 +1,4 @@
+import { orders } from './ojek-routes.mjs'
 import { validRailReceipt, maxRailIncome } from './rail-duty.mjs'
 import { validShift } from './shift.mjs'
 // Prices are game rules, independent of actual local fares.
@@ -68,11 +69,14 @@ function valid(data, jobs, legacy = false) {
       stars += item.stars
       continue
     }
+    const ojek = !legacy && item?.kind === 'ojek'
     if (
       !item ||
-      (!legacy && item.kind !== 'becak') ||
+      (!legacy && !ojek && item.kind !== 'becak') ||
       !whole(item.job) ||
-      !jobs[item.job] ||
+      (ojek
+        ? orders[item.job]?.price !== item.price || item.total !== item.price + item.tip
+        : !jobs[item.job]) ||
       !whole(item.price) ||
       item.price < 5000 ||
       item.price > 50000 ||
