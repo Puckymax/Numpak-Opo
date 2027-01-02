@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 0078596 • Sumber HTML pratinjau 7B dan kamera potret.
 - e3e96d8 • Uji pembelian, kendali sentuh, suspensi dan simpanan lintas motor.
 - dfb8ab4 • Galeri offline 16 moda dan foto Merapi 125.
 - f9c29bd • Model, panel digital, pengendara dan integrasi kendaraan 7B.
@@ -737,7 +738,8 @@ TITIK LANJUT 7B • MOTOR TRAIL
 - TRAIL=pc dan TRAIL=touch node journey.mjs lulus. Setelah pembelian, perjalanan, pembatalan dan pengisian 1 L RON 92, muat ulang memulihkan saldo Rp57.000, BBM ID 12 sebanyak 2.220 ml dan ID 13 sebanyak 5.784 ml. Rem dan akselerasi menggerakkan suspensi. Pengambilan gambar dealer memakai renderStudio saat inspeksi.
 - OFFLINE=1 TRAIL_ONLY=1 node smoke.mjs lulus. HUD dan panel menunjukkan gigi 2 saat 37 km/jam. OFFLINE=1 TRAIL_ONLY=dealer lulus dengan empat ukuran dan pembelian sampai saldo nol. Lihat docs/verifikasi/trail-7b.
 - OFFLINE=1 TRAIL_ONLY=panel node smoke.mjs lulus setelah kamera potret disesuaikan. Gambar 320 × 568, 390 × 780 dan 780 × 390 ditinjau. OFFLINE=1 node --test *.test.mjs lulus 257 tes. SOLAR=audit-map, audit-park, audit-courier lulus. Uji fisik belum dilakukan.
-- Periksa regresi 6, HTML dan catatan rilis. Unduhan gim masih 7A.
+- SIMPAN SEBELUM LIMIT • HTML 7B dari 0078596 disalin ke docs/Numpak-Opo.html, 22.546.879 byte, node verify-offline.mjs lulus. Galeri dan gambar sudah di GitHub. Jangan mulai 7C sebelum menyelesaikan audit. Cek main terbaru dan bagian ini.
+- Ulangi atau periksa hasil akhir OFFLINE=1 TEST_DPR=.38 npm test, TEST_DPR=.42 SOLAR=audit-fire node journey.mjs, MOBILE_METRICS=1 TEST_DPR=.5 node journey.mjs, OFFLINE=1 AUDIT6_ONLY=1 TEST_DPR=.5 node smoke.mjs. Jalankan juga FUEL=pc node journey.mjs untuk 11 kendaraan. Tinjau gambar, perbarui status di bagian 8, README dan HTML bila ada perubahan. Berikutnya 7C Sepeda Ontel sesuai arahan pemilik.
 
 TITIK LANJUT 7A • MOTOR BEBEK
 - ID 12, gigi simulasi berpindah pada 21, 40 dan 63 km/jam. src/sfx.mjs mencampur cuplikan single0 dan single1 dari richwise 361407, CC0. Rekaman asli motor satu silinder tanpa konfirmasi model. Klakson memakai klakson-matic. node --test bebek.test.mjs audio.test.mjs lulus 3 tes, 58 MP3 diputar tanpa kesalahan. Model Laras 110, posisi pengendara, garasi, studio, dealer Rp95.000 dan BBM 4,2 L sudah terpasang. ID lama dipertahankan.
@@ -1064,7 +1066,7 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 UNDUHAN HTML OFFLINE PC DAN PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 69bec7f (7A Motor Bebek, 22.534.309 byte) dengan Laras 110, manuver menyalip dan kembali di Danar Hadi dan Jawa 4–Gambir Anom, kepadatan dinamis, grafik arus, simpang Ngarsopuro dan Teuku Umar, belok kanan Gatot Subroto, SPBU Manahan, BBM, Laras Mart, Warung Sari, dompet v5, variasi lapak, gerak warga, pencahayaan, fasad dan etalase, suara lingkungan stereo, cuaca otomatis dan manual, lampu kendaraan NPC, rem, sein, lampu kota otomatis, pantulan di permukaan basah, waktu dan matahari dinamis, dealer dan garasi pribadi, misi harian, pengiriman truk, kontrak operator alat berat, panggilan damkar, pengiriman kurir, order ojek, dinas masinis, shift sopir BST, pekerjaan becak, dompet bersama, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 0078596 (pratinjau 7B, 22.546.879 byte) dengan Merapi 125, Laras 110, manuver menyalip dan kembali di Danar Hadi dan Jawa 4–Gambir Anom, kepadatan dinamis, grafik arus, simpang Ngarsopuro dan Teuku Umar, belok kanan Gatot Subroto, SPBU Manahan, BBM, Laras Mart, Warung Sari, dompet v5, variasi lapak, gerak warga, pencahayaan, fasad dan etalase, suara lingkungan stereo, cuaca otomatis dan manual, lampu kendaraan NPC, rem, sein, lampu kota otomatis, pantulan di permukaan basah, waktu dan matahari dinamis, dealer dan garasi pribadi, misi harian, pengiriman truk, kontrak operator alat berat, panggilan damkar, pengiriman kurir, order ojek, dinas masinis, shift sopir BST, pekerjaan becak, dompet bersama, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - Riwayat versi sebelum Tahap 3 • Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
@@ -1266,7 +1268,7 @@ Audit akhir Tahap 6 • Dua ruas, misi jam sibuk, jarak parkir, pemulihan antrea
 TAHAP 7 — KENDARAAN TAMBAHAN
 
 - 7A Motor Bebek Laras 110 • Selesai dan teruji di Chromium, termasuk HTML offline.
-- 7B Motor Trail • Dalam pengembangan.
+- 7B Motor Trail • Model, fitur, galeri dan HTML pratinjau tersimpan. Regresi akhir belum ditutup.
 - Sepeda ontel.
 - Delman.
 - Angkot.

@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor bebek, motor trail, matic, motor balap, Motor Mberr, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 7A Motor Bebek](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,53 MB, versi gim dari [`69bec7f`](https://github.com/Puckymax/Numpak-Opo/commit/69bec7f03a152f5530c92260874c3c8ad04ea887)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Pratinjau Tahap 7B Motor Trail](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,55 MB, versi gim dari [`0078596`](https://github.com/Puckymax/Numpak-Opo/commit/007859650c2fa8cc65f4c8d9aaf029f2bba5ee29)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -12,7 +12,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 7B • Motor Trail
 
-**Dalam pengembangan** • Merapi 125 adalah motor enduro dua tak orisinal dengan enam gigi simulasi. Tiga rekaman Honda CR85 dari Olympia_94 (Freesound 704792, CC0) mengikuti putaran, beban gas dan gigi. Klakson berbagi rekaman dengan Motor Balap. HTML gim di atas masih 7A. [Galeri armada](#galeri-armada-offline) sudah memuat Trail.
+**Dalam pengembangan** • Merapi 125 adalah motor enduro dua tak orisinal dengan enam gigi simulasi. Tiga rekaman Honda CR85 dari Olympia_94 (Freesound 704792, CC0) mengikuti putaran, beban gas dan gigi. Klakson berbagi rekaman dengan Motor Balap. HTML di atas memuat Motor Trail. Uji khusus 7B dan 257 tes otomatis lulus. Regresi umum dan audit akhir masih perlu diverifikasi sebelum menutup 7B. [Galeri armada](#galeri-armada-offline) sudah memuat Trail.
 
 Tekan **G → Motor Trail** untuk bermain bebas. **T** membuka studio dan **C** menampilkan panel digital. Harga dealer Rp325.000. Tangki 8 L menerima RON 92 dan 98. Kecepatan puncak simulasi 116 km/jam. Garpu depan memendek saat direm, lengan ayun belakang bergerak, dan tangan mengikuti posisi setang. Motor ini berpelana tunggal. Untuk ojek atau kurir, sistem tetap menyediakan pinjaman Matic saat Trail aktif.
 
