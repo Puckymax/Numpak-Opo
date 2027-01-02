@@ -12,7 +12,14 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 4D • Ojek online
 
-Fondasi simulasi sudah diuji. Lima order di Jl. Slamet Riyadi memakai tarif tetap dalam gim Rp7.500–Rp16.500. Penilaian dimulai setelah menjemput penumpang. Dompet bersama menerima satu pembayaran saat pengantaran selesai. Menu dan HTML 4D masih dalam pengerjaan.
+Tekan **4 → Ojek online** atau ketuk **Pekerjaan → Ojek online**. Pilih salah satu dari lima order di Jl. Slamet Riyadi. Motor Matic siap di dekat lokasi jemput. Tarif tetap Rp7.500–Rp16.500 berlaku dalam gim dan semua order dapat dimainkan tanpa internet.
+
+1. Ikuti garis toska di peta mini. Berhenti dalam radius 8 m dari lingkaran jemput lalu tekan **B** atau ketuk **Jemput**.
+2. Setelah penumpang naik, ikuti garis kuning. Berhenti di tujuan dan tekan **B** atau ketuk **Antar**. Penilaian dimulai sejak penumpang naik. Benturan dan memutar lebih dari 35% menurunkan nilai. Tip Rp2.000 untuk lima bintang dan Rp1.000 untuk empat.
+3. Tekan **4** untuk melihat status atau membatalkan tanpa bayaran. **M** membuka peta tanpa pindah lokasi selama order aktif. Selesaikan atau batalkan order sebelum berganti moda.
+4. Periksa **Riwayat** untuk lima transaksi terbaru. Saldo disimpan di browser jika penyimpanan tersedia. Gunakan versi 4D atau lebih baru untuk membaca transaksi ojek. Order yang belum selesai tidak diteruskan saat halaman dimuat ulang.
+
+Integrasi PC dan emulasi sentuh lulus di Chromium. Salinan HTML di GitHub masih versi 4C sampai verifikasi akhir.
 
 ## Tahap 4C • Masinis Batara Kresna
 
@@ -22,7 +29,7 @@ Tunggu delapan detik sampai penumpang naik. Tekan **K** atau ketuk **Tutup pintu
 
 Tekan **N** atau ketuk **Dinas** untuk memeriksa waktu, ruas yang selesai dan perkiraan gaji. **H**, **E** dan **X** juga membuka status. Untuk beralih peran atau turun lebih awal, batalkan dinas dan konfirmasi. Pembatalan atau memuat ulang halaman saat dinas berlangsung tidak menghasilkan gaji.
 
-Gaji dibayarkan satu kali setelah penumpang turun selama 4,5 detik di stasiun akhir. Saat pulang pergi, gaji baru dibayarkan setelah kembali ke asal. Buka **Riwayat** untuk melihat lima transaksi terakhir dari ketiga pekerjaan. Gunakan versi terbaru setelah menerima gaji masinis karena versi lama belum mengenali transaksi ini.
+Gaji dibayarkan satu kali setelah penumpang turun selama 4,5 detik di stasiun akhir. Saat pulang pergi, gaji baru dibayarkan setelah kembali ke asal. Buka **Riwayat** untuk melihat lima transaksi terakhir dari semua pekerjaan. Gunakan versi terbaru setelah menerima gaji masinis karena versi lama belum mengenali transaksi ini.
 
 | Tugas | Perjalanan | Target simulasi | Gaji maksimum |
 | --- | --- | --- | --- |

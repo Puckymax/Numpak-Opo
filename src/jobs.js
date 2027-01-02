@@ -25,10 +25,10 @@ const illustration = `<svg viewBox="0 0 210 100" aria-hidden="true">
   <path stroke="#ffde71" stroke-width="3" d="M109 29 164 25"/>
   </g></svg>`
 
-export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail }) {
+export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail, ojek, openOjek }) {
   const $ = (selector) => document.querySelector(selector)
   const { jobs, account } = trips
-  const route = (job) => `${job.point.name} <b>→</b> ${job.end}`
+  const route = (job) => `${job.point?.name ?? job.from} <b>→</b> ${job.end}`
   const status = () =>
     account.saved
       ? 'Progres tersimpan di browser ini'
@@ -57,6 +57,11 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail 
     const list = history
       ? account.data.history
           .map((item) => {
+            if (item.kind === 'ojek') {
+              const job = ojek.jobs[item.job]
+              return `<div class="offer"><div>${route(job)}<small>Ojek · ${job.passenger} · Tip ${rupiah(item.tip)}</small></div>
+                <div>+${rupiah(item.total)}<small><b>★ ${item.stars}</b></small></div></div>`
+            }
             if (item.kind === 'rail') {
               const c = railContracts[item.code]
               return `<div class="offer"><div>${c.title}<small>Masinis · ${c.legs} ruas</small></div>
@@ -84,7 +89,7 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail 
             .join('')
     show(
       back ? 'Riwayat dompet' : 'Pekerjaan',
-      `${summary()}${back ? '' : '<div class="jobLinks"><button id="jobBST" class="bstLink"><b>BST 01</b> Sopir</button><button id="jobRail" class="bstLink"><b>KA</b> Masinis</button></div>'}
+      `${summary()}${back ? '' : '<div class="jobLinks"><button id="jobBST" class="bstLink"><b>BST 01</b> Sopir</button><button id="jobRail" class="bstLink"><b>KA</b> Masinis</button><button id="jobOjek" class="bstLink">Ojek online</button></div>'}
       ${back ? '' : `<h3 class="cabLabel">Becak Solo</h3><div class="jobTabs">${tabs}</div>`}
       <p>${history ? 'Lima perjalanan terakhir' : current ? 'Ikuti garis kuning. Berhenti dalam jarak 8 m lalu tekan B atau ketuk Antar.' : 'Pilih rute untuk langsung berangkat bersama penumpang dari pangkalan.'}</p>
       <div class="offers">${list}</div>
@@ -93,6 +98,8 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail 
     )
     if (back) { $('#reportBack').onclick = back; return }
     $('#jobBST').onclick = openBST
+    $('#jobOjek').disabled = !!current
+    $('#jobOjek').onclick = openOjek
     $('#jobRail').onclick = openRail
     document.querySelectorAll('[data-pane]').forEach((b) => (b.onclick = () => board(+b.dataset.pane)))
     document.querySelectorAll('[data-job]').forEach((b) => (b.onclick = () => begin(jobs[+b.dataset.job])))
@@ -106,12 +113,13 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail 
   }
   function receipt() {
     const item = account.data.history[0]
-    const job = jobs[item.job]
+    const order = item.kind === 'ojek'
+    const job = (order ? ojek.jobs : jobs)[item.job]
     const comments = [item.impacts && item.impacts + ' benturan', item.detour && 'Jalur memutar'].filter(
       Boolean,
     )
     show(
-      'Penumpang tiba',
+      order ? 'Order selesai' : 'Penumpang tiba',
       `<div class="bill">
       <span class="stars" aria-label="${item.stars} dari 5 bintang">${'★'.repeat(item.stars)}<span>${'★'.repeat(5 - item.stars)}</span></span>
       <h3>${route(job)}</h3><p>${job.passenger} · ${comments.join(' · ') || 'Perjalanan nyaman dan langsung'}</p>
@@ -120,11 +128,11 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail 
       <div class="income">Diterima<b>+${rupiah(item.price + item.tip)}</b></div>
       <div>Saldo dompet<strong>${rupiah(account.data.balance)}</strong></div>
       <p class="saveInfo">${status()}</p>
-      <footer><button id="keepDriving">Jalan bebas</button><button class="yellow" id="moreJobs">Cari penumpang</button></footer>
+      <footer><button id="keepDriving">Jalan bebas</button><button class="yellow" id="moreJobs">${order ? 'Order lagi' : 'Cari penumpang'}</button></footer>
       </div>`,
     )
     $('#keepDriving').onclick = close
-    $('#moreJobs').onclick = () => board()
+    $('#moreJobs').onclick = order ? openOjek : () => board()
   }
   return { board, receipt }
 }

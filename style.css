@@ -1641,3 +1641,26 @@ dialog:has(.bstJob) .heading { margin-bottom: 14px; }
   .railJob .shiftStats div { padding:5px 2px; }
   .railJob .shiftHero strong { margin:3px 0 0; }
 }
+
+/* Ojek online */
+#jobOjek { background:#11665a; color:#ceffec; }
+#jobOjek:disabled { opacity:.5; cursor:default; }
+.ojek .jobLinks { margin:14px 0; }
+.ojek .jobLinks button { padding:0 6px; }
+.ojek .offer b { color:#68e5c6; }
+#fare.pickup:not(.ready) { border-color:#60ebcd; }
+#fare.pickup:not(.ready) span { color:#78efcf; }
+@media (max-width:520px) {
+  .jobLinks { gap:5px; }
+  .jobLinks .bstLink { padding:0 3px; font-size:14px; gap:4px; }
+  .jobLinks .bstLink b { padding:3px 4px; font-size:12px; }
+  .ojek .walletCard svg { width:43%; }
+}
+@media (max-width:355px) {
+  .jobLinks .bstLink b { display:none; }
+}
+.ojek .walletCard svg { max-width:180px; }
+.ojek .walletCard { padding-block:11px; }
+.ojek .offer { padding-block:7px; }
+.ojek .offers { gap:6px; }
+.ojek .shiftAction { margin-top:0; height:40px; }

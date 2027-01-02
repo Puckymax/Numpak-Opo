@@ -1,3 +1,6 @@
+import { ojekService } from './ojek.mjs'
+import { ojekBoard } from './ojek-job'
+import { ojekView } from './ojek-view'
 import { railJob } from './rail-job'
 import { bstJob } from './bst-job'
 import { clockText, shiftPay } from './shift.mjs'
@@ -162,6 +165,8 @@ async function main() {
   const activity = neighbourhood(scene, world)
   const vehicles = fleet.map((_, i) => vehicle(i, undefined, false, gt.scene))
   const trips = service(world.mainAt)
+  const ojek = ojekService(world.mainAt, trips.account)
+  const showOjek = ojekView(scene, vehicles[1].parts.rider, world.mainAt, ojek, soft)
   const showStands = stands(scene, trips, vehicles[9].parts.cab, soft)
   const train = bataraKresna(scene, network, world.lights.crossings, soft)
   const line = train.motion
@@ -302,6 +307,7 @@ async function main() {
     toast('Peron ' + p.station.name + ' • X untuk berinteraksi')
   }
   function interact() {
+    if (ojek.current) return orders.status()
     if (foot.transition) return
     if (bus.role) return leaveBus()
     if (line.role) return alight()
@@ -365,7 +371,15 @@ async function main() {
   }
   $('#interact').onclick = interact
   function serve() {
-    if (foot.active || foot.taxi || line.role || bus.role || id !== 9 || modal.open) return
+    if (foot.active || foot.taxi || line.role || bus.role || modal.open) return
+    if (ojek.current) {
+      const result = ojek.act(x, z, velocity)
+      if (typeof result === 'string') return toast(result)
+      $('#fare').hidden = true
+      updateWallet()
+      return jobs.receipt()
+    }
+    if (id !== 9) return
     const active = trips.current
     const message = trips.act(x, z, velocity, clock)
     if (active && !trips.current) {
@@ -752,20 +766,31 @@ async function main() {
       dot(destination.at, '#ffcc28', full ? 15 : 7)
     }
     dot(train.position(), '#ff7355', full ? 13 : 7)
-    if (!line.role && !bus.role && !foot.active && !foot.taxi && id === 9) {
-      const trip = trips.status(x, z, clock)
-      if (!trips.ride)
+    if (ojek.current || (!line.role && !bus.role && !foot.active && !foot.taxi && id === 9)) {
+      const trip = ojek.status(x, z, velocity) ?? trips.status(x, z, clock)
+      if (!ojek.current && !trips.ride)
         for (const p of trips.points) if (clock >= p.ready) dot(p.curb, '#4fdfcf', full ? 13 : 6)
       if (trip.at) {
         c.beginPath()
         c.moveTo(x, z)
+        const color = ojek.current && !ojek.onboard ? '#4fdfcf' : '#ffc82d'
+        if (ojek.current) {
+          const end = ojek.onboard ? ojek.current.Y : ojek.current.X
+          if (x > -900 && x < 950 && Math.abs(z - world.mainAt(x)[1]) < 35) {
+            const dx = x < end ? 8 : -8
+            for (let u = x; Math.abs(end-u) > 8; u += dx) {
+              const [a,b] = world.mainAt(u, -2.05)
+              c.lineTo(a,b)
+            }
+          }
+        }
         c.lineTo(...trip.at.slice(0, 2))
-        c.strokeStyle = '#ffc82d'
+        c.strokeStyle = color
         c.lineWidth = full ? 6 : 2
         c.setLineDash([9, 6])
         c.stroke()
         c.setLineDash([])
-        dot(trip.at, '#ffc82d', full ? 15 : 8)
+        dot(trip.at, color, full ? 15 : 8)
       }
     }
     c.translate(x, z)
@@ -807,7 +832,33 @@ async function main() {
   function updateWallet() {
     $('#work b').textContent = rupiah(trips.account.data.balance)
   }
+  const orders = ojekBoard({
+    ride: ojek, dialog, close, back: () => jobs.board(),
+    begin(job) {
+      if (trips.current || ojek.current || bus.role || line.role || foot.taxi || foot.transition) return
+      const berth = [45, 52, 38, 60, 31, 68, 25].map(dx => world.mainAt(job.X - dx, -2.05))
+        .find(([u,v,a,b]) => !clipsShelter(u,v,Math.atan2(-a,-b),1) && !world.blocked(u,v,.38) &&
+          !world.lights.crossings.some(c => c.blocks(u,v,1.35)) &&
+          !traffic.some(car => !car.returnIn && Math.abs(car.offset + 2.05) < 2.3 &&
+            Math.abs(car.X - u) < car.half + 2.4))
+      close()
+      if (!berth) return toast('Jalan padat • Coba lagi setelah jalan kosong')
+      select(1)
+      spawn(...berth)
+      ojek.start(job)
+      $('#fare').hidden = false
+      toast('Jemput ' + job.passenger + ' • ' + job.from)
+    },
+    cancel() {
+      ojek.cancel()
+      $('#fare').hidden = true
+      $('#fare').classList.remove('pickup')
+      close()
+      toast('Order dibatalkan • Tanpa bayaran')
+    },
+  })
   const jobs = jobBoard({
+    ojek, openOjek: orders.list,
     trips, dialog, close, time: () => clock, openBST: () => paidBus.overview(),
     openRail: () => paidRail.overview(),
     begin(job) {
@@ -829,6 +880,7 @@ async function main() {
   })
   function workMenu() {
     if (foot.transition || foot.taxi || bus.role || line.role) return
+    if (ojek.current) return orders.status()
     jobs.board()
   }
   updateWallet()
@@ -982,6 +1034,7 @@ async function main() {
     toast('Turun di halte ' + bus.current.name)
   }
   function busMenu() {
+    if (ojek.current) return orders.status()
     if (bus.shift) return paidBus.overview()
     if (foot.taxi || foot.transition || line.role) return toast('Turun dahulu untuk berganti moda')
     if (bus.role) {
@@ -1083,6 +1136,7 @@ async function main() {
   $('#holdPower').onclick = () => line.togglePower()
   $('#closeDoors').onclick = () => line.closeDoors()
   function trainMenu() {
+    if (ojek.current) return orders.status()
     if (line.duty) return paidRail.overview()
     if (bus.role) return busMenu()
     if (foot.transition) return
@@ -1273,7 +1327,9 @@ async function main() {
     benchmark.menu($('#performance'))
     $('#resume').onclick = close
     $('#how').onclick = help
+    if (ojek.current) $('#reset').textContent = 'Order aktif'
     $('#reset').onclick = () => {
+      if (ojek.current) return orders.status()
       if (foot.taxi) interact()
       else resetAt()
       close()
@@ -1295,9 +1351,9 @@ async function main() {
           ['Y', 'Batik Solo Trans • penumpang atau pengemudi'],
           ['N', 'Batara Kresna • penumpang atau masinis'],
           ['H', 'Sirene damkar'],
-          ['4', 'Pekerjaan becak, BST, masinis dan dompet'],
+          ['4', 'Pekerjaan dan dompet'],
           ['K', 'Tutup pintu saat dinas masinis'],
-          ['B', 'Becak • Berhenti untuk jemput / antar'],
+          ['B', 'Becak / ojek • Jemput atau antar'],
           ['C', 'Kejar, pengemudi, sinematik, bebas'],
           ['T', 'Lihat 360° • A / D untuk memilih'],
           ['Seret / gulir', 'Putar kamera / zoom'],
@@ -1313,6 +1369,16 @@ async function main() {
     )
   }
   function bigmap() {
+    if (ojek.current) {
+      const trip = ojek.status(x, z, velocity)
+      dialog('Peta order', `<canvas id="bigmap" width="${overview.width/4}" height="${overview.height/4}"></canvas>
+        <p>${trip.action} • ${trip.label} · ${Math.ceil(trip.distance)} m. Pindah lokasi dinonaktifkan selama order.</p>
+        <div class="row"><button id="orderInfo">Detail order</button><button class="yellow" id="rideOn">Lanjut</button></div>`)
+      mapDraw($('#bigmap').getContext('2d'), true)
+      $('#orderInfo').onclick = () => orders.status()
+      $('#rideOn').onclick = close
+      return
+    }
     if (foot.transition) return
     if (foot.taxi) return toast('Turun dari becak terlebih dahulu')
     if (bus.role) return busMenu()
@@ -1545,6 +1611,7 @@ async function main() {
     select(i)
   }
   function garage() {
+    if (ojek.current) return orders.status()
     if (foot.transition) return
     if (foot.taxi) return toast('Turun dari becak terlebih dahulu')
     if (bus.role) return busMenu()
@@ -1682,6 +1749,7 @@ async function main() {
     $('#count').textContent = String(showIndex + 1).padStart(2, '0') + ' / ' + fleet.length
   }
   function inspect() {
+    if (ojek.current) return orders.status()
     if (foot.transition) return
     close()
     benchmark.suspend()
@@ -1759,6 +1827,7 @@ async function main() {
     }
   }
   function reset() {
+    if (ojek.current) return orders.status()
     if (foot.taxi) return interact()
     if (foot.active) {
       const point = foot.exit(foot.parked)
@@ -1961,8 +2030,10 @@ async function main() {
         pitch = Math.max(pitch, 1.12)
       const y = h * 0.82 + dist * sin(pitch)
       cam.position.set(x + sin(spin) * dist * cos(pitch), y, z + cos(spin) * dist * cos(pitch))
-      followVehicle(cam.position, x, h * 1.36, z, clock, fleet[id][3] + 0.85)
-      cam.lookAt(x, h * 1.36, z)
+      // Keep both helmets and the scooter in frame when orbiting a passenger.
+      const focus = ojek.current ? 1.25 : h * 1.36
+      followVehicle(cam.position, x, focus, z, clock, fleet[id][3] + 0.85)
+      cam.lookAt(x, focus, z)
     }
   }
   // One short-range beam follows the player. Keep it in the scene at zero
@@ -1997,6 +2068,7 @@ async function main() {
       beam.target.position.set(x - sin(angle) * (nose + 8), 0, z - cos(angle) * (nose + 8))
     }
     showStands(clock, cam)
+    showOjek(clock, cam)
     world.show(cam.position.x, cam.position.z, clock)
     showCabs(cam.position.x, cam.position.z)
     activity(clock, cam.position.x, cam.position.z, quality.mobile ? cam : null)
@@ -2096,6 +2168,7 @@ async function main() {
       v = z - cos(angle) * dt * velocity
     if ((speed || angle !== priorAngle) && clipsShelter(u, v, angle)) {
       if (trips.ride) trips.impact(speed, clock)
+      if (ojek.onboard) ojek.impact(speed, clock)
       angle = priorAngle
       velocity = 0
     } else if (!inCity(u, v)) {
@@ -2118,9 +2191,11 @@ async function main() {
         }))
     ) {
       if (trips.ride) trips.impact(speed, clock)
+      if (ojek.onboard) ojek.impact(speed, clock)
       velocity *= -0.15
     } else {
       if (trips.ride) trips.move(speed * dt)
+      if (ojek.onboard) ojek.move(speed * dt)
       x = u
       z = v
     }
@@ -2373,7 +2448,15 @@ async function main() {
         gauge[i].setAttribute('stroke', i < lit ? '#ffcd23' : i > 46 ? '#ff6748' : '#ffffffe0')
       lastLit = lit
     }
-    if (!line.role && !bus.role && !foot.active && !foot.taxi && id === 9) {
+    if (ojek.current) {
+      const target = ojek.status(x, z, velocity)
+      writeText('#fare strong', target.action + ' • ' + target.label + '  ' + Math.ceil(target.distance) + ' m')
+      writeText('#fare span', ojek.current.passenger + ' · ' + rupiah(ojek.current.price))
+      writeText('#fare small', target.ready ? 'Tekan B atau ketuk' : target.near
+        ? 'Berhenti dulu' : ojek.onboard ? 'Ikuti garis kuning' : 'Ikuti garis toska')
+      $('#fare').classList.toggle('pickup', !ojek.onboard)
+      $('#fare').classList.toggle('ready', target.ready)
+    } else if (!line.role && !bus.role && !foot.active && !foot.taxi && id === 9) {
       const { count, label, distance, job } = trips.status(x, z, clock)
       const action = trips.ride ? 'Antar' : 'Jemput'
       writeText('#fare strong', label
