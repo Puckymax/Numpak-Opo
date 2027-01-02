@@ -13,6 +13,7 @@ export function makeCrossing(junction, mainAt, index, south = 8.1) {
   // Stagger the approaches. Ngarsopuro opens mid-crossing.
   let elapsed = junction === 212 ? 27 : (index * 3) % 19
   if (junction === 212) for (const p of walkers) p.s += p.dir * 5 * p.speed
+  let extension = 0
   const crossing = {
     X,
     at,
@@ -25,7 +26,9 @@ export function makeCrossing(junction, mainAt, index, south = 8.1) {
       return elapsed < 17 ? 0 : elapsed < 20 ? 1 : 2
     },
     update(dt, traffic, px, pz, radius) {
-      elapsed += dt
+      if (crossing.inbound?.extend && elapsed >= 16 && elapsed < 17 && extension < 7) {
+        extension += dt
+      } else elapsed += dt
       const occupied = traffic.some(
         (car) => !car.branch && !car.returnIn && Math.abs(car.X - X) / a < car.half + 1.8,
       )
@@ -48,7 +51,7 @@ export function makeCrossing(junction, mainAt, index, south = 8.1) {
       const ready = done && elapsed >= 35
       if (crossing.branch?.update(dt, ready && !hold, crossing.light, traffic, px, pz, radius)) return
       if (ready && !(crossing.branch && hold)) {
-        elapsed = 0
+        elapsed = extension = 0
         for (const p of walkers) {
           p.dir *= -1
           p.walking = false
@@ -60,6 +63,7 @@ export function makeCrossing(junction, mainAt, index, south = 8.1) {
       const approach = (X - car.X) * Math.sign(car.spd)
       const line = approach - (car.half + 3.6) * a - (crossing.branch && car.spd < 0 ? 12 : 0)
       if (line < -0.001) return Infinity
+      if (car.spd > 0 && crossing.outbound?.blocked(car.offset)) return Math.max(0, line)
       // Keep the rear bumper beyond the far edge, even on green. Both room
       // and approach are in map X units, while vehicle lengths are metres.
       const exit = approach + (car.half + 2) * a + (crossing.branch && car.spd > 0 ? 16 : 0)

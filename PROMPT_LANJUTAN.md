@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5A–5E teruji di Chromium. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Regresi akhir 5C dan rilis HTML offline selesai di Chromium. Tahap 5D cuaca dinamis dan HTML offline lulus regresi Chromium. Tahap 5E suara lingkungan nyata dan HTML offline lulus regresi Chromium. Tahap 6A fasad, lapak, aktivitas warga dan HTML offline teruji di Chromium. Tahap 6B Warung Sari serta 6C Laras Mart dan HTML mandiri lulus di Chromium. 6D SPBU Manahan, sistem BBM dan HTML mandiri lulus di Chromium. 6E simpang aktif Ngarsopuro dan HTML mandiri teruji di Chromium. Lihat TITIK LANJUT 6E di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5A–5E teruji di Chromium. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Regresi akhir 5C dan rilis HTML offline selesai di Chromium. Tahap 5D cuaca dinamis dan HTML offline lulus regresi Chromium. Tahap 5E suara lingkungan nyata dan HTML offline lulus regresi Chromium. Tahap 6A fasad, lapak, aktivitas warga dan HTML offline teruji di Chromium. Tahap 6B Warung Sari serta 6C Laras Mart dan HTML mandiri lulus di Chromium. 6D SPBU Manahan, sistem BBM dan HTML mandiri lulus di Chromium. 6E simpang aktif Ngarsopuro dan HTML mandiri teruji di Chromium. Lihat TITIK LANJUT 6F di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- db56a78 • Rilis 6E dan awal pengembangan 6F.
 - 9f35c80 • Sumber HTML 6E, perincian sudut trotoar, uji lintasan roda dan pengukuran CPU. Commit rilis HTML menyusul di riwayat main. Cocokkan git log dengan git ls-remote.
 - 4bc713f • Respons saat kuning dan hujan, pengujian Batara dan galeri 6E.
 - dcf660c • Integrasi simpang 6E dan uji gerak kendaraan, sein dan penyeberang.
@@ -510,7 +511,7 @@ Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 7. HASIL PENGUJIAN DAN PEKERJAAN TERSISA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Progres terbaru • Lihat TITIK LANJUT 6E di bagian ini. Pengujian 4B mencakup 108 tes otomatis termasuk audio.
+Progres terbaru • Lihat TITIK LANJUT 6F di bagian ini. Pengujian 4B mencakup 108 tes otomatis termasuk audio.
 
 Riwayat pengujian sebelum perluasan peta
 
@@ -693,6 +694,10 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 - Papan arah, pohon, sorot Keraton dan Balapan disesuaikan. Pantulan lampu memakai sudut pandang, kekasaran dan riak pada jalan dan trotoar basah. SOLAR=city lulus lagi dengan 13 gambar di docs/verifikasi/lampu-5b. Uji memastikan 966 pijar dalam satu kelompok, padam siang, menyala senja, toko dan rumah meredup dini hari. Pemain dan dompet tidak berubah. SOLAR=quick awal lulus Low hingga Ultra, satu panggilan render tambahan saat malam. Hasil build 8240378 cocok dengan docs/Numpak-Opo.html melalui cmp serta node verify-offline.mjs docs/Numpak-Opo.html. Semua 54 aset termasuk 47 MP3 dan lima font cocok.
 
 - Verifikasi akhir 5B • OFFLINE=1 node --test *.test.mjs lulus 159 tes. OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs lulus termasuk tombol 5, sentuh, rotasi, pergantian hari dan muat ulang. HTML disajikan Playwright tanpa jaringan. Perangkat fisik dan file:// belum diuji. SOLAR=quick TEST_DPR=.5 dengan QUALITY=low, medium, high dan ultra lulus lagi. Pada posisi awal 587 panggilan render siang dan 588 malam. SwiftShader 592 × 354, bukan angka FPS. Lihat galeri 26 tampilan di docs/verifikasi/lampu-5b. OFFLINE=1 TEST_DPR=.45 npm test lulus 158 tes dan regresi umum HTML 5B, 39 gambar sudah ditinjau. Salinan HTML di origin/main cocok dengan dist menurut cmp.
+
+TITIK LANJUT 6F • NGARSOPURO–TEUKU UMAR
+- GraphML OSMnx Surakarta 5 Februari 2026 di README.md, bagian 3F. Simpul 821431266 dan 5566209568. Jalan Diponegoro 57952128 dua arah. Gatot Subroto 151233612 dan 1367621967 masuk dari selatan, Slamet Riyadi 1372974655 ke timur, Teuku Umar 542223420 keluar ke utara. Pemeriksaan OSM terkini ditolak HTTP 403. Larangan belok terkini dan waktu sinyal belum terverifikasi. Pertahankan arus balik gim.
+- Fondasi • node --test corridor.test.mjs lulus lima tes. Jalur kanan memakai lampu bergantian, perlindungan rel dan lajur terpisah. Hilir dapat memperpanjang hijau hingga tujuh detik. Lanjutkan integrasi di main.js, signals.js dan world.js. Uji antrean, BST, kereta, biaya CPU, bayangan dan HTML mandiri. Unduhan masih 6E.
 
 TITIK LANJUT 6E • SIMPANG NGARSOPURO
 - Simulasi satu arus Jl. Diponegoro dari utara belok kiri menuju Gladag. Geometri dari assets/solo.json © kontributor OSM, simpul [211.8, 21.3]. Ekstrak gim tidak menyimpan oneway. Akses OSM terkini ditolak HTTP 403. Arah, fase dan durasi adalah simulasi.
@@ -1134,7 +1139,7 @@ TAHAP 6 — REALISME KOTA DAN NPC
 6C • Laras Mart, kasir, sembilan produk, tiga pembeli, pintu otomatis dan HTML offline teruji di Chromium.
 6D • SPBU Manahan, BBM, transaksi dan HTML mandiri teruji di Chromium.
 6E • Simpang Ngarsopuro, fase sinyal, kendaraan dari Jl. Diponegoro dan HTML mandiri teruji di Chromium.
-6F usulan • Verifikasi aturan belok, tambah arus kedua dan uji dampak antrean antarsimpang.
+6F aktif • Lalu lintas Ngarsopuro–Teuku Umar, belok kanan dari Gatot Subroto dan kendali antrean antarsimpang.
 
 - Peningkatan fasad bangunan.
 - Bangunan khas Solo yang lebih akurat.
@@ -1250,7 +1255,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TITIK LANJUT 6E dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4J di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TITIK LANJUT 6F dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4J di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 

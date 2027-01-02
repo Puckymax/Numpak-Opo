@@ -18,7 +18,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Mobil dan motor dari Jl. Diponegoro berbelok kiri ke Jl. Slamet Riyadi arah Gladag. Dari posisi awal, maju sekitar 50 meter sampai mendekati zebra cross. Di luar perjalanan aktif, kamu juga bisa menekan **M → Zebra Cross** untuk langsung ke lokasi. Perhatikan sein, kendaraan yang mulai bergerak bergiliran dan lampu simpang saat penyeberang selesai melintas. Untuk melihat dari samping, gunakan kamera bebas atau berjalan ke trotoar utara.
 
-Lampu samping meminta giliran saat ada antrean. Kendaraan menunggu ruang keluar termasuk untuk BST. Saat hujan, mobil dan motor memperlambat belokan dari maksimal 15 menjadi sekitar 13 km/jam. Arah arus dan pengaturan sinyal adalah simulasi berdasarkan geometri peta gim. Aturan satu arah yang berlaku di lapangan belum terverifikasi.
+Lampu samping meminta giliran saat ada antrean. Kendaraan menunggu ruang keluar termasuk untuk BST. Saat hujan, mobil dan motor memperlambat belokan dari maksimal 15 menjadi sekitar 13 km/jam. Arah arus dan pengaturan sinyal adalah simulasi berdasarkan geometri peta gim. [Arsip OSMnx Surakarta, 5 Februari 2026](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) oleh Gardasvara Mistortoify mencatat dua arah di Diponegoro, Gatot Subroto dan Teuku Umar ke utara serta arus utama Slamet Riyadi ke timur. Data © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL. Arsip ini tidak menetapkan larangan belok atau waktu lampu terkini.
 
 **Rilis 6E** • 210 tes otomatis lulus. Selama 240 detik simulasi hujan, delapan kendaraan bergabung dengan jarak minimum antrean samping 1,40 m. Uji terpisah tiga lajur padat meloloskan 24 dari 24 kendaraan. Jalankan `SOLAR=junction SHOTS=screenshots/simpang node journey.mjs` dengan server aktif untuk mengulang pengujian.
 
@@ -953,7 +953,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 6F** • Verifikasi arah jalan dan aturan belok di Ngarsopuro sebelum menambahkan arus kedua. Uji antrean yang meluas ke simpang berikutnya, termasuk saat BST berhenti dan Batara Kresna melintas. Pertahankan sepuluh pengujian di `node --test junction.test.mjs`.
+**6F dalam pengembangan** • Simpang Ngarsopuro dan Teuku Umar. Jalankan `node --test corridor.test.mjs junction.test.mjs` untuk memeriksa prioritas kereta, pemisahan arus, antrean per lajur dan perpanjangan lampu hijau.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

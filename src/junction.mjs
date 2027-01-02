@@ -1,3 +1,4 @@
+import { gatot, inner } from './corridor.mjs'
 import { lampState, updateLamps } from './npc-lamps.mjs'
 
 // Metres east/south in assets/solo.json. The last segment of Jl. Diponegoro
@@ -16,20 +17,26 @@ export const corner = { d: -10.5, s: -7.94, radius: 3.96 }
 
 // Negative distance is upstream of the painted line. Intersect the two
 // lane tangents and sample a quarter turn by arc length, not by frame.
-export function turnPath(mainAt) {
-  const [x, z] = incoming(0, -1.85)
-  const [u, v, p, q] = mainAt(mergeX, lane)
-  const start = ((u - x) * q - (v - z) * p) / (a * q - b * p) - 6.7
-  const stop = start - 2.55
-  const [sx, sz] = incoming(start, -1.85)
+export function turnPath(mainAt, right = false) {
+  const approach = right ? gatot : incoming
+  const target = right ? inner : lane
+  const [, , a, b] = approach(0)
+  const radius = right ? 9.4 : 6.7
+  const inset = right ? 1.35 : -1.85
+  const [x, z] = approach(0, inset)
+  const [u, v, p, q] = mainAt(mergeX, target)
+  const start = ((u - x) * q - (v - z) * p) / (a * q - b * p) - radius
+  const stop = right ? -15.5 : start - 2.55
+  const run = start - stop
+  const [sx, sz] = approach(start, inset)
   const points = [[sx, sz, a, b]],
-    offsets = [2.55]
+    offsets = [run]
   const count = 64
   for (let i = 1; i <= count; i++) {
     const t = i / count,
       k = 1 - t
-    const dx = 6.7 * a,
-      dz = 6.7 * b
+    const dx = radius * a,
+      dz = radius * b
     const fx = k * dx + t * (u - sx - dx),
       fz = k * dz + t * (v - sz - dz)
     const norm = Math.hypot(fx, fz)
@@ -45,20 +52,36 @@ export function turnPath(mainAt) {
   }
   const end = offsets[count]
   function at(distance) {
-    if (distance <= 2.55) return incoming(stop + distance, -1.85)
-    if (distance >= end) return mainAt(mergeX + (distance - end) * p, lane)
+    if (distance <= run) return approach(stop + distance, inset)
+    if (distance >= end) return mainAt(mergeX + (distance - end) * p, target)
     let i = 1
     while (offsets[i] < distance) i++
     const f = (distance - offsets[i - 1]) / (offsets[i] - offsets[i - 1])
     return points[i - 1].map((value, j) => value + f * (points[i][j] - value))
   }
   const sweep = Array.from({ length: Math.ceil(end + 5) }, (_, i) => at(i))
-  return { stop, end, at, sweep }
+  return { stop, end, at, sweep, target }
 }
 
 // Stop on red even when the nearby main zebra is already clear. A vehicle
 // past the line retains the intersection until the rear clears the turn.
-export function junction(mainAt) {
+export function junction(mainAt, dual = false) {
+  let south = false,
+    lastSouth = true
+  const gate = { at: () => mainAt(212, 7), inProgress: false, trainWaiting: false }
+  const right = dual
+    ? {
+        path: turnPath(mainAt, true),
+        at: gatot,
+        gate,
+        get light() {
+          return south && !gate.trainWaiting ? aspect() : 2
+        },
+      }
+    : null
+  function aspect() {
+    return phase === 'go' ? 0 : phase === 'amber' ? 1 : 2
+  }
   const path = turnPath(mainAt)
   let phase = 'main',
     elapsed = 0,
@@ -70,12 +93,13 @@ export function junction(mainAt) {
   const side = {
     path,
     walkers,
+    right,
     at: incoming,
     get phase() {
       return phase
     },
     get light() {
-      return phase === 'go' ? 0 : phase === 'amber' ? 1 : 2
+      return south ? 2 : aspect()
     },
     blocks(x, z, r) {
       return walkers.some(
@@ -85,12 +109,16 @@ export function junction(mainAt) {
     // The parallel footpath receives its own crossing during main green.
     // Start only once per cycle. Never restart the main light over a turn.
     update(dt, ready, mainLight, traffic, px, pz, r) {
-      let request = false,
+      let northQueue = false,
+        southQueue = false,
         committed = false
       for (const c of traffic) {
         if (!c.branch || c.returnIn) continue
         if (c.branch.entered) committed = true
-        else if (c.branch.d > -21) request = true
+        else if (c.branch.d > -21) {
+          if (c.right) southQueue = !gate.trainWaiting
+          else northQueue = true
+        }
       }
       for (const w of walkers) {
         const dx = px - x0 - a * w.d + b * w.s,
@@ -106,16 +134,18 @@ export function junction(mainAt) {
       }
       if (phase === 'main') {
         if (!ready) return false
-        if (!request || busy) {
+        south = southQueue && (!northQueue || !lastSouth)
+        if ((!northQueue && !southQueue) || busy) {
           resetWalkers()
           return false
         }
+        lastSouth = south
         change('clear')
       }
       elapsed += dt
       if (phase === 'clear' && elapsed >= 1) change(ready && !busy ? 'go' : 'drain')
       if (phase === 'go') {
-        quiet = request ? 0 : quiet + dt
+        quiet = (south ? southQueue : northQueue) ? 0 : quiet + dt
         if (elapsed >= 11 || quiet > 1.6) change('amber')
       } else if (phase === 'amber' && elapsed >= 2) change('drain')
       if (phase === 'drain' && !committed && elapsed >= 1.5 && ready) {
@@ -163,15 +193,19 @@ function obstacle(pose, body, car) {
 export function advanceBranch(side, car, traffic, dt, player, parked, wet = 0) {
   const state = car.branch
   const { path } = side
+  const lane = path.target
   const pose = path.at(state.d)
   let room = Infinity,
     free = true
   for (const other of traffic) {
     if (other === car || other.returnIn) continue
     if (other.branch) {
+      if (!!other.right !== !!car.right) continue
       if (other.branch.d > state.d)
         room = Math.min(room, other.branch.d - state.d - car.half - other.half - 1.4)
       if (other.branch.entered) free = false
+    } else if (car.right && other.offset > 0 && other.X - other.half < 216 && other.X + other.half > 205) {
+      free = false
     } else if (Math.abs(other.offset - lane) < 0.65) {
       // Do not cut off a committed BST or enter behind a stationary queue.
       const gap = other.X - mergeX - other.half - car.half
@@ -193,7 +227,7 @@ export function advanceBranch(side, car, traffic, dt, player, parked, wet = 0) {
     }
   }
   const line = -state.d - car.half - 0.45
-  if (!state.entered && (side.light !== 0 || !free)) room = Math.min(room, line)
+  if (!state.entered && (side.light !== 0 || side.flow?.blocked(lane) || !free)) room = Math.min(room, line)
   room = Math.max(0, room)
   // Approach at urban speed, slow to 15 km/h through the curve.
   const limit = Math.min(car.spd, Math.sqrt((4.2 - wet * 0.65) ** 2 + Math.max(0, line) * (4.8 - wet)))
@@ -201,7 +235,8 @@ export function advanceBranch(side, car, traffic, dt, player, parked, wet = 0) {
   if (dt > 0) state.speed = travel / dt
   state.d += travel
   if (travel > 0 && travel > line) state.entered = true
-  updateLamps(car.lamps, dt, state.speed, room, false, state.d > -30 ? -1 : 0)
+  updateLamps(car.lamps, dt, state.speed, room, false, state.d > -30 ? (car.right ? 1 : -1) : 0)
+  if (side.gate && state.entered) side.gate.inProgress = state.d < path.end
   const point = path.at(state.d)
   car.X = point[0]
   if (state.d >= path.end) {

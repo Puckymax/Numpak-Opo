@@ -202,7 +202,9 @@ export function trainMotion(rail, crossings, initial, city = [], network) {
     current = null,
     traction = 0
   let next = stations.find((p) => p.s > front)
-  const gates = crossings.map((c) => {
+  // The south approach crosses the track east of the zebra. Reserve it
+  // separately so the nose stops before the car, in either direction.
+  const gates = crossings.flatMap(c => c.branch?.right ? [c,c.branch.right.gate] : [c]).map((c) => {
     const [x, z] = c.at(0, 7)
     return { c, s: rail.project(x, z).s }
   })
