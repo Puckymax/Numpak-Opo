@@ -13,12 +13,13 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4 AKTIF. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Uji regresi umum sedang berjalan. Lihat TITIK LANJUT 4J di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Usulan selanjutnya 5A, siklus waktu dan matahari dinamis. Lihat TITIK LANJUT 4J di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
-- ebaae51 • Sumber HTML 4J, dealer 360°, garasi pribadi, pinjaman kendaraan dinas dan mode bebas. Lihat git log untuk commit rilis.
+- 8445857 • HTML offline dan galeri dealer 4J, uji PC dan rotasi sentuh.
+- ebaae51 • Sumber HTML 4J, dealer 360°, garasi pribadi, pinjaman kendaraan dinas dan mode bebas.
 - ac93f2e • Dompet v4, kepemilikan kendaraan dan pengujian ekonomi 4J.
 - a758883 • Rilis misi harian 4I.
 - b990a56 • Sumber HTML 4I, panel misi PC dan sentuh. Lihat git log untuk commit rilis beserta galeri.
@@ -645,7 +646,9 @@ TITIK LANJUT 4J • DEALER DAN GARASI PRIBADI
 
 - Garasi, dealer dan konfirmasi ada di src/showroom.js, src/main.js dan style.css. G → Dealer → pilih model → Beli kendaraan → Ya, beli → Pakai di karier. G → Garasi pribadi untuk koleksi dan G → Mode bebas untuk semua model. Studio memakai renderer yang sama. Sepeda gratis. Kendaraan tugas tidak mengubah kepemilikan.
 - DAILY=1 CAREER=1 node journey.mjs lulus. Setelah tiga pekerjaan dengan kendaraan dinas (becak, excavator dan truk), kendaraan pribadi kembali tiap kali dan saldo Rp177.000 setelah klaim bertahan saat dimuat ulang. OFFLINE=1 TRUCKS_ONLY=1 node smoke.mjs lulus. Lihat juga galeri docs/verifikasi/dealer-4j.
-- OFFLINE=1 DEALER_ONLY=1 node smoke.mjs lulus di PC dan dengan DEALER_TOUCH=1 di empat ukuran layar. Simpanan uji v3, bonus, pembatalan pembelian, saldo kurang, beli Motor Matic, muat ulang, pembatalan pekerjaan dan kembali ke mode bebas. Saldo Rp142.500 menjadi Rp17.500. HTML mandiri identik dengan dist, 54 aset termasuk 47 MP3 dan lima font terverifikasi. Playwright memuat HTML tanpa jaringan, belum diuji di perangkat fisik atau lewat file://. Tunggu uji umum dan studio terpisah sebelum menutup tahap.
+- OFFLINE=1 DEALER_ONLY=1 node smoke.mjs lulus di PC dan dengan DEALER_TOUCH=1 di empat ukuran layar. Simpanan uji v3, bonus, pembatalan pembelian, saldo kurang, beli Motor Matic, muat ulang, pembatalan pekerjaan dan kembali ke mode bebas. Saldo Rp142.500 menjadi Rp17.500. HTML mandiri identik dengan dist, 54 aset termasuk 47 MP3 dan lima font terverifikasi. Playwright memuat HTML tanpa jaringan, belum diuji di perangkat fisik atau lewat file://. Alat fleet-studio.mjs disesuaikan dengan fungsi inspect baru dan lulus uji 28 gambar, dua sisi tiap kendaraan garasi, bus dan kereta.
+
+- Penutup 4J • OFFLINE=1 TEST_DPR=.45 npm test lulus dengan 39 tangkapan layar uji umum. Lanjutkan sesuai permintaan pemilik. Usulan 5A adalah waktu visual dinamis. Jaga hari misi WIB, cuaca manual, pewaktuan dinas dan semua simpanan v4. Lihat roadmap bagian 8.
 
 TITIK LANJUT 4I • MISI HARIAN
 - Fondasi • src/daily.mjs memakai tanggal WIB, tiga profesi dan Rp100.000. Integrasi di wallet.credit untuk delapan jenis transaksi, claimDaily menyimpan hadiah bersama saldo dalam numpak-opo:dompet:v3. Satu kali migrasi dari v2 atau v1. Pertahankan riwayat pekerjaan dan ID lama. Build dan OFFLINE=1 node --test *.test.mjs lulus 147 tes, termasuk klaim sebagian, pembatalan, pergantian hari dan batas beruntun. Bonus per profesi Rp2.500 per hari, bonus target Rp20.000, tambahan Rp5.000 per hari beruntun sejak hari kedua hingga Rp30.000. Jam perangkat, pergantian pukul 00.00 WIB. Hadiah belum diklaim tetap tersedia.
@@ -701,7 +704,7 @@ TAHAP 4A • PENGEMUDI BECAK DAN DOMPET
 - Rilis 4A • HTML mandiri dari b768ca0 identik dengan dist menurut cmp. Seluruh 54 aset cocok dengan sumber. Galeri docs/verifikasi/becak-4a memuat 6 gambar PC dan 5 emulasi sentuh. Pembukaan langsung file:// serta perangkat fisik belum diuji. Dompet berlaku di satu browser dan asal halaman. Pindah berkas atau browser tidak menjamin dompet terbawa. Tarif dan tip hanya untuk gim.
 
 CATATAN HISTORIS SETELAH 4A
-- Tahap 4 masih aktif. Usulan 4B adalah pekerjaan sopir Batik Solo Trans Sriwedari–Gladag, sebelum pekerjaan masinis. Pertahankan mode bebas dan penumpang, UI sentuh, interaksi halte, pemeriksaan pintu dan regresi 4A. Ikuti arahan terbaru pemilik.
+- Catatan lama setelah 4A • Pekerjaan sopir Batik Solo Trans dan masinis sudah tersedia sejak 4B dan 4C. Pertahankan mode bebas dan penumpang, UI sentuh, interaksi halte, pemeriksaan pintu dan regresi 4A. Ikuti arahan terbaru pemilik.
 - Akun v1 khusus becak menggunakan indeks delapan pekerjaan saat validasi. Jangan mengubah urutan atau merusak simpanan lama. Jika memperluas dompet, sediakan migrasi teruji ke format yang mengenali jenis pekerjaan dan tarif historis. Hindari pembayaran ganda, termasuk saat pemain pindah peran. Belum ada sinkronisasi cloud atau toko kendaraan.
 
 TAHAP 3K • BATARA KRESNA
@@ -953,7 +956,7 @@ TAHAP 3 — PERLUASAN PETA (PROTOTIPE 3A–3K TERUJI DI CHROMIUM)
 - Sukoharjo–Nguter–Wonogiri • 3J, jaringan, empat tujuan dan HTML offline teruji di Chromium.
 - 3K • Batara Kresna Purwosari–Wonogiri pulang pergi, tiga stasiun baru, palang, alarm dan HTML offline teruji di Chromium.
 
-TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI (AKTIF)
+TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI (4A–4J TERUJI DI CHROMIUM)
 
 - 4A • Prototipe pengemudi becak dan dompet selesai di Chromium.
 - 4B • Shift sopir BST, dompet bersama dan HTML offline teruji di Chromium.

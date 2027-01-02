@@ -854,7 +854,7 @@ Gunakan `MODELS=transit node fleet-studio.mjs` untuk membuat empat gambar tambah
 
 Rantai excavator bergerak saat maju dan mundur. Tekan **Q/E** untuk memutar kabin serta **J/K** untuk melihat silinder mengikuti sudut lengan.
 
-Gunakan `node fleet-studio.mjs` untuk mengambil gambar studio tanpa memuat geometri kota. Untuk memilih kendaraan, gunakan misalnya `MODELS=6,7 node fleet-studio.mjs`. Pengujian memakai model dan pencahayaan studio yang sama dengan gim. Angka panggilan render berlaku untuk studio terisolasi.
+Gunakan `node fleet-studio.mjs` untuk mengambil gambar studio tanpa memuat geometri kota. Untuk seluruh 12 kendaraan garasi gunakan `MODELS=0,1,2,3,4,5,6,7,8,9,10,11 node fleet-studio.mjs`. Gunakan `MODELS=transit node fleet-studio.mjs` untuk bus dan kereta. Pengujian memakai model dan pencahayaan studio yang sama dengan gim. Angka panggilan render berlaku untuk studio terisolasi.
 
 ## Eksplorasi visual
 

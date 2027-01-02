@@ -29,11 +29,12 @@ const $=s=>document.querySelector(s)
 window.start=async(ids)=>{
   const gt=ids.includes(0)?(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('assets/gt.glb')).scene:null
   const vehicles=fleet.map((_,i)=>ids.includes(i)?vehicle(i,undefined,false,gt):{parts:{},g:new T.Group()})
-  ${section('const studio = new T.Scene()', 'function inspect()')}
+  ${section('const studio = new T.Scene()', 'function inspect(')}
   ${section('function renderStudio()', 'function camera()')}
   // Frame one driving car at each end of the three-car train, so its
   // details are comparable in size to those of the garage vehicles.
   window.transport=(mode,rear)=>{
+    markings.visible=false
     const rail=mode==='rail'
     const model=rail?coach(rear?2:0):transitBus(true)
     if(rail){
