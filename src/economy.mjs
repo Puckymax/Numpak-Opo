@@ -1,3 +1,4 @@
+import { validCourierReceipt } from './courier.mjs'
 import { orders } from './ojek-routes.mjs'
 import { validRailReceipt, maxRailIncome } from './rail-duty.mjs'
 import { validShift } from './shift.mjs'
@@ -47,6 +48,12 @@ export function meter(job) {
   }
 }
 
+const verifiers = new Map([
+  ['bst', validShift],
+  ['rail', validRailReceipt],
+  ['courier', validCourierReceipt],
+])
+
 function valid(data, jobs, legacy = false) {
   if (
     !data ||
@@ -62,8 +69,8 @@ function valid(data, jobs, legacy = false) {
   let amount = 0,
     stars = 0
   for (const item of data.history) {
-    if (!legacy && (item?.kind === 'bst' || item?.kind === 'rail')) {
-      const verify = item.kind === 'bst' ? validShift : validRailReceipt
+    const verify = !legacy && verifiers.get(item?.kind)
+    if (verify) {
       if (!verify(item)) return false
       amount += item.total
       stars += item.stars

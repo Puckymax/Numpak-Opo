@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 4E • Kurir
+
+Fondasi empat rute telah diuji. Tarif gim Rp5.000 ditambah Rp500 per 50 m jarak rute yang dibulatkan ke atas dan bonus hingga Rp2.000 per paket. Kondisi setiap paket dicatat saat diserahkan. Dompet menerima satu pembayaran sesudah alamat terakhir. Menu dan HTML 4E masih dalam pengerjaan.
+
 ## Tahap 4D • Ojek online
 
 Tekan **4 → Ojek online** atau ketuk **Pekerjaan → Ojek online**. Pilih salah satu dari lima order di Jl. Slamet Riyadi. Motor Matic siap di dekat lokasi jemput. Tarif tetap Rp7.500–Rp16.500 berlaku dalam gim dan semua order dapat dimainkan tanpa internet.
@@ -660,7 +664,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 4E** • Kurir setelah ojek online. Pertahankan perjalanan bebas dan mode penumpang Batara Kresna serta riwayat keempat pekerjaan.
+**Usulan 4F** • Pemadam kebakaran setelah pekerjaan kurir.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
