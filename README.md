@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 4J](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,78 MB, versi gim dari [`ebaae51`](https://github.com/Puckymax/Numpak-Opo/commit/ebaae5166033de6cae9a3dc01b556262feccf5b8)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 5A](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,80 MB, versi gim dari [`454c2a7`](https://github.com/Puckymax/Numpak-Opo/commit/454c2a71d34c2c2c14b914e2970475c5e98d7c76)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -11,6 +11,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
 ## Tahap 5A • Waktu dan matahari di Solo
+
+[Galeri 20 tampilan dan hasil uji 5A](docs/verifikasi/waktu-5a)
+
+![Matahari terbenam di Solo](docs/verifikasi/waktu-5a/terbenam-langit.jpg)
 
 Tekan **5** atau ketuk jam untuk memilih pagi, siang, senja, malam atau menit tertentu. Pilih laju 0× (beku), 1×, 15×, 30×, 60× atau 120×. Permainan baru dimulai pukul 08.00 pada laju 30× sehingga satu hari berlangsung 48 menit bermain aktif. Pilihan WIB sekarang mengambil waktu saat ini dan mengatur laju 1×. Jam visual tersimpan terpisah dari dompet, misi harian dan waktu dinas.
 
@@ -799,12 +803,12 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 5A** • Siklus pagi hingga malam di Solo. Sesuaikan posisi matahari dan warna langit secara bertahap, lalu uji pencahayaan dan bayangan pada tiap tingkat grafis. Pertahankan kalender misi harian berdasarkan WIB.
+**Usulan 5B** • Nyalakan lampu jalan, pertokoan dan bangunan secara bertahap saat senja. Periksa visibilitas malam dan beban render di tiap tingkat grafis.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
 3. **Kereta.** Perbaiki detail fasad tiap stasiun, keberadaan palang di lapangan dan lingkungan sekitar jalur. Periksa performa di ponsel fisik.
-4. **Misi dan progres tersimpan.** Pertahankan riwayat delapan pekerjaan dan progres misi harian serta koleksi kendaraan saat mengubah waktu simulasi. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
+4. **Misi dan progres tersimpan.** Pertahankan riwayat delapan pekerjaan dan progres misi harian serta koleksi kendaraan saat mengubah waktu simulasi. Uji kembali saat menambahkan lampu malam.
 
 ## Pertokoan dan trotoar
 

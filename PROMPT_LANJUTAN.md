@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5A aktif. Lihat TITIK LANJUT 5A di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5A tersimpan dan teruji khusus di Chromium, regresi umum masih perlu diulang. Lihat TITIK LANJUT 5A di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 454c2a7 • Sumber HTML 5A, jam Solo dan panel waktu. Lihat git log untuk commit HTML dan galeri.
 - 340304c • Gerak matahari, perubahan warna langit, cahaya dan bayangan 5A.
 - b2911ee • Posisi matahari, jam visual Solo dan tes kalender.
 - dd4227c • Penutup 4J dan titik awal 5A.
@@ -647,7 +648,8 @@ TITIK LANJUT 4E • KURIR
 TITIK LANJUT 5A • WAKTU DAN MATAHARI
 - src/solar.mjs • Jam visual terpisah dari jam pekerjaan dan kalender 4I, proyeksi +X timur dan +Z selatan sesuai batara.py. Deklinasi dan persamaan waktu pendekatan NOAA. Build dan OFFLINE=1 node --test *.test.mjs lulus 156 tes termasuk ekuinoks, kedua solstis, tahun kabisat, simpan dan jeda. Sumber perhitungan NOAA tercantum di README.
 - Langit dinamis di src/atmosphere.js, src/sky.js dan src/weather.js. Awan volume dan pantulan dihitung saat status hujan berubah. Arah cahaya, warna langit dan kabut berubah dengan jam visual. WEATHER=1 dan SOLAR=1 node journey.mjs lulus di Chromium. Setelah penyesuaian visibilitas malam, SOLAR=quick juga lulus.
-- Panel Waktu Solo lewat tombol 5 atau jam di layar. Awal 08.00 WIB, laju 30×. Jam simulasi disimpan terpisah di numpak-opo:waktu:v1. Hari misi dan durasi kerja tetap independen. OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs lulus di Chromium termasuk sentuh potret dan lanskap, pergantian hari dan muat ulang. SOLAR=quick TEST_DPR=.5 node journey.mjs lulus untuk QUALITY=low, medium, high dan ultra. Berikutnya simpan HTML, galeri dan jalankan regresi umum.
+- Panel Waktu Solo lewat tombol 5 atau jam di layar. Awal 08.00 WIB, laju 30×. Jam simulasi disimpan terpisah di numpak-opo:waktu:v1. Hari misi dan durasi kerja tetap independen. OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs lulus di Chromium termasuk sentuh potret dan lanskap, pergantian hari dan muat ulang. SOLAR=quick TEST_DPR=.5 node journey.mjs lulus untuk QUALITY=low, medium, high dan ultra. HTML dan 20 gambar tersimpan di docs/Numpak-Opo.html dan docs/verifikasi/waktu-5a. node verify-offline.mjs docs/Numpak-Opo.html lulus.
+- Pemilik meminta simpan dulu karena limit akun. Lanjutkan dari main terbaru dengan OFFLINE=1 TEST_DPR=.45 npm test untuk regresi umum setelah panel waktu. Jalankan kembali uji karier dan misi harian untuk memastikan tidak terpengaruh. Uji fisik, FPS perangkat dan pembukaan langsung file:// belum dilakukan. Usulan berikutnya 5B lampu jalan, toko dan bangunan otomatis.
 
 TITIK LANJUT 4J • DEALER DAN GARASI PRIBADI
 - Dompet v4, src/dealer.mjs, src/economy.mjs. Pertahankan ID armada, harga plan 1, sepeda gratis dan migrasi v1–v3. Hitung penghasilan dari saldo + belanja − hadiah yang diklaim. Mode bebas bernilai null, karier menyimpan ID kendaraan milik pemain. Build dan OFFLINE=1 node --test *.test.mjs lulus 152 tes termasuk saldo pas, pembelian ulang, pemuatan simpanan lama, misi dan kuota.
@@ -825,7 +827,7 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 UNDUHAN HTML OFFLINE PC DAN PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari ebaae51 (20.783.176 byte) dengan dealer dan garasi pribadi, misi harian, pengiriman truk, kontrak operator alat berat, panggilan damkar, pengiriman kurir, order ojek, dinas masinis, shift sopir BST, pekerjaan becak, dompet bersama, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 454c2a7 (20.798.962 byte) dengan waktu dan matahari dinamis, dealer dan garasi pribadi, misi harian, pengiriman truk, kontrak operator alat berat, panggilan damkar, pengiriman kurir, order ojek, dinas masinis, shift sopir BST, pekerjaan becak, dompet bersama, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - Riwayat versi sebelum Tahap 3 • Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
@@ -981,7 +983,8 @@ TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI (4A–4J TERUJI DI CHROMIUM)
 
 TAHAP 5 — WAKTU, CUACA DAN PENCAHAYAAN
 
-5A aktif • Mulai siklus waktu visual Solo, arah matahari dan transisi langit. Pisahkan waktu simulasi dari hari WIB misi 4I. Pertahankan kontrol cuaca dan ukur beban render pada tiap tingkat grafis.
+5A • Siklus waktu, arah matahari dan transisi langit teruji khusus di Chromium pada empat tingkat grafis. Ulangi regresi umum sebelum 5B.
+5B diusulkan • Lampu jalan, toko dan bangunan otomatis.
 
 - Siklus pagi, siang, sore dan malam.
 - Matahari dinamis.
