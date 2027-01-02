@@ -1,3 +1,6 @@
+import { freightService, roadPose } from './freight.mjs'
+import { freightBoard, freightHud } from './freight-job'
+import { freightView } from './freight-view'
 import { operatorService } from './operator.mjs'
 import { operatorBoard, operatorHud } from './operator-job'
 import { operatorView } from './operator-view'
@@ -261,6 +264,8 @@ async function main() {
   const foot = explore(scene, world, train, traffic, trips, soft)
   const fire = fireService(world.mainAt, trips.account, (u,v) =>
     !world.blocked(u,v,.6) && !world.furniture.blocked(u,v,.6))
+  const freight = freightService(trips.account)
+  const showFreight = freightView(scene, vehicles)
   const operator = operatorService(trips.account)
   const showOperator = operatorView(scene, vehicles[5].parts)
   const showFire = fireView(scene, fire, foot, soft)
@@ -332,6 +337,7 @@ async function main() {
     toast('Peron ' + p.station.name + ' • X untuk berinteraksi')
   }
   function interact() {
+    if (freight.current) return shipping.status()
     if (operator.current) return earthworks.status()
     if (fire.current) return fireAction()
     if (motorJob()) return orderStatus()
@@ -398,6 +404,14 @@ async function main() {
   }
   $('#interact').onclick = interact
   function serve() {
+    if (freight.current) {
+      const c = freight.current
+      if (freight.action()) {
+        keys = {}
+        velocity = 0
+      } else if (c.phase === 'drive') toast(c.job.meters - c.meters <= 6 ? 'Rem hingga berhenti' : 'Bongkar di ' + c.job.to)
+      return
+    }
     if (operator.current) {
       if (!operator.current.motion && !operator.action()) toast('Belum siap • Ikuti tombol kuning')
       return
@@ -807,6 +821,21 @@ async function main() {
       c.setLineDash([])
       dot(destination.at, '#ffcc28', full ? 15 : 7)
     }
+    if (freight.current && !full) {
+      const { job, meters } = freight.current
+      c.strokeStyle = '#5fffe1'
+      c.lineWidth = 3.2
+      c.beginPath()
+      const end = Math.min(job.meters, meters + 260)
+      for (let i = meters; i < end; i += 5) {
+        const [u,v] = roadPose(job,i)
+        c.lineTo(u,v)
+      }
+      const [u,v] = roadPose(job,end)
+      c.lineTo(u,v)
+      c.stroke()
+      if (end === job.meters) dot([u,v], '#5fffe1', 8)
+    }
     dot(train.position(), '#ff7355', full ? 13 : 7)
     const ride = motorJob()
     if (fire.current || ride || (!line.role && !bus.role && !foot.active && !foot.taxi && id === 9)) {
@@ -994,7 +1023,40 @@ async function main() {
     },
   })
   $('#operatorHud').onclick = earthworks.status
+  function finishFreight() {
+    freight.cancel()
+    showFreight(null)
+    $('#fare').hidden = true
+    $('#fare').classList.remove('braking', 'ready')
+    document.body.classList.remove('freightDuty')
+    velocity = turn = az = 0
+    el = .24
+    zoom = 1
+  }
+  const shipping = freightBoard({
+    service: freight, account: trips.account, dialog, close, back: () => jobs.board(),
+    history: back => jobs.board(2, back),
+    begin(job) {
+      if (trips.current || motorJob() || operator.current || fire.current || bus.role || line.role || foot.taxi || foot.transition) return
+      if (!freight.start(job)) return
+      close()
+      select(job.truck)
+      spawn(...roadPose(job, 0))
+      selectGuide(null)
+      $('#notice').style.opacity = 0
+      $('#fare').hidden = false
+      $('#fare').classList.remove('pickup')
+      document.body.classList.add('freightDuty')
+      freightHud(freight.current, writeText)
+    },
+    cancel() {
+      finishFreight()
+      close()
+      toast('Pengiriman dibatalkan • Tanpa upah')
+    },
+  })
   const jobs = jobBoard({
+    openFreight: shipping.list,
     openOperator: earthworks.list,
     openFire: brigade.list,
     ojek, openOjek: orders.list, openCourier: parcels.list,
@@ -1019,6 +1081,7 @@ async function main() {
   })
   function workMenu() {
     if (foot.transition || foot.taxi || bus.role || line.role) return
+    if (freight.current) return shipping.status()
     if (operator.current) return earthworks.status()
     if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
@@ -1175,6 +1238,7 @@ async function main() {
     toast('Turun di halte ' + bus.current.name)
   }
   function busMenu() {
+    if (freight.current) return shipping.status()
     if (operator.current) return earthworks.status()
     if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
@@ -1279,6 +1343,7 @@ async function main() {
   $('#holdPower').onclick = () => line.togglePower()
   $('#closeDoors').onclick = () => line.closeDoors()
   function trainMenu() {
+    if (freight.current) return shipping.status()
     if (operator.current) return earthworks.status()
     if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
@@ -1473,8 +1538,10 @@ async function main() {
     $('#resume').onclick = close
     $('#how').onclick = help
     if (fire.current || motorJob()) $('#reset').textContent = fire.current ? 'Tugas damkar' : 'Order aktif'
+    if (freight.current) $('#reset').textContent = 'Pengiriman aktif'
     if (operator.current) $('#reset').textContent = 'Kontrak aktif'
     $('#reset').onclick = () => {
+      if (freight.current) return shipping.status()
       if (operator.current) return earthworks.status()
       if (fire.current) return brigade.status()
       if (motorJob()) return orderStatus()
@@ -1517,6 +1584,7 @@ async function main() {
     )
   }
   function bigmap() {
+    if (freight.current) return shipping.status()
     if (operator.current) return earthworks.status()
     if (fire.current) {
       const c=fire.current
@@ -1773,6 +1841,7 @@ async function main() {
     select(i)
   }
   function garage() {
+    if (freight.current) return shipping.status()
     if (operator.current) return earthworks.status()
     if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
@@ -1913,6 +1982,7 @@ async function main() {
     $('#count').textContent = String(showIndex + 1).padStart(2, '0') + ' / ' + fleet.length
   }
   function inspect() {
+    if (freight.current) return shipping.status()
     if (operator.current) return earthworks.status()
     if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
@@ -1999,6 +2069,7 @@ async function main() {
     }
   }
   function reset() {
+    if (freight.current) return shipping.status()
     if (operator.current) return earthworks.status()
     if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
@@ -2159,6 +2230,17 @@ async function main() {
     if (player.parts.rider) player.parts.rider.visible = mode !== 1
     model.visible = mode !== 1 || id === 0 || id === 9 || motorcycle || truck
     driver.visible = mode === 1 && id !== 0 && id !== 9 && !motorcycle && !truck
+    if (freight.current && mode === 0 && freight.current.phase !== 'drive') {
+      const c = freight.current
+      const side = c.job.id === 1 ? -1 : 1
+      const yaw = angle + az + side * .56
+      const dist = Math.max(13.8, 5.9 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect)) * zoom
+      const pitch = clamp(el + .1, .12, 1.35)
+      const u = x - side * 1.8 * cos(angle), v = z + side * 1.8 * sin(angle)
+      cam.position.set(u + sin(yaw) * dist * cos(pitch), 2 + dist * sin(pitch), v + cos(yaw) * dist * cos(pitch))
+      cam.lookAt(u, 2, v)
+      return
+    }
     if (operator.current) {
       const pitch = clamp(el + .19, .28, 1.42)
       const distance = Math.max(13.65, 7.65 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect)) * zoom
@@ -2250,6 +2332,7 @@ async function main() {
       beam.position.set(x - sin(angle) * nose, id === 0 ? 0.64 : 0.94, z - cos(angle) * nose)
       beam.target.position.set(x - sin(angle) * (nose + 8), 0, z - cos(angle) * (nose + 8))
     }
+    if (freight.current) showFreight(freight.current)
     if (operator.current) showOperator(operator.current)
     showFire(clock,cam,x,z)
     showStands(clock, cam)
@@ -2310,6 +2393,8 @@ async function main() {
         input('d', 'a'),
         keys.shift,
       )
+    } else if (freight.current) {
+      driveFreight(dt)
     } else if (operator.current) {
       const slip = operator.advance(dt, input('q', 'e'), input('j', 'k'))
       if (slip) {
@@ -2356,6 +2441,40 @@ async function main() {
     if (ojek.onboard) ojek.impact(speed, clock)
     if (courier.onboard && courier.impact(speed, clock))
       toast('Benturan • Kondisi paket ' + courier.condition + '%')
+  }
+  function driveFreight(dt) {
+    const c = freight.current
+    const damage = c.damage
+    const [, , , half, width] = fleet[id]
+    const steer = input('a','d')
+    const gas = input('w','s')
+    const slip = freight.advance(dt, gas, steer, keys[' '], (u,v,a,b) => {
+      const yaw = Math.atan2(-a,-b)
+      return !inCity(u,v) || clipsShelter(u,v,yaw) || world.blocked(u,v,width) ||
+        foot.platform(u,v).sample(u,v).height > 0 ||
+        (train.motion.blocks(u,v,width) && !train.motion.blocks(x,z,width)) ||
+        network.gates.some(g => g.stopsVehicle(x,z,u,v,half,width,yaw)) ||
+        world.lights.crossings.some(cross => cross.blocks(u,v,half) && !cross.blocks(x,z,half))
+    })
+    if (slip) {
+      finishFreight()
+      updateWallet()
+      shipping.receipt(slip)
+      return
+    }
+    if (c.damage > damage) toast('Benturan • Kondisi barang ' + (100 - c.damage) + '%')
+    const [u,v,a,b] = roadPose(c.job, c.meters, c.side)
+    const yaw = Math.atan2(-a, -b)
+    const change = Math.atan2(sin(yaw - angle), cos(yaw - angle))
+    turn += (clamp(steer + change / Math.max(.001, dt), -1, 1) - turn) * (1 - Math.exp(-dt*8))
+    angle += change
+    heading += (angle - heading) * (1 - Math.exp(-dt*7))
+    x = u
+    z = v
+    const brake = c.speed < velocity || gas < 0 || keys[' ']
+    velocity = c.speed
+    if (mode === 0 && !drag && velocity > 1) az *= Math.exp(-dt*3)
+    animateRoad(dt, brake, velocity)
   }
   function driveRoad(dt) {
     const [, max, acc, base, r] = fleet[id]
@@ -2407,6 +2526,9 @@ async function main() {
       x = u
       z = v
     }
+    animateRoad(dt, brake, speed)
+  }
+  function animateRoad(dt, brake, speed) {
     player.wheels.forEach(
       (w) =>
         (w.rotation.x -=
@@ -2536,6 +2658,7 @@ async function main() {
     if (element.textContent !== String(value)) element.textContent = value
   }
   function hud(now) {
+    if (freight.current) freightHud(freight.current, writeText)
     if (operator.current) operatorHud(operator.current, writeText)
     const speed = Math.round(Math.abs(velocity) * 3.6),
       ratio = speed / (bus.role ? 40 : line.role ? 48 : fleet[id][1])

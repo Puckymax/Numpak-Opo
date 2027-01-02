@@ -1806,3 +1806,24 @@ dialog:has(.bstJob) .heading { margin-bottom: 14px; }
   .operatorDuty #extra button { height:46px; font-size:14px; gap:0; }
   .operatorDuty #opHint { bottom:59px; font-size:14px; padding:4px 10px; }
 }
+
+/* Pengiriman barang */
+#jobFreight { grid-column:1/-1; justify-content:center; background:#0f606d; color:#ccfff5; border-color:#3db2aa; margin-top:0; }
+#jobFreight:disabled { opacity:.55; cursor:default; }
+.freightJob .walletCard { background:linear-gradient(112deg,#10394b,#146e73); border-color:#56cfca82; }
+.freightJob .walletCard svg { width:44%; max-width:188px; }
+.freightJob details, .freightJob .offers { margin:13px 0; }
+.freightJob .walletCard small, .freightJob summary, .freightJob .offer > :last-child small { color:#7cebdd; }
+.freightJob .offer:hover { border-color:#75e6da; }
+.freightJob h3.cabLabel { font-size:20px; }
+.freightJob .freightTerms { color:#ffde80; }
+.freightDuty :is(#interact,#hints,#garage,#rail,#bus) { display:none; }
+.freightDuty #fare.braking { border-color:#ff875d; }
+.freightDuty #fare.braking small { color:#ffab86; }
+@media(max-width:530px) {
+  .freightJob .walletCard strong { font-size:20px; }
+  .freightJob .walletCard span { font-size:13px; }
+  .freightJob .offer { font-size:15px; padding:7px; }
+  .freightJob .offer small { font-size:13px; }
+  .freightDuty #fare:not([hidden]) { max-width:calc(100vw - 116px); }
+}

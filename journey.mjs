@@ -1,3 +1,4 @@
+import { freightJourney } from './freight-journey.mjs'
 import { operatorJourney } from './operator-journey.mjs'
 import { fireJourney } from './fire-journey.mjs'
 import { courierJourney } from './courier-journey.mjs'
@@ -26,7 +27,16 @@ const control = `
     network,sun,showCabs,heritagePoint,pasarPoint,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     activity,traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
-    trips,ojek,courier,fire,operator,inCity,
+    trips,ojek,courier,fire,operator,inCity,freight,roadPose,
+    haulTo(left) {
+      const c = freight.current
+      while (c.job.meters - c.meters > left && c.time < c.job.limit + 120) {
+        const before = c.meters
+        tick(left < 25 ? .016 : .08)
+        if (c.meters === before && !c.speed) throw Error('Truk terhenti ' + JSON.stringify({x,z,c}))
+      }
+      return this.step()
+    },
     orbit(yaw,pitch,distance){az=yaw;el=pitch;zoom=distance;view(0)},
     // Same manual key state and railway logic as the game, with accelerated travel between platforms.
     nextPlatform(){
@@ -239,9 +249,9 @@ const browser = await chromium.launch({
 })
 try {
   const p = await browser.newPage({
-    viewport: process.env.OPERATOR_TOUCH || process.env.FIRE_TOUCH || process.env.COURIER_TOUCH || process.env.OJEK_TOUCH || process.env.DUTY_TOUCH || process.env.MOBILE_METRICS || process.env.SHIFT_TOUCH ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !(process.env.OPERATOR && !process.env.OPERATOR_TOUCH) && !(process.env.FIRE && !process.env.FIRE_TOUCH) && !(process.env.COURIER && !process.env.COURIER_TOUCH) && !(process.env.OJEK && !process.env.OJEK_TOUCH) && !(process.env.DUTY && !process.env.DUTY_TOUCH) && !(process.env.SHIFT && !process.env.SHIFT_TOUCH) && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
-    deviceScaleFactor: process.env.OPERATOR || process.env.FIRE || process.env.COURIER || process.env.OJEK || process.env.DUTY || process.env.SHIFT || process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
+    viewport: process.env.FREIGHT_TOUCH || process.env.OPERATOR_TOUCH || process.env.FIRE_TOUCH || process.env.COURIER_TOUCH || process.env.OJEK_TOUCH || process.env.DUTY_TOUCH || process.env.MOBILE_METRICS || process.env.SHIFT_TOUCH ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
+    hasTouch: !(process.env.FREIGHT && !process.env.FREIGHT_TOUCH) && !(process.env.OPERATOR && !process.env.OPERATOR_TOUCH) && !(process.env.FIRE && !process.env.FIRE_TOUCH) && !(process.env.COURIER && !process.env.COURIER_TOUCH) && !(process.env.OJEK && !process.env.OJEK_TOUCH) && !(process.env.DUTY && !process.env.DUTY_TOUCH) && !(process.env.SHIFT && !process.env.SHIFT_TOUCH) && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
+    deviceScaleFactor: process.env.FREIGHT || process.env.OPERATOR || process.env.FIRE || process.env.COURIER || process.env.OJEK || process.env.DUTY || process.env.SHIFT || process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
   p.on('pageerror', (e) => {
@@ -307,6 +317,9 @@ try {
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
     assert.deepEqual(errors, [])
+  } else if (process.env.FREIGHT) {
+    await freightJourney(p, screenshots, !!process.env.FREIGHT_TOUCH)
+    assert.deepEqual(errors,[])
   } else if (process.env.OPERATOR) {
     await operatorJourney(p, screenshots, !!process.env.OPERATOR_TOUCH)
     assert.deepEqual(errors,[])

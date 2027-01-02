@@ -29,7 +29,7 @@ const illustration = `<svg viewBox="0 0 210 100" aria-hidden="true">
   <path stroke="#ffde71" stroke-width="3" d="M109 29 164 25"/>
   </g></svg>`
 
-export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail, ojek, openOjek, openCourier, openFire, openOperator }) {
+export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail, ojek, openOjek, openCourier, openFire, openOperator, openFreight }) {
   const $ = (selector) => document.querySelector(selector)
   const { jobs, account } = trips
   const route = (job) => `${job.point?.name ?? job.from} <b>→</b> ${job.end}`
@@ -113,7 +113,7 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail,
             .join('')
     show(
       back ? 'Riwayat dompet' : 'Pekerjaan',
-      `${summary()}${back ? '' : '<div class="jobLinks"><button id="jobBST" class="bstLink"><b>BST 01</b> Sopir</button><button id="jobRail" class="bstLink"><b>KA</b> Masinis</button><button id="jobOjek" class="bstLink">Ojek online</button><button id="jobCourier" class="bstLink">Kurir</button><button id="jobFire" class="bstLink">Damkar</button><button id="jobOperator" class="bstLink">Alat berat</button></div>'}
+      `${summary()}${back ? '' : '<div class="jobLinks"><button id="jobBST" class="bstLink"><b>BST 01</b> Sopir</button><button id="jobRail" class="bstLink"><b>KA</b> Masinis</button><button id="jobOjek" class="bstLink">Ojek online</button><button id="jobCourier" class="bstLink">Kurir</button><button id="jobFire" class="bstLink">Damkar</button><button id="jobOperator" class="bstLink">Alat berat</button><button id="jobFreight" class="bstLink">Pengiriman barang · Truk</button></div>'}
       ${back ? '' : `<h3 class="cabLabel">Becak Solo</h3><div class="jobTabs">${tabs}</div>`}
       <p>${history ? 'Lima perjalanan terakhir' : current ? 'Ikuti garis kuning. Berhenti dalam jarak 8 m lalu tekan B atau ketuk Antar.' : 'Pilih rute untuk langsung berangkat bersama penumpang dari pangkalan.'}</p>
       <div class="offers">${list}</div>
@@ -122,6 +122,8 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail,
     )
     if (back) { $('#reportBack').onclick = back; return }
     $('#jobBST').onclick = openBST
+    $('#jobFreight').onclick = openFreight
+    $('#jobFreight').disabled = !!current
     $('#jobOperator').onclick = openOperator
     $('#jobOperator').disabled = !!current
     $('#jobFire').onclick = openFire

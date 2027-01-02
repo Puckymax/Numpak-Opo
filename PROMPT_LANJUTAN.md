@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 9829934 • Dua truk baru di garasi dan studio.
 - 2236f00 • Lima rute OSM, beban, pengiriman dan dompet 4H.
 - 5c140dd • Penutup 4G dan uji saldo gabungan.
 - e342536 • HTML offline 4G dan 17 tangkapan layar. Unduhan GitHub identik dengan build.
@@ -633,7 +634,9 @@ TITIK LANJUT 4E • KURIR
 
 TITIK LANJUT 4H • PENGIRIMAN BARANG
 - src/freight.mjs memuat lima rute, dinamika truk, fase muat dan bongkar, bayaran serta validasi dompet v2. Pertahankan ID dan tarif plan 1. Regenerasi jalur dari peta OSM lokal dengan python3 freight_routes.py. Pekerjaan kurir motor 4E tetap terpisah.
-- Build dan OFFLINE=1 node --test *.test.mjs lulus 139 tes. Truk Boks dan Truk Bak tersedia di garasi dengan ID 10 dan 11. OFFLINE=1 TRUCKS_ONLY=1 node smoke.mjs lulus di Chromium, termasuk garasi, 360°, jalan dan kabin. Rekaman mesin dan klakson memakai aset truk tangki. Lanjutkan integrasi gudang, excavator, antarmuka, uji perjalanan, kontrol sentuh dan rilis HTML. Salinan docs saat ini masih 4G.
+- Build dan OFFLINE=1 node --test *.test.mjs lulus 139 tes. Truk Boks dan Truk Bak tersedia di garasi dengan ID 10 dan 11. OFFLINE=1 TRUCKS_ONLY=1 node smoke.mjs lulus di Chromium, termasuk garasi, 360°, jalan dan kabin. Rekaman mesin dan klakson memakai aset truk tangki.
+- Pekerjaan → Pengiriman barang · Truk. B atau panel untuk muat dan bongkar. W/S gas dan rem, A/D geser di jalur, 4 status atau batalkan. Kemudi mengikuti jalan. Excavator otomatis mengisi truk bak, model truk boks memiliki pintu belakang. Saldo dikreditkan sekali setelah bongkar.
+- FREIGHT=1 node journey.mjs lulus di Chromium PC, lima pembayaran dengan total Rp520.000 pulih setelah muat ulang. FREIGHT_TOUCH=1 bersama FREIGHT=1 lulus Gading–Solo Baru, Rp70.000, dan pembatalan saat memuat pasir. OFFLINE=1 FREIGHT_ONLY=1 node smoke.mjs lulus di empat ukuran layar. Lanjutkan pemeriksaan visual bongkar muat, regresi dan rilis HTML. Salinan docs saat ini masih 4G.
 
 TITIK LANJUT 4G • OPERATOR ALAT BERAT
 - src/operator.mjs mengatur tiga kontrak simulasi di Kartasura, Solo Baru dan Nguter. Tarif plan 1 dan ID kontrak dipakai validator dompet v2. Jangan ubah tarif lama saat menambah versi.
@@ -935,9 +938,9 @@ TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI (AKTIF)
 - 4F • Pemadam kebakaran dan HTML offline teruji di Chromium.
 - 4G • Operator alat berat dan HTML offline teruji di Chromium.
 - 4H • Pengiriman barang, aktif.
-- Sistem uang dan tarif sudah tersedia untuk becak, BST, masinis, ojek, kurir, damkar dan operator.
+- Sistem uang dan tarif sudah tersedia untuk becak, BST, masinis, ojek, kurir, damkar, operator dan truk.
 - Misi harian.
-- Penyimpanan progres ekonomi lokal tersedia untuk becak, BST, masinis, ojek, kurir, damkar dan operator.
+- Penyimpanan progres ekonomi lokal tersedia untuk becak, BST, masinis, ojek, kurir, damkar, operator dan truk.
 - Pembelian kendaraan.
 
 TAHAP 5 — WAKTU, CUACA DAN PENCAHAYAAN

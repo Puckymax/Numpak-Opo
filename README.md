@@ -12,7 +12,13 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 4H • Pengiriman barang
 
-Garasi **G** menyediakan Truk Boks dan Truk Bak untuk perjalanan bebas. Gunakan **T** untuk melihat model 360° dan **C** untuk berpindah ke kabin. Keduanya memakai rekaman mesin, roda dan klakson truk tangki yang sudah tersedia. Integrasi menu pengiriman sedang dikerjakan. HTML unduhan masih di 4G.
+Garasi **G** menyediakan Truk Boks dan Truk Bak untuk perjalanan bebas. Gunakan **T** untuk melihat model 360° dan **C** untuk berpindah ke kabin. Keduanya memakai rekaman mesin, roda dan klakson truk tangki yang sudah tersedia. Pengiriman tersedia di kode sumber. HTML unduhan masih di 4G.
+
+1. Pilih **4 → Pengiriman barang · Truk**, rute lalu **Ke gudang**. Tekan **B** atau ketuk panel pengiriman untuk memuat. Excavator otomatis mengisi bak pasir atau kerikil.
+2. Tahan **W / ▲** untuk maju dan **S / ▼** untuk mengerem. Selama kontrak, kemudi mengikuti jalur di radar. **A/D** atau panah samping menggeser posisi truk di jalur. Beban lebih berat memperlambat akselerasi dan memperpanjang pengereman.
+3. Rem saat petunjuk muncul. Berhenti dalam 6 meter terakhir lalu tekan **B** atau ketuk panel untuk membongkar. Upah masuk sekali setelah bongkar selesai. **4** atau tombol Pekerjaan membuka status dan pembatalan tanpa bayaran.
+
+Upah dasar ditambah Rp200 per persen kondisi dan Rp15.000 jika selesai tepat waktu. Benturan pada kecepatan mulai 2 m/dtk mengurangi kondisi 10 poin, mulai 7 m/dtk mengurangi 20 poin. Menabrak batas akhir gudang juga dapat merusak barang. Gunakan versi 4H atau lebih baru untuk membaca transaksi truk.
 
 | Koridor simulasi | Barang | Truk | Beban | Jarak | Target waktu | Maksimum |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
@@ -880,6 +886,10 @@ Jalankan `npm test` setelah menjalankan server, atau `OFFLINE=1 npm test` untuk 
 
 Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
 
+    FREIGHT=1 SHOTS=screenshots/truk node journey.mjs
+    FREIGHT=1 FREIGHT_TOUCH=1 SHOTS=screenshots/truk-sentuh node journey.mjs
+    OFFLINE=1 FREIGHT_ONLY=1 SHOTS=screenshots/truk-offline node smoke.mjs
+    OFFLINE=1 TRUCKS_ONLY=1 SHOTS=screenshots/truk-garasi node smoke.mjs
     OPERATOR=1 SHOTS=screenshots/operator node journey.mjs
     OPERATOR=1 OPERATOR_TOUCH=1 SHOTS=screenshots/operator-sentuh node journey.mjs
     OFFLINE=1 OPERATOR_ONLY=1 SHOTS=screenshots/operator-offline node smoke.mjs

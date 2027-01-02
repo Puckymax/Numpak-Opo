@@ -20,7 +20,7 @@ async function run() {
     hasTouch: !process.env.AVENUE && !process.env.PURWOSARI_ONLY && !process.env.SOLO_KOTA_ONLY,
     deviceScaleFactor: Number(process.env.TEST_DPR || 1),
     viewport:
-      process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.DUTY_ONLY || process.env.SHIFT_ONLY || process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
+      process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.DUTY_ONLY || process.env.SHIFT_ONLY || process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
         ? { width: 390, height: 780 }
         : { width: 1360, height: 790 },
   })
@@ -42,7 +42,7 @@ async function run() {
       return 1
     }
   }
-  if (process.env.OFFLINE && (process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
+  if (process.env.OFFLINE && (process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)
@@ -150,6 +150,53 @@ async function run() {
       await shot('kabin-'+id)
       if(id===10)await p.keyboard.press('g')
     }
+    assert.deepEqual(errors,[])
+    return
+  }
+  if (process.env.FREIGHT_ONLY) {
+    await p.addStyleTag({content:'* { transition:none !important }'})
+    const press = async selector => {
+      await p.locator(selector).scrollIntoViewIfNeeded({timeout:10000})
+      await tap(selector)
+    }
+    await step()
+    await press('#work')
+    await press('#jobFreight')
+    await shot('rute-offline')
+    await press('[data-haul="4"]')
+    await press('#haulGo')
+    for(const [w,h] of [[393,793],[793,393],[568,320],[320,568]]) {
+      await resize(w,h)
+      await step()
+      const boxes=[]
+      for(const selector of ['#fare','#work','#map','#cluster','#cam',...['w','s','a','d'].map(k=>'#touch [data-key='+k+']')]) {
+        const box=await p.locator(selector).boundingBox()
+        assert(box,selector)
+        if(selector!=='#cluster'){
+          assert(box.x>=0 && box.y>=0 && box.x+box.width<=w && box.y+box.height<=h,JSON.stringify({w,h,selector,box}))
+          assert(await p.locator(selector).evaluate(el=>{
+            const r=el.getBoundingClientRect()
+            return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+          }),selector)
+        }
+        for(const r of boxes)assert(box.x+box.width<=r.x || r.x+r.width<=box.x ||
+          box.y+box.height<=r.y || r.y+r.height<=box.y,JSON.stringify({w,h,selector,box,r}))
+        boxes.push({...box,selector})
+      }
+      assert.match(await p.innerText('#fare'),/Nguter/)
+      await shot('nguter-'+w)
+      await tap('#work')
+      await press('#haulGo')
+    }
+    await tap('#fare')
+    await step()
+    assert.match(await p.innerText('#fare'),/Memuat/)
+    await tap('#work')
+    await press('#haulReturn')
+    await press('#haulCancel')
+    await step()
+    assert(await p.locator('#fare').isHidden())
+    assert.equal(await p.innerText('#work b'),'Rp0')
     assert.deepEqual(errors,[])
     return
   }
