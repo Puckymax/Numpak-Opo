@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 4C](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,65 MB, versi gim dari [`23dfba5`](https://github.com/Puckymax/Numpak-Opo/commit/23dfba54d9afcdf7d7ddaebd6907ea1418cec339)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 4D](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,66 MB, versi gim dari [`50f66e2`](https://github.com/Puckymax/Numpak-Opo/commit/50f66e269e52b71b63dfd2062af2cb66a165f552)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -19,7 +19,7 @@ Tekan **4 → Ojek online** atau ketuk **Pekerjaan → Ojek online**. Pilih sala
 3. Tekan **4** untuk melihat status atau membatalkan tanpa bayaran. **M** membuka peta tanpa pindah lokasi selama order aktif. Selesaikan atau batalkan order sebelum berganti moda.
 4. Periksa **Riwayat** untuk lima transaksi terbaru. Saldo disimpan di browser jika penyimpanan tersedia. Gunakan versi 4D atau lebih baru untuk membaca transaksi ojek. Order yang belum selesai tidak diteruskan saat halaman dimuat ulang.
 
-**[Galeri dan hasil uji 4D](docs/verifikasi/ojek-4d)** • Kelima order lulus di Chromium PC. Emulasi sentuh juga lulus dari Ngarsopuro ke Masdon Library. HTML mandiri diuji tanpa jaringan pada empat ukuran layar. Pengujian iPhone fisik masih ditunda.
+**[Galeri dan hasil uji 4D](docs/verifikasi/ojek-4d)** • Kelima order lulus di Chromium PC. Emulasi sentuh juga lulus dari Ngarsopuro ke Masdon Library. HTML mandiri diuji tanpa jaringan pada empat ukuran layar. Pengujian iPhone fisik masih ditunda. Salinan offline 4D identik dengan build 20.660.315 byte. Verifikasi mencakup 54 aset termasuk 47 MP3 dan lima font tambahan.
 
 ![Motor Matic dengan penumpang ojek di Ngarsopuro](docs/verifikasi/ojek-4d/melaju.jpg)
 
@@ -41,7 +41,7 @@ Gaji dibayarkan satu kali setelah penumpang turun selama 4,5 detik di stasiun ak
 
 Gaji simulasi terdiri dari gaji pokok, Rp5.000 per ruas antarstasiun, bonus tepat waktu dan bonus kenyamanan. Setiap penggunaan rem darurat mulai 4 m/s mengurangi satu bintang hingga minimum satu. Bonus kenyamanan penuh untuk lima bintang, separuh untuk empat dan nol di bawahnya. Rem biasa dan bantuan rem otomatis tidak mengurangi bintang.
 
-**[Galeri dan panduan uji 4C](docs/verifikasi/masinis-4c)** • 117 tes otomatis lulus. Perjalanan PC menghasilkan Rp90.000 dan simulasi pulang pergi dengan kontrol sentuh menghasilkan Rp500.000 sekali setelah kembali. Jam simulasi dipercepat. HTML mandiri berukuran 20.648.905 byte, identik dengan hasil build. Sebanyak 54 aset termasuk 47 MP3 serta lima font telah diverifikasi.
+**[Galeri dan panduan uji 4C](docs/verifikasi/masinis-4c)** • 117 tes otomatis lulus. Perjalanan PC menghasilkan Rp90.000 dan simulasi pulang pergi dengan kontrol sentuh menghasilkan Rp500.000 sekali setelah kembali. Jam simulasi dipercepat. HTML mandiri versi 4C berukuran 20.648.905 byte, identik dengan hasil build. Sebanyak 54 aset termasuk 47 MP3 serta lima font telah diverifikasi.
 
 ## Tahap 4B • Shift sopir Batik Solo Trans
 
@@ -660,7 +660,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 4E** • Kurir setelah ojek online. Pertahankan perjalanan bebas dan mode penumpang Batara Kresna serta riwayat becak dan BST.
+**Usulan 4E** • Kurir setelah ojek online. Pertahankan perjalanan bebas dan mode penumpang Batara Kresna serta riwayat keempat pekerjaan.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
@@ -773,8 +773,8 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | H | Beralih peran di bus atau kereta, atau nyalakan sirene damkar |
 | E | Turun atau pesan turun dari angkutan umum |
 | N | Pilih stasiun dan peran di Batara Kresna |
-| 4 | Pekerjaan becak, shift BST, dinas masinis dan dompet bersama |
-| B | Jemput atau antar penumpang saat becak berhenti |
+| 4 | Pekerjaan becak, shift BST, dinas masinis, ojek online dan dompet bersama |
+| B | Jemput atau antar penumpang saat becak atau ojek berhenti |
 | T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari sepuluh kendaraan |
 | M | Peta, pilih ruas, stasiun, stadion, Keraton, alun-alun atau Pasar Gede |
