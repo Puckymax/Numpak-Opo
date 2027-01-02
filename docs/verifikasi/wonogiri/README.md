@@ -35,7 +35,17 @@ Pilih nama tujuan pada peta, lalu turun dengan **X**. Untuk kembali, gunakan **R
 
 ![Lapangan dan pendopo di pusat Wonogiri](lapangan.jpg)
 
-PC menggunakan Chromium dengan profil Medium. Gambar tanpa antarmuka memakai kamera pengujian. Perangkat fisik belum diuji.
+## HTML offline dengan emulasi sentuh
+
+| Lokasi | Potret 393 × 793 | Lanskap 793 × 393 |
+| --- | --- | --- |
+| Peta | [Pilih tab](peta-potret.jpg) | [Pilih tujuan](peta-lanskap.jpg) |
+| Pasar Nguter | [Potret](nguter-potret.jpg) | [Lanskap](nguter-lanskap.jpg) |
+| Terminal Giri Adipura | [Potret](terminalGiri-potret.jpg) | [Lanskap](terminalGiri-lanskap.jpg) |
+| Pasar Wonogiri | [Potret](pasarWonogiri-potret.jpg) | [Lanskap](pasarWonogiri-lanskap.jpg) |
+| Alun-Alun Giri Krida Bakti | [Potret](giriKrida-potret.jpg) | [Lanskap](giriKrida-lanskap.jpg) |
+
+PC menggunakan Chromium dengan profil Medium. Gambar tanpa antarmuka memakai kamera pengujian. Emulasi sentuh memakai HTML mandiri di Chromium dengan jaringan dimatikan. Perangkat fisik belum diuji.
 
 Data jalan, aliran sungai dan tapak © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Bangunan, kios, papan arah, lebar air, petak sawah serta pagar jembatan merupakan interpretasi untuk permainan. Bus di terminal bersifat statis. Lihat [cakupan dan sumber data](../../../README.md#tahap-3j--sukoharjonguterwonogiri).
 

@@ -1,8 +1,8 @@
 # Numpak Opo? • Solo
 
-Jelajahi Solo, Kartasura dan koridor menuju Sukoharjo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
+Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 3I](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (19,26 MB, versi gim dari [`752d43f`](https://github.com/Puckymax/Numpak-Opo/commit/752d43f9eacbf21ed0675eb1ca38f822b6af7e7f)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 3J](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,41 MB, versi gim dari [`bd97de4`](https://github.com/Puckymax/Numpak-Opo/commit/bd97de4103b6737f69a823b287cd026cf44c0fbc)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -12,11 +12,11 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3J • Sukoharjo–Nguter–Wonogiri
 
-[Galeri 27 gambar PC](docs/verifikasi/wonogiri) · [Peta](docs/verifikasi/wonogiri/peta.jpg) · [Pasar Nguter](docs/verifikasi/wonogiri/pasar-nguter.jpg) · [Jembatan](docs/verifikasi/wonogiri/sungai.jpg) · [Pusat kota](docs/verifikasi/wonogiri/lapangan.jpg)
+[Galeri 37 gambar PC dan sentuh](docs/verifikasi/wonogiri) · [Peta](docs/verifikasi/wonogiri/peta.jpg) · [Pasar Nguter](docs/verifikasi/wonogiri/pasar-nguter.jpg) · [Jembatan](docs/verifikasi/wonogiri/sungai.jpg) · [Pusat kota](docs/verifikasi/wonogiri/lapangan.jpg)
 
 ![Pasar Wonogiri](docs/verifikasi/wonogiri/pasar-kota.jpg)
 
-Buka **M → Sukoharjo → Wonogiri**. Garis kuning mengikuti 19,30 km jalan dari Jl. Veteran di Sukoharjo, melewati Nguter, jembatan di jalan raya utama dan Terminal Giri Adipura, hingga Jl. Pemuda di utara Alun-Alun Giri Krida Bakti. Di tab ini tenggara berada di kanan. Sentuh jalan untuk berpindah dan membatalkan perjalanan aktif. Unduhan HTML masih 3I selama pengerjaan 3J.
+Buka **M → Sukoharjo → Wonogiri**. Garis kuning mengikuti 19,30 km jalan dari Jl. Veteran di Sukoharjo, melewati Nguter, jembatan di jalan raya utama dan Terminal Giri Adipura, hingga Jl. Pemuda di utara Alun-Alun Giri Krida Bakti. Di tab ini tenggara berada di kanan. Sentuh jalan untuk berpindah dan membatalkan perjalanan aktif.
 
 Pilih penanda atau tombol tujuan, lalu gunakan **X** atau **Turun** untuk berjalan. Tekan **R** lalu **X** atau pilih **Peta → Kendaraan saya** dan **Masuk** untuk kembali.
 
@@ -32,6 +32,8 @@ Sembilan bidang peta menambah 2.939 ruas jalan, 1.842 tapak bangunan sekitar dar
 Data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright) berlisensi [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Lihat [kueri Overpass](wonogiri.overpassql) dan [ekstrak](wonogiri-osm.json.gz). Dengan Shapely 2, jalankan `python3 wonogiri.py` setelah `sukoharjo.py`. Keduanya memakai [corridor.py](corridor.py). Berikan respons JSON mentah sebagai argumen pertama untuk menyegarkan ekstrak. Periksa kembali sambungan dan arah jalan saat mengganti data.
 
 Jalankan `WONOGIRI=1 QUALITY=medium SHOTS=screenshots/wg node journey.mjs` setelah build dengan server lokal aktif untuk menguji perjalanan. Uji sentuh memakai `OFFLINE=1 WONOGIRI_ONLY=1 SHOTS=screenshots/wg-touch node smoke.mjs`.
+
+**Uji 3J** • Sport GT berhasil dikemudikan di Chromium PC dari ujung rute 3I hingga Jl. Pemuda tanpa berpindah melalui peta. Pemeriksaan ruang bebas mencakup 106.050 kombinasi posisi dan kendaraan sepanjang jalur, ditambah sepuluh kendaraan pada setiap titik kedatangan. Pemain turun, berjalan masuk, kembali dan naik mobil di empat lokasi. Uji ulang perjalanan 3A–3I serta perpindahan antarmoda lulus. Build dan 88 tes otomatis lulus, termasuk pemeriksaan 47 rekaman MP3. Pengujian sentuh menggunakan emulasi Chromium dalam dua orientasi dengan jaringan dimatikan. Perangkat fisik belum diuji.
 
 ## Tahap 3I • Koridor Sukoharjo
 
@@ -549,7 +551,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Prioritas peta setelah 3I** • Periksa koneksi jalan dari batas selatan Sukoharjo menuju Wonogiri memakai data OSM. Verifikasi geometri rel dan stasiun Batara Kresna secara terpisah. Pertahankan layanan tujuh pemberhentian selama pemeriksaan.
+**Prioritas peta setelah 3J** • Cocokkan geometri rel dan perlintasan Batara Kresna dengan OSM dari Solo Kota ke Sukoharjo, Pasarnguter dan Wonogiri. Periksa lokasi stasiun dan akses peron secara terpisah. Pertahankan layanan tujuh pemberhentian selama pemeriksaan.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
@@ -626,7 +628,7 @@ Kamera pengemudi Sport GT berada di dalam model kabin. Setir dan layar kecepatan
 
 ## Geografi
 
-[Data jalan, bangunan, taman dan rel © OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Data turunan di [assets/solo.json](assets/solo.json) tersedia berdasarkan [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Format koordinat lokal [timur, selatan] dalam meter, titik acuan 110.82 BT dan 7.57 LS. Peta mencakup pusat Solo, koridor barat hingga Kartasura, Solo Kota dan Pasar Gede di timur, Solo Balapan dan Manahan di utara serta jalur Gading–Sukoharjo di selatan. Buat ulang area pusat dengan Python 3 dan Shapely 2 dari [ekstrak OSM](https://api.openstreetmap.org/api/0.6/map?bbox=110.81,-7.577,110.831,-7.562) yang disimpan sebagai solo.osm menggunakan `python extract.py solo.osm`. Hasil mengikuti pembaruan OSM.
+[Data jalan, bangunan, taman dan rel © OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Data turunan di [assets/solo.json](assets/solo.json) tersedia berdasarkan [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Format koordinat lokal [timur, selatan] dalam meter, titik acuan 110.82 BT dan 7.57 LS. Peta mencakup pusat Solo, koridor barat hingga Kartasura, Solo Kota dan Pasar Gede di timur, Solo Balapan dan Manahan di utara serta jalur Gading–Sukoharjo–Nguter–Wonogiri di selatan. Buat ulang area pusat dengan Python 3 dan Shapely 2 dari [ekstrak OSM](https://api.openstreetmap.org/api/0.6/map?bbox=110.81,-7.577,110.831,-7.562) yang disimpan sebagai solo.osm menggunakan `python extract.py solo.osm`. Hasil mengikuti pembaruan OSM.
 
 Untuk perluasan barat, unduh [surakarta_drive.graphml](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) dari ekstrak OSMnx oleh Gardasvara Mistortoify, 5 Februari 2026. Jalankan `python extend.py surakarta_drive.graphml` setelah `extract.py` atau langsung pada peta yang disertakan. Data jalan © OpenStreetMap contributors, ODbL 1.0. Area barat memakai 563 ruas jalan permukaan dari ekstrak serta satu akses pelataran simulasi. Jalan layang tidak dimodelkan. Geometri rel tambahan, letak peron, bangunan dan 2.836 bidang bangunan prosedural adalah perkiraan untuk permainan.
 
