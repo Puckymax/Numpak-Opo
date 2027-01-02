@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 5E](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,43 MB, versi gim dari [`be029a3`](https://github.com/Puckymax/Numpak-Opo/commit/be029a30ae65d41ace8520fce199c4bb4e95ce20)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 6A](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,44 MB, versi gim dari [`791f0c8`](https://github.com/Puckymax/Numpak-Opo/commit/791f0c8650fb0397582efa0129512ea15ec82b2c)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -10,17 +10,21 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
-## Tahap 6A • Fasad dan kehidupan kota, progres awal
+## Tahap 6A • Fasad dan kehidupan kota
 
-Kode di main sudah memuat etalase berlapis, rak buku, pajangan kain batik, perlengkapan kedai, ornamen kayu dan detail jendela di Jl. Slamet Riyadi. Interior terlihat dari luar. Detail kecil dikelompokkan dalam petak 32 m dengan jangkauan lebih pendek pada profil ponsel dan kualitas rendah. Desain merupakan ilustrasi berdasarkan tapak yang sudah ada di gim.
+![Pembeli di bawah lampu angkringan](docs/verifikasi/kota-6a/lapak/malam.jpg)
+
+Coba **M → City Walk** untuk melihat koridor pertokoan. Dari Ngarsopuro, ikuti trotoar menuju Pasar Pon. Atur jam ke 18.40 untuk melihat suasana saat lampu menyala.
+
+Versi web dan HTML offline memuat etalase berlapis, rak buku, pajangan kain batik, perlengkapan kedai, ornamen kayu dan detail jendela di Jl. Slamet Riyadi. Interior terlihat dari luar. Detail kecil dikelompokkan dalam petak 32 m dengan jangkauan lebih pendek pada profil ponsel dan kualitas rendah. Desain merupakan ilustrasi berdasarkan tapak yang sudah ada di gim.
 
 Sepuluh lapak di koridor menyajikan soto, serabi, es dawet, sate buntel, wedang, nasi kucing, timlo, nasi liwet, jadah bakar dan leker. Papan menu menggunakan satu tekstur bersama. Lampu gantung mengikuti jam lampu toko. Nama dan posisi lapak merupakan ilustrasi.
 
 Pedagang mengaduk isi mangkuk atau menyiapkan bungkusan. Pengunjung memesan, melihat ponsel, minum atau menikmati sate. Di dekat kamera, beberapa warga mengenakan kemeja bermotif kawung, kerudung atau membawa tas belanja. Lampu toko dan jalan juga menerangi warga saat malam. Semua motif dan gerak tambahan dibuat di kode.
 
-[Pratinjau Danar Hadi](docs/verifikasi/kota-6a/batik.jpg) · [Pratinjau toko buku](docs/verifikasi/kota-6a/buku.jpg) · [Galeri](docs/verifikasi/kota-6a)
+[Pratinjau Danar Hadi](docs/verifikasi/kota-6a/batik.jpg) · [Pratinjau toko buku](docs/verifikasi/kota-6a/buku.jpg) · [Gambar sebelum dan sesudah serta tabel performa](docs/verifikasi/kota-6a)
 
-Jalankan `npm run build`, `npm start` dan di terminal lain `SOLAR=street QUALITY=high TEST_DPR=.62 SHOTS=screenshots/6a node journey.mjs`. Pratinjau ini memakai kamera uji. Tambahkan `STALLS=1` untuk memeriksa sepuluh lapak, pembeli, penyajian dan lampu malam. Di profil ponsel, mobil dan motor NPC memakai bentuk sederhana untuk bayangan. Marka dan detail tipis di dinding tetap terlihat tanpa menggandakan bayangan permukaan. Uji Ultra di Chromium untuk mobil dan dua kamera kereta lulus dengan 235 panggilan dan 250.803 segitiga untuk bayangan pada setiap kamera. Pengukuran ini tidak menunjukkan FPS ponsel fisik. Unduhan HTML tetap rilis 5E.
+Jalankan `npm run build`, `npm start` dan di terminal lain `SOLAR=street QUALITY=high TEST_DPR=.62 SHOTS=screenshots/6a node journey.mjs`. Pratinjau ini memakai kamera uji. Tambahkan `STALLS=1` untuk memeriksa sepuluh lapak, pembeli, penyajian dan lampu malam. Di profil ponsel, mobil dan motor NPC memakai bentuk sederhana untuk bayangan. Marka dan detail tipis di dinding tetap terlihat tanpa menggandakan bayangan permukaan. Uji Ultra di Chromium untuk mobil dan dua kamera kereta lulus dengan 235 panggilan dan 250.803 segitiga untuk bayangan pada setiap kamera. Pengukuran ini tidak menunjukkan FPS ponsel fisik.
 
 ## Tahap 5E • Suara lingkungan nyata
 
@@ -873,7 +877,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 6A sedang dikerjakan** • Tingkatkan fasad khas Solo dan aktivitas warga di koridor Slamet Riyadi. Periksa kembali anggaran render di PC dan ponsel sebelum memperluas detail ke kawasan lain.
+**Usulan 6B** • Mulai dari satu warung yang bisa dimasuki. Uji ambang pintu, kamera, interaksi dan biaya render di PC dan ponsel sebelum memperluas ke toko lain.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
