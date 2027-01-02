@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Usulan selanjutnya 5A, siklus waktu dan matahari dinamis. Lihat TITIK LANJUT 4J di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5A aktif. Lihat TITIK LANJUT 5A di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- dd4227c • Penutup 4J dan titik awal 5A.
 - 8445857 • HTML offline dan galeri dealer 4J, uji PC dan rotasi sentuh.
 - ebaae51 • Sumber HTML 4J, dealer 360°, garasi pribadi, pinjaman kendaraan dinas dan mode bebas.
 - ac93f2e • Dompet v4, kepemilikan kendaraan dan pengujian ekonomi 4J.
@@ -641,6 +642,9 @@ TITIK LANJUT 4E • KURIR
 - COURIER=1 node journey.mjs lulus keempat rute. Saldo Rp65.000 menjadi Rp128.500, pulih sesudah muat ulang. COURIER=1 COURIER_TOUCH=1 node journey.mjs lulus tiga alamat dari Gramedia, +Rp21.000. Kontrol arah disimulasikan. Regresi OJEK, JOBS, SHIFT, DUTY, BATARA dan TRANSFER lulus. OFFLINE=1 COURIER_ONLY=1 node smoke.mjs lulus empat ukuran layar. Lihat docs/verifikasi/kurir-4e.
 - Pemeriksaan tambahan • Paket yang diterima Pasar Pon tetap 100% dan muatan kedua turun menjadi 80% sesudah menabrak mobil uji. Membatalkan sesudah benturan tidak mengubah saldo. Tes dompet membaca lima jenis transaksi bersama. npm test dan uji umum HTML tanpa jaringan lulus. HTML dari 5cbb7bd cocok dengan dist lewat cmp dan node verify-offline.mjs docs/Numpak-Opo.html. Playwright menyajikan salinan lokal ke Chromium tanpa jaringan. Akses langsung file:// dan perangkat fisik belum diuji.
 
+TITIK LANJUT 5A • WAKTU DAN MATAHARI
+- src/solar.mjs • Jam visual terpisah dari jam pekerjaan dan kalender 4I, proyeksi +X timur dan +Z selatan sesuai batara.py. Deklinasi dan persamaan waktu pendekatan NOAA. Build dan OFFLINE=1 node --test *.test.mjs lulus 156 tes termasuk ekuinoks, kedua solstis, tahun kabisat, simpan dan jeda. Lanjutkan pencahayaan, panel waktu, uji grafis dan rilis HTML.
+
 TITIK LANJUT 4J • DEALER DAN GARASI PRIBADI
 - Dompet v4, src/dealer.mjs, src/economy.mjs. Pertahankan ID armada, harga plan 1, sepeda gratis dan migrasi v1–v3. Hitung penghasilan dari saldo + belanja − hadiah yang diklaim. Mode bebas bernilai null, karier menyimpan ID kendaraan milik pemain. Build dan OFFLINE=1 node --test *.test.mjs lulus 152 tes termasuk saldo pas, pembelian ulang, pemuatan simpanan lama, misi dan kuota.
 
@@ -973,7 +977,7 @@ TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI (4A–4J TERUJI DI CHROMIUM)
 
 TAHAP 5 — WAKTU, CUACA DAN PENCAHAYAAN
 
-Usulan 5A • Mulai siklus waktu visual Solo, arah matahari dan transisi langit. Pisahkan waktu simulasi dari hari WIB misi 4I. Pertahankan kontrol cuaca dan ukur beban render pada tiap tingkat grafis.
+5A aktif • Mulai siklus waktu visual Solo, arah matahari dan transisi langit. Pisahkan waktu simulasi dari hari WIB misi 4I. Pertahankan kontrol cuaca dan ukur beban render pada tiap tingkat grafis.
 
 - Siklus pagi, siang, sore dan malam.
 - Matahari dinamis.
@@ -1101,7 +1105,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TITIK LANJUT 4J dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4J di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TITIK LANJUT 5A dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4J di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 

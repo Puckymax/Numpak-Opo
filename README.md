@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 5A • Waktu dan matahari di Solo
+
+Jam visual memakai WIB dan koordinat acuan peta Solo (7,57° LS, 110,82° BT). Rumus pendekatan [NOAA](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) memperkirakan arah matahari, elevasi, terbit, tengah hari surya dan terbenam dari tanggal simulasi. Waktu terbit dan terbenam memakai horizon datar. Bangunan, pepohonan dan kondisi atmosfer bisa memengaruhi kapan matahari terlihat.
+
 ## Tahap 4J • Dealer kendaraan dan garasi pribadi
 
 Dompet v4 menyalin data versi sebelumnya tanpa menghapusnya. Saldo, hadiah misi, bintang dan lima transaksi terakhir tetap tersedia. Harga simulasi mengikuti skala upah di dalam gim. Sepeda menjadi kendaraan awal gratis. Pembelian menyimpan kepemilikan dan memotong saldo dalam satu penulisan tanpa mengurangi penghasilan misi.
