@@ -10,6 +10,18 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 4G • Operator alat berat
+
+Aturan kontrak dan dompet sudah tersedia di kode sumber. Integrasi lokasi dan kontrol sedang dikerjakan. HTML offline masih di 4F.
+
+| Lokasi simulasi | Material | Muatan | Upah dasar | Target waktu | Maksimum |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Kartasura | Pasir | 2 | Rp40.000 | 40 dtk | Rp70.000 |
+| Solo Baru | Tanah merah | 3 | Rp55.000 | 55 dtk | Rp90.000 |
+| Nguter | Kerikil | 4 | Rp70.000 | 70 dtk | Rp110.000 |
+
+Dompet menerima upah setelah tuangan terakhir. Setiap muatan bernilai Rp5.000 di atas upah dasar. Selesai tepat waktu dan memakai B tanpa salah masing-masing memberi Rp10.000 dan satu bintang tambahan dari tiga bintang dasar. Pembatalan tidak menghasilkan upah.
+
 ## Tahap 4F • Pemadam kebakaran
 
 Tekan **4 → Pemadam kebakaran** atau buka menu **Pekerjaan** di layar sentuh. Pilih salah satu panggilan simulasi di koridor Jl. Slamet Riyadi.
@@ -704,7 +716,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 4G** • Operator alat berat setelah pemadam kebakaran.
+**4G** • Operator alat berat sedang dikerjakan. Usulan 4H adalah pengiriman barang.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

@@ -1,3 +1,4 @@
+import { validOperatorReceipt } from './operator.mjs'
 import { validFireReceipt } from './fire.mjs'
 import { validCourierReceipt } from './courier.mjs'
 import { orders } from './ojek-routes.mjs'
@@ -54,6 +55,7 @@ const verifiers = new Map([
   ['rail', validRailReceipt],
   ['courier', validCourierReceipt],
   ['fire', validFireReceipt],
+  ['operator', validOperatorReceipt],
 ])
 
 function valid(data, jobs, legacy = false) {
