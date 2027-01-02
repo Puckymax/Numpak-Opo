@@ -14,6 +14,9 @@ const vehicles = [
   [5, 'Excavator', 'Alat berat', 'tracks', 'Rantai trek'],
   [6, 'Damkar', 'Darurat', 'fire', 'Mesin'],
   [7, 'Truk Tangki', 'Angkutan air', 'tank', 'Mesin'],
+  [10, 'Truk Boks', 'Angkutan tertutup', 'tank', 'Mesin'],
+  [11, 'Truk Bak', 'Angkutan terbuka', 'tank', 'Mesin'],
+  [12, 'Motor Bebek', 'Laras 110 · 4 gigi', 'single1', 'Mesin'],
   ['bus', 'Batik Solo Trans', 'Bus kota', 'bus-drive', 'Mesin'],
   ['rail', 'Batara Kresna', 'Kereta · ujung rangkaian', 'rail', 'Rel'],
 ]
@@ -26,6 +29,7 @@ const data = vehicles.map(([id, name, type, sound, label]) => ({
   audio: [
     clip([3, 4, 9].includes(id) ? 'Bel' : 'Klakson', hornClip(id)),
     clip(label, sound),
+    ...(id === 12 ? [clip('Langsam', 'single0')] : []),
     ...(id === 6 ? [clip('Sirene', 'siren')] : []),
   ],
 }))
@@ -44,6 +48,7 @@ const credits = ['CREDITS', 'russo-one-LICENSE', 'barlow-LICENSE', 'barlow-conde
   .map((name) => text('dist/assets/' + name + '.txt'))
   .join('\n')
 const html = text('gallery/index.html')
+  .replace('FLEET_COUNT', vehicles.length).replace('IMAGE_COUNT', vehicles.length * 2)
   .replace('/* styles */', () => faces + '\n' + text('gallery/style.css'))
   .replace(
     '/* content */',

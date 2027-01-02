@@ -136,7 +136,7 @@ try {
   const ids =
     process.env.MODELS === 'transit'
       ? []
-      : (process.env.MODELS || '0,1,2,3,4,5,6,7,8,9').split(',').map(Number)
+      : (process.env.MODELS || '0,1,2,3,4,5,6,7,8,9,10,11,12').split(',').map(Number)
   await page.evaluate((ids) => window.start(ids), ids)
   if (!process.env.MODELS || process.env.MODELS === 'transit') {
     for (const mode of ['bus', 'rail'])

@@ -1080,7 +1080,7 @@ Tiang lampu berornamen dan umbul-umbul bermotif kawung menghiasi kedua sisi jala
 
 ## Galeri armada offline
 
-[Unduh Galeri-Armada.html dari GitHub](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/armada/Galeri-Armada.html) (4,2 MiB). Simpan dan buka berkas HTML di browser yang mendukung JavaScript. Galeri memuat 12 moda, 24 gambar studio dan 25 rekaman tanpa peta atau koneksi internet.
+[Unduh Galeri-Armada.html dari GitHub](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/armada/Galeri-Armada.html) (5,1 MiB). Simpan dan buka berkas HTML di browser yang mendukung JavaScript. Galeri memuat seluruh 13 kendaraan garasi, BST dan Batara Kresna. Tersedia 30 gambar studio dan 32 tombol untuk 27 rekaman berbeda. [Motor Bebek](docs/verifikasi/bebek-7a/galeri.jpg) punya pilihan klakson, mesin dan langsam.
 
 1. Pilih kendaraan, lalu tekan **Bandingkan**. Ketuk foto A atau B untuk memilih kolom yang ingin diganti. Pilih kendaraan lain di bawahnya.
 2. **Depan** dan **Belakang** mengubah kedua gambar sekaligus. Setiap gambar disesuaikan dengan bingkai sehingga perbandingan ukuran antarkendaraan tidak berskala.
@@ -1116,7 +1116,7 @@ Gunakan `MODELS=transit node fleet-studio.mjs` untuk membuat empat gambar tambah
 
 Rantai excavator bergerak saat maju dan mundur. Tekan **Q/E** untuk memutar kabin serta **J/K** untuk melihat silinder mengikuti sudut lengan.
 
-Gunakan `node fleet-studio.mjs` untuk mengambil gambar studio tanpa memuat geometri kota. Untuk seluruh 12 kendaraan garasi gunakan `MODELS=0,1,2,3,4,5,6,7,8,9,10,11 node fleet-studio.mjs`. Gunakan `MODELS=transit node fleet-studio.mjs` untuk bus dan kereta. Pengujian memakai model dan pencahayaan studio yang sama dengan gim. Angka panggilan render berlaku untuk studio terisolasi.
+Gunakan `node fleet-studio.mjs` untuk mengambil gambar studio tanpa memuat geometri kota. Untuk seluruh 13 kendaraan garasi gunakan `MODELS=0,1,2,3,4,5,6,7,8,9,10,11,12 node fleet-studio.mjs`. Gunakan `MODELS=transit node fleet-studio.mjs` untuk bus dan kereta. Pengujian memakai model dan pencahayaan studio yang sama dengan gim. Angka panggilan render berlaku untuk studio terisolasi.
 
 ## Eksplorasi visual
 
@@ -1170,7 +1170,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | 4 | Becak, sopir BST, masinis, ojek, kurir, damkar, operator alat berat, pengiriman truk dan dompet bersama |
 | B | Jemput atau antar penumpang, ambil atau antar paket, semprot air damkar, gali atau tuang material, muat atau bongkar truk |
 | T | Lihat kendaraan 360° |
-| G | Pilih salah satu dari 12 kendaraan |
+| G | Pilih salah satu dari 13 kendaraan |
 | M | Peta, pilih ruas, stasiun, stadion, Keraton, alun-alun atau Pasar Gede |
 | C | Kamera kejar, pengemudi, sinematik dan bebas. Saat kontrak excavator, beralih antara sudut belakang dan atas |
 | Seret dan gulir | Putar kamera dan atur jarak |

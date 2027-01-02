@@ -76,7 +76,7 @@ function draw() {
     article.innerHTML = `
       <div class="picture">
         <img alt="${vehicle.name}, tampak ${rear ? 'belakang' : 'depan'}">
-        <span class="count">${number(id)} <em>/ 12</em></span>
+        <span class="count">${number(id)} <em>/ ${vehicles.length}</em></span>
         ${comparing ? `<button class="focus" aria-label="Pilih kolom ${slot ? 'B' : 'A'}">${slot ? 'B' : 'A'}</button>` : ''}
       </div>
       <div class="caption"><div><small>${vehicle.type}</small><h2>${vehicle.name}</h2></div>

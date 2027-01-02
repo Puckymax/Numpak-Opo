@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 9f55fb4 • Model Laras 110, garasi, dealer dan BBM.
 - 8c5b921 • Audio Tahap 7A dan pengujian campuran putaran mesin.
 - 217424a • Rilis audit akhir Tahap 6.
 - f5320cc • Sumber HTML hasil audit, skenario jam sibuk dan galeri. Cocokkan commit rilis berikutnya dengan git ls-remote origin refs/heads/main.
@@ -534,7 +535,7 @@ Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 7. HASIL PENGUJIAN DAN PEKERJAAN TERSISA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Progres terbaru • Lihat TITIK LANJUT 6G di bagian ini. Pengujian 4B mencakup 108 tes otomatis termasuk audio.
+Progres terbaru • Lihat TITIK LANJUT 7A di bagian ini. Pengujian 4B mencakup 108 tes otomatis termasuk audio.
 
 Riwayat pengujian sebelum perluasan peta
 
@@ -721,7 +722,9 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 TITIK LANJUT 7A • MOTOR BEBEK
 - ID 12, gigi simulasi berpindah pada 21, 40 dan 63 km/jam. src/sfx.mjs mencampur cuplikan single0 dan single1 dari richwise 361407, CC0. Rekaman asli motor satu silinder tanpa konfirmasi model. Klakson memakai klakson-matic. node --test bebek.test.mjs audio.test.mjs lulus 3 tes, 58 MP3 diputar tanpa kesalahan. Model Laras 110, posisi pengendara, garasi, studio, dealer Rp95.000 dan BBM 4,2 L sudah terpasang. ID lama dipertahankan.
 - OFFLINE=1 node --test *.test.mjs lulus 253 tes. OFFLINE=1 BEBEK_ONLY=1 SHOTS=screenshots/7a/studio node smoke.mjs berhasil di Chromium. Sepuluh gambar ditinjau termasuk potret dan lanskap sentuh emulasi. Sebagian ada di docs/verifikasi/bebek-7a. SOLAR=audit-map dan SOLAR=audit-park lulus. Belum diuji di perangkat fisik.
-- Lanjutkan 7A sebelum 7B. Samakan indikator gigi HUD dengan bebekGear di src/sfx.mjs dan pastikan panel terlihat penuh. Ojek dan kurir masih memakai Motor Matic. Pertahankan Bebek jika dipilih, pindahkan boncengan dan rak mengikuti pengendara aktif, uji pekerjaan, galeri dan regresi Tahap 6. Perbarui HTML dan dokumentasi rilis setelah pengujian.
+- Lanjutkan 7A sebelum 7B. Samakan indikator gigi HUD dengan bebekGear di src/sfx.mjs dan pastikan panel terlihat penuh. Ojek dan kurir masih memakai Motor Matic. Pertahankan Bebek jika dipilih, pindahkan boncengan dan rak mengikuti pengendara aktif, uji pekerjaan dan regresi Tahap 6. Perbarui HTML dan dokumentasi rilis setelah pengujian.
+
+- Galeri 7A • MODELS=12,10,11 node fleet-studio.mjs lalu npm run build dan node gallery/check.mjs. Galeri-Armada.html di docs/armada sudah memuat Bebek serta dua truk 4H. Chromium tanpa jaringan lulus untuk 15 moda, 30 foto, 32 tombol audio, 27 rekaman unik dan empat ukuran layar. HTML gim utama menyusul sesudah integrasi.
 
 AUDIT AKHIR TAHAP 6
 - SOLAR=audit-map node journey.mjs menunggu kendaraan dari arus asli masuk ke titik tujuan pada pukul 08.00. Pada 198b802 pintasan Danar Hadi menempatkan pemain di atas mobil yang sedang melintas. Perbaikan memakai arrivalSlot di kedua ruas. Uji ulang menghasilkan titik kosong 8,40 m dan 8,33 m dari tujuan. Pemain berjalan 0,925 m dalam 0,5 detik di masing-masing trotoar dan bisa kembali ke kendaraan yang diparkir.
@@ -1334,7 +1337,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TITIK LANJUT 6G dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4J di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TITIK LANJUT 7A dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4J di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 
