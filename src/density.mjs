@@ -78,6 +78,7 @@ function configureFleet(traffic, minute) {
 }
 
 function rest(car) {
+  car.pass = null
   car.returnIn = Infinity
   car.g.visible = false
 }

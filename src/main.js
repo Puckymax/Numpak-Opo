@@ -2945,7 +2945,7 @@ async function main() {
     const emergency = siren && id === 6 && !foot.active && !foot.taxi && !bus.role && !line.role
     const playerBody = line.role || bus.role || foot.taxi ? null : { x, z, angle, half: base, width: r }
     const parkedLane = roadBody(world.mainAt, foot.parked)
-    const playerLane = roadBody(world.mainAt, playerBody)
+    const playerLane = roadBody(world.mainAt, playerBody, velocity)
     const stopped = !foot.active && Math.abs(velocity) < 0.15
     for (const car of traffic) {
       if (car.returnIn === Infinity) continue
@@ -3001,7 +3001,7 @@ async function main() {
       }
       const dir = Math.sign(car.spd)
       const lights = car.lampKind && (car.lamps ??= lampState())
-      if (car.change || parkedLane || (stopped && playerLane))
+      if (car.pass || car.change || parkedLane || (stopped && playerLane))
         planChange(car, traffic, parkedLane, playerLane, stopped, emergency, climate.moisture, dt)
       const [cx, cz, tx, tz] = world.mainAt(car.X, (car.change?.offset ?? car.offset) - dir * (lights?.shift ?? 0))
       const ahead = ((x - cx) * tx + (z - cz) * tz) * dir

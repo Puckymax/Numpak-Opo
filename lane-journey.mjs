@@ -175,8 +175,18 @@ export async function laneJourney(page, shots) {
   await photo('pejalan-kaki', [-5, -2.7, 3.5], [3, -3, 0.7])
   const cleared = await page.evaluate(() => {
     journey.spawn(...journey.world.mainAt(-394, -10))
-    for (let i = 0; i < 550; i++) journey.tick(0.016)
-    return bike.offset === -2.05 && !bike.change && bike.X > -390
+    const timeline = []
+    let passed = false
+    for (let i = 0; i < 950; i++) {
+      journey.tick(0.016)
+      const phase = bike.change ? (bike.change.moving ? 'belok' : 'sein') : 'lurus'
+      if (i === 549 || timeline.at(-1)?.phase !== phase)
+        timeline.push({ step: i + 1, phase, X: bike.X, lane: bike.offset })
+      if (i < 550 && bike.offset === -2.05 && !bike.change && bike.X > -390) passed = true
+      if (passed && !bike.change && bike.offset === -5.35) break
+    }
+    return { passed, timeline, lane: bike.offset, finished: !bike.pass && !bike.change }
   })
-  assert(cleared)
+  console.log('Sesudah pejalan kaki', cleared)
+  assert(cleared.passed && cleared.finished && cleared.lane === -5.35)
 }

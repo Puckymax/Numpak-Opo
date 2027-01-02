@@ -157,3 +157,13 @@ test('Arus turun di tengah perpindahan lajur dan kendaraan baru menghormati laju
   flow.update(0.51, 120, 500, 0)
   assert.equal(car.returnIn, Infinity)
 })
+
+test('Kendaraan yang kembali ke armada tidak mewarisi rencana pindah lajur lama', () => {
+  const { flow, traffic } = setup(480)
+  const car = traffic.find((c) => c.demand > 0 && !c.feeder)
+  car.pass = { lane: -2.05, front: -391, start: -412 }
+  car.X = -388
+  flow.update(0.51, 120, 500, 0)
+  assert.equal(car.returnIn, Infinity)
+  assert.equal(car.pass, null)
+})

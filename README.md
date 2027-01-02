@@ -10,6 +10,12 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 6I • Kembali ke lajur asal
+
+Coba **M → Danar Hadi** dan biarkan kendaraan berhenti. Setelah menyalip, mobil dan motor NPC dapat kembali ke lajur sebelumnya. Amati sein kedua yang mengarah ke sisi sebaliknya. Pengemudi menunggu sampai ada ruang setidaknya 12 meter antara bagian belakang kendaraannya dan ujung depan kendaraan yang disalip.
+
+NPC memeriksa kembali celah selama sein menyala. Jika ada kendaraan yang mengejar atau antrean di depan menutup celah, pengemudi membatalkan rencana kembali. Pengemudi juga tetap di lajur baru jika sisa ruas terlalu pendek untuk menyelesaikan manuver sebelum zebra cross. Perilaku ini masih terbatas pada arah timur dekat Danar Hadi.
+
 ## Tahap 6H • Perpindahan lajur NPC
 
 [Galeri dan hasil pengujian](docs/verifikasi/lajur-6h) · [Saat celah menutup](docs/verifikasi/lajur-6h/batal.jpg) · [Prioritas BST](docs/verifikasi/lajur-6h/prioritas-bst.jpg)
@@ -20,7 +26,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Tekan **M → Danar Hadi** dan biarkan kendaraan berhenti. Amati lalu lintas dari belakang dengan memutar kamera. Jika ada ruang, mobil atau motor NPC yang mendekat dari barat menyalakan sein sekurangnya 1,2 detik sebelum bergeser. Saat celah menutup sebelum berbelok, pengemudi mematikan sein dan mengerem jika perlu. Pengendara juga bisa melewati kendaraan yang kamu tinggalkan saat berjalan kaki.
 
-Uji awal ini berlaku di dua lajur ke timur pada satu ruas Jl. Slamet Riyadi. NPC memeriksa kedua arah sepanjang lajur tujuan, memperhitungkan ukuran kendaraan parkir dan menambah jarak aman saat hujan atau ketika BST mendekat dari belakang. Gerak setir mengikuti jarak yang ditempuh. Selama manuver, kendaraan di belakang menjaga ruang di kedua lajur. Setelah melewati hambatan, NPC meneruskan perjalanan di lajur baru.
+Uji awal ini berlaku di dua lajur ke timur pada satu ruas Jl. Slamet Riyadi. NPC memeriksa kedua arah sepanjang lajur tujuan, memperhitungkan ukuran kendaraan parkir dan menambah jarak aman saat hujan atau ketika BST mendekat dari belakang. Gerak setir mengikuti jarak yang ditempuh. Selama manuver, kendaraan di belakang menjaga ruang di kedua lajur. Mulai 6I, NPC dapat kembali ke lajur semula setelah ada cukup ruang.
 
 BST, becak dan kendaraan dari simpang tetap mengikuti jalur layanan masing-masing. NPC tidak memulai manuver di halte, zebra cross atau perlintasan rel. Antrean lampu merah dan pejalan kaki tidak memicu aksi menyalip.
 
@@ -999,7 +1005,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 6I** • Uji NPC kembali ke lajur asal setelah melewati hambatan di Danar Hadi. Pastikan ada ruang untuk seluruh badan kendaraan dan batalkan rencana kembali bila celah menyempit atau kendaraan mendekati zebra cross. Ulangi [pengujian 6H](docs/verifikasi/lajur-6h) sebelum memperluas perilaku ini ke ruas lain.
+**Tahap 6I** • NPC dapat kembali ke lajur asal setelah melewati hambatan di Danar Hadi. Pastikan ada ruang untuk seluruh badan kendaraan dan batalkan rencana kembali bila celah menyempit atau kendaraan mendekati zebra cross. Ulangi [pengujian 6H](docs/verifikasi/lajur-6h) sebelum memperluas perilaku ini ke ruas lain.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
