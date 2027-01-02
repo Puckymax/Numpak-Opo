@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 340304c • Gerak matahari, perubahan warna langit, cahaya dan bayangan 5A.
 - b2911ee • Posisi matahari, jam visual Solo dan tes kalender.
 - dd4227c • Penutup 4J dan titik awal 5A.
 - 8445857 • HTML offline dan galeri dealer 4J, uji PC dan rotasi sentuh.
@@ -645,7 +646,8 @@ TITIK LANJUT 4E • KURIR
 
 TITIK LANJUT 5A • WAKTU DAN MATAHARI
 - src/solar.mjs • Jam visual terpisah dari jam pekerjaan dan kalender 4I, proyeksi +X timur dan +Z selatan sesuai batara.py. Deklinasi dan persamaan waktu pendekatan NOAA. Build dan OFFLINE=1 node --test *.test.mjs lulus 156 tes termasuk ekuinoks, kedua solstis, tahun kabisat, simpan dan jeda. Sumber perhitungan NOAA tercantum di README.
-- Langit dinamis di src/atmosphere.js, src/sky.js dan src/weather.js. Awan volume dan pantulan dihitung saat status hujan berubah. Arah cahaya, warna langit dan kabut berubah dengan jam visual. WEATHER=1 dan SOLAR=1 node journey.mjs lulus di Chromium. Setelah penyesuaian visibilitas malam, SOLAR=quick juga lulus. Berikutnya panel waktu, perbandingan kualitas grafis, uji ulang dan HTML.
+- Langit dinamis di src/atmosphere.js, src/sky.js dan src/weather.js. Awan volume dan pantulan dihitung saat status hujan berubah. Arah cahaya, warna langit dan kabut berubah dengan jam visual. WEATHER=1 dan SOLAR=1 node journey.mjs lulus di Chromium. Setelah penyesuaian visibilitas malam, SOLAR=quick juga lulus.
+- Panel Waktu Solo lewat tombol 5 atau jam di layar. Awal 08.00 WIB, laju 30×. Jam simulasi disimpan terpisah di numpak-opo:waktu:v1. Hari misi dan durasi kerja tetap independen. OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs lulus di Chromium termasuk sentuh potret dan lanskap, pergantian hari dan muat ulang. SOLAR=quick TEST_DPR=.5 node journey.mjs lulus untuk QUALITY=low, medium, high dan ultra. Berikutnya simpan HTML, galeri dan jalankan regresi umum.
 
 TITIK LANJUT 4J • DEALER DAN GARASI PRIBADI
 - Dompet v4, src/dealer.mjs, src/economy.mjs. Pertahankan ID armada, harga plan 1, sepeda gratis dan migrasi v1–v3. Hitung penghasilan dari saldo + belanja − hadiah yang diklaim. Mode bebas bernilai null, karier menyimpan ID kendaraan milik pemain. Build dan OFFLINE=1 node --test *.test.mjs lulus 152 tes termasuk saldo pas, pembelian ulang, pemuatan simpanan lama, misi dan kuota.

@@ -12,6 +12,8 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 5A • Waktu dan matahari di Solo
 
+Tekan **5** atau ketuk jam untuk memilih pagi, siang, senja, malam atau menit tertentu. Pilih laju 0× (beku), 1×, 15×, 30×, 60× atau 120×. Permainan baru dimulai pukul 08.00 pada laju 30× sehingga satu hari berlangsung 48 menit bermain aktif. Pilihan WIB sekarang mengambil waktu saat ini dan mengatur laju 1×. Jam visual tersimpan terpisah dari dompet, misi harian dan waktu dinas.
+
 Jam visual memakai WIB dan koordinat acuan peta Solo (7,57° LS, 110,82° BT). Rumus pendekatan [NOAA](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) memperkirakan arah matahari, elevasi, terbit, tengah hari surya dan terbenam dari tanggal simulasi. Waktu terbit dan terbenam memakai horizon datar. Bangunan, pepohonan dan kondisi atmosfer bisa memengaruhi kapan matahari terlihat.
 
 Cahaya langsung, bayangan, kabut, pantulan, warna langit dan bintang mengikuti jam visual. Lampu depan kendaraan bermotor pemain mulai menyala saat matahari rendah atau hujan. Peta awan dan pantulan disiapkan saat kondisi hujan berubah agar perubahan waktu tidak memerlukan render ulang seluruh panorama.

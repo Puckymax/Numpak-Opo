@@ -1,3 +1,5 @@
+import { clockLabel } from './solar.mjs'
+import { timePanel } from './time-panel'
 import { catalog } from './dealer.mjs'
 import { showroom } from './showroom'
 import { available, soloDay } from './daily.mjs'
@@ -290,11 +292,46 @@ async function main() {
     [coach.g, ...train.cabins],
   )
   const mist = roadMist(scene, quality.level < 2)
-  function chooseWeather(i) {
-    climate.choose(i)
+  const daylight = climate.daylight
+  let displayedMinute = -1
+  function updateTime() {
+    const minute = Math.floor(daylight.minute)
+    if (minute === displayedMinute) return
+    displayedMinute = minute
+    if (climate.current === 1 && minute >= 540) {
+      climate.choose(0)
+      weatherLabel(0)
+    }
+    const label = clockLabel(minute)
+    $('#solarTime time').textContent = label
+    $('#solarTime').classList.toggle('night', climate.elevation < -4)
+    $('#solarTime').classList.toggle('frozen', daylight.rate === 0)
+    $('#solarTime').setAttribute('aria-label','Waktu Solo '+label+' WIB, atur waktu')
+  }
+  function openTime() {
+    timePanel({
+      clock:daylight, dialog, close,
+      apply(){
+        displayedMinute = -1
+        if (climate.current === 1) {
+          climate.choose(0)
+          weatherLabel(0)
+        }
+        toast(clockLabel(daylight.minute)+' WIB • '+(daylight.rate ? daylight.rate+'×' : 'Jam dibekukan')+
+          (daylight.saved ? '' : ' • Hanya sesi ini'))
+      },
+    })
+  }
+  $('#solarTime').onclick = openTime
+  window.addEventListener('pagehide',daylight.persist)
+  function weatherLabel(i) {
     const title = 'Cuaca • ' + climate.names[i] + ' (1–3)'
     $('#weather').title = title
     $('#weather').setAttribute('aria-label', title)
+  }
+  function chooseWeather(i) {
+    climate.choose(i)
+    weatherLabel(i)
     toast('Solo • ' + climate.names[i])
   }
   $('#weather').onclick = () => chooseWeather((climate.current + 1) % climate.names.length)
@@ -1579,6 +1616,7 @@ async function main() {
           ['Spasi', 'Rem tangan'],
           ['X', 'Turun, masuk kendaraan atau naik di peron'],
           ['Shift', 'Tahan untuk lari • WASD berjalan'],
+          ['5', 'Waktu Solo dan laju simulasi'],
           ['1 / 2 / 3', 'Cerah, pagi atau hujan • ikon cuaca'],
           ['Z', 'Klakson atau bel saat mengemudi • panduan saat berjalan'],
           ['Y', 'Batik Solo Trans • penumpang atau pengemudi'],
@@ -2184,6 +2222,7 @@ async function main() {
       return
     }
     keys[k] = 1
+    if (k === '5') return openTime()
     if (['1', '2', '3'].includes(k)) return chooseWeather(Number(k) - 1)
     if (k === 'z' && fire.current && foot.active) return
     if (k === 'z' && foot.active) {
@@ -2388,7 +2427,7 @@ async function main() {
     const lamps = driving && [0, 1, 2, 6, 7, 8, 10, 11].includes(id)
       ? Math.max(dark, climate.current === 2 ? .68 : 0) : 0
     if (player.parts.headlight) player.parts.headlight.emissiveIntensity = .52 + 3.28 * lamps
-    beam.intensity = lamps * 145
+    beam.intensity = lamps * 380
     if (lamps) {
       const nose = fleet[id][3]
       beam.position.set(x - sin(angle) * nose, id === 0 ? 0.64 : 0.94, z - cos(angle) * nose)
@@ -2728,6 +2767,7 @@ async function main() {
     if (element.textContent !== String(value)) element.textContent = value
   }
   function hud(now) {
+    updateTime()
     if (freight.current) freightHud(freight.current, writeText)
     if (operator.current) operatorHud(operator.current, writeText)
     const speed = Math.round(Math.abs(velocity) * 3.6),
@@ -2921,11 +2961,16 @@ async function main() {
   }
   document.addEventListener('visibilitychange', () => {
     benchmark.suspend()
-    if (document.hidden) sounds?.silence()
+    if (document.hidden) {
+      daylight.persist()
+      sounds?.silence()
+    }
+    last = performance.now()
   })
   function animate(now) {
     let dt = Math.min(0.12, (now - last) / 1000)
     last = now
+    if (document.hidden) dt = 0
     if (inspection) renderStudio()
     else if (!modal.open) {
       while (dt > 0.016) {

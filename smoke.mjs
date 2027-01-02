@@ -1,3 +1,4 @@
+import { solarControls } from './solar-journey.mjs'
 import { dealerJourney } from './dealer-journey.mjs'
 import { dailyTouch } from './daily-journey.mjs'
 import { wonogiriStops } from './src/wonogiri-layout.mjs'
@@ -44,7 +45,7 @@ async function run() {
       return 1
     }
   }
-  if (process.env.OFFLINE && (process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
+  if (process.env.OFFLINE && (process.env.SOLAR_ONLY || process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)
@@ -152,6 +153,11 @@ async function run() {
       await shot('kabin-'+id)
       if(id===10)await p.keyboard.press('g')
     }
+    assert.deepEqual(errors,[])
+    return
+  }
+  if (process.env.SOLAR_ONLY) {
+    await solarControls(p,resize,step,tap,shot)
     assert.deepEqual(errors,[])
     return
   }

@@ -7,7 +7,7 @@ export async function solarJourney(p, shots, quick) {
   const set = async (minute, rate = 0) =>
     p.evaluate(
       ([m, r, d]) => {
-        const { climate, sun, step } = journey
+        const { climate, sun } = journey
         climate.daylight.set(m, r, d)
         journey.step(0)
         return {
@@ -66,6 +66,19 @@ export async function solarJourney(p, shots, quick) {
     return [c.date.day - d, c.minute, journey.state.clock - start]
   })
   for (const v of accelerated) assert(Math.abs(v - 1) < 0.00001)
+  if (quick) {
+    const metrics = await p.evaluate(() => {
+      const frames = []
+      for (const hour of [12,21]) {
+        journey.climate.daylight.set(hour * 60,0)
+        const frame = journey.workload(null)
+        frames.push({hour,calls:frame.calls,triangles:frame.triangles,width:frame.width,height:frame.height,shadow:frame.shadow})
+      }
+      return frames
+    })
+    console.log('Grafis',process.env.QUALITY,JSON.stringify(metrics))
+    assert(metrics.every(frame=>frame.calls>100 && frame.triangles>0))
+  }
   if (!quick) {
     await p.keyboard.press('3')
     await set(1260)
@@ -73,4 +86,56 @@ export async function solarJourney(p, shots, quick) {
     await shot('malam-hujan')
     assert.equal(await p.evaluate(() => journey.climate.moisture), 1)
   }
+}
+
+export async function solarControls(p,resize,step,tap,shot) {
+  const press=async selector=>{
+    await p.locator(selector).scrollIntoViewIfNeeded({timeout:15000})
+    await tap(selector)
+  }
+  const hour=()=>p.innerText('#solarTime time')
+  await p.addStyleTag({content:'*{transition:none!important}'})
+  await step()
+  assert.equal(await hour(),'08:00')
+  await p.keyboard.press('5')
+  await press('[data-hour="2"]')
+  await press('[data-rate="120"]')
+  await shot('panel-pc')
+  await press('#close')
+  await step()
+  assert.equal(await hour(),'08:00')
+  for(const [w,h,i] of [[393,793,0],[793,393,1],[320,568,2],[568,320,3]]){
+    await resize(w,h)
+    await step()
+    await press('#solarTime')
+    await press('[data-hour="'+i+'"]')
+    await press('[data-rate="0"]')
+    const target=await p.innerText('#solarHour')
+    assert(await p.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight))
+    await shot('panel-'+w)
+    await press('#solarApply')
+    await step()
+    assert.equal(await hour(),target)
+    await shot('jalan-'+w)
+  }
+  await press('#solarTime')
+  await press('#solarNow')
+  assert.equal(await p.getAttribute('[data-rate="1"]','aria-pressed'),'true')
+  await p.locator('#solarRange').fill('1439')
+  await press('[data-rate="120"]')
+  await press('#solarApply')
+  for(let k=0;k<5;k++)await step()
+  assert.notEqual(await hour(),'23:59')
+  await press('#solarTime')
+  await p.locator('#solarRange').fill('1146')
+  await press('[data-rate="0"]')
+  await press('#solarApply')
+  await step()
+  assert.equal(await hour(),'19:06')
+  await p.reload()
+  await p.waitForFunction(()=>document.querySelector('#load')?.hidden,undefined,{polling:300})
+  assert.equal(await hour(),'19:06')
+  await press('#solarTime')
+  assert.equal(await p.getAttribute('[data-rate="0"]','aria-pressed'),'true')
+  console.log('Jam, tombol 5, sentuh, rotasi, laju, tengah malam dan pemulihan lulus')
 }
