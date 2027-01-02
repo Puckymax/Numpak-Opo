@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 4B](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,64 MB, versi gim dari [`b5b81a5`](https://github.com/Puckymax/Numpak-Opo/commit/b5b81a507db1607cc498d2b77765f3b5274b013b)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 4C](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,65 MB, versi gim dari [`23dfba5`](https://github.com/Puckymax/Numpak-Opo/commit/23dfba54d9afcdf7d7ddaebd6907ea1418cec339)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -18,7 +18,7 @@ Tunggu delapan detik sampai penumpang naik. Tekan **K** atau ketuk **Tutup pintu
 
 Tekan **N** atau ketuk **Dinas** untuk memeriksa waktu, ruas yang selesai dan perkiraan gaji. **H**, **E** dan **X** juga membuka status. Untuk beralih peran atau turun lebih awal, batalkan dinas dan konfirmasi. Pembatalan atau memuat ulang halaman saat dinas berlangsung tidak menghasilkan gaji.
 
-Gaji dibayarkan satu kali setelah penumpang turun selama 4,5 detik di stasiun akhir. Saat pulang pergi, gaji baru dibayarkan setelah kembali ke asal. Buka **Riwayat** untuk melihat lima transaksi terakhir dari ketiga pekerjaan. Rilis HTML masih 4B selama pengujian.
+Gaji dibayarkan satu kali setelah penumpang turun selama 4,5 detik di stasiun akhir. Saat pulang pergi, gaji baru dibayarkan setelah kembali ke asal. Buka **Riwayat** untuk melihat lima transaksi terakhir dari ketiga pekerjaan. Gunakan versi terbaru setelah menerima gaji masinis karena versi lama belum mengenali transaksi ini.
 
 | Tugas | Perjalanan | Target simulasi | Gaji maksimum |
 | --- | --- | --- | --- |
@@ -27,6 +27,8 @@ Gaji dibayarkan satu kali setelah penumpang turun selama 4,5 detik di stasiun ak
 | Pulang pergi | Mulai dari Purwosari atau Wonogiri | 100 menit | Rp500.000 |
 
 Gaji simulasi terdiri dari gaji pokok, Rp5.000 per ruas antarstasiun, bonus tepat waktu dan bonus kenyamanan. Setiap penggunaan rem darurat mulai 4 m/s mengurangi satu bintang hingga minimum satu. Bonus kenyamanan penuh untuk lima bintang, separuh untuk empat dan nol di bawahnya. Rem biasa dan bantuan rem otomatis tidak mengurangi bintang.
+
+**[Galeri dan panduan uji 4C](docs/verifikasi/masinis-4c)** • 117 tes otomatis lulus. Perjalanan PC menghasilkan Rp90.000 dan simulasi pulang pergi dengan kontrol sentuh menghasilkan Rp500.000 sekali setelah kembali. Jam simulasi dipercepat. HTML mandiri berukuran 20.648.905 byte, identik dengan hasil build. Sebanyak 54 aset termasuk 47 MP3 serta lima font telah diverifikasi.
 
 ## Tahap 4B • Shift sopir Batik Solo Trans
 
@@ -630,6 +632,7 @@ Purwosari dan Solo Kota terinspirasi stasiun nyata. Lima perhentian di antaranya
 | C | Beralih antara kabin, gerbong, luar, pintu dan jendela |
 | Seret | Menoleh dari posisi kamera saat ini |
 | E | Turun saat pintu terbuka, atau minta turun di perhentian berikutnya. Tekan lagi untuk membatalkan permintaan |
+| K / L | Tutup pintu / aktifkan atau lepaskan Kunci Maju selama dinas masinis |
 | N / Esc | Jeda dan panduan perjalanan atau status dinas |
 
 Di kabin, perhatikan kecepatan, nama stasiun berikutnya dan sisa jarak. Lepaskan **W** untuk meluncur. Bantuan rem membatasi kecepatan hingga 48 km/jam dan menghentikan kereta di peron. Kereta memberi jalan kepada pejalan kaki yang sudah menyeberang. Jika berhenti di tengah lintasan sebagai masinis, tahan **W** untuk melanjutkan saat jalur kosong.
@@ -644,7 +647,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 4C** • Pekerjaan masinis sedang dikembangkan. Pertahankan perjalanan bebas dan mode penumpang Batara Kresna serta riwayat becak dan BST.
+**Usulan 4D** • Ojek online setelah pekerjaan masinis. Pertahankan perjalanan bebas dan mode penumpang Batara Kresna serta riwayat becak dan BST.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
