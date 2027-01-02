@@ -56,5 +56,5 @@ export function yieldSignal(state, dt, travel, emergency, limit) {
 
 export function runningLights(elevation, rain, bike) {
   const t = Math.max(0, Math.min(1, elevation / 10))
-  return Math.max(1 - t * t * (3 - 2 * t), rain ? 0.78 : bike ? 0.28 : 0)
+  return Math.max(1 - t * t * (3 - 2 * t), 0.78 * rain, bike ? 0.28 : 0)
 }

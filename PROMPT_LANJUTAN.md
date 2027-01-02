@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- af3e96a • Fondasi cuaca dinamis dan lima tes.
 - 76ca78c • Rilis HTML offline 5C.
 - 5d0d740 • Sumber HTML rilis 5C, galeri dan verifikasi akhir. Lihat git log untuk hash rilis.
 - e838cc4 • Perbaikan pesan waktu dan uji rotasi layar 5C.
@@ -667,7 +668,8 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 - Verifikasi akhir 5B • OFFLINE=1 node --test *.test.mjs lulus 159 tes. OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs lulus termasuk tombol 5, sentuh, rotasi, pergantian hari dan muat ulang. HTML disajikan Playwright tanpa jaringan. Perangkat fisik dan file:// belum diuji. SOLAR=quick TEST_DPR=.5 dengan QUALITY=low, medium, high dan ultra lulus lagi. Pada posisi awal 587 panggilan render siang dan 588 malam. SwiftShader 592 × 354, bukan angka FPS. Lihat galeri 26 tampilan di docs/verifikasi/lampu-5b. OFFLINE=1 TEST_DPR=.45 npm test lulus 158 tes dan regresi umum HTML 5B, 39 gambar sudah ditinjau. Salinan HTML di origin/main cocok dengan dist menurut cmp.
 
 TITIK LANJUT 5D • CUACA DINAMIS
-- src/forecast.mjs mengatur lima kondisi, perpindahan manual, siklus otomatis dan air di permukaan. Gunakan detik permainan aktif, terpisah dari laju matahari dan kalender misi. Build dan OFFLINE=1 node --test *.test.mjs lulus 169 tes termasuk audio. Berikutnya sambungkan ke langit, lampu, hujan, kontrol PC dan sentuh, lalu regresi dan rilis HTML.
+- src/forecast.mjs mengatur lima kondisi, perpindahan manual, siklus otomatis dan air di permukaan. Gunakan detik permainan aktif, terpisah dari laju matahari dan kalender misi. Build dan OFFLINE=1 node --test *.test.mjs lulus 169 tes termasuk audio. SOLAR=front menguji sebelas sudut dan kondisi di Ngarsopuro. Kamera dan lalu lintas diatur oleh penguji untuk perbandingan. Uji WEATHER dan STORM lulus. Lihat docs/verifikasi/cuaca-5d.
+- Sejak 5D src/sky.js memanggang kubus dasar sekali. Awan dan atmosfer berubah di shader langit. Jangan menghitung ulang enam sisi setiap transisi. Jumlah tetes, riak, lampu, jarak pandang dan wiper menyesuaikan kondisi. Berikutnya integrasi panel, uji PC dan sentuh, regresi dan rilis HTML.
 
 TITIK LANJUT 5C
 - Tahap 5C selesai di Chromium. src/npc-lamps.mjs mengatur rem sesuai perlambatan aktual, berhenti dan pedal BST manual. Sein kiri sebelum halte dan kanan saat berangkat, 90 kedipan/menit waktu simulasi. Mobil dan motor memberi jalan pada sirene searah dari belakang dalam lajur sendiri (maks. 28 dan 46 cm). ID lajur antrean tetap. Becak kayuh tidak mendapat lampu motor.

@@ -1,3 +1,4 @@
+import { forecastJourney } from './forecast-journey.mjs'
 import { npcJourney } from './npc-journey.mjs'
 import { solarJourney, cityViews } from './solar-journey.mjs'
 import { dailyJourney } from './daily-journey.mjs'
@@ -322,6 +323,7 @@ try {
     assert.deepEqual(errors, [])
   } else if (process.env.SOLAR) {
     if (process.env.SOLAR === "city") await cityViews(p, screenshots)
+    else if (process.env.SOLAR === "front") await forecastJourney(p, screenshots)
     else if (process.env.SOLAR === "npc") await npcJourney(p, screenshots)
     else await solarJourney(p,screenshots,process.env.SOLAR === "quick")
     assert.deepEqual(errors,[])

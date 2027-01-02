@@ -12,7 +12,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 5D • Cuaca dinamis
 
-Model simulasi untuk lima kondisi dari cerah hingga hujan deras sudah diuji. Awan terbentuk sebelum hujan dan permukaan jalan mengering bertahap. Integrasi visual dan kontrol sedang dikerjakan. Unduhan masih versi 5C.
+Model simulasi untuk lima kondisi dari cerah hingga hujan deras sudah diuji. Awan terbentuk sebelum hujan dan permukaan jalan mengering bertahap. Langit, lampu, jarak pandang, wiper dan genangan sudah terhubung. Lihat [perbandingan di Ngarsopuro](docs/verifikasi/cuaca-5d). Panel cuaca sedang dikerjakan. Unduhan masih versi 5C.
 
 ## Tahap 5C • Lalu lintas
 
@@ -48,7 +48,7 @@ Tekan **5** atau ketuk jam untuk memilih pagi, siang, senja, malam atau menit te
 
 Jam visual memakai WIB dan koordinat acuan peta Solo (7,57° LS, 110,82° BT). Rumus pendekatan [NOAA](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) memperkirakan arah matahari, elevasi, terbit, tengah hari surya dan terbenam dari tanggal simulasi. Waktu terbit dan terbenam memakai horizon datar. Bangunan, pepohonan dan kondisi atmosfer bisa memengaruhi kapan matahari terlihat.
 
-Cahaya langsung, bayangan, kabut, pantulan, warna langit dan bintang mengikuti jam visual. Lampu depan kendaraan bermotor pemain mulai menyala saat matahari rendah atau hujan. Peta awan dan pantulan disiapkan saat kondisi hujan berubah agar perubahan waktu tidak memerlukan render ulang seluruh panorama.
+Cahaya langsung, bayangan, kabut, pantulan, warna langit dan bintang mengikuti jam visual. Lampu depan kendaraan bermotor pemain mulai menyala saat matahari rendah atau hujan. Sejak 5D, panorama dasar disiapkan sekali dan lapisan awan bergerak mengikuti cuaca.
 
 Uji pergantian hari di `daily.test.mjs` memeriksa bahwa melintasi tengah malam pada 120× dan memuat ulang gim mempertahankan kendaraan karier serta bonus yang belum diklaim.
 
@@ -710,7 +710,7 @@ Angka ini tidak mengukur biaya shader PCSS, FPS atau memori ponsel. Periksa juga
 | Tinggi | `?quality=high` | PCSS | 1.800.000 | 10 |
 | Ultra | `?quality=ultra` | PCSS | 2.600.000 | 16 |
 
-Tanpa `EXT_color_buffer_float`, game melewati SSAO dan bloom. Peta pantulan langit dihitung saat memasuki atau meninggalkan hujan. Pada renderer perangkat lunak, peta bayangan dapat tertinggal saat angin bertiup karena pembaruannya dibatasi.
+Tanpa `EXT_color_buffer_float`, game melewati SSAO dan bloom. Sejak 5D, peta dasar pantulan dihitung saat pemuatan dan intensitasnya menyesuaikan cuaca. Pada renderer perangkat lunak, peta bayangan dapat tertinggal saat angin bertiup karena pembaruannya dibatasi.
 
 **Beban visual.** Hasil `METRICS=1` di Chromium SwiftShader, 390 × 780, kualitas Rendah setelah pemanasan.
 

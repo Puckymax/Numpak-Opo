@@ -221,7 +221,7 @@ export function npcOptics(scene, world, climate, traffic, cam, quality) {
   const near = []
   const records = new WeakMap()
   return () => {
-    const rain = climate.current === 2
+    const rain = climate.lampDemand
     near.length = 0
     for (const car of traffic) {
       if (!car.g.visible || !car.lamps) continue
@@ -263,7 +263,7 @@ export function npcOptics(scene, world, climate, traffic, cam, quality) {
       const at = front ? depth : -depth
       const u = x + fx * at,
         v = z + fz * at
-      const size = (front ? 1.09 : lamps.brake ? 0.81 : 0.59) * (rain ? 1.22 : 1)
+      const size = (front ? 1.09 : lamps.brake ? 0.81 : 0.59) * (1 + .22 * rain)
       for (let dx = -span; dx <= span; dx += span * 2 || 1) {
         batch.emit(u - fz * dx, y + h, v + fx * dx, w * facing, height, size, tint, power * fade)
       }

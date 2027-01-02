@@ -281,7 +281,7 @@ export function cityLights(scene, world, climate) {
     const { street, shop, home } = lightLevels(
       climate.elevation,
       climate.daylight.minute,
-      climate.current === 2,
+      climate.lampDemand,
     )
     levels.value.set(street, shop, home, climate.moisture)
     mist.value = scene.fog.density

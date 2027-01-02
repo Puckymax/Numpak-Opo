@@ -5,7 +5,7 @@ function ramp(min, max, x) {
   return t * t * (3 - 2 * t)
 }
 export function lightLevels(elevation, minute, storm) {
-  const low = elevation - (storm ? 3 : 0)
+  const low = elevation - 3 * storm
   const evening = ramp(300, 360, minute) * (1 - ramp(1275, 1395, minute))
   return {
     street: 1 - ramp(-4, 4, low),

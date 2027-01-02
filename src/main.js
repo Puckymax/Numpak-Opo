@@ -336,16 +336,16 @@ async function main() {
   $('#solarTime').onclick = openTime
   window.addEventListener('pagehide',daylight.persist)
   function weatherLabel(i) {
-    const title = 'Cuaca • ' + climate.names[i] + ' (1–3)'
+    const title = 'Cuaca • ' + climate.label + ' (1–3)'
     $('#weather').title = title
     $('#weather').setAttribute('aria-label', title)
   }
   function chooseWeather(i) {
     climate.choose(i)
     weatherLabel(i)
-    toast('Solo • ' + climate.names[i])
+    toast('Solo • ' + climate.label)
   }
-  $('#weather').onclick = () => chooseWeather((climate.current + 1) % climate.names.length)
+  $('#weather').onclick = () => chooseWeather((climate.current + 1) % 3)
   const firstDoor = coachPitch / 2 + doorOffset
   let boardedDoor = firstDoor
   function park() {
@@ -1169,7 +1169,7 @@ async function main() {
       vehicle = foot.taxi ? 'Becak pangkalan' : 'Jalan kaki'
       camera = foot.first ? 'Orang pertama' : 'Orang ketiga'
     }
-    return [vehicle, route, camera, climate.names[climate.current], sound ? 'Suara aktif' : 'Suara mati']
+    return [vehicle, route, camera, climate.label, sound ? 'Suara aktif' : 'Suara mati']
   }
   const benchmark = performanceTest({
     dialog, close, toast, canvas: game, context: testContext, assetsReady, resolutionMode: resolution,
@@ -2436,7 +2436,7 @@ async function main() {
     if (player.parts.wipers) player.parts.wipers.visible = !mist.pane.visible
     const dark = 1 - T.MathUtils.smoothstep(climate.elevation, 0, 12)
     const lamps = driving && [0, 1, 2, 6, 7, 8, 10, 11].includes(id)
-      ? Math.max(dark, climate.current === 2 ? .68 : 0) : 0
+      ? Math.max(dark, .68 * climate.lampDemand) : 0
     if (player.parts.headlight) player.parts.headlight.emissiveIntensity = .52 + 3.28 * lamps
     beam.intensity = lamps * 380
     if (lamps) {

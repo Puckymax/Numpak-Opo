@@ -1,6 +1,6 @@
 import * as T from 'three'
 
-// Bake the volume only when weather changes. The photo supplies low-frequency
+// Bake once. Live cloud cover is shaded in the sky pass. The photo supplies
 // colour. Keep direct sunlight out of the cached cube to avoid a second sun.
 export function skyProbe(renderer, scene, sky, street, compact) {
   const type = renderer.extensions.has('EXT_color_buffer_float') ? T.HalfFloatType : T.UnsignedByteType
@@ -25,7 +25,6 @@ export function skyProbe(renderer, scene, sky, street, compact) {
     field: { value: noise },
     sunDir: { value: new T.Vector3() },
     reflectStreet: { value: false },
-    weather: { value: 0 },
   }
   const material = new T.ShaderMaterial({
     side: T.BackSide,
@@ -43,21 +42,17 @@ export function skyProbe(renderer, scene, sky, street, compact) {
       varying vec3 ray;
       uniform sampler3D field;
       uniform sampler2D panorama, street;
-      uniform int weather;
       uniform bool reflectStreet;
       uniform vec3 sunDir;
       float density(vec3 p){
         float n=texture(field,p).r*.62+texture(field,p*2.4).r*.26+texture(field,p*5.9).r*.12;
         float edge=abs(p.y-.06)/.053;
-        return smoothstep(.38,.67,n+.19*float(weather==2)-edge*edge*.25);
+        return smoothstep(.38,.67,n-edge*edge*.25);
       }
       void main(){
         vec3 d=normalize(ray);
         vec2 uv=vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);
         vec3 base=texture2D(panorama,vec2(fract(uv.x-.064),uv.y)).rgb;
-        float high=smoothstep(0.,.6,d.y);
-        bool rain=weather==2;
-        if(rain) base=mix(base*.18,vec3(.32,.43,.56),.75);
         // The photographed highlight is not the moving solar disc.
         vec3 radiance=min(base,vec3(.77,.81,.89));
         float transmission=1.;
@@ -71,9 +66,8 @@ export function skyProbe(renderer, scene, sky, street, compact) {
             p.y=h;
             float rho=density(p);
             float light=exp(-2.6*density(p+sunDir*.018));
-            vec3 scatter=rain ? vec3(.12,.16,.21)+vec3(.18)*light :
-               vec3(.39,.42,.49)+vec3(.62,.61,.58)*light;
-            float coverage=1.-exp(-rho*(rain?.48:.235));
+            vec3 scatter=vec3(.39,.42,.49)+vec3(.62,.61,.58)*light;
+            float coverage=1.-exp(-rho*.235);
             coverage*=smoothstep(.02,.17,d.y);
             transmission*=1.-coverage;
             radiance=mix(radiance,scatter,coverage);
@@ -81,7 +75,7 @@ export function skyProbe(renderer, scene, sky, street, compact) {
         }
         if(reflectStreet) {
           vec3 city=texture2D(street,uv).rgb;
-          radiance=mix(city*(rain?.52:1.),radiance,smoothstep(rain?.025:.09,rain?.23:.38,d.y));
+          radiance=mix(city,radiance,smoothstep(.09,.38,d.y));
         }
         gl_FragColor=vec4(radiance,reflectStreet?1.:transmission);
       }`,
@@ -90,14 +84,14 @@ export function skyProbe(renderer, scene, sky, street, compact) {
   scene.backgroundRotation.y = 0
   scene.background = null
   scene.environment = reflection.texture
-  function bake(index, direction) {
-    uniforms.weather.value = index
-    uniforms.sunDir.value.copy(direction).normalize()
-    for (const target of [background, reflection]) {
-      uniforms.reflectStreet.value = target === reflection
-      camera.renderTarget = target
-      camera.update(renderer, dome)
-    }
+  uniforms.sunDir.value.set(-39, 76, 36).normalize()
+  for (const target of [background, reflection]) {
+    uniforms.reflectStreet.value = target === reflection
+    camera.renderTarget = target
+    camera.update(renderer, dome)
   }
-  return { bake, probe: background.texture }
+  material.dispose()
+  dome.children[0].geometry.dispose()
+  noise.dispose()
+  return background.texture
 }

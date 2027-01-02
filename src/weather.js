@@ -1,3 +1,4 @@
+import { forecast } from './forecast.mjs'
 import { solarClock, sunAt } from './solar.mjs'
 import { clouds } from './atmosphere'
 import { tileSize, frameCount, period, rippleFrames } from './ripples.mjs'
@@ -19,7 +20,7 @@ function rippleMap() {
   return map
 }
 
-function rainfall(compact, time) {
+function rainfall(compact, time, storm) {
   const positions = [],
     ends = []
   let seed = 184
@@ -39,12 +40,13 @@ function rainfall(compact, time) {
     depthWrite: false,
     uniforms: {
       time,
+      storm,
       minRange: { value: 1 },
       cabins: { value: Array.from({ length: 4 }, () => new T.Vector4()) },
     },
     vertexShader: `
       attribute float tip;
-      uniform float time,minRange;
+      uniform float time,minRange,storm;
       uniform vec4 cabins[4];
       varying float alpha;
       void main(){
@@ -53,7 +55,7 @@ function rainfall(compact, time) {
         vec3 velocity=vec3(-1.75,-speed,.55);
         vec3 p=mod(position+velocity*time-cameraPosition+box*.5,box)-box*.5;
         float r=length(p);
-        alpha=(.33-tip*.23)*smoothstep(minRange,minRange+1.,r)*(1.-smoothstep(10.,18.,r));
+        alpha=(.33-tip*.23)*(.46+.54*storm)*smoothstep(minRange,minRange+1.,r)*(1.-smoothstep(10.,18.,r));
         p+=cameraPosition;
         // The four oriented roofs follow the bus and the three rail coaches.
         for(int i=0;i<4;i++){
@@ -61,7 +63,7 @@ function rainfall(compact, time) {
           vec2 local=mat2(roof.zw,-roof.w,roof.z)*(p.xz-roof.xy);
           if(abs(local.x)<1.56 && abs(local.y)<(i==0?4.45:8.55) && p.y<4.4) alpha=0.;
         }
-        p+=velocity*tip*.022;
+        p+=velocity*tip*mix(.009,.022,storm);
         if(p.y<.08) alpha=0.;
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
       }`,
@@ -129,29 +131,32 @@ function wetSurface(material, pools, rain, time, ripples, storm) {
         #include <normal_fragment_maps>
         if(rain>0.) {
           vec2 uv=vRoughnessMapUv;
-          float wet=smoothstep(.415,.615,texture2D(pools,uv).r);
+          float wet=smoothstep(.415,.615,texture2D(pools,uv).r-.19*(1.-rain));
           roughnessFactor=mix(roughnessFactor,mix(roughnessFactor*.52,.085,wet),rain);
           diffuseColor.rgb*=mix(1.,mix(.72,.44,wet),rain);
           // Both surfaces are horizontal. World-space normals keep the rings
           // round across mirrored sidewalks, road seams and camera rotations.
           vec3 positionWS=cameraPosition-transpose(mat3(viewMatrix))*vViewPosition;
-          vec2 tile=positionWS.xz/3.;
-          float frame=fract(time/${period})*${frameCount}.;
-          vec2 a=texture(ripples,vec3(tile,floor(frame))).rg;
-          vec2 b=texture(ripples,vec3(tile,mod(floor(frame)+1.,${frameCount}.))).rg;
-          vec2 n=(mix(a,b,fract(frame))*255.-128.)/127.;
-          n*=storm*wet*.82*(1.-smoothstep(5.,18.,length(vViewPosition)));
-          vec3 surface=mat3(viewMatrix)*vec3(n.x,sqrt(max(0.,1.-dot(n,n))),n.y);
+          vec3 surface=mat3(viewMatrix)[1];
+          if(storm>0. && wet>0. && length(vViewPosition)<18.) {
+            vec2 tile=positionWS.xz/3.;
+            float frame=fract(time/${period})*${frameCount}.;
+            vec2 a=texture(ripples,vec3(tile,floor(frame))).rg;
+            vec2 b=texture(ripples,vec3(tile,mod(floor(frame)+1.,${frameCount}.))).rg;
+            vec2 n=(mix(a,b,fract(frame))*255.-128.)/127.;
+            n*=storm*wet*.82*(1.-smoothstep(5.,18.,length(vViewPosition)));
+            surface=mat3(viewMatrix)*vec3(n.x,sqrt(max(0.,1.-dot(n,n))),n.y);
+            // Bright crests scatter a little of the overcast sky into the eye.
+            diffuseColor.rgb+=vec3(.36,.45,.55)*length(n);
+          }
           normal=normalize(mix(normal,surface,wet*rain));
-          // Bright crests scatter a little of the overcast sky into the eye.
-          diffuseColor.rgb+=vec3(.36,.45,.55)*length(n);
         }`,
       )
   }
 }
 
 export function weather(renderer, scene, sky, street, sun, hemi, materials, compact, cabins) {
-  const { bake, probe } = skyProbe(renderer, scene, sky, street, compact)
+  const probe = skyProbe(renderer, scene, sky, street, compact)
   // Three uses scene.environmentIntensity for implicit envMaps. Bind the
   // probe explicitly so each surface can have its own reflection intensity.
   for (const key of ['shopGlass', 'avenueRoad', 'walk']) materials[key].envMap = scene.environment
@@ -162,10 +167,12 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
   const pools = grain(texture)
   pools.colorSpace = T.NoColorSpace
   const ripples = { value: null }
-  const drops = rainfall(compact, time)
+  const front = forecast()
+  const drops = rainfall(compact, time, storm)
+  const cover = { value: 0 }
   const daylight = solarClock()
   const solar = { value: new T.Vector3() }
-  scene.add(drops, clouds(pools, time, storm, probe, solar))
+  scene.add(drops, clouds(pools, time, storm, probe, solar, cover))
   for (const key of ['avenueRoad', 'walk', 'flat', 'plaster', 'shops', 'asphalt'])
     lightShafts(materials[key], haze, compact)
   for (const key of ['avenueRoad', 'walk']) wetSurface(materials[key], pools, rain, time, ripples, storm)
@@ -207,65 +214,87 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
   const nightSky = new T.Color(0x9bc1ff),
     nightGround = new T.Color(0x8193ad)
   const smooth = T.MathUtils.smoothstep
-  let current = -1,
+  const greySun = new T.Color(0xdceaff),
+    greySky = new T.Color(0xb9d3f1),
+    greyMist = new T.Color(0xa9bed3)
+  let current = 0,
     lastMinute = -1,
     lastDate,
     elevation = 0
-  function illuminate(force = false) {
-    if (!force && lastDate === daylight.date && lastMinute === daylight.minute) return
+  function illuminate() {
+    const cloud = front.cloud,
+      rainRate = front.rain
+    const change = cloud !== cover.value || rainRate !== storm.value
+    if (change) {
+      cover.value = cloud
+      storm.value = rainRate
+      // Reduce submitted geometry for drizzle. Reuse the same GPU buffer.
+      const count = Math.floor(drops.geometry.attributes.position.count * 0.5 * Math.pow(rainRate, 0.76))
+      drops.geometry.setDrawRange(0, count * 2)
+      drops.visible = count > 0
+      if (cloud > 0.8 && !ripples.value) ripples.value = rippleMap()
+    }
+    if (!change && lastDate === daylight.date && lastMinute === daylight.minute) return
     lastMinute = daylight.minute
     lastDate = daylight.date
     const p = sunAt(lastDate, lastMinute)
     elevation = p.altitude
-    const wet = current === 2
     solar.value.set(p.x, p.y, p.z)
     const day = smooth(elevation, -6, 13)
-    const warmth = (1 - smooth(elevation, 3, 31)) * smooth(elevation, -9, 1) * (wet ? 0.08 : 1)
+    const warmth = (1 - smooth(elevation, 3, 31)) * smooth(elevation, -9, 1) * (1 - 0.92 * cloud)
     const direct = smooth(elevation, -0.83, 7)
     direction.copy(solar.value).multiplyScalar(96)
     sun.position.copy(sun.target.position).add(direction)
     // Software shadows are cached while stationary. Limit invalidations to
     // roughly 0.4 degrees of travel, even with the fastest clock setting.
-    if (force || (direct > 0 && lastShadow.distanceToSquared(direction) > 0.48)) {
+    if (direct > 0 && lastShadow.distanceToSquared(direction) > 0.48) {
       lastShadow.copy(direction)
       sun.shadow.needsUpdate = true
     }
-    sun.color.set(wet ? 0xdceaff : 0xffeccf).lerp(warmSun, warmth)
-    sun.intensity = direct * (wet ? 0.58 : 3.05 + 0.48 * warmth)
+    sun.color.set(0xffeccf).lerp(greySun, cloud).lerp(warmSun, warmth)
+    sun.intensity = direct * (3.05 + 0.48 * warmth - 2.17 * cloud - 0.45 * rainRate)
     hemi.color
-      .set(wet ? 0xb9d3f1 : 0xd7e9ff)
+      .set(0xd7e9ff)
+      .lerp(greySky, cloud)
       .lerp(warmSky, warmth * 0.56)
       .lerp(nightSky, 1 - day)
     hemi.groundColor.set(0xeacbaa).lerp(nightGround, 1 - day)
-    hemi.intensity = 0.51 + day * (wet ? 1.15 : 0.97 - 0.19 * warmth)
+    hemi.intensity = 0.51 + day * (0.97 + 0.18 * cloud - 0.19 * warmth)
     scene.fog.color
-      .set(wet ? 0xa9bed3 : 0xd6e1e7)
+      .set(0xd6e1e7)
+      .lerp(greyMist, cloud)
       .lerp(warmMist, warmth)
       .lerp(nightMist, 1 - smooth(elevation, -7, 6))
-    scene.fog.density = wet ? 0.012 : 0.00495 + 0.002 * warmth + 0.001 * (1 - day)
-    scene.environmentIntensity = 0.22 + day * (wet ? 0.66 : 0.7 - 0.17 * warmth)
+    scene.fog.density = 0.00495 + 0.002 * warmth + 0.001 * (1 - day) + 0.0018 * cloud + 0.006 * rainRate
+    scene.environmentIntensity = 0.22 + day * (0.7 - 0.14 * cloud - 0.17 * warmth)
     materials.shopGlass.envMapIntensity = scene.environmentIntensity * 1.57
     for (const key of ['avenueRoad', 'walk'])
-      materials[key].envMapIntensity = wet ? 0.31 + day * 1.14 : scene.environmentIntensity
-    materials.shade.opacity = 0.43 * direct * (wet ? 0.35 : 1)
+      materials[key].envMapIntensity = scene.environmentIntensity + (0.09 + 0.42 * day) * rainRate
+    materials.shade.opacity = 0.43 * direct * (1 - 0.8 * cloud)
     haze.value = 0.0022 * warmth * direct
   }
   function choose(index) {
     if (index === 1) daylight.set(Math.round(daylight.date.dawn + 48))
-    const changed = (current === 2) !== (index === 2) || current === -1
     current = index
-    const wet = index === 2
-    illuminate(true)
-    if (wet && !ripples.value) ripples.value = rippleMap()
-    storm.value = Number(wet)
-    if (wet) rain.value = 1
-    drops.visible = wet
-    renderer.domElement.style.filter = wet ? 'saturate(.76) contrast(1.06)' : 'saturate(1.035)'
-    if (changed) bake(wet ? 2 : 0, new T.Vector3(-39, 76, 36))
+    front.select(index === 2 ? 4 : 0, true)
+    rain.value = front.water
+    illuminate()
   }
-  choose(0)
+  function transition(to) {
+    if (front.select(to)) current = -1
+  }
+  drops.visible = false
+  renderer.domElement.style.filter = 'saturate(1.035)'
+  illuminate()
   return {
-    names,
+    front,
+    transition,
+    get label() {
+      return current < 0 ? front.label : names[current]
+    },
+    get lampDemand() {
+      return Math.min(1, 0.35 * cover.value + 0.65 * Math.sqrt(storm.value))
+    },
     daylight,
     probe,
     get elevation() {
@@ -280,10 +309,11 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
       return rain.value
     },
     update(clock, interior) {
+      front.advance(clock - time.value)
+      rain.value = front.water
       illuminate()
-      if (!drops.visible) rain.value = Math.max(0, rain.value - Math.max(0, clock - time.value) / 36)
       time.value = clock
-      materials.canopy.userData.wind.value.set(clock, drops.visible ? 0.14 : 0.078)
+      materials.canopy.userData.wind.value.set(clock, 0.078 + 0.032 * cover.value + 0.03 * storm.value)
       if (!drops.visible) return
       for (const [i, cabin] of cabins.entries()) {
         const { position, rotation } = cabin
