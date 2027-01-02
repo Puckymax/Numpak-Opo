@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 6B](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,46 MB, versi gim dari [`6b598b0`](https://github.com/Puckymax/Numpak-Opo/commit/6b598b0106bea427ccb3e03330efaa8460d621e0)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 6C](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,48 MB, versi gim dari [`ccf6a51`](https://github.com/Puckymax/Numpak-Opo/commit/ccf6a51a8b3b9fa74c50b8121f870a68f68b33d7)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -12,7 +12,11 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6C • Minimarket
 
-**Laras Mart** adalah minimarket fiktif di sisi utara Jl. Slamet Riyadi, sekitar 65 m di barat Warung Sari. Buka **M → Minimarket Laras** di versi web. Maju melewati pintu otomatis, tekan **C** untuk tampilan orang pertama. Dekati rak camilan di kiri, sembako di kanan atau kulkas di belakang. Tekan **X** atau ketuk nama bagian, pilih jumlah dengan **+** dan **−**, lalu pilih **Lanjut belanja**. Kembali ke kasir di kanan pintu masuk. Tekan **X**, periksa total dan pilih **Bayar**. Keranjang belum dibayar hanya bertahan selama sesi. **R** lalu **X** untuk kembali naik kendaraan.
+[![Laras Mart di Jl. Slamet Riyadi](docs/verifikasi/minimarket-6c/depan.jpg)](docs/verifikasi/minimarket-6c)
+
+[Galeri dan pengukuran](docs/verifikasi/minimarket-6c) · [Antrean](docs/verifikasi/minimarket-6c/antrean.jpg) · [Toko saat malam](docs/verifikasi/minimarket-6c/malam.jpg) · [Kasir layar sentuh](docs/verifikasi/minimarket-6c/sentuh/keranjang-793.jpg)
+
+**Laras Mart** adalah minimarket fiktif di sisi utara Jl. Slamet Riyadi, sekitar 65 m di barat Warung Sari. Buka **M → Minimarket Laras** di versi web atau HTML mandiri. Maju melewati pintu otomatis, tekan **C** untuk tampilan orang pertama. Dekati rak camilan di kiri, sembako di kanan atau kulkas di belakang. Tekan **X** atau ketuk nama bagian, pilih jumlah dengan **+** dan **−**, lalu pilih **Lanjut belanja**. Kembali ke kasir di kanan pintu masuk. Tekan **X**, periksa total dan pilih **Bayar**. Keranjang belum dibayar hanya bertahan selama sesi. **R** lalu **X** untuk kembali naik kendaraan.
 
  Sembilan produk memakai harga simulasi. Dompet v5 mencatat jumlah pembelian per kode barang secara terpisah dari menu Warung Sari. Keranjang menampung hingga 12 barang. Jalankan `node --test minimarket.test.mjs warung.test.mjs` untuk memeriksa saldo, pembayaran ulang dan pemulihan data.
 
