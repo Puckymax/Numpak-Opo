@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • PROTOTIPE 3A–3K TERUJI DI CHROMIUM. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Prototipe 3G The Heritage Palace dan HTML offline lulus uji Chromium. Tahap 3H Kawasan Kartasura dan HTML offline lulus uji Chromium. Tahap 3I koridor Sukoharjo dan HTML offline lulus uji Chromium. Tahap 3J Sukoharjo–Nguter–Wonogiri dan HTML offline lulus uji Chromium. Tahap 3K Batara Kresna pulang pergi dan HTML offline lulus uji Chromium. Lihat bagian 7 untuk titik lanjut menuju Tahap 4. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3K di bagian 7.
+Titik simpan terbaru • TAHAP 4A AKTIF, lihat bagian 7. PROTOTIPE 3A–3K TERUJI DI CHROMIUM. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Prototipe 3G The Heritage Palace dan HTML offline lulus uji Chromium. Tahap 3H Kawasan Kartasura dan HTML offline lulus uji Chromium. Tahap 3I koridor Sukoharjo dan HTML offline lulus uji Chromium. Tahap 3J Sukoharjo–Nguter–Wonogiri dan HTML offline lulus uji Chromium. Tahap 3K Batara Kresna pulang pergi dan HTML offline lulus uji Chromium. Lihat bagian 7 untuk titik lanjut menuju Tahap 4. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3K di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 332d379 • Rilis 3K dan titik awal Tahap 4A.
 - 1ea97bc • Sumber rilis HTML 3K, akses peron, lingkungan lintasan dan jarak aman palang. Periksa git log untuk hash commit rilis.
 - 4d2f5a2 • Integrasi stasiun, peron, perlintasan dan perjalanan 3K di Chromium.
 - 8bbac19 • Simulasi perjalanan pulang pergi dan logika palang.
@@ -574,6 +575,9 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 - npm run build lalu node gallery/check.mjs • Lulus di Chromium tanpa jaringan dengan isi HTML lewat setContent. Semua 24 gambar dan 25 rekaman diuji. Lebar layar 320, 390, 780 dan 1280 piksel diperiksa. Empat gambar hasil uji ditinjau di docs/verifikasi/galeri.jpg, banding.jpg, banding-ponsel.jpg dan kereta-ponsel.jpg. Setelah perubahan galeri, perbarui juga unduhan dari dist/Galeri-Armada.html seperti di README.
 - Regresi gim • 58 tes dan 39 gambar per versi web dan offline, BUS_ONLY offline lulus. Uji ulang node --test *.test.mjs lulus 59 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. Uji perangkat fisik dan pendengaran masih terbuka.
 
+TAHAP 4A • PENGEMUDI BECAK DAN DOMPET
+- Sumber ekonomi di src/economy.mjs dan src/transit-sim.mjs. Empat pangkalan berbagi waktu tunggu 40 detik antara pilihan pendek dan jauh. Pertahankan rute taksi NPC lama. Simpan hanya hasil antar yang selesai di numpak-opo:dompet:v1. Baca aturan di README. Build dan 40 tes ekonomi serta transit lulus. Lanjutkan antarmuka pekerjaan, bukti pembayaran, uji Chromium dan rilis offline.
+
 TAHAP 3K • BATARA KRESNA
 
 - Ekstrak lokal dan skrip batara.py, 335 titik rel, 10 ruas jembatan, 78 perlintasan terhubung jalan dan tiga tapak stasiun. Uji awal batara.test.mjs lulus.
@@ -823,9 +827,9 @@ TAHAP 3 — PERLUASAN PETA (PROTOTIPE 3A–3K TERUJI DI CHROMIUM)
 - Sukoharjo–Nguter–Wonogiri • 3J, jaringan, empat tujuan dan HTML offline teruji di Chromium.
 - 3K • Batara Kresna Purwosari–Wonogiri pulang pergi, tiga stasiun baru, palang, alarm dan HTML offline teruji di Chromium.
 
-TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI
+TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI (4A AKTIF)
 
-- Pengemudi becak.
+- 4A • Pengemudi becak dan dompet, sedang dikerjakan.
 - Sopir bus.
 - Masinis.
 - Ojek online.

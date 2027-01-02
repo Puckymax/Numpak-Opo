@@ -1989,6 +1989,7 @@ async function main() {
     const u = x - sin(angle) * dt * velocity,
       v = z - cos(angle) * dt * velocity
     if ((speed || angle !== priorAngle) && clipsShelter(u, v, angle)) {
+      if (trips.ride) trips.impact(speed, clock)
       angle = priorAngle
       velocity = 0
     } else if (!inCity(u, v)) {
@@ -2010,8 +2011,10 @@ async function main() {
           )
         }))
     ) {
+      if (trips.ride) trips.impact(speed, clock)
       velocity *= -0.15
     } else {
+      if (trips.ride) trips.move(speed * dt)
       x = u
       z = v
     }

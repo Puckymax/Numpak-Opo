@@ -1,0 +1,132 @@
+// Prices are game rules, independent of actual local fares.
+export const walletKey = 'numpak-opo:dompet:v1'
+const whole = (n) => Number.isSafeInteger(n) && n >= 0
+const formatter = new Intl.NumberFormat('id-ID')
+export const rupiah = (amount) => 'Rp' + formatter.format(amount)
+export const fare = (meters) => 5000 + 500 * Math.round(meters / 25)
+
+export function quote(mainAt, from, to) {
+  let meters = 0
+  let [x, z] = mainAt(from, -2.05)
+  for (let at = from; at < to;) {
+    at = Math.min(to, at + 5)
+    const [u, v] = mainAt(at, -2.05)
+    meters += Math.hypot(u - x, v - z)
+    x = u
+    z = v
+  }
+  meters = Math.round(meters)
+  return { meters, price: fare(meters) }
+}
+
+// The meter records service quality, never increases the agreed price.
+export function meter(job) {
+  let distance = 0,
+    impacts = 0,
+    last = -Infinity
+  return {
+    move(meters) {
+      distance += meters
+    },
+    impact(speed, time) {
+      if (Math.abs(speed) >= 2 && time - last >= 2) {
+        last = time
+        impacts++
+      }
+    },
+    receipt() {
+      const detour = distance > job.meters * 1.35
+      const stars = Math.max(1, 5 - impacts - Number(detour))
+      const tip = stars === 5 ? 2000 : stars === 4 ? 1000 : 0
+      return { job: job.id, price: job.price, tip, stars, impacts, detour }
+    },
+  }
+}
+
+function valid(data, jobs) {
+  if (
+    !data ||
+    !whole(data.balance) ||
+    !whole(data.count) ||
+    !whole(data.stars) ||
+    data.stars < data.count ||
+    data.stars > 5 * data.count ||
+    !Array.isArray(data.history) ||
+    data.history.length !== Math.min(data.count, 5)
+  )
+    return false
+  let amount = 0,
+    stars = 0
+  for (const item of data.history) {
+    if (
+      !item ||
+      !whole(item.job) ||
+      !jobs[item.job] ||
+      item.price !== jobs[item.job].price ||
+      !whole(item.impacts) ||
+      typeof item.detour !== 'boolean' ||
+      item.stars !== Math.max(1, 5 - item.impacts - Number(item.detour)) ||
+      item.tip !== (item.stars === 5 ? 2000 : item.stars === 4 ? 1000 : 0)
+    )
+      return false
+    amount += item.price + item.tip
+    stars += item.stars
+  }
+  const earlier = data.count - data.history.length
+  return (
+    data.balance >= amount + earlier * 5000 &&
+    data.balance <= amount + earlier * 50000 &&
+    data.stars >= stars + earlier &&
+    data.stars <= stars + earlier * 5
+  )
+}
+
+// Keep the game playable without storage. Do not overwrite unreadable saves.
+export function wallet(jobs, storage) {
+  let data = { balance: 0, count: 0, stars: 0, history: [] }
+  let saved = false
+  function read() {
+    const raw = storage.getItem(walletKey)
+    if (raw === null) return data
+    const value = JSON.parse(raw)
+    if (!valid(value, jobs)) throw Error('Invalid wallet')
+    return value
+  }
+  try {
+    storage ??= globalThis.localStorage
+    data = read()
+    saved = true
+  } catch {
+    saved = false
+  }
+  return {
+    get data() {
+      return data
+    },
+    get saved() {
+      return saved
+    },
+    credit(receipt) {
+      if (saved) {
+        try {
+          data = read()
+        } catch {
+          saved = false
+        }
+      }
+      data = {
+        balance: data.balance + receipt.price + receipt.tip,
+        count: data.count + 1,
+        stars: data.stars + receipt.stars,
+        history: [receipt, ...data.history].slice(0, 5),
+      }
+      if (saved) {
+        try {
+          storage.setItem(walletKey, JSON.stringify(data))
+        } catch {
+          saved = false
+        }
+      }
+    },
+  }
+}

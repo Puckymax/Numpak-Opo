@@ -10,6 +10,12 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 4A • Pengemudi becak dan dompet
+
+Tarif simulasi terdiri dari Rp5.000 ditambah Rp500 per 25 meter rute yang dibulatkan ke kelipatan terdekat. Harga ditentukan sebelum berangkat. Rating awal lima bintang berkurang satu untuk setiap benturan mulai 2 m/s dengan jeda dua detik, dan satu jika jarak kayuh melebihi 135% rute. Nilai minimum satu. Tip lima bintang Rp2.000 dan empat bintang Rp1.000. Menunggu di jalan tidak mengurangi nilai.
+
+Saldo rupiah gim, jumlah perjalanan, total bintang dan lima transaksi terakhir disimpan di localStorage setelah penumpang turun. Pekerjaan aktif tidak dipulihkan saat dimuat ulang. Jika penyimpanan diblokir, penuh atau rusak, hasil baru hanya berlaku selama sesi itu. Uji dengan `node --test economy.test.mjs transit.test.mjs`.
+
 ## Tahap 3K • Batara Kresna
 
 [Galeri 19 gambar PC dan sentuh](docs/verifikasi/batara) · [Sukoharjo](docs/verifikasi/batara/sukoharjo.jpg) · [Pasarnguter](docs/verifikasi/batara/pasarnguter-peron.jpg) · [Wonogiri](docs/verifikasi/batara/wonogiri.jpg) · [Palang otomatis](docs/verifikasi/batara/palang.jpg)
@@ -532,7 +538,7 @@ Model tiga roda ini memiliki bangku beralur, kap merah berpenyangga lipat, roda 
 | Ngarsopuro | Pasar Pon |
 | Pasar Pon | Masdon Library |
 
-Membuka peta menjeda simulasi. Pindah lokasi, reset atau mengganti kendaraan membatalkan perjalanan aktif. Penghitung berlaku selama sesi permainan.
+Membuka peta menjeda simulasi. Pindah lokasi, reset atau mengganti kendaraan membatalkan perjalanan aktif. Pembatalan tidak menghasilkan uang dan tidak menghapus saldo.
 
 ![Penumpang duduk di becak menuju Pasar Pon](docs/penumpang.jpg)
 

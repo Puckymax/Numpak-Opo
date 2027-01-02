@@ -1,3 +1,4 @@
+import { quote, wallet, meter, rupiah } from './economy.mjs'
 // Service points use the same east coordinate as the map shortcuts.
 export const routes = [
   ['Sriwedari', -729, 'Radya Pustaka', -595],
@@ -6,7 +7,24 @@ export const routes = [
   ['Pasar Pon', 264, 'Masdon Library', 431],
 ]
 
-export function service(mainAt) {
+const longer = [
+  ['Danar Hadi', -394],
+  ['Ngarsopuro', 148],
+  ['Masdon Library', 431],
+  ['Gladag', 850],
+]
+const names = [
+  'Bu Sari',
+  'Pak Darto',
+  'Mbak Rini',
+  'Mas Bayu',
+  'Bu Ratna',
+  'Pak Joko',
+  'Mbak Dewi',
+  'Mas Arif',
+]
+
+export function service(mainAt, storage) {
   const points = routes.map(([name, X, end, Y]) => ({
     name,
     X,
@@ -17,8 +35,24 @@ export function service(mainAt) {
     curb: mainAt(X, -8.1),
     ready: 0,
   }))
+  const jobs = [...points, ...points].map((point, id) => {
+    const [end, Y] = longer[id - points.length] ?? [point.end, point.Y]
+    return { id, point, end, Y, finish: mainAt(Y, -2.05), passenger: names[id], ...quote(mainAt, point.X, Y) }
+  })
+  const account = wallet(jobs, storage)
   let ride = null,
-    count = 0
+    current = null,
+    quality = null
+  function start(job, time) {
+    if (ride || !jobs.includes(job) || job.point.ready > time) return false
+    ride = job.point
+    current = job
+    quality = meter(job)
+    return true
+  }
+  function cancel() {
+    ride = current = quality = null
+  }
   function status(x, z, time) {
     const distance = ([u, v]) => Math.hypot(x - u, z - v)
     let target = ride
@@ -26,31 +60,44 @@ export function service(mainAt) {
       for (const p of points) {
         if (time >= p.ready && (!target || distance(p.start) < distance(target.start))) target = p
       }
+    const count = account.data.count
     if (!target) return { count, distance: Infinity }
-    const at = ride ? target.finish : target.start
-    return { count, target, at, distance: distance(at), label: ride ? target.end : target.name }
+    const job = current ?? jobs[points.indexOf(target)]
+    const at = ride ? job.finish : target.start
+    return { count, target, job, at, distance: distance(at), label: ride ? job.end : target.name }
   }
   return {
     points,
+    jobs,
+    account,
+    start,
+    cancel,
+    get current() {
+      return current
+    },
+    move(meters) {
+      quality?.move(meters)
+    },
+    impact(speed, time) {
+      quality?.impact(speed, time)
+    },
     status,
     get ride() {
       return ride
     },
-    cancel() {
-      ride = null
-    },
     act(x, z, speed, time) {
-      const { target, distance } = status(x, z, time)
+      const { job, distance } = status(x, z, time)
       if (distance > 8) return 'Dekati penanda hingga 8 m'
       if (Math.abs(speed) > 0.15) return 'Berhenti dulu untuk melayani penumpang'
       if (!ride) {
-        ride = target
-        return 'Penumpang naik • Ke ' + ride.end
+        start(job, time)
+        return job.passenger + ' • Ke ' + job.end + ' • ' + rupiah(job.price)
       }
       ride.ready = time + 40
-      ride = null
-      count++
-      return 'Penumpang turun • ' + count + ' perjalanan selesai'
+      const receipt = quality.receipt()
+      cancel()
+      account.credit(receipt)
+      return 'Perjalanan selesai • +' + rupiah(receipt.price + receipt.tip)
     },
   }
 }

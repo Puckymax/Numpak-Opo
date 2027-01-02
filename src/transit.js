@@ -74,7 +74,7 @@ export function stands(scene, service, cab, soft) {
   return (time, cam) => {
     destination.visible = Boolean(service.ride)
     if (service.ride) {
-      const [x, z] = service.ride.finish
+      const [x, z] = service.current.finish
       destination.position.set(x, 3.38 + 0.09 * Math.sin(time * 3), z)
       destination.lookAt(cam.position)
     }
