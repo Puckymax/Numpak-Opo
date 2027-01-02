@@ -12,17 +12,27 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 4B • Shift sopir Batik Solo Trans
 
+[Galeri 21 gambar](docs/verifikasi/bst-4b) · [Mulai shift](docs/verifikasi/bst-4b/shift.jpg) · [Gaji](docs/verifikasi/bst-4b/gaji.jpg) · [Potongan](docs/verifikasi/bst-4b/potongan.jpg) · [Lanskap kecil](docs/verifikasi/bst-4b/gaji-568.jpg)
+
+![BST 01 menuju Radya Pustaka](docs/verifikasi/bst-4b/jalan.jpg)
+
 Dompet pemain v2 menyatukan pendapatan becak dan BST. Saat pertama kali dibuka dengan asal halaman yang sama, saldo, jumlah perjalanan, bintang dan lima transaksi terakhir dari v1 disalin. Kunci lama dipertahankan. Setiap transaksi menyimpan jenis pekerjaan dan nilai saat perjalanan selesai.
 
 Aturan simulasi BST 01 memakai gaji pokok Rp25.000, Rp2.500 per penumpang, bonus Rp10.000 untuk rute lengkap dalam 4 menit 30 detik dan bonus kenyamanan Rp5.000 atau Rp2.500 untuk lima atau empat bintang. Dua penumpang sudah duduk, satu lagi naik di setiap halte keberangkatan yang dilayani. Satu shift penuh mengantar enam orang dan menghasilkan maksimal Rp55.000.
 
 Melewatkan halte mengurangi pendapatan Rp5.000, satu bintang dan bonus ketepatan waktu. Benturan mengurangi Rp7.500 dan dua bintang. Pengereman keras mengurangi satu bintang. Penghasilan tidak bisa negatif. Uji dengan `node --test bus.test.mjs economy.test.mjs exchange.test.mjs`.
 
-**Versi pengembangan 4B** • Tekan **Y → Shift sopir** atau **4 → BST 01**, lalu pilih **Mulai shift dari Sriwedari**. Tahan **W / Maju** untuk berangkat. Gunakan **Y** untuk melihat status, melewati halte antara atau membatalkan shift tanpa bayaran. Tunggu penumpang turun di Gladag agar laporan gaji muncul. Mode pengemudi bebas dan penumpang tetap tersedia. Build berhasil. Pengujian sentuh dan rilis HTML 4B masih berlangsung. Unduhan di atas masih 4A.
+**Mulai shift** • Tekan **Y → Shift sopir** atau **4 → BST 01**, lalu pilih **Mulai shift dari Sriwedari**. Tahan **W / Maju** untuk berangkat. Gunakan **Y** untuk melihat status, melewati halte antara atau membatalkan shift tanpa bayaran. Tunggu penumpang turun di Gladag agar laporan gaji muncul. Mode pengemudi bebas dan penumpang tetap tersedia. Selesaikan pekerjaan becak dan pastikan kendaraanmu tidak menghalangi lajur BST sebelum memulai. Unduhan di atas masih 4A selama uji rilis berlangsung.
 
 **Waktu antrean** • Saat kamu menahan Maju dan kendaraan di depan atau lampu lalu lintas membatasi laju bus, target bertambah menurut waktu yang hilang. Sepuluh detik mengantre pada separuh kecepatan maksimum memberi tambahan lima detik. Berhenti di halte, melepas Maju dan mengerem sendiri tidak menambah waktu.
 
 Setelah build dan `npm start`, jalankan `SHIFT=1 SHOTS=screenshots/shift node journey.mjs`. Uji Chromium dengan jam simulasi dipercepat mencakup perjalanan lima halte, pembayaran sesudah penumpang turun, riwayat campuran dan pemulihan saldo setelah memuat ulang halaman.
+
+**Pilihan selama shift** • Tekan **Y** atau ketuk **Shift**. Halte antara bisa dilewati ketika bus sedang berjalan dan masih lebih dari 25 meter dari halte itu. Pilihan ini perlu konfirmasi. **H**, **E** dan **X** membuka status. Batalkan shift terlebih dahulu untuk berganti peran atau turun. Shift yang dibatalkan atau ditinggalkan saat memuat ulang tidak dibayar.
+
+**Hasil uji PC** • Enam penumpang dan lima halte menghasilkan Rp55.000. Durasi 8 menit 35 detik dikurangi kompensasi antrean 4 menit 35 detik memberi waktu bersih 4 menit. Saldo uji dari 4A sebesar Rp10.000 menjadi Rp65.000. Pembatalan tidak mengubah saldo. Melewati Radya Pustaka dan mengerem keras sekali pada shift berikutnya menghasilkan tiga bintang dan Rp32.500. Saldo akhir Rp97.500 tetap sama setelah menutup laporan dan berganti peran.
+
+**Uji sentuh** • Jalankan `SHIFT=1 SHIFT_TOUCH=1 SHOTS=screenshots/shift-touch node journey.mjs` untuk perjalanan web hingga turun di Gladag. Jalankan `OFFLINE=1 SHIFT_ONLY=1 SHOTS=screenshots/shift-off node smoke.mjs` untuk menu, panel perjalanan dan pembatalan pada HTML mandiri tanpa jaringan. Chromium mengemulasikan 393 × 793, 793 × 393, 320 × 568 dan 568 × 320. Hasil ini belum mengukur kinerja ponsel fisik.
 
 ## Tahap 4A • Pengemudi becak dan dompet
 
@@ -603,12 +613,12 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Sesudah 4A** • Usulan Tahap 4B adalah pekerjaan sopir BST di lima halte dengan pendapatan yang terhubung ke dompet pemain.
+**Tahap 4** • Selesaikan verifikasi dan rilis 4B sebelum melanjutkan ke pekerjaan masinis 4C.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
 3. **Kereta.** Perbaiki detail fasad tiap stasiun, keberadaan palang di lapangan dan lingkungan sekitar jalur. Periksa performa di ponsel fisik.
-4. **Misi dan progres tersimpan.** Perluas sistem tarif, penilaian dan penyimpanan lokal dari pekerjaan becak ke moda lain. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
+4. **Misi dan progres tersimpan.** Perluas sistem tarif, penilaian dan penyimpanan lokal dari becak dan BST ke moda lain. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
 
 ## Pertokoan dan trotoar
 
@@ -712,11 +722,11 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | Shift | Berlari saat berjalan kaki |
 | 1 / 2 / 3 | Cerah, pagi, hujan |
 | Z | Klakson atau bel saat mengemudi. Saat berjalan kaki, arah BST, becak, kereta, lalu nonaktif |
-| Y | Pilih halte dan peran Batik Solo Trans |
+| Y | Pilih halte dan peran BST, mulai shift atau periksa status |
 | H | Beralih peran di bus atau kereta, atau nyalakan sirene damkar |
 | E | Turun atau pesan turun dari angkutan umum |
 | N | Pilih stasiun dan peran di Batara Kresna |
-| 4 | Pekerjaan dan dompet becak |
+| 4 | Pekerjaan becak, shift BST dan dompet bersama |
 | B | Jemput atau antar penumpang saat becak berhenti |
 | T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari sepuluh kendaraan |

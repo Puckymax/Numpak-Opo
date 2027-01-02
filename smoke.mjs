@@ -20,7 +20,7 @@ async function run() {
     hasTouch: !process.env.AVENUE && !process.env.PURWOSARI_ONLY && !process.env.SOLO_KOTA_ONLY,
     deviceScaleFactor: Number(process.env.TEST_DPR || 1),
     viewport:
-      process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
+      process.env.SHIFT_ONLY || process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
         ? { width: 390, height: 780 }
         : { width: 1360, height: 790 },
   })
@@ -42,7 +42,7 @@ async function run() {
       return 1
     }
   }
-  if (process.env.OFFLINE && (process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY)) {
+  if (process.env.OFFLINE && (process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)
@@ -67,7 +67,9 @@ async function run() {
     await p.waitForFunction(
       () => {
         const game = document.querySelector('#game')
-        return Math.abs(game.width / game.height - innerWidth / innerHeight) < 0.005
+        // Both dimensions are rounded down independently at fractional DPR.
+        const aspect = innerWidth / innerHeight
+        return Math.abs(game.width - game.height * aspect) <= Math.max(1, aspect)
       },
       undefined,
       { polling: 50 },
@@ -123,6 +125,58 @@ async function run() {
       selector,
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  if (process.env.SHIFT_ONLY) {
+    await p.addStyleTag({ content: '* { transition:none !important }' })
+    const press = async selector => {
+      await p.locator(selector).scrollIntoViewIfNeeded({ timeout: 8000 })
+      await tap(selector)
+    }
+    const fits = async () => assert(await p.locator('dialog').evaluate(d => d.scrollWidth <= d.clientWidth))
+    await resize(393, 793)
+    await step()
+    await press('#bus')
+    await shot('bus-potret')
+    await press('#shiftMenu')
+    await fits()
+    await shot('shift-potret')
+    await press('#close')
+    await press('#work')
+    await press('#jobBST')
+    await resize(320, 568)
+    await fits()
+    for (const [width, height] of [[320,568], [793,393], [568,320]]) {
+      await resize(width, height)
+      await fits()
+      const button = await p.locator('#shiftGo').boundingBox()
+      const panel = await p.locator('dialog').boundingBox()
+      assert(button.y + button.height <= panel.y + panel.height, JSON.stringify({width, button, panel}))
+      await shot('shift-' + width)
+    }
+    await press('#shiftGo')
+    for (const [w, h] of [[320,568], [393,793], [793,393], [568,320]]) {
+      await resize(w, h)
+      await step()
+      assert.match(await p.innerText('#shiftData'), /2 penumpang/)
+      assert(await p.locator('#alight').isHidden())
+      for (const selector of ['#shiftData', '#switchDuty', '#railCamera', '.manual.yellow']) {
+        const box = await p.locator(selector).boundingBox()
+        assert(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= w && box.y + box.height <= h, selector)
+      }
+      await shot('kabin-' + w)
+    }
+    await press('#switchDuty')
+    await fits()
+    await press('#cancelShift')
+    await press('#undoShift')
+    await press('#cancelShift')
+    await press('#confirmShift')
+    await step()
+    assert(await p.locator('#shiftData').isHidden())
+    assert(await p.locator('#alight').isVisible())
+    assert.equal(await p.evaluate(() => localStorage.getItem('numpak-opo:dompet:v2')), null)
+    assert.deepEqual(errors, [])
+    return
   }
   if(process.env.JOBS_ONLY){
     await p.addStyleTag({content:'* { transition:none !important }'})

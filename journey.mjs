@@ -221,8 +221,8 @@ const browser = await chromium.launch({
 })
 try {
   const p = await browser.newPage({
-    viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.SHIFT && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
+    viewport: process.env.MOBILE_METRICS || process.env.SHIFT_TOUCH ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
+    hasTouch: !(process.env.SHIFT && !process.env.SHIFT_TOUCH) && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
     deviceScaleFactor: process.env.SHIFT || process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
@@ -289,7 +289,7 @@ try {
     }
     assert.deepEqual(errors, [])
   } else if (process.env.SHIFT) {
-    await shiftJourney(p, screenshots)
+    await shiftJourney(p, screenshots, !!process.env.SHIFT_TOUCH)
     assert.deepEqual(errors, [])
   } else if (process.env.JOBS) {
     const shot=async name=>{

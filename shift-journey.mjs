@@ -15,8 +15,11 @@ export async function seedWallet(page) {
   )
 }
 
-export async function shiftJourney(p, screenshots) {
-  const click = (selector) => p.locator(selector).click({ timeout: 15000 })
+export async function shiftJourney(p, screenshots, touch) {
+  const click = (selector) => {
+    const button = p.locator(selector)
+    return touch ? button.tap({ timeout: 15000 }) : button.click({ timeout: 15000 })
+  }
   const press = (key) => p.keyboard.press(key)
   const step = (seconds) => p.evaluate((t) => journey.step(t), seconds)
   const wallet = () => p.evaluate(() => journey.trips.account.data)
@@ -30,20 +33,30 @@ export async function shiftJourney(p, screenshots) {
   const migrated = { ...legacy, history: [{ ...oldJob, kind: 'becak' }] }
   assert.deepEqual(await wallet(), migrated)
   assert.deepEqual(await stored(walletKey), migrated)
-  await press('4')
+  if (touch) await click('#work')
+  else await press('4')
   await click('#jobBST')
   await shot('shift')
   assert.match(await p.innerText('.shiftHero'), /4:30/)
   await click('#shiftGo')
   await step(0.1)
   assert.match(await p.innerText('#shiftData'), /2 penumpang/, await p.innerText('#notice'))
-  await p.keyboard.down('w')
+  const input = touch && (await p.context().newCDPSession(p))
+  if (touch) {
+    const b = await p.locator('#railControls [data-key="w"]').boundingBox()
+    await input.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: b.x + b.width / 2, y: b.y + b.height / 2 }],
+    })
+  } else await p.keyboard.down('w')
   await step(16)
   await shot('kabin')
-  await press('c')
-  await press('c')
-  await step(4)
-  await shot('jalan')
+  if (!touch) {
+    await press('c')
+    await press('c')
+    await step(4)
+    await shot('jalan')
+  }
   // Run all actors including lights and traffic. Stop before the final exchange.
   const arrive = () =>
     p.evaluate(() => {
@@ -76,7 +89,8 @@ export async function shiftJourney(p, screenshots) {
   assert.equal(route.impacts + route.hardBrakes, 0)
   assert(route.allowance > 0 && route.seconds - route.allowance >= 200)
   assert(route.seconds + 5 <= 270 + route.allowance)
-  await p.keyboard.up('w')
+  if (touch) await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  else await p.keyboard.up('w')
   await step(3.8)
   assert.deepEqual(await wallet(), migrated)
   await shot('gladag')
@@ -88,15 +102,107 @@ export async function shiftJourney(p, screenshots) {
   assert.equal(paid.history[0].total, 55000)
   assert.deepEqual(paid.history[1], migrated.history[0])
   await shot('gaji')
+  if (touch) {
+    for (const [width, height] of [
+      [320, 568],
+      [568, 320],
+      [793, 393],
+    ]) {
+      await p.setViewportSize({ width, height })
+      await p.waitForFunction(() => Math.abs(journey.cam.aspect - innerWidth / innerHeight) < 0.001)
+      await shot('gaji-' + width)
+      assert(
+        await p
+          .locator('dialog')
+          .evaluate((d) => d.scrollWidth <= d.clientWidth && d.scrollHeight <= d.clientHeight),
+        'Laporan ' + width,
+      )
+    }
+    await click('#shiftHistory')
+    await shot('riwayat-lanskap')
+    await click('#reportBack')
+    await p.setViewportSize({ width: 393, height: 793 })
+  }
   await click('#shiftHistory')
   assert.match(await p.innerText('.offers'), /BST 01[\s\S]*Pasar Pon/)
   await shot('riwayat')
   await click('#reportBack')
+  if (touch) await p.setViewportSize({ width: 568, height: 320 })
   await click('#shiftExit')
   assert((await step(1)).walking)
   assert.deepEqual(await wallet(), paid)
   assert.deepEqual(await stored(legacyKey), legacy)
+  if (touch) return
   await p.reload()
   await p.waitForFunction(() => !!window.journey?.step, undefined, { polling: 200 })
   assert.deepEqual(await wallet(), paid)
+  // Role changes and alighting require a confirmed cancellation. No payment.
+  const start = async () => {
+    await press('y')
+    await click('#shiftMenu')
+    await click('#shiftGo')
+    await step(2)
+    assert.match(await p.innerText('#duty'), /SHIFT SOPIR/)
+  }
+  await start()
+  await press('h')
+  await click('#cancelShift')
+  await click('#undoShift')
+  await click('#shiftGo')
+  await press('e')
+  await click('#cancelShift')
+  await click('#confirmShift')
+  await step(0.1)
+  assert.equal(await p.evaluate(() => journey.bus.role), 'driver')
+  assert(await p.locator('#shiftData').isHidden())
+  await press('h')
+  assert.equal(await p.evaluate(() => journey.bus.role), 'passenger')
+  await press('x')
+  assert((await step(0.5)).walking)
+  assert.deepEqual(await wallet(), paid)
+
+  // Repeat with a hard brake and a confirmed skip.
+  await start()
+  await p.keyboard.down('w')
+  await step(14)
+  await p.keyboard.up('w')
+  await p.keyboard.down('Space')
+  await step(0.3)
+  await p.keyboard.up('Space')
+  await press('y')
+  await click('#skipBus')
+  await click('#confirmShift')
+  await step(0.1)
+  assert.match(await p.innerText('#shiftData'), /Tanpa bonus waktu/)
+  await press('y')
+  assert.equal(await p.locator('.bstLine .miss').count(), 1)
+  await shot('status')
+  await click('#shiftGo')
+  await p.keyboard.down('w')
+  const missed = await arrive()
+  await p.keyboard.up('w')
+  assert.deepEqual(
+    missed.stops.map((s) => s.index),
+    [0, 2, 3, 4],
+  )
+  await step(5)
+  const last = await wallet()
+  const penalty = last.history[0]
+  assert.equal(penalty.hardBrakes, 1)
+  assert.equal(penalty.impacts, 0)
+  assert.equal(penalty.stars, 3)
+  assert.equal(penalty.punctual, 0)
+  assert.equal(penalty.deduction, 5000)
+  assert.equal(penalty.total, 32500)
+  assert.equal(last.balance, 97500)
+  assert.equal(last.count, 3)
+  await shot('potongan')
+  await click('#close')
+  await step(10)
+  await press('h')
+  await step(2)
+  assert.deepEqual(await wallet(), last)
+  assert.deepEqual(await stored(walletKey), last)
+  assert.deepEqual(await stored(legacyKey), legacy)
+  console.log('Saldo setelah pembatalan dan shift dengan potongan', last.balance)
 }

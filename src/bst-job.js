@@ -62,10 +62,10 @@ export function bstJob({ bus, account, dialog, close, start, leave, history, has
     show(
       title,
       `
-      <div class="shiftHero">
+      <div class="shiftRoute"><div class="shiftHero">
         <div>${badge} BATIK SOLO TRANS</div>
         <strong>${route}</strong>
-        <span>${shift ? 'Waktu' : 'Target'} ${timer} · 5 halte</span>
+        <span>${shift ? 'Waktu' : 'Target'} ${timer}${shift ? '' : ' · 5 halte'}</span>
         ${coach}
       </div>
       <div class="bstLine">${progress(shift)}</div>
@@ -73,20 +73,21 @@ export function bstJob({ bus, account, dialog, close, start, leave, history, has
        <div>${shift ? 'Sebelum bonus' : 'Maksimal'}<strong>${rupiah(Math.max(0, income))}</strong></div>
        <div>${shift ? 'Penumpang' : 'Gaji pokok'}<strong>${shift ? shift.passengers : rupiah(shiftRates.base)}</strong></div>
        <div>${shift ? 'Kenyamanan' : 'Saldo'}<strong>${shift ? '★ ' + pay.stars + ' / 5' : rupiah(account.data.balance)}</strong></div>
-      </div>
+      </div></div>
+      <div class="shiftInfo">
       ${
         shift
           ? `<p>${shift.hardBrakes} rem keras · ${shift.impacts} benturan · ${shift.skipped.length} halte terlewat<br>Tambahan waktu antrean ${clockText(shift.allowance)}</p>`
-          : `<p>Terima Rp2.500 per penumpang. Layani semua halte tepat waktu untuk bonus Rp10.000. Kenyamanan memberi hingga Rp5.000 lagi.</p>`
+          : `<p>Rp2.500 per penumpang. Bonus rute lengkap tepat waktu Rp10.000 dan kenyamanan hingga Rp5.000.</p>`
       }
-      <p>Tahan <b>W / Maju</b> setelah penumpang naik. Bus mengikuti lajur dan berhenti otomatis. Rem perlahan. Tunggu penumpang turun di Gladag untuk menerima gaji.</p>
+      <p>Tahan <b>W / Maju</b>. Bus mengikuti lajur dan berhenti otomatis. Tunggu penumpang turun di Gladag untuk menerima gaji.</p>
       ${!shift && hasFare() ? '<p class="shiftWarning">Selesaikan pekerjaan becak sebelum memulai shift.</p>' : ''}
       <button class="yellow shiftAction" id="shiftGo" ${!shift && hasFare() ? 'disabled' : ''}>${shift ? 'Lanjutkan shift' : 'Mulai shift dari Sriwedari'}</button>
       ${shift ? `<div class="shiftActions">${bus.canSkip ? `<button id="skipBus">Lewati ${bus.next.name}</button>` : ''}<button id="cancelShift">Batalkan shift</button></div>` : ''}
       <details><summary>Penilaian dan potongan</summary>
-       <p>Halte terlewat mengurangi Rp5.000, satu bintang dan bonus tepat waktu. Benturan mengurangi Rp7.500 dan dua bintang. Rem keras mengurangi satu bintang. Lima bintang memberi Rp5.000, empat memberi Rp2.500. Waktu merayap karena antrean saat menahan Maju mendapat tambahan waktu.</p>
+       <p>Halte terlewat mengurangi Rp5.000, satu bintang dan bonus tepat waktu. Benturan mengurangi Rp7.500 dan dua bintang. Rem keras mengurangi satu bintang. Lima bintang memberi Rp5.000, empat memberi Rp2.500. Saat kamu menahan Maju, target bertambah sesuai waktu yang hilang karena antrean.</p>
        <p>Shift aktif tidak tersimpan. Membatalkan shift mengembalikan mode bebas tanpa gaji.</p>
-      </details>`,
+      </details></div>`,
     )
     $('#shiftGo').onclick = shift ? close : start
     if (shift) {
@@ -112,11 +113,12 @@ export function bstJob({ bus, account, dialog, close, start, leave, history, has
     const detail = (name, value) => `<div>${name}<span>${value}</span></div>`
     show(
       'Shift selesai',
-      `<div class="bill">
+      `<div class="bill"><section class="shiftResult">
       <div class="receiptLine">${badge} ${route}</div>
       <span class="stars" aria-label="${item.stars} bintang">${'★'.repeat(item.stars)}<span>${'★'.repeat(5 - item.stars)}</span></span>
       <p>${5 - item.skipped.length}/5 halte · ${item.hardBrakes} rem keras · ${item.impacts} benturan<br>
-      Waktu ${clockText(item.seconds)} · Target ${clockText(item.deadline + item.allowance)} termasuk antrean</p>
+      Durasi ${clockText(item.seconds)} · Antrean ${clockText(item.allowance)}<br>
+      Waktu bersih ${clockText(item.seconds - item.allowance)} · Target ${clockText(item.deadline)}</p></section>
       ${detail('Gaji pokok', rupiah(item.base))}
       ${detail(item.passengers + ' penumpang', rupiah(item.tickets))}
       ${detail('Bonus tepat waktu', rupiah(item.punctual))}
