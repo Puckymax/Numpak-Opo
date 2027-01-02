@@ -48,13 +48,13 @@ async function run() {
       return 1
     }
   }
-  if (process.env.OFFLINE && (process.env.WARUNG_ONLY || process.env.MARKET_ONLY)) {
+  if (process.env.OFFLINE && (process.env.FUEL_ONLY || process.env.WARUNG_ONLY || process.env.MARKET_ONLY)) {
     // Migrate a v4 wallet in the standalone build with networking disabled.
     const account = wallet([], { getItem: () => null, setItem() {} })
     account.credit(freightPay(hauls[0], 100, 0))
     await p.addInitScript(([key, data]) => localStorage.setItem(key, JSON.stringify(data)), [garageKey, account.data])
   }
-  if (process.env.OFFLINE && (process.env.MARKET_ONLY || process.env.WARUNG_ONLY || process.env.AMBIENCE_ONLY || process.env.SOLAR_ONLY || process.env.FORECAST_ONLY || process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
+  if (process.env.OFFLINE && (process.env.FUEL_ONLY || process.env.MARKET_ONLY || process.env.WARUNG_ONLY || process.env.AMBIENCE_ONLY || process.env.SOLAR_ONLY || process.env.FORECAST_ONLY || process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)
@@ -106,6 +106,33 @@ async function run() {
   )
   assert(await p.locator('#load').isHidden(), errors.join('\n'))
   console.log('WebGL ready')
+  if (process.env.OFFLINE && process.env.FUEL_ONLY) {
+    await click('#map')
+    await click('#goSpbu')
+    await step()
+    async function drive(key, frames) {
+      await p.keyboard.down(key)
+      for (let i = 0; i < frames; i++) await step()
+      await p.keyboard.up(key)
+    }
+    await drive('w',11)
+    await drive('Space',7)
+    assert.equal(await p.textContent('#fuel b'),'Isi BBM')
+    await click('#fuel')
+    await click('[data-ml="1000"]')
+    await click('#fillFuel')
+    for (let i = 0; i < 29; i++) await step()
+    assert.match(await p.innerText('#fuelDone'),/Lunas/)
+    const saved = key => p.evaluate(key => JSON.parse(localStorage.getItem(key)), key)
+    assert.equal((await saved(garageKey)).balance,70000)
+    const data = await saved(walletKey)
+    assert.equal(data.balance,57000)
+    assert.deepEqual(data.fuel.sold,{ ron92:1000 })
+    assert(data.fuel.tanks[0]>39900 && data.fuel.tanks[0]<40000)
+    assert.deepEqual(errors,[])
+    console.log('SPBU offline, cadangan v4 dan BBM v5 lulus')
+    return
+  }
   if (process.env.OFFLINE && process.env.MARKET_ONLY) {
     await click('#map')
     await click('#goMarket')

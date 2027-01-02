@@ -1,3 +1,5 @@
+import { burn, fuelMeter, grades, litres, specs } from './fuel.mjs'
+import { fuelPanel } from './fuel-panel'
 import { lane as pumpLane, entry as pumpEntry } from './spbu.mjs'
 import { shopping } from './market-panel'
 import { orderMeal } from './warung-panel'
@@ -74,6 +76,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import * as T from 'three'
 import {
   createIcons,
+  Fuel,
   Wallet,
   CloudSun,
   BusFront,
@@ -100,6 +103,7 @@ const asset = (file) => window.localAssets?.[file] || 'assets/' + file
 const icons = () =>
   createIcons({
     icons: {
+      Fuel,
       Wallet,
       CloudSun,
       BusFront,
@@ -191,6 +195,8 @@ async function main() {
   const activity = neighbourhood(scene, world)
   const vehicles = fleet.map((_, i) => vehicle(i, undefined, false, gt.scene))
   const trips = service(world.mainAt)
+  const tank = fuelMeter(trips.account)
+  let filling = null, lastDuty, dutyFuel
   const ojek = ojekService(world.mainAt, trips.account)
   const courier = courierService(world.mainAt, trips.account)
   const motorJob = () => courier.current ? courier : ojek.current ? ojek : null
@@ -352,6 +358,7 @@ async function main() {
     foot.park(id, x, z, angle, model, player.parts)
   }
   function onFoot(u, v, yaw) {
+    stopFill()
     selectGuide(null)
     foot.transition = null
     park()
@@ -385,6 +392,7 @@ async function main() {
     toast('Peron ' + p.station.name + ' • X untuk berinteraksi')
   }
   function interact() {
+    if (filling) return toast("Ketuk Batal sebelum turun")
     if (freight.current) return shipping.status()
     if (operator.current) return earthworks.status()
     if (fire.current) return fireAction()
@@ -540,6 +548,7 @@ async function main() {
     spawn(u, v, a, b)
   }
   function spawn(u, v, a, b) {
+    stopFill()
     if (trips.ride) {
       trips.cancel()
       toast('Perjalanan dibatalkan • Pindah lokasi')
@@ -555,6 +564,7 @@ async function main() {
     mode = 0
   }
   function select(i) {
+    stopFill()
     if (foot.active) {
       document.body.classList.remove('onFoot')
       foot.unpark()
@@ -964,6 +974,7 @@ async function main() {
     c.restore()
   }
   function dialog(title, body) {
+    stopFill()
     benchmark.suspend()
     keys = {}
     $('#inspect')?.remove()
@@ -1656,6 +1667,7 @@ async function main() {
           ['Shift', 'Tahan untuk lari • WASD berjalan'],
           ['5', 'Waktu Solo dan laju simulasi'],
           ['6', 'Atur cuaca • tahan ikon cuaca'],
+          ['7', 'Tangki, SPBU dan bantuan BBM'],
           ['1 / 2 / 3', 'Cerah, pagi atau hujan • ikon cuaca'],
           ['Z', 'Klakson atau bel saat mengemudi • panduan saat berjalan'],
           ['Y', 'Batik Solo Trans • penumpang atau pengemudi'],
@@ -1678,6 +1690,123 @@ async function main() {
         '</div>',
     )
   }
+  const duty = () => motorJob()?.current || freight.current || fire.current || operator.current
+  const driving = () => specs[id] && !foot.active && !foot.taxi && !foot.transition && !line.role && !bus.role
+  const dry = () => specs[id] && !duty() && !tank.amount(id)
+  const pumpHint = () => world.spbu.bay(x,z,angle)
+  function useFuel(dt, previous, job) {
+    const hydraulics = id === 5 && (keys.q || keys.e || keys.j || keys.k || keys.a || keys.d || operator.current?.motion)
+    const load = freight.current?.phase === 'drive' ? freight.current.job.tons :
+      id === 7 ? 5 : id === 6 ? 3 : ojek.onboard ? .08 : 0
+    // Work vehicles use a separate employer-paid tank, including on return from a job.
+    if (job) {
+      if (job !== lastDuty) {
+        lastDuty = job
+        dutyFuel = specs[id].capacity
+      }
+      dutyFuel -= burn(id,dt,previous,velocity,load,hydraulics)
+      if (dutyFuel <= 0) dutyFuel = specs[id].capacity
+      return
+    }
+    const start = tank.amount(id)
+    tank.move(id,dt,previous,velocity,load,hydraulics)
+    const left = tank.amount(id), low = specs[id].capacity / 10
+    if (start && !left) toast('BBM habis • Berhenti lalu ketuk indikator BBM')
+    else if (start > low && left <= low) toast('BBM menipis • Tekan 7 atau ketuk indikator')
+  }
+  function stopFill() {
+    tank.flush()
+    if (!filling) return
+    ;({az,el,zoom,mode} = filling.camera)
+    filling = null
+    world.spbu.connect(null)
+    $('#fuelProgress').hidden = true
+    keys = {}
+  }
+  function fuelMenu() {
+    if (!driving()) return
+    if (duty()) return toast('BBM kendaraan dinas ditanggung pemberi kerja')
+    if (filling) {
+      stopFill()
+      return toast('Pengisian dibatalkan • Saldo tetap')
+    }
+    tank.flush()
+    trips.account.refresh()
+    updateWallet()
+    fuelPanel({id,name:fleet[id][0],expected:tank.amount(id),account:trips.account,
+      hint:pumpHint(),stopped:Math.abs(velocity)<.05,dialog,visitPump,order:startFill})
+  }
+  function startFill(order) {
+    if (!modal.open || filling || order.id !== id || !driving() || duty() || Math.abs(velocity)>=.05) return
+    close()
+    $('#notice').style.opacity = 0
+    velocity = 0
+    if (order.grade === 'aid') return settleFuel(order)
+    if (pumpHint() !== 'Isi BBM') return
+    filling = {...order, elapsed:0, duration:2.8+Math.min(7,order.ml/3800), camera:{az,el,zoom,mode}}
+    const [u,d] = world.spbu.local(x,z)
+    const [, , ,half,width] = fleet[id]
+    const side = width*.91, back = half*(width<.6 ? -.16 : width>1.1 ? -.17 : .49)
+    const delta = angle-world.spbu.yaw
+    world.spbu.connect([u+side*cos(delta)+back*sin(delta),width>1.1?1.04:.84,d+back*cos(delta)-side*sin(delta)])
+    mode = 0
+    az = .69
+    el = .16
+    zoom = width>1.1 ? 1.46 : 1.16
+    $('#fuelProgress').hidden = false
+    writeText('#fuelProgress b',grades[order.grade].name+' • Jalur 01')
+    advanceFill(0)
+  }
+  function advanceFill(dt) {
+    const f = filling
+    if (id !== f.id || pumpHint() !== 'Isi BBM' || !driving() || duty()) return stopFill()
+    f.elapsed += dt
+    if (f.elapsed >= f.duration) {
+      stopFill()
+      return settleFuel(f)
+    }
+    const progress = f.elapsed/f.duration
+    const pumped = Math.floor(progress*f.ml)
+    if (f.last === pumped) return
+    f.last = pumped
+    $('#fuelProgress progress').value = progress
+    writeText('#fuelProgress span',litres(pumped)+' • '+rupiah(pumped*grades[f.grade].rate))
+  }
+  function settleFuel({id,grade,ml,expected,serial}) {
+    const result = trips.account.refuel(id,grade,ml,expected,serial)
+    updateWallet()
+    if (result !== 'bought') return toast('Pengisian gagal • Periksa saldo dan tangki')
+    if (grade === 'aid') return toast('Bantuan darurat • '+litres(ml)+' gratis')
+    const {name,rate} = grades[grade]
+    dialog('SPBU Manahan',`<section class="fuelPanel" id="fuelDone">
+      <div class="fuelLine"><b>Lunas • Jalur 01</b><span>${fleet[id][0]}</span></div>
+      <p>${name} • ${litres(ml)} × ${rupiah(1000*rate)} / L</p>
+      <div class="fuelLine">Total dibayar<strong>${rupiah(ml*rate)}</strong></div>
+      <div class="fuelLine">Isi tangki<b>${litres(tank.amount(id))}</b></div>
+      <div class="fuelLine">Sisa saldo<b>${rupiah(trips.account.data.balance)}</b></div>
+      <button class="yellow" id="fuelLeave">Lanjut berkendara</button></section>`)
+    $('#fuelLeave').onclick = close
+  }
+  function fuelHud() {
+    const visible = !!driving(), gauge = $('#fuel')
+    if (gauge.hidden === visible) gauge.hidden = !visible
+    if (!visible) return
+    const job = duty()
+    const ml = job ? (job === lastDuty ? dutyFuel : specs[id].capacity) : tank.amount(id)
+    const pct = Math.ceil(ml*100/specs[id].capacity)
+    const hint = pumpHint()
+    const title = job ? 'Dinas '+pct+'%' : filling ? 'Mengisi…' : !ml ? 'Habis' :
+      hint === 'Isi BBM' && Math.abs(velocity)>=.05 ? 'Berhenti' : hint || pct+'%'
+    writeText('#fuel b',title)
+    if (gauge.dataset.pct !== String(pct)) {
+      gauge.dataset.pct = pct
+      gauge.style.setProperty('--fill',pct+'%')
+      gauge.classList.toggle('low',pct<=10)
+    }
+    gauge.classList.toggle('ready',title==='Isi BBM')
+  }
+  $('#fuel').onclick = $('#fuelProgress button').onclick = fuelMenu
+  window.addEventListener('pagehide',stopFill)
   function visitPump() {
     close()
     if (foot.active) select(id)
@@ -2278,6 +2407,7 @@ async function main() {
     }
     if ([' ', 'w', 's', 'a', 'd', 'escape'].includes(k)) e.preventDefault()
     if (e.repeat) return
+    if (k === '7') return fuelMenu()
     if (k === 'x' || (k === 'e' && (foot.active || foot.taxi || line.role || bus.role || id !== 5))) {
       e.preventDefault()
       interact()
@@ -2529,6 +2659,7 @@ async function main() {
     world.market.advance(dt, x, z)
     world.warung.advance(clock, dt, x, z)
     const [, , , base, r] = fleet[id]
+    const previous = velocity, job = duty(), usingFuel = driving() && !filling
     const person = foot.active || foot.taxi
     const platform = foot.active ? foot.platform(x, z).sample(x, z) : null
     const control = keys[' '] ? -2 : keys.s ? -1 : keys.w ? 1 : 0
@@ -2578,7 +2709,9 @@ async function main() {
         updateWallet()
         earthworks.receipt(slip)
       }
-    } else if (!foot.taxi && !bus.role) driveRoad(dt)
+    } else if (filling) advanceFill(dt)
+    else if (!foot.taxi && !bus.role) driveRoad(dt)
+    if (usingFuel && driving() && job === duty()) useFuel(dt,previous,job)
     if (fire.current) {
       const c=fire.current
       const phase=c.phase
@@ -2654,7 +2787,7 @@ async function main() {
   }
   function driveRoad(dt) {
     const [, max, acc, base, r] = fleet[id]
-    const gas = input('w', 's')
+    const gas = dry() ? 0 : input('w', 's')
     if (mode === 0 && !drag && Math.abs(velocity) > 1) az *= Math.exp(-dt * 3)
     if (mode !== 3) heading += (angle - heading) * (1 - Math.exp(-6 * dt))
     turn += (input('a', 'd') - turn) * (1 - Math.exp(-9 * dt))
@@ -2668,7 +2801,7 @@ async function main() {
     let speed = Math.abs(velocity)
     const priorAngle = angle
     angle +=
-      turn * dt * (id === 5 ? 1.05 : clamp((velocity / base) * (0.55 / (1 + speed * 0.07)), -1.4, 1.4))
+      turn * dt * (id === 5 ? (dry() ? 0 : 1.05) : clamp((velocity / base) * (0.55 / (1 + speed * 0.07)), -1.4, 1.4))
     const u = x - sin(angle) * dt * velocity,
       v = z - cos(angle) * dt * velocity
     if ((speed || angle !== priorAngle) && clipsShelter(u, v, angle)) {
@@ -2748,6 +2881,7 @@ async function main() {
     if (id === 5) {
       const { base, boom, stick } = player.parts
       if (velocity) player.parts.tracks(velocity * dt)
+      if (dry()) return
       const previousLift = boom.rotation.x
       const swivel = base.rotation.y + dt * input('q', 'e')
       if (swivel !== base.rotation.y && !clipsShelter(x, z, angle, id, swivel)) base.rotation.y = swivel
@@ -2876,6 +3010,7 @@ async function main() {
     if (element.textContent !== String(value)) element.textContent = value
   }
   function hud(now) {
+    fuelHud()
     updateTime()
     if (freight.current) freightHud(freight.current, writeText)
     if (operator.current) operatorHud(operator.current, writeText)
@@ -3043,6 +3178,7 @@ async function main() {
           ? 'Batara Kresna • ' + line.destination.name
           : inStation ? 'Stasiun ' + station.station.name
           : Math.hypot(x - 156, z + 1421) < 32 ? 'Stasiun Solo Balapan'
+          : world.spbu.near(x,z,16) ? 'SPBU Manahan'
           : inStadium(x, z) ? 'Stadion Manahan'
           : kartasuraArea(x,z)?.name || southArea(x,z)?.name || wonogiriArea(x,z)?.name || (inHeritage(x,z) ? 'The Heritage Palace'
           : inPasar(x,z) ? 'Pasar Gede'
@@ -3058,7 +3194,7 @@ async function main() {
       const source = bus.role ? 'bus' : line.role ? 'rail' : foot.active ? 'foot' : foot.taxi ? 9 : id
       const throttle = !!(keys.w || foot.taxi || operator.current?.motion || (id === 5 && (keys.j || keys.k || keys.q || keys.e)))
       sounds.update(
-        source,
+        driving() && (filling || dry()) ? 'off' : source,
         velocity,
         foot.taxi ? speed / fleet[9][1] : ratio,
         throttle,
@@ -3074,6 +3210,7 @@ async function main() {
   document.addEventListener('visibilitychange', () => {
     benchmark.suspend()
     if (document.hidden) {
+      tank.flush()
       daylight.persist()
       sounds?.silence()
     }

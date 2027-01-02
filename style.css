@@ -2294,3 +2294,60 @@ dialog:has(.mart) h2 {font-size:24px}
   .mart footer {grid-row:3 / span 2;flex-wrap:wrap}
   .mart footer button {min-width:144px}
 }
+
+/* SPBU Manahan */
+#fuel {
+  position:absolute; left:50%; top:-39px; margin-left:-69px; width:138px; height:39px;
+  border-radius:12px; background:#09131ef2; font-size:15px; padding-bottom:6px;
+  --gas:#44dfb1;
+}
+#fuel.low { --gas:#ff7961; }
+#fuel.ready { color:var(--y); border-color:var(--y); }
+#fuel svg { color:var(--gas); width:18px; }
+#fuel span {
+  position:absolute; bottom:5px; height:4px; left:14px; right:14px; border-radius:2px;
+  background:linear-gradient(90deg,var(--gas) var(--fill),#ffffff38 var(--fill));
+}
+#fuelProgress {
+  position:fixed; bottom:16%; left:50%; transform:translateX(-50%); padding:13px 15px;
+  display:grid; grid-template-columns:1fr auto; gap:6px 20px; background:#081421f7;
+  border:1px solid #ffffff42; border-radius:16px; font-size:15px;
+  width:min(335px,92vw); font-variant-numeric:tabular-nums;
+}
+#fuelProgress button { grid-area:1/2/4/3; padding:0 12px; align-self:center; }
+#fuelProgress progress { width:100%; accent-color:var(--y); height:9px; }
+#fuel[hidden], #fuelProgress[hidden] { display:none; }
+dialog:has(.fuelPanel) { width:min(440px,94vw); padding:20px; }
+dialog:has(.fuelPanel) .heading { margin-bottom:14px; }
+dialog:has(.fuelPanel) h2 { font-size:26px; }
+.fuelPanel, .fuelOrder, .fuelInfo { display:grid; gap:12px; font-size:15px; font-variant-numeric:tabular-nums; }
+.fuelPanel small { text-align:center; color:#b9ccdc; }
+.fuelPanel p { margin:4px 0; line-height:1.55; color:#beccda; }
+.fuelLine,.fuelChoices,.fuelGrades { display:flex; align-items:center; justify-content:space-between; gap:7px; }
+.fuelGrades button,.fuelChoices button { flex:1; height:40px; font-size:14px; border-radius:10px; }
+.fuelPanel strong { font:21px H; color:var(--y); }
+.fuelGrades button { flex-direction:column; height:72px; gap:3px; }
+.fuelGrades strong { font:18px H; color:var(--grade); }
+.fuelGrades [aria-pressed=true] { background:color-mix(in srgb,var(--grade) 12%,#0e1923); border:2px solid var(--grade); }
+.fuelPanel input { width:100%; margin:0; height:28px; accent-color:var(--y); cursor:pointer; }
+#fillFuel:disabled { color:#b3bfd3; background:#293540; border-color:transparent; cursor:default; transform:none; }
+#fuelAid, #fuelDone b { color:#64e6c3; }
+.tankBar { display:flex; height:9px; border-radius:6px; background:#ffffff21; overflow:hidden; }
+.tankBar i { background:#44dfb1; }
+#extraFuel { background:var(--y); }
+@media (max-width:450px), (max-height:570px) {
+  dialog:has(.fuelPanel) { padding:13px; max-height:96dvh; }
+  dialog:has(.fuelPanel) .heading { margin-bottom:8px; }
+  dialog:has(.fuelPanel) h2 { font-size:22px; }
+  .fuelPanel,.fuelOrder,.fuelInfo { font-size:14px; gap:8px; }
+  .fuelGrades button { font-size:13px; }
+  #fuelProgress { bottom:34%; font-size:14px; }
+}
+@media (max-height:450px) {
+  #fuel { left:-30%; top:38%; }
+  #fuelProgress { bottom:23%; }
+}
+@media (min-width:540px) and (max-height:570px) {
+  dialog:has(.fuelOrder) { width:min(95vw,720px); }
+  .fuelPanel:has(.fuelOrder) { grid-template-columns:1fr 1fr; gap:20px; align-items:center; }
+}

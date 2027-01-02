@@ -14,7 +14,11 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Peta **M → SPBU Manahan** membawa kendaraan ke jalur 01 di dekat Jl. Mayor Jenderal MT. Haryono. Tapak mengikuti [OpenStreetMap way 329257083](https://www.openstreetmap.org/way/329257083) © kontributor OpenStreetMap. Arsitektur, tata pompa, petugas dan antrean motor merupakan interpretasi untuk gim.
 
-Fondasi BBM tersedia di kode sumber untuk sembilan kendaraan bermotor. Isi awal tangki 60%. Harga dan kapasitas merupakan simulasi. Data tangki dan biaya BBM memakai bagian `fuel` opsional di dompet v5. Jalankan `node --test fuel.test.mjs` untuk memeriksa transaksi, konsumsi dan bantuan darurat.
+**Cara mengisi** • Ikuti panah, lalu rem sampai indikator di atas speedometer menampilkan **Isi BBM**. Ketuk indikator atau tekan **7**, pilih produk dan volume, kemudian tekan **Isi dan bayar**. Saldo baru dipotong saat pengisian selesai. Tombol **Batal** melepas selang tanpa membebankan biaya. Tombol **Saldo** menyesuaikan volume dengan uang yang tersedia dan ruang tangki. Minimum 0,5 L kecuali sisa ruang lebih kecil.
+
+**Di perjalanan** • Tekan **7** untuk melihat tangki dan perkiraan jangkauan. Pada 10% muncul peringatan. Saat kosong, kendaraan meluncur hingga berhenti. Rem dan buka menu BBM untuk meminta bantuan gratis 0,5 L atau 2 L untuk kendaraan berat. BBM kendaraan dinas ditanggung pemberi kerja. Sepeda, skateboard dan becak tidak memakai BBM.
+
+Sembilan kendaraan bermotor memiliki tangki masing-masing. Isi awal tangki 60%. Harga dan kapasitas merupakan simulasi. Data tangki dan biaya BBM memakai bagian `fuel` opsional di dompet v5. Jalankan `node --test fuel.test.mjs` untuk memeriksa transaksi, konsumsi dan bantuan darurat.
 
 ## Tahap 6C • Minimarket
 
