@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 6D](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,50 MB, versi gim dari [`7c1cb7c`](https://github.com/Puckymax/Numpak-Opo/commit/7c1cb7c59f91f0a14494c38de1c717281ce3d60c)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 6E](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,51 MB, versi gim dari [`9f35c80`](https://github.com/Puckymax/Numpak-Opo/commit/9f35c805ac19f968c0f286fb63bfef1146b0debd)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -18,7 +18,9 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Mobil dan motor dari Jl. Diponegoro berbelok kiri ke Jl. Slamet Riyadi arah Gladag. Dari posisi awal, maju sekitar 50 meter sampai mendekati zebra cross. Di luar perjalanan aktif, kamu juga bisa menekan **M → Zebra Cross** untuk langsung ke lokasi. Perhatikan sein, kendaraan yang mulai bergerak bergiliran dan lampu simpang saat penyeberang selesai melintas. Untuk melihat dari samping, gunakan kamera bebas atau berjalan ke trotoar utara.
 
-Lampu samping meminta giliran saat ada antrean. Kendaraan menunggu ruang keluar termasuk untuk BST. Arah arus dan pengaturan sinyal adalah simulasi berdasarkan geometri peta gim. Jalankan `SOLAR=junction SHOTS=screenshots/simpang node journey.mjs` dengan server aktif untuk mengulang pengujian.
+Lampu samping meminta giliran saat ada antrean. Kendaraan menunggu ruang keluar termasuk untuk BST. Saat hujan, mobil dan motor memperlambat belokan dari maksimal 15 menjadi sekitar 13 km/jam. Arah arus dan pengaturan sinyal adalah simulasi berdasarkan geometri peta gim. Aturan satu arah yang berlaku di lapangan belum terverifikasi.
+
+**Rilis 6E** • 210 tes otomatis lulus. Selama 240 detik simulasi hujan, delapan kendaraan bergabung dengan jarak minimum antrean samping 1,40 m. Uji terpisah tiga lajur padat meloloskan 24 dari 24 kendaraan. Jalankan `SOLAR=junction SHOTS=screenshots/simpang node journey.mjs` dengan server aktif untuk mengulang pengujian.
 
 ## Tahap 6D • SPBU Manahan
 
@@ -951,7 +953,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**6E sedang dikembangkan** • Simpang Ngarsopuro dengan arus belok kiri dari Diponegoro. Jalankan `node --test junction.test.mjs` untuk menguji jalur, prioritas penyeberang, antrean, ruang BST dan fase sinyal.
+**Usulan 6F** • Verifikasi arah jalan dan aturan belok di Ngarsopuro sebelum menambahkan arus kedua. Uji antrean yang meluas ke simpang berikutnya, termasuk saat BST berhenti dan Batara Kresna melintas. Pertahankan sepuluh pengujian di `node --test junction.test.mjs`.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
