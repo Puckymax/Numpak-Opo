@@ -1799,8 +1799,8 @@ async function main() {
         g.visible = true
         g.position.set(0, 0, 0)
         g.rotation.set(0, 0, 0)
-        const h = [0.59,0.64,0.61,0.55,0.115,2.59,1.71,1.71,0.63,0.88][i]
-        const d = [5.51, 2.49, 2.45, 2.23, 1.17, 11.26, 8.93, 8.93, 2.53, 3.56][i]
+        const h = [0.59,0.64,0.61,0.55,0.115,2.59,1.71,1.71,0.63,0.88,1.85,1.7][i]
+        const d = [5.51, 2.49, 2.45, 2.23, 1.17, 11.26, 8.93, 8.93, 2.53, 3.56, 9.35, 9.35][i]
         c.position.set(d * 0.78, h + d * (i === 4 ? .55 : .26), -d * 0.63)
         c.lookAt(0, h, i === 5 ? -1 : 0)
         renderer.render(s, c)
@@ -1948,10 +1948,10 @@ async function main() {
     if (!dirty) return
     dirty = false
     const i = showIndex,
-      h = [0.59, 0.636, 0.604, 0.55, 0.115, 2.59, 1.71, 1.71, 0.63, 0.88][i]
-    const distance = [6.74, 3.12, 3.21, 2.96, 1.39, 14.97, 11.78, 11.78, 3.25, 5.36][i] * dolly
+      h = [0.59, 0.636, 0.604, 0.55, 0.115, 2.59, 1.71, 1.71, 0.63, 0.88, 1.85, 1.7][i]
+    const distance = [6.74, 3.12, 3.21, 2.96, 1.39, 14.97, 11.78, 11.78, 3.25, 5.36, 12.2, 12.2][i] * dolly
     studioCam.aspect = cam.aspect
-    const d = distance * Math.max(1, (i === 0 || [5, 6, 7].includes(i) ? 1.62 : 1.1) / cam.aspect)
+    const d = distance * Math.max(1, (i === 0 || [5, 6, 7, 10, 11].includes(i) ? 1.62 : 1.1) / cam.aspect)
     studioCam.far = Math.max(132, d + 24)
     studioCam.updateProjectionMatrix()
     const center = i === 5 ? -1.23 : 0
@@ -2239,10 +2239,10 @@ async function main() {
     })
     climate.update(clock, bus.role ? busView !== 2 : line.role ? railView !== 2 : !foot.active && mode === 1)
     const driving = !line.role && !bus.role && !foot.active && !foot.taxi
-    const spray = driving && [0, 1, 2, 3, 6, 7, 8, 9].includes(id)
+    const spray = driving && [0, 1, 2, 3, 6, 7, 8, 9, 10, 11].includes(id)
     mist.update(clock, climate, model, fleet[id], driving && mode === 1 && id === 0, spray ? velocity : 0)
     if (player.parts.wipers) player.parts.wipers.visible = !mist.pane.visible
-    const lamps = driving && climate.current !== 0 && [0, 1, 2, 6, 7, 8].includes(id)
+    const lamps = driving && climate.current !== 0 && [0, 1, 2, 6, 7, 8, 10, 11].includes(id)
     if (player.parts.headlight) player.parts.headlight.emissiveIntensity = lamps ? 3.8 : 0.52
     if (beam) {
       beam.intensity = lamps ? (climate.current === 2 ? 84 : 46) : 0
@@ -2411,7 +2411,7 @@ async function main() {
       (w) =>
         (w.rotation.x -=
           (dt * velocity) /
-          (id === 0 ? 0.384 : id === 6 || id === 7 ? 0.54 : player.parts.radius || 0.326)),
+          (id === 0 ? 0.384 : player.parts.truckWheel ? 0.54 : player.parts.radius || 0.326)),
     )
     player.brake.emissiveIntensity = brake ? 3.6 : 0.85
     if (id === 0) {

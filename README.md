@@ -1,6 +1,6 @@
 # Numpak Opo? • Solo
 
-Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
+Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
 **[Unduh HTML offline Numpak Opo? • Tahap 4G](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,72 MB, versi gim dari [`70c5236`](https://github.com/Puckymax/Numpak-Opo/commit/70c5236289e900e8dbdad195f4e939f508804c12)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
@@ -12,7 +12,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 4H • Pengiriman barang
 
-Rute dan sistem upah truk sudah tersedia di kode sumber. Menu permainan dan kendaraan sedang dikerjakan. HTML unduhan masih di 4G.
+Garasi **G** menyediakan Truk Boks dan Truk Bak untuk perjalanan bebas. Gunakan **T** untuk melihat model 360° dan **C** untuk berpindah ke kabin. Keduanya memakai rekaman mesin, roda dan klakson truk tangki yang sudah tersedia. Integrasi menu pengiriman sedang dikerjakan. HTML unduhan masih di 4G.
 
 | Koridor simulasi | Barang | Truk | Beban | Jarak | Target waktu | Maksimum |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
@@ -856,7 +856,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | 4 | Becak, sopir BST, masinis, ojek, kurir, damkar, operator alat berat dan dompet bersama |
 | B | Jemput atau antar penumpang, ambil atau antar paket, semprot air damkar, gali atau tuang material |
 | T | Lihat kendaraan 360° |
-| G | Pilih salah satu dari sepuluh kendaraan |
+| G | Pilih salah satu dari 12 kendaraan |
 | M | Peta, pilih ruas, stasiun, stadion, Keraton, alun-alun atau Pasar Gede |
 | C | Kamera kejar, pengemudi, sinematik dan bebas. Saat kontrak excavator, beralih antara sudut belakang dan atas |
 | Seret dan gulir | Putar kamera dan atur jarak |

@@ -56,7 +56,7 @@ export function layers(id, speed, ratio, throttle, siren) {
     add('diesel', 0.41, 0.77 + ratio * 0.37)
     add('machine', throttle ? 0.32 : 0, 0.94 + ratio * 0.24)
     add('tracks', rolling * 0.27, 0.66 + ratio * 0.48)
-  } else if (id === 6 || id === 7) {
+  } else if ([6, 7, 10, 11].includes(id)) {
     add(id === 6 ? 'fire' : 'tank', 0.38, (id === 6 ? 1 : 0.86) + 0.52 * ratio + (throttle ? 0.16 : 0))
     add('truck', 0.28 * rolling, 0.81 + 0.34 * ratio)
     if (id === 6 && siren) add('siren', 0.38)
@@ -93,7 +93,7 @@ export function prepareClip(buffer, oneShot) {
   return n / buffer.sampleRate
 }
 
-const horns = ['gt', 'matic', 'sport', 'sepeda', 'papan', 'exc', 'damkar', 'tangki', 'mberr', 'becak']
+const horns = ['gt', 'matic', 'sport', 'sepeda', 'papan', 'exc', 'damkar', 'tangki', 'mberr', 'becak', 'tangki', 'tangki']
 export function hornClip(id) {
   const name = id === 'bus' ? 'bst' : id === 'rail' ? 'rel' : horns[id]
   return name && 'klakson-' + name

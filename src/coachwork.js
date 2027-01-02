@@ -1,3 +1,4 @@
+import { cargoBody } from './cargo-body'
 import { link } from './riders.mjs'
 import * as T from 'three'
 import { texture } from './world'
@@ -145,11 +146,11 @@ function axle(g, s, tools) {
   return hub
 }
 
-export function truck(g, fire, wheels, parts, brake, tools) {
+export function truck(g, fire, wheels, parts, brake, tools, freight) {
   const { part, put, box, rod, pipe, ring, egg, label } = tools
   const { profile, panel, plate, pin } = fittings(tools)
-  const c = paint(fire ? 0xcb121b : 0x1178a5)
-  const accent = fire ? 0xffd532 : 0x63dded
+  const c = paint(fire ? 0xcb121b : freight === 10 ? 0x008987 : freight === 11 ? 0xeda01b : 0x1178a5)
+  const accent = fire ? 0xffd532 : freight ? 0x243547 : 0x63dded
   const sides = [-1, 1]
   const axles = [-2.58, 1.67, 2.85]
   // Ladder chassis, leaf springs, differentials and fuel tank.
@@ -231,7 +232,7 @@ export function truck(g, fire, wheels, parts, brake, tools) {
     ])
       box(g, m, s * 1.222, y, -2.727, 0.013, h, 1.99)
     panel(g, s * 1.227, 1.673, -2.79, 1.143, 0.315, (s * PI) / 2, (ctx) => {
-      ctx.fillStyle = fire ? '#b20f19' : '#09638f'
+      ctx.fillStyle = fire ? '#b20f19' : freight ? '#133640' : '#09638f'
       ctx.fillRect(0, 0, 1000, 200)
       ctx.fillStyle = '#ffe195'
       ctx.beginPath()
@@ -239,10 +240,10 @@ export function truck(g, fire, wheels, parts, brake, tools) {
       ctx.fill()
       ctx.fillStyle = '#142637'
       ctx.font = '900 87px Arial'
-      ctx.fillText(fire ? '01' : '08', 54, 128)
+      ctx.fillText(fire ? '01' : freight || '08', 54, 128)
       ctx.fillStyle = 'white'
       ctx.font = '900 103px Arial'
-      ctx.fillText(fire ? 'DAMKAR' : 'AIR BERSIH', 224, 109, 737)
+      ctx.fillText(fire ? 'DAMKAR' : freight ? 'SOLO KARGO' : 'AIR BERSIH', 224, 109, 737)
       ctx.font = 'bold 49px Arial'
       ctx.fillText('S U R A K A R T A', 232, 176)
     })
@@ -288,7 +289,7 @@ export function truck(g, fire, wheels, parts, brake, tools) {
   for (let i = 0; i < 10; i++) box(g, 0x383d44, 0, 0.892 + 0.063 * i, -3.944, 1.456, 0.019, 0.015)
   for (const y of [0.974, 1.197, 1.42]) box(g, steel, 0, y, -3.953, 1.533, 0.052, 0.042, 0.017)
   plate(g, 0, 1.722, -3.882, 0.854, 0.126, PI, fire ? 'D A M K A R' : 'S O L O', fire ? '#ae1117' : '#10638a')
-  label(g, fire ? 'AD 113 KA' : 'AD 4527 NO', 0, 0.67, -3.947, 0.55, 0.15).rotation.y = PI
+  label(g, fire ? 'AD 113 KA' : freight ? 'AD 42' + freight + ' KP' : 'AD 4527 NO', 0, 0.67, -3.947, 0.55, 0.15).rotation.y = PI
   for (const s of sides) {
     box(g, black, s * 0.983, 1.13, -3.924, 0.409, 0.41, 0.072, 0.034)
     box(g, steel, s * 0.982, 1.149, -3.964, 0.365, 0.277, 0.024, 0.012)
@@ -307,8 +308,9 @@ export function truck(g, fire, wheels, parts, brake, tools) {
     box(g, brake, s * 0.917, 0.469, 3.792, 0.37, 0.046, 0.02)
   }
   box(g, steel, 0, 0.468, 3.724, 2.416, 0.117, 0.124, 0.025)
-  label(g, fire ? 'AD 113 KA' : 'AD 4527 NO', 0, 0.801, 3.776, 0.554, 0.142)
+  label(g, fire ? 'AD 113 KA' : freight ? 'AD 42' + freight + ' KP' : 'AD 4527 NO', 0, 0.801, 3.776, 0.554, 0.142)
   if (fire) fireBody(g, c, parts, tools)
+  else if (freight) cargoBody(g, freight === 11, parts, tools)
   else waterBody(g, c, tools)
   batch(g)
 }

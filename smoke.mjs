@@ -126,6 +126,33 @@ async function run() {
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
+  if (process.env.TRUCKS_ONLY) {
+    await p.keyboard.press('g')
+    assert.equal(await p.locator('.grid button').count(),12)
+    await shot('garasi')
+    for (const [id, name] of [[10,'Truk Boks'],[11,'Truk Bak']]) {
+      await click('.grid button:nth-child('+(id+1)+')')
+      await step()
+      assert((await p.innerText('#current')).includes(name))
+      await p.keyboard.press('t')
+      await step()
+      assert.equal(await p.innerText('#showName'),name)
+      await shot('studio-'+id)
+      await click('#choose')
+      await p.keyboard.down('w')
+      await step()
+      await step()
+      await p.keyboard.up('w')
+      assert(Number(await p.innerText('#speed'))>0)
+      await shot('jalan-'+id)
+      await p.keyboard.press('c')
+      await step()
+      await shot('kabin-'+id)
+      if(id===10)await p.keyboard.press('g')
+    }
+    assert.deepEqual(errors,[])
+    return
+  }
   if (process.env.OPERATOR_ONLY) {
     await p.addStyleTag({content:'* { transition:none !important }'})
     const press = async selector => {
@@ -999,7 +1026,7 @@ async function run() {
     await p.keyboard.up('w')
     assert(Number(await p.locator('#speed').textContent()) > 0)
     await p.keyboard.press('g')
-    assert.equal(await p.locator('.grid button').count(), 10)
+    assert.equal(await p.locator('.grid button').count(), 12)
     await shot('garage')
     await click('.grid button:nth-child(7)')
     await p.keyboard.press('h')
@@ -1036,7 +1063,7 @@ async function run() {
     await p.keyboard.press('t')
     await click('#next')
     await step()
-    assert.equal(await p.locator('#count').textContent(), '10 / 10')
+    assert.equal(await p.locator('#count').textContent(), '10 / 12')
     await shot('becak-studio')
     await click('#choose')
     assert.match(await p.locator('#current').textContent(), /Becak Solo/)

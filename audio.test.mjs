@@ -44,7 +44,7 @@ try {
       }
       const errors = [],
         states = []
-      for (let id = 0; id < 10; id++) {
+      for (let id = 0; id < 12; id++) {
         for (const f of [
           0, 0.016, 0.07, 0.16, 0.21, 0.34, 0.48, 0.55, 0.71, 0.87, 1, 0.63, 0.27, 0, -0.15,
         ])
@@ -59,7 +59,7 @@ try {
         ['bus', 9, 0.82],
         ['foot', 2, 0, false, false, null, 0.89],
         ['foot', 5, 0, false, false, null, 1.4],
-        ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'bus', 'rail'].map(id => [id, 0, 0, false, false, 'horn']),
+        ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 'bus', 'rail'].map(id => [id, 0, 0, false, false, 'horn']),
         ['mute'],
       )
       const interval = 0.22,
@@ -122,7 +122,7 @@ try {
   assert.deepEqual(result.errors, [])
   assert.deepEqual(result.missing, [])
   assert(result.peak < 0.99 && result.tail < 0.0001)
-  for (const id of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'rail', 'bus', 'foot']) assert(result.energy[id] > 1)
+  for (const id of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 'rail', 'bus', 'foot']) assert(result.energy[id] > 1)
 } finally {
   await browser.close()
 }

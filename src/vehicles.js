@@ -18,6 +18,8 @@ export const fleet = [
   ['Truk Tangki', 90, 3.4, 4.3, 1.26, 2.35, 11.5],
   ['Motor Mberr', 140, 7.6, 1.4, 0.4, 1.52, 5.1],
   ['Becak Solo', 23, 2.6, 1.79, 0.81, 1.3, 6.15],
+  ['Truk Boks', 86, 3.6, 4.1, 1.31, 2.6, 12.3],
+  ['Truk Bak', 86, 3.6, 4.1, 1.31, 2.38, 11.8],
 ]
 const rubber = 0x13151a,
   dark = 0x20252b,
@@ -140,12 +142,12 @@ export function vehicle(id, color, low = false, gt) {
     brake = new T.MeshStandardMaterial({ color: 0xed1221, emissive: 0xfe0011, emissiveIntensity: 0.4 })
   const shadow = put(g, new T.Mesh(new T.PlaneGeometry(1, 1), blob), 0, 0.074, 0)
   shadow.rotation.x = -PI / 2
-  const length = [5.84,2.6,2.76,2.38,1.19,5.6,10.6,10.6,2.82,4.44][id]
+  const length = [5.84,2.6,2.76,2.38,1.19,5.6,10.6,10.6,2.82,4.44,10.6,10.6][id]
   shadow.position.y = id === 4 ? .005 : .035
   shadow.scale.set(fleet[id][4] * (id === 4 ? 1.29 : 3.06), length, 1)
   // The underbody shadow alone leaves the outer wheels looking suspended.
   if (id !== 5 && id !== 9) {
-    const heavy = id === 6 || id === 7
+    const heavy = [6, 7, 10, 11].includes(id)
     const width = heavy ? .78 : id === 0 ? .59 : id === 4 ? .081 : id === 3 ? .13 : .261
     const axles = heavy ? [-2.58,1.67,2.85] : id === 0 ? [-1.46,1.42] : id === 1 ? [-.637,.637] :
       id === 4 ? [-.303,.303] : id === 3 ? [-.568,.568] : [-.699,.699]
@@ -345,8 +347,8 @@ export function vehicle(id, color, low = false, gt) {
     readout.rotation.x = -0.195
   } else if (id === 5) {
     excavator(g,parts,{part,put,box,rod,pipe,ring,egg,label})
-  } else if (id === 6 || id === 7) {
-    truck(g,id===6,wheels,parts,brake,{part,put,box,rod,pipe,ring,egg,label})
+  } else if ([6, 7, 10, 11].includes(id)) {
+    truck(g,id===6,wheels,parts,brake,{part,put,box,rod,pipe,ring,egg,label},id >= 10 ? id : null)
   } else if (id === 9) {
     becak(g, wheels, parts, { put, part, box, rod, pipe, egg, tire, ring, label })
   } else {
