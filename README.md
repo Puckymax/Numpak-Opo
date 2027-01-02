@@ -12,6 +12,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3J • Sukoharjo–Nguter–Wonogiri
 
+[Galeri 27 gambar PC](docs/verifikasi/wonogiri) · [Peta](docs/verifikasi/wonogiri/peta.jpg) · [Pasar Nguter](docs/verifikasi/wonogiri/pasar-nguter.jpg) · [Jembatan](docs/verifikasi/wonogiri/sungai.jpg) · [Pusat kota](docs/verifikasi/wonogiri/lapangan.jpg)
+
+![Pasar Wonogiri](docs/verifikasi/wonogiri/pasar-kota.jpg)
+
 Buka **M → Sukoharjo → Wonogiri**. Garis kuning mengikuti 19,30 km jalan dari Jl. Veteran di Sukoharjo, melewati Nguter, jembatan di jalan raya utama dan Terminal Giri Adipura, hingga Jl. Pemuda di utara Alun-Alun Giri Krida Bakti. Di tab ini tenggara berada di kanan. Sentuh jalan untuk berpindah dan membatalkan perjalanan aktif. Unduhan HTML masih 3I selama pengerjaan 3J.
 
 Pilih penanda atau tombol tujuan, lalu gunakan **X** atau **Turun** untuk berjalan. Tekan **R** lalu **X** atau pilih **Peta → Kendaraan saya** dan **Masuk** untuk kembali.
@@ -20,6 +24,8 @@ Pilih penanda atau tombol tujuan, lalu gunakan **X** atau **Turun** untuk berjal
 - **Terminal Giri Adipura** punya ruang tunggu dan tiga bus antarkota statis.
 - **Pasar Wonogiri** punya lorong pejalan kaki, los kebutuhan harian dan pengunjung.
 - **Alun-Alun Giri Krida Bakti** bisa dijelajahi dari Jl. Pemuda sampai pendopo.
+
+Enam papan arah membantu perjalanan. Sembilan ruas jembatan pada jalur utama memiliki pagar pembatas. Di sekitar jembatan terpanjang, bentuk tepian air mengikuti aliran sungai di OSM dengan lebar perkiraan dan petak sawah simulasi.
 
 Sembilan bidang peta menambah 2.939 ruas jalan, 1.842 tapak bangunan sekitar dari OSM serta 2.967 bidang simulasi. Cakupannya terbatas pada koridor dan pusat kota. Lebar jalan, tinggi bangunan, vegetasi, permukaan air dan tampilan lingkungan merupakan perkiraan. Jalur BST dan Batara Kresna tetap sama.
 

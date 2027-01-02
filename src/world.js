@@ -358,15 +358,17 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   for (let x = -1100; x <= 13400; x += 100)
     for (let z = 1500; z < 28400; z += 100) {
       if (!groundStrips.some(([l,t,r,b]) => x >= l-400 && x < r+400 && z >= t-400 && z < b+400)) continue
-      strip(x,z,1,0,0,0,100.04,100.04,-.042,0x899b55,'palaceGrass')
+      const plain = z > 19600 && z < 20700 && x >= 6900 && x < 8000
+      strip(x,z,1,0,0,0,100.04,100.04,plain ? -.29 : -.042,0x899b55,'palaceGrass')
     }
   for (const district of [data.sukoharjo, data.wonogiri]) {
     for (const p of district.green) fill(p,-.023,0x699948,'palaceGrass')
     for (const p of district.rivers)
       edges(p, (x,z,a,b,l) => {
-        const width = z>19800 && z<20400 ? 70 : 10
-        strip(x,z,a,b,-1,0,l+2,width+5,-.021,0x5e8043)
-        strip(x,z,a,b,-1,0,l+2,width,-.019,0x4e8583)
+        // Buffered water polygons take precedence over the centreline by the long bridge.
+        const y = z>19750 && z<20550 && x>7050 && x<7850 ? -.18 : -.019
+        strip(x,z,a,b,-1,0,l+2,15,y-.002,0x5e8043)
+        strip(x,z,a,b,-1,0,l+2,10,y,0x4e8583)
       })
   }
   for (const p of data.kartasura.green) fill(p,-.024,0x8caa5b,'palaceGrass')

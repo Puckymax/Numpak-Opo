@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 75918c0 • Empat tujuan dan pagar jembatan 3J.
 - 7b791d2 • Jaringan jalan dan peta Sukoharjo–Nguter–Wonogiri.
 - 97dd707 • Rilis HTML offline dan galeri 3I.
 - 62a3201 • Galeri PC koridor Sukoharjo.
@@ -572,7 +573,9 @@ TAHAP 3J • SUKOHARJO–NGUTER–WONOGIRI
 - Jaringan • Overpass HTTP 200. Jalankan wonogiri.py setelah sukoharjo.py dengan Shapely 2. Ekstrak lokal, kueri dan cakupan ada di README. Regenerasi 3I melalui corridor.py identik. Sembilan bidang memuat 2.939 ruas, 1.842 tapak sekitar dan 2.967 bidang simulasi. Jalur 638 titik dimulai di ujung lintasan 3I (2243, 12416), melewati bundaran, sambungan (2707,1, 12900), Nguter dan jembatan (7450,4, 20222,7) hingga Jl. Pemuda (11659,3, 26981,2). Ikuti jalan raya utama sepanjang 19,30 km lewat sembilan ruas jembatan. Peta ketiga menghadap tenggara di kanan. Pertahankan lima halte BST dan tujuh pemberhentian Batara Kresna.
 - Uji • Build dan 87 tes lulus. WONOGIRI=1 QUALITY=medium node journey.mjs lulus di Chromium PC. Sport GT menempuh jalur dari Veteran sampai Pemuda tanpa pindah lokasi dan pemeriksaan ruang bebas mencakup 106.050 kombinasi posisi dan kendaraan.
 - Tujuan • src/wonogiri-layout.mjs dan src/wonogiri.js mengatur Pasar Nguter, Terminal Giri Adipura, Pasar Wonogiri dan Alun-Alun Giri Krida Bakti. Bus antarkota di terminal statis. Sembilan ruas jembatan pada lintasan dilengkapi pagar. Build dan 88 tes lulus termasuk 47 MP3, pemilihan penanda dan keterhubungan titik kedatangan. Uji PC dengan Sport GT meliputi empat kunjungan, turun, berjalan masuk dan kembali. Pemeriksaan ruang bebas lulus untuk sepuluh kendaraan. SUKOHARJO=1 lulus.
-- TITIK LANJUT 3J • Rapikan tepi sungai dan tampilan potret pasar. Lengkapi uji sentuh dan regresi, lalu rilis galeri dan HTML mandiri.
+- Galeri • 27 gambar PC di docs/verifikasi/wonogiri. Enam papan arah dan tepian sungai di jembatan utama. Lebar air dan sawah merupakan perkiraan visual. Kamera diatur agar tulisan Pasar Wonogiri muat pada layar tegak. Pembuatan ulang data 3I dan 3J dari ekstrak lokal identik. Setelah penyesuaian, 88 tes serta perjalanan PC 3J lulus.
+- Regresi • TRANSFER dan seluruh kunjungan 3A–3I lulus di Chromium. Versi web lulus 87 tes dan 39 gambar. Uji sentuh awal lulus dalam dua orientasi.
+- TITIK LANJUT 3J • Selesaikan pemeriksaan sentuh dan HTML offline setelah penyesuaian visual, lalu terbitkan unduhan.
 
 TAHAP 3I • KORIDOR SUKOHARJO
 

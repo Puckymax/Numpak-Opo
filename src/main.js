@@ -1285,7 +1285,7 @@ async function main() {
           zoom = cam.aspect < 1 ? 2.55 : 1.55
           if (stops === wonogiriStops) {
             el = cam.aspect < 1 ? .16 : .075
-            zoom = Math.min(cam.aspect < 1 ? 2.45 : 1.65,(site.id === 'pasarWonogiri' ? 11 : 16) / fleet[id][6])
+            zoom = Math.min(cam.aspect < 1 ? 2.7 : 1.65, 19 / fleet[id][6])
           }
           if (stops === southStops) {
             // Keep the lens off the opposite shopfront on narrow approaches.

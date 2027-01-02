@@ -39,7 +39,7 @@ def route(graph, start, end):
     raise ValueError(('Closest reachable vertex', min(dist,key=lambda p:math.dist(p,end))))
 
 
-def extend(name_key, previous, strips, sites, start, end, approach=None, select_lot=None, via=()):
+def extend(name_key, previous, strips, sites, start, end, approach=None, select_lot=None, via=(), decorate=None):
     snapshot = Path(name_key + '-osm.json.gz')
     path = Path('assets/solo.json')
     city = json.loads(path.read_text())
@@ -165,6 +165,8 @@ def extend(name_key, previous, strips, sites, start, end, approach=None, select_
                     break
     city[name_key] = dict(roads=roads, buildings=lots, nearby=nearby, sites=places, green=green,
                             rivers=rivers, bridges=bridges, trees=trees, spine=spine)
+    if decorate:
+        decorate(city[name_key],index)
     print({k:len(v) for k,v in city[name_key].items()})
     if len(sys.argv)>1:
         snapshot.write_bytes(gzip.compress(json.dumps(data,separators=(',',':')).encode(),mtime=0))

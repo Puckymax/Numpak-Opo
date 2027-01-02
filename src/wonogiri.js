@@ -1,3 +1,4 @@
+import { place } from './place.mjs'
 import { frontage } from './station-kit'
 import { limasan, parkedCoaches } from './kartasura'
 import { nguter, pasarKota, terminalGiri, giriKrida, wonogiriArea } from './wonogiri-layout.mjs'
@@ -193,7 +194,15 @@ function square(kit, sites) {
 
 // Only add parapets to crossings on the signed through route. A single chain
 // of posts follows each bridge, including the slight bend over the river.
-function crossings(data, kit) {
+function crossings(data, kit, signs) {
+  for (const [level, points] of data.banks) {
+    kit.fill(points, level ? -0.045 : -0.128, level ? 0x438483 : 0x9d8451)
+  }
+  for (const [i, [x, z]] of data.fields.entries()) {
+    const color = [0xb5b953, 0x97aa46, 0x7b9a42, 0x92b45c][i % 4]
+    kit.strip(x - 39, z, 1, 0, 0, 0, 78, 18, -0.14, color, 'palaceGrass')
+    for (const side of sides) kit.strip(x - 39, z, 1, 0, 0, side * 9, 78, 0.62, -0.096, 0x867a43)
+  }
   const route = new Set(data.spine.map(String))
   const spans = []
   for (const [width, path] of data.bridges) {
@@ -229,7 +238,7 @@ function crossings(data, kit) {
     })
   }
   for (const [x, z, h] of data.trees) {
-    if (wonogiriArea(x, z)) continue
+    if (wonogiriArea(x, z) || signs.some(([u, v]) => Math.hypot(x - u, z - v) < 10)) continue
     if (
       spans.some(([u, v, a, b, l]) => {
         const t = Math.max(0, Math.min(l, (x - u) * a + (z - v) * b))
@@ -241,6 +250,32 @@ function crossings(data, kit) {
   }
 }
 
+// Roadside posts sit outside the carriageway. The overhead panels clear trucks.
+function directions(data, kit) {
+  const signs = []
+  for (const [i, label] of [
+    [68, '↑  NGUTER  •  WONOGIRI'],
+    [225, '↖  PASAR NGUTER'],
+    [286, '↑  WONOGIRI'],
+    [427, 'TERMINAL GIRI ADIPURA  ↗'],
+    [528, '↑  PUSAT KOTA'],
+    [621, '↖  ALUN-ALUN'],
+  ]) {
+    const [x, z] = data.spine[i],
+      [u, v] = data.spine[i + 1]
+    const site = place('wg' + i, label, x, z, Math.atan2(u - x, z - v))
+    const { block, beam, fixture, title } = frontage(site, kit)
+    signs.push(site.at(-8.45, 0))
+    beam([-8.45, 0, 0], [-8.45, 7, 0], 0.145, charcoal)
+    fixture(-8.45, 0, 0.34, 0.34, 7)
+    beam([-8.45, 6.7, 0], [-2, 6.7, 0], 0.15, charcoal)
+    beam([-8.45, 5.1, 0], [-6, 6.7, 0], 0.092, charcoal)
+    block(-5.1, 5.61, 0.19, 6.98, 1.54, 0.24, ivory)
+    title(site.id, label, '#08583c', '#ffffff', -5.1, 5.67, 0.32, 6.83, 1.42)
+  }
+  return signs
+}
+
 export function wonogiri(data, kit) {
   for (const site of [nguter, pasarKota]) {
     kit.fill(data.sites[site.id], 0.022, 0xe2d5b9, 'pavers')
@@ -249,5 +284,5 @@ export function wonogiri(data, kit) {
   kit.fill(data.sites.terminalGiri, -0.017, 0xb4aa98)
   terminal(kit)
   square(kit, data.sites)
-  crossings(data, kit)
+  crossings(data, kit, directions(data, kit))
 }

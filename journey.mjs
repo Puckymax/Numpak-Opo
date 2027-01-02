@@ -294,8 +294,8 @@ try {
     if (wonogiri) await p.evaluate(() => journey.spawn(2243,12416,.99,.135))
     else await p.evaluate(() => journey.spawn(537.5,1782.8,-.335,.942))
     const views = wonogiri
-      ? [[42,'batas'],[126,'jalan-raya'],[226,'nguter'],[291,'jembatan'],[371,'selatan'],
-         [432,'giri-adipura'],[532,'raden-mas-said'],[598,'achmad-yani'],[spine.length-1,'pemuda']]
+      ? [[42,'batas'],[126,'jalan-raya'],[224,'nguter'],[285,'arah'],[290,'jembatan'],[371,'selatan'],
+         [426,'giri-adipura'],[532,'raden-mas-said'],[598,'achmad-yani'],[spine.length-1,'pemuda']]
       : [[8,'gading'],[53,'grogol'],[120,'telukan'],[161,'selatan'],
          [197,'bulakrejo'],[272,'sudirman'],[spine.length-1,'veteran']]
     for (const [i,name] of views) {
