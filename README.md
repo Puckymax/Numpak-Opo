@@ -18,7 +18,11 @@ Aturan simulasi BST 01 memakai gaji pokok Rp25.000, Rp2.500 per penumpang, bonus
 
 Melewatkan halte mengurangi pendapatan Rp5.000, satu bintang dan bonus ketepatan waktu. Benturan mengurangi Rp7.500 dan dua bintang. Pengereman keras mengurangi satu bintang. Penghasilan tidak bisa negatif. Uji dengan `node --test bus.test.mjs economy.test.mjs exchange.test.mjs`.
 
-**Versi pengembangan 4B** • Tekan **Y → Shift sopir** atau **4 → BST 01**, lalu pilih **Mulai shift dari Sriwedari**. Tahan **W / Maju** untuk berangkat. Gunakan **Y** untuk melihat status, melewati halte antara atau membatalkan shift tanpa bayaran. Tunggu penumpang turun di Gladag agar laporan gaji muncul. Mode pengemudi bebas dan penumpang tetap tersedia. Build berhasil. Pengujian perjalanan lengkap dan rilis HTML 4B masih tertunda. Unduhan di atas masih 4A.
+**Versi pengembangan 4B** • Tekan **Y → Shift sopir** atau **4 → BST 01**, lalu pilih **Mulai shift dari Sriwedari**. Tahan **W / Maju** untuk berangkat. Gunakan **Y** untuk melihat status, melewati halte antara atau membatalkan shift tanpa bayaran. Tunggu penumpang turun di Gladag agar laporan gaji muncul. Mode pengemudi bebas dan penumpang tetap tersedia. Build berhasil. Pengujian sentuh dan rilis HTML 4B masih berlangsung. Unduhan di atas masih 4A.
+
+**Waktu antrean** • Saat kamu menahan Maju dan kendaraan di depan atau lampu lalu lintas membatasi laju bus, target bertambah menurut waktu yang hilang. Sepuluh detik mengantre pada separuh kecepatan maksimum memberi tambahan lima detik. Berhenti di halte, melepas Maju dan mengerem sendiri tidak menambah waktu.
+
+Setelah build dan `npm start`, jalankan `SHIFT=1 SHOTS=screenshots/shift node journey.mjs`. Uji Chromium dengan jam simulasi dipercepat mencakup perjalanan lima halte, pembayaran sesudah penumpang turun, riwayat campuran dan pemulihan saldo setelah memuat ulang halaman.
 
 ## Tahap 4A • Pengemudi becak dan dompet
 

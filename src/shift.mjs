@@ -56,10 +56,10 @@ export function newShift(deadline) {
     impacts: 0,
     hardBrakes: 0,
     get seconds() {
-      return Math.floor(time)
+      return Math.floor(time + 1e-9)
     },
     get allowance() {
-      return Math.floor(held)
+      return Math.floor(held + 1e-9)
     },
     get remaining() {
       return deadline - this.seconds + this.allowance
@@ -67,7 +67,7 @@ export function newShift(deadline) {
     record(index) {
       stops.push({ index, arrival: this.seconds, served: false })
     },
-    update(dt, input, speed, room, atStop, exchangeDone) {
+    update(dt, input, speed, room, atStop, exchangeDone, delayFraction = 0) {
       time += dt
       if (atStop) {
         brakeTime = 0
@@ -78,8 +78,7 @@ export function newShift(deadline) {
         }
         return
       }
-      // Delay imposed by the lane or signals, not voluntary waiting.
-      if (room < 5 && speed < 4 && input > 0) held += dt
+      held += dt * delayFraction
       // Count contact with the traffic envelope, never an ordinary stop.
       if (room <= 0 && speed >= 2 && time - lastHit >= 2) {
         lastHit = time

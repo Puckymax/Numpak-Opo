@@ -227,3 +227,18 @@ test('normal guided braking, coasting and brief brake inputs do not reduce comfo
   assert.equal(slip.stars, 4)
   assert.equal(slip.comfort, 2500)
 })
+test('queue credit follows lost time, excluding scheduled stops and voluntary delays', () => {
+  const { bus, go } = simulate()
+  bus.startShift()
+  go(13, 1)
+  assert.equal(bus.shift.allowance, 0)
+  // A queue moving at half the speed limit costs five seconds per ten.
+  go(10, 1, (11.11 / 2) ** 2 / 5.6)
+  assert.equal(bus.shift.allowance, 5)
+  go(10, 0, 0)
+  assert.equal(bus.shift.allowance, 5)
+  go(10, 1, 0)
+  assert.equal(bus.shift.allowance, 15)
+  go(300, 1)
+  assert.equal(bus.shift.allowance, 15)
+})

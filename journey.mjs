@@ -3,6 +3,7 @@ import { vendors, promenades, parkedBecak } from './src/keraton-layout.mjs'
 import { palaceAxis, palacePoint, palaceLocal, palaceStops } from './src/map.mjs'
 import { runnerAt, lapLength } from './src/manahan-track.mjs'
 import { seatRows, walkingLanes } from './src/balapan-layout.mjs'
+import { shiftJourney, seedWallet } from './shift-journey.mjs'
 import { parkingRush } from './parking-rush.mjs'
 import { blockedDoors } from './blocked-doors.mjs'
 import { rush, shelters, doors } from './rush.mjs'
@@ -221,8 +222,8 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
-    deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
+    hasTouch: !process.env.SHIFT && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
+    deviceScaleFactor: process.env.SHIFT || process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
   p.on('pageerror', (e) => {
@@ -251,6 +252,7 @@ try {
   }
   if (process.env.SHADOWS) params.set('shadows', process.env.SHADOWS)
   if (process.env.QUALITY) params.set('quality', process.env.QUALITY)
+  if (process.env.SHIFT) await seedWallet(p)
   await p.goto('http://localhost:3000/?' + params)
   await p.waitForFunction(
     () => !!window.journey?.step || document.querySelector('#load p')?.textContent.includes('Gagal'),
@@ -285,6 +287,9 @@ try {
       }
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
+    assert.deepEqual(errors, [])
+  } else if (process.env.SHIFT) {
+    await shiftJourney(p, screenshots)
     assert.deepEqual(errors, [])
   } else if (process.env.JOBS) {
     const shot=async name=>{

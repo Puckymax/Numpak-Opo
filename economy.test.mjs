@@ -193,7 +193,7 @@ test('BST covers delays in traffic and rejects duplicate boarding at a stop', ()
   assert.equal(s.passengers, 2)
   for (let i = 0; i < 10; i++) s.update(0.1, 1, 0, Infinity, true, true)
   assert.equal(s.passengers, 3)
-  s.update(90, 1, 0, 0, false, false)
+  s.update(90, 1, 0, 0, false, false, 1)
   assert.equal(s.allowance, 90)
   assert.equal(s.impacts, 0)
   const late = { ...completeShift(), seconds: 271 }

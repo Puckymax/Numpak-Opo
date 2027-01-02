@@ -204,10 +204,10 @@ export function busService(car) {
     },
     advance(dt, input, room, waiting = false) {
       const manual = role === 'driver'
-      if (shift && (next || !shift.stops.at(-1).served)) {
-        shift.update(dt, input, speed, room, !!current, dwell + dt >= (next ? dwellTime : 4.9))
-      }
       if (current) {
+        if (shift && (next || !shift.stops.at(-1).served)) {
+          shift.update(dt, input, speed, room, true, dwell + dt >= (next ? dwellTime : 4.9))
+        }
         dwell += dt
         if (role && (!next || (waiting && !closing))) return
         const hold = !role && waiting ? 20 : dwellTime
@@ -220,13 +220,18 @@ export function busService(car) {
         }
         return
       }
-      const distance = Math.min(room, next ? stopCenter(next) - car.X : Infinity)
+      const toStop = next ? stopCenter(next) - car.X : Infinity
+      const distance = Math.min(room, toStop)
       const acceleration = manual ? (input > 0 ? 1.75 : input < 0 ? 3.6 * input : -0.38) : 1.55
-      speed = Math.min(
-        maxSpeed,
-        Math.max(0, speed + dt * acceleration),
-        Math.sqrt(5.6 * Math.max(0, distance)),
-      )
+      const desired = Math.min(maxSpeed, Math.max(0, speed + dt * acceleration))
+      const limit = Math.sqrt(5.6 * Math.max(0, distance))
+      if (shift) {
+        // Credit only the fraction of cruise distance lost to traffic.
+        // Scheduled braking and time spent accelerating do not qualify.
+        const queued = input > 0 && room < toStop && limit < desired
+        shift.update(dt, input, speed, room, false, false, queued ? 1 - limit / maxSpeed : 0)
+      }
+      speed = Math.min(desired, limit)
       car.X += Math.min(speed * dt, Math.max(0, distance))
       if (next && stopCenter(next) - car.X < 0.001) arrive(next)
       if (!role && car.X > 962) {
