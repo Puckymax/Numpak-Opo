@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 6F](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,52 MB, versi gim dari [`3c03897`](https://github.com/Puckymax/Numpak-Opo/commit/3c038973c261cd0b477a3a9836ce071ff5a68338)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 6G](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,52 MB, versi gim dari [`f08be05`](https://github.com/Puckymax/Numpak-Opo/commit/f08be051a33a7aa98a5db072927d194f51fc7572)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -28,7 +28,7 @@ Membekukan jam mempertahankan target arus. Kendaraan tetap bergerak dan penyesua
 
 Dalam pengamatan empat menit per periode di Chromium, 23 kendaraan melintas ke timur pukul 08.00, 16 pukul 12.00, 14 pukul 02.00 dan 19 pukul 17.00. Jalankan `SOLAR=density node journey.mjs` untuk mengulang perbandingan serta `SOLAR=density-reload node journey.mjs` untuk memeriksa pemulihan jam dan pergantian armada pada 120×.
 
-Pemeriksaan di Chromium untuk antrean BST, hujan, akses penyeberang dan anggaran bayangan sudah lulus. Rilis HTML masih 6F.
+**Rilis 6G** • 224 tes otomatis lulus. Pengujian di Chromium mencakup dua simpang, antrean 24 kendaraan dengan BST, perlintasan Batara, hujan, waktu 120×, panel sentuh dan HTML tanpa jaringan. Berkas mandiri diuji lewat Playwright. Akses langsung melalui `file://` diblokir di Chromium cloud. Pengujian pada iPhone 14 Pro fisik masih tertunda.
 
 ## Tahap 6F • Ngarsopuro–Teuku Umar
 
@@ -983,7 +983,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 6G aktif** • Uji kepadatan jam sibuk dan jam sepi di koridor Ngarsopuro–Teuku Umar. Jalankan `node --test density.test.mjs corridor.test.mjs junction.test.mjs` untuk memeriksa prioritas kereta, pemisahan arus, antrean per lajur dan perpanjangan lampu hijau.
+**Tahap 6G selesai di Chromium** • Usulan 6H adalah menguji pengemudi NPC saat berpindah lajur untuk melewati kendaraan berhenti. Mulai pada satu ruas lurus, di luar zebra cross dan area halte. Pertahankan jarak aman, sein, hak jalan BST dan perlindungan rel. Jalankan `node --test density.test.mjs corridor.test.mjs junction.test.mjs` untuk memeriksa prioritas kereta, pemisahan arus, antrean per lajur dan perpanjangan lampu hijau.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
