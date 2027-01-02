@@ -22,6 +22,8 @@ Jam visual memakai WIB dan koordinat acuan peta Solo (7,57° LS, 110,82° BT). R
 
 Cahaya langsung, bayangan, kabut, pantulan, warna langit dan bintang mengikuti jam visual. Lampu depan kendaraan bermotor pemain mulai menyala saat matahari rendah atau hujan. Peta awan dan pantulan disiapkan saat kondisi hujan berubah agar perubahan waktu tidak memerlukan render ulang seluruh panorama.
 
+Uji pergantian hari di `daily.test.mjs` memeriksa bahwa melintasi tengah malam pada 120× dan memuat ulang gim mempertahankan kendaraan karier serta bonus yang belum diklaim.
+
 ## Tahap 4J • Dealer kendaraan dan garasi pribadi
 
 Dompet v4 menyalin data versi sebelumnya tanpa menghapusnya. Saldo, hadiah misi, bintang dan lima transaksi terakhir tetap tersedia. Harga simulasi mengikuti skala upah di dalam gim. Sepeda menjadi kendaraan awal gratis. Pembelian menyimpan kepemilikan dan memotong saldo dalam satu penulisan tanpa mengurangi penghasilan misi.

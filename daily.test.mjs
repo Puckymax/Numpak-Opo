@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { solarClock } from './src/solar.mjs'
 import { available, complete, professions, soloDay, streakPay } from './src/daily.mjs'
 import { wallet, walletKey, previousKey } from './src/economy.mjs'
 import { shiftPay } from './src/shift.mjs'
@@ -156,4 +157,25 @@ test('storage unavailable keeps daily progress and claim local to this session',
   assert(!a.saved)
   assert.equal(a.claimDaily(), 27500)
   assert.equal(a.claimDaily(), 0)
+})
+
+test('5A • visual midnight and reload leave the earned daily bonus and career intact', () => {
+  const { db, load, advance } = setup()
+  const account = load()
+  finish(account)
+  assert(account.equip(3))
+  const earned = structuredClone(account.data)
+  const clock = solarClock(db)
+  assert(clock.set(1439, 120, earned.daily.day))
+  clock.advance(1)
+  clock.persist()
+  assert.equal(solarClock(db).date.day, earned.daily.day + 1)
+  const restored = load()
+  assert.deepEqual(restored.data, earned)
+  assert.equal(restored.daily.day, earned.daily.day)
+  assert.equal(restored.claimDaily(), 27500)
+  assert.equal(load().claimDaily(), 0)
+  advance()
+  assert.equal(load().daily.kinds.length, 0)
+  assert.equal(solarClock(db).minute, 1)
 })

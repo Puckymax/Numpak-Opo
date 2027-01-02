@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 5b7b9ab • HTML 5A dan galeri waktu.
 - 454c2a7 • Sumber HTML 5A, jam Solo dan panel waktu. Lihat git log untuk commit HTML dan galeri.
 - 340304c • Gerak matahari, perubahan warna langit, cahaya dan bayangan 5A.
 - b2911ee • Posisi matahari, jam visual Solo dan tes kalender.
@@ -649,7 +650,7 @@ TITIK LANJUT 5A • WAKTU DAN MATAHARI
 - src/solar.mjs • Jam visual terpisah dari jam pekerjaan dan kalender 4I, proyeksi +X timur dan +Z selatan sesuai batara.py. Deklinasi dan persamaan waktu pendekatan NOAA. Build dan OFFLINE=1 node --test *.test.mjs lulus 156 tes termasuk ekuinoks, kedua solstis, tahun kabisat, simpan dan jeda. Sumber perhitungan NOAA tercantum di README.
 - Langit dinamis di src/atmosphere.js, src/sky.js dan src/weather.js. Awan volume dan pantulan dihitung saat status hujan berubah. Arah cahaya, warna langit dan kabut berubah dengan jam visual. WEATHER=1 dan SOLAR=1 node journey.mjs lulus di Chromium. Setelah penyesuaian visibilitas malam, SOLAR=quick juga lulus.
 - Panel Waktu Solo lewat tombol 5 atau jam di layar. Awal 08.00 WIB, laju 30×. Jam simulasi disimpan terpisah di numpak-opo:waktu:v1. Hari misi dan durasi kerja tetap independen. OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs lulus di Chromium termasuk sentuh potret dan lanskap, pergantian hari dan muat ulang. SOLAR=quick TEST_DPR=.5 node journey.mjs lulus untuk QUALITY=low, medium, high dan ultra. HTML dan 20 gambar tersimpan di docs/Numpak-Opo.html dan docs/verifikasi/waktu-5a. node verify-offline.mjs docs/Numpak-Opo.html lulus.
-- Pemilik meminta simpan dulu karena limit akun. Lanjutkan dari main terbaru dengan OFFLINE=1 TEST_DPR=.45 npm test untuk regresi umum setelah panel waktu. Jalankan kembali uji karier dan misi harian untuk memastikan tidak terpengaruh. Uji fisik, FPS perangkat dan pembukaan langsung file:// belum dilakukan. Usulan berikutnya 5B lampu jalan, toko dan bangunan otomatis.
+- Regresi jam 5A • OFFLINE=1 node --test *.test.mjs lulus 157 tes. daily.test.mjs menyimulasikan 23.59 → 00.01 pada 120×, memuat ulang dompet dan sepeda karier serta menguji klaim Rp27.500 satu kali. Tanggal misi tetap mengikuti WIB perangkat. Jalankan OFFLINE=1 TEST_DPR=.45 npm test untuk regresi umum setelah panel waktu. Jalankan kembali uji karier dan misi harian untuk memastikan tidak terpengaruh. Uji fisik, FPS perangkat dan pembukaan langsung file:// belum dilakukan. Usulan berikutnya 5B lampu jalan, toko dan bangunan otomatis.
 
 TITIK LANJUT 4J • DEALER DAN GARASI PRIBADI
 - Dompet v4, src/dealer.mjs, src/economy.mjs. Pertahankan ID armada, harga plan 1, sepeda gratis dan migrasi v1–v3. Hitung penghasilan dari saldo + belanja − hadiah yang diklaim. Mode bebas bernilai null, karier menyimpan ID kendaraan milik pemain. Build dan OFFLINE=1 node --test *.test.mjs lulus 152 tes termasuk saldo pas, pembelian ulang, pemuatan simpanan lama, misi dan kuota.
