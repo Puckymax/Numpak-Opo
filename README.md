@@ -16,6 +16,19 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
  Sembilan produk memakai harga simulasi. Dompet v5 mencatat jumlah pembelian per kode barang secara terpisah dari menu Warung Sari. Keranjang menampung hingga 12 barang. Jalankan `node --test minimarket.test.mjs warung.test.mjs` untuk memeriksa saldo, pembayaran ulang dan pemulihan data.
 
+Tiga pembeli mengitari lorong dan dua di antaranya bergiliran di kasir. Pintu dan pembeli merespons posisi pemain. Keranjang tidak menjadi inventaris karakter. Transaksi mengurangi saldo dan menghasilkan struk. Harga dan lokasi toko adalah bagian dari simulasi.
+
+Model, tekstur kemasan dan papan nama dibuat untuk gim ini. Produk dan perlengkapan berulang memakai instancing. Label harga dan merek digambar dengan satu atlas. Pada profil ponsel atau grafis Low dan Medium, detail kecil hilang pada 16 m dan interior pada 42 m. Batas desktop lainnya 25 m dan 68 m. Bangunan disembunyikan pada 210 m. Cahaya plafon memakai pendekatan sebaran cahaya dan peta pencahayaan kota.
+
+Ulangi dari direktori proyek setelah `npm run build` dengan server `npm start` aktif.
+
+```sh
+MARKET=pc SHOTS=screenshots/minimarket node journey.mjs
+MARKET=touch SHOTS=screenshots/minimarket-sentuh node journey.mjs
+MOBILE_METRICS=1 node journey.mjs
+OFFLINE=1 MARKET_ONLY=1 TEST_DPR=.33 node smoke.mjs
+```
+
 ## Tahap 6B • Warung Sari
 
 [![Warung Sari di dekat Ngarsopuro](docs/verifikasi/warung-6b/depan.jpg)](docs/verifikasi/warung-6b)

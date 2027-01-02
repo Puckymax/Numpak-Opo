@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 2b590c4 • Toko, kasir, pelanggan, antarmuka dan pengujian PC serta sentuh 6C.
 - 84546e1 • Transaksi minimarket 6C di dompet v5.
 - 0d4b7dc • Rilis Warung Sari 6B.
 - 6b598b0 • Sumber HTML 6B, Warung Sari. Lihat git log untuk commit rilis.
@@ -686,6 +687,8 @@ TITIK LANJUT 6C • MINIMARKET
 - Fondasi v5 • src/groceries.mjs menetapkan sembilan SKU dan harga simulasi tetap. Jangan mengubah pasangan tersebut saat menambah produk. account.checkout memeriksa jumlah barang yang sudah dibayar dan saldo sebelum menulis groceries dan saldo sekaligus. Tidak mengubah meals, daily, riwayat atau garasi. Sembilan tes minimarket dan warung lulus.
 - Laras Mart, toko fiktif sisi utara Jl. Slamet Riyadi, mainAt(44, -20). M → Minimarket Laras. W untuk masuk, X di rak kiri, kanan atau kulkas. Kembali ke dekat pintu sisi kanan, X untuk membayar. Keranjang sementara dipertahankan dalam sesi. src/minimarket.mjs mengatur pintu, zona dan tiga pembeli. src/market-view.js memakai instancing, atlas, LOD dan pemangkasan jarak. src/market-panel.js untuk antarmuka.
 - Build dan OFFLINE=1 node --test *.test.mjs lulus 191 tes. MARKET=pc dan MARKET=touch node journey.mjs lulus di Chromium termasuk tiga zona, empat barang, saldo kurang, struk, kembali berkendara dan muat ulang dengan Rp48.000. Kamera PC lulus 360 kombinasi. Tata letak lanskap pendek disesuaikan setelah pemeriksaan gambar. Ulangi uji visual, beban render, regresi, HTML dan galeri sebelum rilis.
+
+- Detail 6C • Rak dinding, AC, motif kawung, botol, tanaman dan distribusi cahaya plafon. Jaga area atlas harga dan label roti saat mengubah papan. Pelanggan lorong kiri berjalan terpisah dari antrean. LOD memisahkan kemasan dari rak dan fasad. MARKET=touch lulus pada tata letak kasir dua kolom di lanskap. OFFLINE=1 node --test *.test.mjs lulus 192 tes, termasuk audio. OFFLINE=1 MARKET_ONLY=1 TEST_DPR=.33 node smoke.mjs menguji HTML mandiri dengan cadangan v4. Ulangi setelah perubahan model. MOBILE_METRICS=1 memeriksa jalur pembeli, LOD dan bayangan. Lihat catatan rilis untuk hasil akhir.
 
 TITIK LANJUT 6B • WARUNG SARI
 - Warung simulasi di X 106, S -20 sisi utara Slamet Riyadi. src/warung.mjs memuat proyeksi, jalur pelanggan dan menu. Dompet v5 menyalin simpanan v1–v4. Jaga urutan harga menu karena jumlah per item digunakan untuk menghitung belanja pada saat muat ulang. Belanja tidak memengaruhi misi dan lima transaksi kerja.

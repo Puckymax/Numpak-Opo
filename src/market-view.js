@@ -3,7 +3,7 @@ import { minimarket } from './minimarket.mjs'
 import { goods, sections } from './groceries.mjs'
 
 // Local +x to the right, -z towards the back wall. Group repeated fixtures
-// by range, not by shelf. Labels share one canvas atlas and one draw call.
+// by range, not by shelf. Labels share one canvas atlas with separate ranges for signs and price tags.
 export function buildMarket(scene, mainAt, { texture, lamp, furniture, compact }) {
   const m = minimarket(mainAt)
   const root = new T.Group(),
@@ -36,15 +36,31 @@ export function buildMarket(scene, mainAt, { texture, lamp, furniture, compact }
     color = new T.Color()
   const frame = new T.MeshLambertMaterial()
   const lit = frame.clone()
-  // Bake bounce light per instance underneath the continuous LED strips,
-  // keeping directional light and shadows at the entrance.
+  // Approximate the nine ceiling strips with a periodic light field in
+  // store coordinates. World-space normals keep the lighting stable on orbit.
   lit.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <opaque_fragment>',
-      `
-    outgoingLight += diffuseColor.rgb * vec3(.53,.59,.62) * (.83 + .26 * normal.y);
-    #include <opaque_fragment>`,
-    )
+    s.vertexShader =
+      'varying vec3 storePos;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      storePos=(instanceMatrix*vec4(position,1.)).xyz;`,
+      )
+    s.fragmentShader =
+      'varying vec3 storePos;\n' +
+      s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+      vec2 pitch=vec2(3.75,3.11);
+      vec2 delta=abs(mod(storePos.xz+vec2(0.,1.45)+.5*pitch,pitch)-.5*pitch);
+      delta.x=max(0.,delta.x-1.);
+      float pool=1./(1.+dot(delta,delta)*.76);
+      float up=(transpose(mat3(viewMatrix))*normal).y;
+      float bounce=(.31+.32*pool)*(.91+.21*up);
+      outgoingLight+=diffuseColor.rgb*vec3(.93,.99,1.)*bounce;
+      #include <opaque_fragment>`,
+      )
   }
   const glass = new T.MeshBasicMaterial({ transparent: true, opacity: 0.14, depthWrite: false })
   const led = new T.MeshBasicMaterial({ toneMapped: false })
@@ -59,7 +75,9 @@ export function buildMarket(scene, mainAt, { texture, lamp, furniture, compact }
   const trim = (...args) => box(...args, fine)
   const atlasRects = {},
     coords = [],
-    uv = []
+    uv = [],
+    detailCoords = [],
+    detailUV = []
   const atlas = texture(2048, 1024, (c) => {
     const panel = (id, x, y, w, h, bg, text, fg, size, italic = false) => {
       c.fillStyle = bg
@@ -71,10 +89,10 @@ export function buildMarket(scene, mainAt, { texture, lamp, furniture, compact }
       c.fillText(text, x + w / 2, y + h * 0.535, w * 0.93)
       atlasRects[id] = [x + 1, y + 1, w - 2, h - 2]
     }
-    panel('logo', 0, 0, 1312, 256, '#006852', 'Laras Mart', '#fffced', 208, true)
+    panel('logo', 0, 0, 1100, 256, '#006852', 'Laras Mart', '#fffced', 208, true)
     c.fillStyle = '#ffce35'
     c.beginPath()
-    c.ellipse(789, 34, 51, 18, -0.32, 0, Math.PI * 2)
+    c.ellipse(662, 34, 51, 18, -0.32, 0, Math.PI * 2)
     c.fill()
     panel('hours', 1312, 0, 736, 128, '#0b413f', 'BUKA  24  JAM', '#ffcf39', 75)
     panel('place', 1312, 128, 736, 128, '#0b413f', 'SLAMET RIYADI  •  SOLO', '#ffffff', 54)
@@ -114,12 +132,38 @@ export function buildMarket(scene, mainAt, { texture, lamp, furniture, compact }
     c.fillText('BELANJA', 1800, 704)
     c.fillText('SETIAP HARI', 1800, 858)
     panel('door', 0, 928, 640, 96, '#00594f', '◀    OTOMATIS    ▶', '#ffffff', 57)
+    // Kawung rosettes echo the batik storefronts along the corridor.
+    c.save()
+    c.translate(1104, 4)
+    c.scale(0.51, 0.51)
+    panel('kawung', 0, 0, 400, 268, '#006852', '', '#fff', 40)
+    for (let row = 0; row < 4; row++)
+      for (let col = 0; col < 6; col++) {
+        c.fillStyle = (col + row) % 2 ? '#ffc951' : '#f6efce'
+        for (let i = 0; i < 4; i++) {
+          const a = ((i + 0.5) * Math.PI) / 2
+          c.beginPath()
+          c.ellipse(
+            33 + col * 66 + Math.cos(a) * 17,
+            33 + row * 66 + Math.sin(a) * 17,
+            14,
+            7,
+            a,
+            0,
+            Math.PI * 2,
+          )
+          c.fill()
+        }
+      }
+    c.restore()
+    atlasRects.kawung = [1105, 5, 202, 134]
     panel('greet', 640, 928, 1408, 96, '#073b35', 'SUGENG RAWUH   •   SELAMAT DATANG', '#ffdc70', 55)
   })
   atlas.anisotropy = 4
   // Positive facing angle rotates the front of a label towards the right.
   function sign(id, x, y, d, w, h, angle = 0) {
     const [u, v, a, b] = atlasRects[id]
+    const detail = id.startsWith('label') || id.startsWith('price')
     for (const [i, j] of [
       [0, 0],
       [1, 0],
@@ -128,8 +172,12 @@ export function buildMarket(scene, mainAt, { texture, lamp, furniture, compact }
       [1, 1],
       [0, 1],
     ]) {
-      coords.push(x + (i - 0.5) * w * Math.cos(angle), y + j * h, -d - (i - 0.5) * w * Math.sin(angle))
-      uv.push((u + i * a) / 2048, 1 - (v + (1 - j) * b) / 1024)
+      ;(detail ? detailCoords : coords).push(
+        x + (i - 0.5) * w * Math.cos(angle),
+        y + j * h,
+        -d - (i - 0.5) * w * Math.sin(angle),
+      )
+      ;(detail ? detailUV : uv).push((u + i * a) / 2048, 1 - (v + (1 - j) * b) / 1024)
     }
   }
   shell(0, 0, 9.4, 11.2, 4, 0.2, ivory)
@@ -148,11 +196,15 @@ export function buildMarket(scene, mainAt, { texture, lamp, furniture, compact }
   ])
     shell(0, y, -1.9, 11.59, 0.13, 0.36, c)
   sign('logo', -0.12, 3.32, -2.05, 5.22, 1.1)
+  sign('kawung', -4.03, 3.47, -2.052, 1.16, 0.81)
+  sign('kawung', -5.19, 3.47, -2.052, 1.16, 0.81)
   sign('hours', 4, 3.89, -2.05, 2.18, 0.42)
   sign('place', 4, 3.48, -2.05, 2.18, 0.38)
   sign('greet', 0, 2.91, -0.121, 5.08, 0.37)
   // Canopy and paired sliding panes on separate tracks.
   const leaves = []
+  strip(0, 3.155, -2.086, 11.52, 0.092, 0.012, orange)
+  strip(0, 3.281, -2.086, 11.52, 0.115, 0.012, honey)
   for (const s of [-1, 1]) {
     const x = 5.51 * s
     shell(x, 0, 4.68, 0.2, 3.58, 9.48, ivory)
@@ -221,6 +273,79 @@ export function buildMarket(scene, mainAt, { texture, lamp, furniture, compact }
       strip(u, 3.439, d, 2.43, 0.018, 0.34, white)
       light(u, 3.36, d)
     }
+  // Cove ceiling and ceramic wall lining, split AC, side displays.
+  box(0, 3.519, 4.65, 10.81, 0.019, 9.29, 0xe5e4df)
+  for (let j = 0; j < 8; j++) trim(0, 3.512, j * 1.2, 10.8, 0.006, 0.018, metal)
+  for (let j = -4; j <= 4; j++) trim(j * 1.2, 3.512, 4.65, 0.018, 0.006, 9.26, metal)
+  for (const s of [-1, 1]) {
+    const angle = (-s * Math.PI) / 2
+    box(s * 5.4, 0.03, 4.66, 0.017, 3.49, 9.25, 0xe7dfcc)
+    box(s * 5.25, 2.99, 4.55, 0.275, 0.37, 1.36, white)
+    trim(s * 5.106, 3.015, 4.55, 0.022, 0.074, 1.18, navy)
+    trim(s * 5.09, 3.19, 4.01, 0.021, 0.03, 0.07, 0x4ae9ce)
+    sign('kawung', s * 5.35, 1.26, 2.32, 1.52, 0.94, angle)
+    box(s * 5.275, 0.04, 5.75, 0.24, 1.9, 4.36, navy)
+    solid(s * 5.2, 5.75, 0.42, 4.36, 2.1)
+    box(s * 5.17, 1.93, 5.75, 0.34, 0.22, 4.36, teal)
+    sign('aisle' + (s === 1 ? 2 : 1), s * 4.988, 1.94, 5.75, 1.23, 0.205, angle)
+    for (let i = 0; i < 5; i++) {
+      const y = 0.19 + i * 0.34
+      box(s * 5.18, y, 5.75, 0.39, 0.056, 4.36, ivory)
+      for (let j = 0; j < 21; j++) {
+        const id = (s === 1 ? 6 : 3) + ((i + Math.floor(j / 4)) % 3)
+        const d = 3.7 + j * 0.205
+        trim(s * 5.092, y + 0.056, d, 0.14, 0.26, 0.19, palette[id])
+        sign('label' + id, s * 5.018, y + 0.09, d, 0.188, 0.177, angle)
+        if (j % 4 === 2) sign('price' + id, s * 4.977, y - 0.01, d, 0.27, 0.075, angle)
+      }
+    }
+    // Terracotta planters outside the window displays.
+    const x = 4.82 * s
+    solid(x, -0.89, 0.68, 0.66, 1.36)
+    box(x, 0.04, -0.89, 0.59, 0.49, 0.59, 0x895342)
+    box(x, 0.46, -0.89, 0.66, 0.11, 0.66, 0xba7557)
+    trim(x, 0.56, -0.89, 0.57, 0.032, 0.57, 0x442820)
+  }
+  // A folded leaf with a central rib. Stagger tips and lean in two crowns.
+  const blade = new T.BufferGeometry()
+  blade.setAttribute(
+    'position',
+    new T.Float32BufferAttribute(
+      [
+        0, 0, 0, -0.074, 0.4, 0.105, 0, 0.42, 0.077, 0.074, 0.4, 0.105, -0.056, 0.73, 0.275, 0, 0.76, 0.251,
+        0.056, 0.73, 0.275, 0, 0.91, 0.46,
+      ],
+      3,
+    ),
+  )
+  blade.setIndex([0, 2, 1, 0, 3, 2, 1, 2, 4, 4, 2, 5, 2, 3, 5, 5, 3, 6, 4, 5, 7, 5, 6, 7])
+  blade.computeVertexNormals()
+  const leafMaterial = frame.clone()
+  leafMaterial.side = T.DoubleSide
+  const plants = new T.InstancedMesh(blade, leafMaterial, 48)
+  for (let i = 0; i < 48; i++) {
+    const rise = (i % 8) / 8
+    matrix.makeRotationY(i * 2.4).scale(new T.Vector3(1, 0.52 + 0.67 * rise, 1 - 0.68 * rise))
+    matrix.setPosition(i < 24 ? -4.82 : 4.82, 0.57, 0.89)
+    plants.setMatrixAt(i, matrix)
+    plants.setColorAt(i, color.set([0x438744, 0x71983e, 0x316f47][i % 3]))
+  }
+  fine.add(plants)
+  const bottles = new T.InstancedMesh(
+    new T.LatheGeometry(
+      [
+        [0.052, 0],
+        [0.052, 0.2],
+        [0.028, 0.246],
+        [0.028, 0.29],
+      ].map(([r, y]) => new T.Vector2(r, y)),
+      8,
+    ),
+    lit,
+    315,
+  )
+  bottles.count = 0
+  fine.add(bottles)
   // Cooler bank. Glass fronts, aluminium pulls, condenser grilles, LED edging.
   box(0, 0.034, 8.95, 9.6, 2.61, 0.58, navy)
   solid(0, 8.77, 9.62, 1.04, 2.66)
@@ -238,10 +363,10 @@ export function buildMarket(scene, mainAt, { texture, lamp, furniture, compact }
       for (let k = -3; k <= 3; k++) {
         const u = x + k * 0.133,
           id = (i + Math.abs(j)) % 3
-        trim(u, y + 0.032, 8.405, 0.105, 0.233, 0.108, palette[id])
-        trim(u, y + 0.265, 8.405, 0.061, 0.06, 0.06, white)
+        bottles.setMatrixAt(bottles.count, matrix.makeTranslation(u, y + 0.032, -8.405))
+        bottles.setColorAt(bottles.count++, color.set(palette[id]))
         trim(u, y + 0.321, 8.405, 0.067, 0.03, 0.07, id === 0 ? orange : teal)
-        sign('label' + id, u, y + 0.09, 8.348, 0.108, 0.11)
+        sign('label' + id, u, y + 0.09, 8.351, 0.092, 0.11)
       }
     }
   }
@@ -250,7 +375,7 @@ export function buildMarket(scene, mainAt, { texture, lamp, furniture, compact }
   for (const s of [-1, 1]) {
     const x = s * 1.58,
       section = s === -1 ? 1 : 2
-    solid(x, 4.95, 0.95, 3.44, 1.93)
+    solid(x, 4.95, 0.95, 3.94, 1.93)
     box(x, 0.04, 4.95, 0.92, 0.16, 3.43, navy)
     box(x, 0.16, 4.95, 0.09, 1.58, 3.4, ivory)
     box(x, 1.67, 4.95, 0.93, 0.26, 3.44, teal)
@@ -329,10 +454,16 @@ export function buildMarket(scene, mainAt, { texture, lamp, furniture, compact }
       mesh.receiveShadow = mat === frame || mat === lit
       group.add(mesh)
     }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(coords, 3))
-  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  near.add(new T.Mesh(g, new T.MeshBasicMaterial({ map: atlas })))
+  const printed = new T.MeshBasicMaterial({ map: atlas })
+  for (const [layer, points, mapping] of [
+    [near, coords, uv],
+    [fine, detailCoords, detailUV],
+  ]) {
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+    g.setAttribute('uv', new T.Float32BufferAttribute(mapping, 2))
+    layer.add(new T.Mesh(g, printed))
+  }
   m.show = (X, Z) => {
     const r2 = (X - m.x) ** 2 + (Z - m.z) ** 2
     root.visible = r2 < 210 ** 2

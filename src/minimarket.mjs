@@ -71,6 +71,7 @@ export function minimarket(mainAt) {
   }
   const visitors = routes.map((route) => position(route, 0))
   let time = 0,
+    leftTime = 0,
     opening = 0,
     hold = 0
   const cart = {}
@@ -83,14 +84,21 @@ export function minimarket(mainAt) {
     if (Math.abs(u) < 1.95 && Math.abs(d) < 2.25) hold = 0.7
     else hold = Math.max(0, hold - dt)
     opening = Math.min(1, Math.max(0, opening + dt * (hold ? 2.1 : -1.55)))
-    const next = routes.map((r) => position(r, time + dt))
+    const next = routes.map((r, i) => position(r, (i === 2 ? leftTime : time) + dt))
     const dist = (p) => (p.u - u) ** 2 + (p.d - d) ** 2
     // Keep queue spacing if the player steps into a shopper's path.
-    if (next.some((p, i) => dist(p) < 0.72 ** 2 && dist(p) < dist(visitors[i]))) {
-      for (const p of visitors) p.walk = false
+    const stopped = (i) => dist(next[i]) < 0.72 ** 2 && dist(next[i]) < dist(visitors[i])
+    if (stopped(0) || stopped(1)) {
+      visitors[0].walk = visitors[1].walk = false
     } else {
       time += dt
-      visitors.splice(0, 3, ...next)
+      visitors[0] = next[0]
+      visitors[1] = next[1]
+    }
+    if (stopped(2)) visitors[2].walk = false
+    else {
+      leftTime += dt
+      visitors[2] = next[2]
     }
   }
   function door(X, Z, r) {
@@ -114,7 +122,7 @@ export function minimarket(mainAt) {
     const section =
       d > 6.85 && Math.abs(u) < 4.95
         ? 0
-        : d > 3 && d <= 6.85 && Math.abs(u) < 3.54
+        : d > 3 && d <= 6.85 && Math.abs(u) < 4.99
           ? u <= 0.001
             ? 1
             : 2

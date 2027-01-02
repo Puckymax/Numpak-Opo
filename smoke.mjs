@@ -48,13 +48,13 @@ async function run() {
       return 1
     }
   }
-  if (process.env.OFFLINE && process.env.WARUNG_ONLY) {
+  if (process.env.OFFLINE && (process.env.WARUNG_ONLY || process.env.MARKET_ONLY)) {
     // Migrate a v4 wallet in the standalone build with networking disabled.
     const account = wallet([], { getItem: () => null, setItem() {} })
     account.credit(freightPay(hauls[0], 100, 0))
     await p.addInitScript(([key, data]) => localStorage.setItem(key, JSON.stringify(data)), [garageKey, account.data])
   }
-  if (process.env.OFFLINE && (process.env.WARUNG_ONLY || process.env.AMBIENCE_ONLY || process.env.SOLAR_ONLY || process.env.FORECAST_ONLY || process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
+  if (process.env.OFFLINE && (process.env.MARKET_ONLY || process.env.WARUNG_ONLY || process.env.AMBIENCE_ONLY || process.env.SOLAR_ONLY || process.env.FORECAST_ONLY || process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)
@@ -106,6 +106,38 @@ async function run() {
   )
   assert(await p.locator('#load').isHidden(), errors.join('\n'))
   console.log('WebGL ready')
+  if (process.env.OFFLINE && process.env.MARKET_ONLY) {
+    await click('#map')
+    await click('#goMarket')
+    const move = async (key, frames) => {
+      await p.keyboard.down(key)
+      for (let i = 0; i < frames; i++) await step()
+      await p.keyboard.up(key)
+      console.log(key, await p.innerText('#interact'))
+    }
+    await p.keyboard.down('Shift')
+    await move('w', 25)
+    await p.keyboard.up('Shift')
+    assert.match(await p.innerText('#interact'), /Minuman dingin/)
+    await click('#interact')
+    await click('[data-more="water"]')
+    await click('#keepShopping')
+    await p.keyboard.down('Shift')
+    await move('s', 10)
+    await move('d', 2)
+    assert.match(await p.innerText('#interact'), /Bayar/)
+    await p.keyboard.up('Shift')
+    await click('#interact')
+    await click('#payGroceries')
+    assert.match(await p.innerText('.mart'), /Lunas/)
+    const saved = key => p.evaluate(key => JSON.parse(localStorage.getItem(key)), key)
+    assert.equal((await saved(garageKey)).balance, 70000)
+    assert.equal((await saved(walletKey)).balance, 67000)
+    assert.deepEqual((await saved(walletKey)).groceries, { water: 1 })
+    assert.deepEqual(errors, [])
+    console.log('Minimarket offline, cadangan v4 dan belanja v5 lulus')
+    return
+  }
   if (process.env.OFFLINE && process.env.WARUNG_ONLY) {
     await click('#map')
     await click('#goWarung')

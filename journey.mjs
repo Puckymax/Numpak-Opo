@@ -1,4 +1,4 @@
-import { marketJourney } from './market-journey.mjs'
+import { marketJourney, marketMetrics } from './market-journey.mjs'
 import { warungJourney } from './warung-journey.mjs'
 import { walletKey } from './src/economy.mjs'
 import { streetViews } from './streets-journey.mjs'
@@ -303,6 +303,7 @@ try {
     await warungJourney(p, screenshots, process.env.WARUNG === 'touch')
     assert.deepEqual(errors, [])
   } else if (process.env.MOBILE_METRICS) {
+    if (process.env.PROFILE !== "quality") await marketMetrics(p)
     for (const [name, view] of [['mobil', null], ['jendela', 4], ['luar', 2]]) {
       if(view === 4) {
         await p.keyboard.press('n')

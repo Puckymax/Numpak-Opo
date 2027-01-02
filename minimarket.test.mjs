@@ -108,3 +108,13 @@ test('Kasir hanya di dalam toko dan tiga zona barang terpisah', () => {
   assert.equal(m.action(...m.at(1.4, 2)).type, 'checkout')
   assert(!m.action(...m.at(3, -0.2)))
 })
+
+test('Pembeli di lorong kiri tetap berjalan ketika jalur kasir terhalang', () => {
+  const m = site()
+  for (let i = 0; i < 820; i++) m.advance(0.01, ...m.at(4.2, 2.47))
+  assert(m.visitors[0].u < 3.51)
+  assert(m.visitors[2].d > 7.39)
+  const before = m.visitors[0].u
+  m.advance(0.1, ...m.at(0, 1))
+  assert(m.visitors[0].u > before && m.visitors[0].u < before + 0.1)
+})

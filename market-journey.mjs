@@ -135,8 +135,20 @@ export async function marketJourney(p, shots, touch) {
     })
     console.log(overview)
     assert.deepEqual(overview, { issues: [], vehicle: true, blocked: true })
+    // Wait for the queue to form again on the simulation clock.
+    await p.evaluate(() => {
+      const j = journey,
+        m = j.world.market
+      j.toFoot(...m.at(0, 1), m.yaw)
+      for (let k = 0; k < 330; k++) {
+        const [first, second] = m.visitors
+        if (first.d === 2.47 && second.d === 3.75 && !second.walk) return
+        j.step(0.1)
+      }
+      throw Error('Antrean tidak terbentuk')
+    })
     for (const [name, u, d, yaw, minute] of [
-      ['antrean', -0.83, 2.81, -1.53, 820],
+      ['antrean', 0.21, 2.21, -1.74, 820],
       ['kulkas', 0, 4.53, 0, 1230],
       ['malam', -2.2, -10, -0.17, 1200],
       ['hujan', 0.2, 1.14, 0, 1180],
@@ -165,4 +177,43 @@ export async function marketJourney(p, shots, touch) {
   await p.waitForFunction(() => !!window.journey?.step, undefined, { polling: 200, timeout: 120000 })
   assert.deepEqual(await wallet(), after)
   console.log('Laras Mart lulus', after.balance)
+}
+
+// Isolate the store's geometry from city-wide renderer counters. Count
+// submitted triangles before camera frustum tests at each distance.
+export async function marketMetrics(p) {
+  const samples = await p.evaluate(() => {
+    const {
+      scene,
+      world: { market: m },
+    } = journey
+    const store = scene.getObjectByName('Laras Mart')
+    const result = [5, 20, 55, 215].map((distance) => {
+      m.show(...m.at(0, -distance))
+      let triangles = 0,
+        batches = 0,
+        instances = 0
+      store.traverseVisible((obj) => {
+        if (!obj.isMesh) return
+        const count = obj.isInstancedMesh ? obj.count : 1
+        batches++
+        if (obj.isInstancedMesh) instances += count
+        triangles += (count * (obj.geometry.index?.count ?? obj.geometry.attributes.position.count)) / 3
+      })
+      return { distance, triangles, batches, instances }
+    })
+    m.show(journey.cam.position.x, journey.cam.position.z)
+    for (let i = 0; i < 640; i++) {
+      m.advance(0.05, ...m.at(0, 1))
+      for (const v of m.visitors)
+        if (journey.world.furniture.blocked(...m.at(v.u, v.d), 0.26)) throw Error('Jalur belanja terhalang')
+    }
+    return result
+  })
+  console.log('LOD minimarket', samples)
+  const [inside, detail, far, hidden] = samples
+  assert(inside.instances > 1000 && inside.batches <= 15)
+  assert(inside.triangles > detail.triangles && detail.triangles > far.triangles)
+  assert.equal(far.batches, 1)
+  assert.equal(hidden.triangles, 0)
 }
