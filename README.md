@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 4A](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,62 MB, versi gim dari [`b768ca0`](https://github.com/Puckymax/Numpak-Opo/commit/b768ca083f78e6be43a517aa1c318e6389db440e)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 4B](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,64 MB, versi gim dari [`b5b81a5`](https://github.com/Puckymax/Numpak-Opo/commit/b5b81a507db1607cc498d2b77765f3b5274b013b)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -22,7 +22,7 @@ Aturan simulasi BST 01 memakai gaji pokok Rp25.000, Rp2.500 per penumpang, bonus
 
 Melewatkan halte mengurangi pendapatan Rp5.000, satu bintang dan bonus ketepatan waktu. Benturan mengurangi Rp7.500 dan dua bintang. Pengereman keras mengurangi satu bintang. Penghasilan tidak bisa negatif. Uji dengan `node --test bus.test.mjs economy.test.mjs exchange.test.mjs`.
 
-**Mulai shift** • Tekan **Y → Shift sopir** atau **4 → BST 01**, lalu pilih **Mulai shift dari Sriwedari**. Tahan **W / Maju** untuk berangkat. Gunakan **Y** untuk melihat status, melewati halte antara atau membatalkan shift tanpa bayaran. Tunggu penumpang turun di Gladag agar laporan gaji muncul. Mode pengemudi bebas dan penumpang tetap tersedia. Selesaikan pekerjaan becak dan pastikan kendaraanmu tidak menghalangi lajur BST sebelum memulai. Unduhan di atas masih 4A selama uji rilis berlangsung.
+**Mulai shift** • Tekan **Y → Shift sopir** atau **4 → BST 01**, lalu pilih **Mulai shift dari Sriwedari**. Tahan **W / Maju** untuk berangkat. Gunakan **Y** untuk melihat status, melewati halte antara atau membatalkan shift tanpa bayaran. Tunggu penumpang turun di Gladag agar laporan gaji muncul. Mode pengemudi bebas dan penumpang tetap tersedia. Selesaikan pekerjaan becak dan pastikan kendaraanmu tidak menghalangi lajur BST sebelum memulai.
 
 **Waktu antrean** • Saat kamu menahan Maju dan kendaraan di depan atau lampu lalu lintas membatasi laju bus, target bertambah menurut waktu yang hilang. Sepuluh detik mengantre pada separuh kecepatan maksimum memberi tambahan lima detik. Berhenti di halte, melepas Maju dan mengerem sendiri tidak menambah waktu.
 
@@ -33,6 +33,18 @@ Setelah build dan `npm start`, jalankan `SHIFT=1 SHOTS=screenshots/shift node jo
 **Hasil uji PC** • Enam penumpang dan lima halte menghasilkan Rp55.000. Durasi 8 menit 35 detik dikurangi kompensasi antrean 4 menit 35 detik memberi waktu bersih 4 menit. Saldo uji dari 4A sebesar Rp10.000 menjadi Rp65.000. Pembatalan tidak mengubah saldo. Melewati Radya Pustaka dan mengerem keras sekali pada shift berikutnya menghasilkan tiga bintang dan Rp32.500. Saldo akhir Rp97.500 tetap sama setelah menutup laporan dan berganti peran.
 
 **Uji sentuh** • Jalankan `SHIFT=1 SHIFT_TOUCH=1 SHOTS=screenshots/shift-touch node journey.mjs` untuk perjalanan web hingga turun di Gladag. Jalankan `OFFLINE=1 SHIFT_ONLY=1 SHOTS=screenshots/shift-off node smoke.mjs` untuk menu, panel perjalanan dan pembatalan pada HTML mandiri tanpa jaringan. Chromium mengemulasikan 393 × 793, 793 × 393, 320 × 568 dan 568 × 320. Hasil ini belum mengukur kinerja ponsel fisik.
+
+**Rilis 4B** • HTML mandiri berukuran 20.636.634 byte dan identik dengan hasil build. Semua 54 aset termasuk 47 MP3 cocok dengan sumber. Lima font juga tertanam. Chromium Cloud memblokir `file://`, sehingga Playwright memuat isi berkas dengan jaringan dimatikan. Saldo terkait dengan browser dan asal halaman. Memindahkan HTML atau membuka versi web dapat membuat dompet tampak berbeda.
+
+Untuk mengulang pemeriksaan setelah `npm run build`, jalankan perintah berikut. Perintah terakhir membandingkan rilis di `docs` dengan hasil build dan memeriksa aset tertanam.
+
+```sh
+OFFLINE=1 node --test *.test.mjs
+OFFLINE=1 BUS_ONLY=1 TEST_DPR=.55 SHOTS=screenshots/bst node smoke.mjs
+OFFLINE=1 JOBS_ONLY=1 TEST_DPR=.7 SHOTS=screenshots/becak node smoke.mjs
+OFFLINE=1 SHIFT_ONLY=1 SHOTS=screenshots/shift-off node smoke.mjs
+node verify-offline.mjs docs/Numpak-Opo.html
+```
 
 ## Tahap 4A • Pengemudi becak dan dompet
 
@@ -613,7 +625,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 4** • Selesaikan verifikasi dan rilis 4B sebelum melanjutkan ke pekerjaan masinis 4C.
+**Sesudah 4B** • Pekerjaan masinis 4C menjadi usulan berikutnya. Pertahankan perjalanan bebas dan mode penumpang Batara Kresna serta riwayat becak dan BST.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

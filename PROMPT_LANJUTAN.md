@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4 AKTIF. PROTOTIPE 4A PENGEMUDI BECAK DAN DOMPET SELESAI DI CHROMIUM. Tahap 4B aktif, lihat bagian 7. PROTOTIPE 3A–3K TERUJI DI CHROMIUM. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Prototipe 3G The Heritage Palace dan HTML offline lulus uji Chromium. Tahap 3H Kawasan Kartasura dan HTML offline lulus uji Chromium. Tahap 3I koridor Sukoharjo dan HTML offline lulus uji Chromium. Tahap 3J Sukoharjo–Nguter–Wonogiri dan HTML offline lulus uji Chromium. Tahap 3K Batara Kresna pulang pergi dan HTML offline lulus uji Chromium. Lihat bagian 7 untuk status Tahap 4. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 4A di bagian 7.
+Titik simpan terbaru • TAHAP 4 AKTIF. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. HTML offline 4B sudah dirilis. Lihat TITIK LANJUT SETELAH 4B di bagian 7. Pekerjaan masinis 4C belum dimulai. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- b5b81a5 • Sumber gim rilis HTML 4B, laporan gaji ringkas dan galeri. Lihat git log untuk hash rilis.
 - 5579306 • Waktu antrean proporsional dan uji perjalanan berbayar dengan dompet 4A.
 - e3c70eb • Menu shift BST dan laporan gaji awal.
 - 9c2d6b7 • Simulasi shift, 107 tes otomatis lulus sebelum integrasi UI.
@@ -431,9 +432,11 @@ Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 7. HASIL PENGUJIAN DAN PEKERJAAN TERSISA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Progres terbaru:
+Progres terbaru • Lihat TAHAP 4B dan TITIK LANJUT SETELAH 4B di bagian ini. Pengujian 4B mencakup 108 tes otomatis termasuk audio.
 
-- Build web dan HTML mandiri berhasil. Rangkaian terbaru mencakup 60 tes simulasi dan resolusi serta audio.test.mjs.
+Riwayat pengujian sebelum perluasan peta
+
+- Build web dan HTML mandiri berhasil. Rangkaian saat itu mencakup 60 tes simulasi dan resolusi serta audio.test.mjs.
 - Uji Web Audio di Chromium untuk web dan data di HTML mandiri mendekode dan memicu seluruh 47 MP3. Puncak sampel sekitar 0,45 dan sinyal akhir setelah mute nol. Ini belum menilai kualitas suara dengan telinga.
 - Langkah, badan, lutut dan gerak idle diperbarui. Animasi masuk dan keluar kendaraan memakai transisi singkat. Indeks spasial untuk properti jalan digunakan oleh pemain dan kamera. Benturan dengan pejalan kaki terdekat juga diperiksa.
 - journey.mjs lulus di Chromium. Skenario pertama menguji keluar dari mobil, lari, naik becak, berjalan ke peron Pasar Pon, naik kereta ke Gladag, turun dan kembali ke mobil. Skenario kedua mulai lewat menu BST Ngarsopuro. Sesudah turun di Pasar Pon, pemain berjalan ke pangkalan becak lalu tangga dan peron tanpa menu. Lihat docs/bst-becak-25d.jpg.
@@ -589,12 +592,17 @@ TAHAP 4B • SHIFT SOPIR BATIK SOLO TRANS
 
 - Simulasi 4B • src/bus-sim.mjs menangani shift manual dari Sriwedari sampai pertukaran terakhir di Gladag. Dua penumpang tetap dan satu penumpang per keberangkatan. Pengereman otomatis tidak mengurangi kenyamanan. Penggantian peran, turun dan kembali ke halte perlu pembatalan shift. Build dan 107 tes otomatis lulus, termasuk pembayaran tunggal, pembatalan, benturan, halte terlewat dan pergantian penumpang.
 
-TITIK LANJUT 4B • PENGUJIAN SHIFT
+TITIK LANJUT 4B • SELESAI DI CHROMIUM
 - Menu shift di src/bst-job.js, integrasi src/main.js, src/jobs.js, index.html dan style.css sudah dibuat dan npm run build berhasil. Gunakan Y → Shift sopir atau 4 → BST 01. Tahan W hingga tiba di Gladag dan tunggu 4,9 detik. Y saat shift menampilkan status, lewati halte dan batal dengan konfirmasi. H dan turun membuka menu shift sebelum kembali ke mode bebas. Lihat git log -1 untuk commit terakhir.
 - Perjalanan PC • SHIFT=1 node journey.mjs di Chromium dengan lalu lintas aktif. Waktu 8 menit 35 detik dengan kompensasi 4 menit 35 detik untuk laju yang hilang dalam antrean. Durasi bersih empat menit, target 4 menit 30 detik. Saldo lama Rp10.000 menjadi Rp65.000 sesudah pertukaran terakhir, riwayat BST dan becak pulih sesudah muat ulang. Kunci v1 utuh. Sebanyak 23 tes ekonomi dan bus lulus.
 - Uji PC tambahan • H dan E memerlukan konfirmasi. Batal shift, ganti peran dan turun tidak mengubah saldo. Melewatkan Radya Pustaka dan satu rem darurat menghasilkan Rp32.500 dan tiga bintang. Total akhir Rp97.500, tidak ada kredit kedua setelah menutup struk dan mengubah peran. Uji otomatis OFFLINE=1 node --test *.test.mjs lulus 108 tes termasuk 47 MP3.
 - Sentuh • SHIFT=1 SHIFT_TOUCH=1 node journey.mjs lulus. Menahan Maju sampai Gladag, membuka riwayat, kembali ke struk, turun. OFFLINE=1 SHIFT_ONLY=1 node smoke.mjs menguji dua pintasan, mulai, panel, batal dan kembali ke pengemudi bebas. Empat ukuran 393 × 793, 793 × 393, 320 × 568 dan 568 × 320. Menu lebih ringkas dan struk dua kolom pada lanskap pendek. Tes resize di smoke.mjs memperhitungkan pembulatan lebar dan tinggi saat DPR pecahan. Galeri 21 gambar ada di docs/verifikasi/bst-4b.
-- Belum selesai • Ulangi OFFLINE=1 BUS_ONLY=1 node smoke.mjs serta JOBS_ONLY=1, perbaiki masalah yang ditemukan. Rilis HTML 4B, README dan prompt setelah lulus. docs/Numpak-Opo.html masih rilis stabil 4A. Jangan mulai 4C sebelum 4B teruji.
+- Rilis 4B • docs/Numpak-Opo.html dari b5b81a5 identik dengan dist menurut cmp dan node verify-offline.mjs docs/Numpak-Opo.html. Lima font dan 54 aset tertanam termasuk 47 MP3 cocok. Pengujian HTML memakai isi berkas tanpa jaringan melalui Playwright. Chromium Cloud memblokir file://. Belum diuji pada perangkat fisik.
+- Regresi 4B • OFFLINE=1 BUS_ONLY=1, JOBS_ONLY=1 dan SHIFT_ONLY=1 dijalankan terpisah melalui node smoke.mjs. Lihat README untuk ukuran dan perintah. OFFLINE=1 TEST_DPR=.45 npm test lulus 107 tes dan 39 tangkapan layar sebelum penyesuaian terakhir CSS struk lanskap. Setelah itu uji ulang 108 tes termasuk audio, SHIFT_TOUCH, BUS_ONLY, JOBS_ONLY dan SHIFT_ONLY lulus. JOBS=1 memulihkan Rp110.000 sesudah delapan rute dan TRANSFER=1 memeriksa lima halte, 20 tangga dan 60 posisi pintu di Chromium.
+
+TITIK LANJUT SETELAH 4B
+- Tahap 4 masih aktif. Prioritas berikutnya menurut roadmap adalah 4C pekerjaan masinis Batara Kresna. Ikuti arahan terbaru pemilik. Belum ada pekerjaan masinis berbayar. Mode masinis bebas dan penumpang tetap tersedia.
+- Pertahankan layanan Lintas kota dan Batara Kresna dua arah, akses peron, palang dan pertukaran penumpang. Jaga urutan delapan rute becak, tarif historis, migrasi v1 ke v2 dan riwayat campuran. Pastikan satu pembayaran hanya saat layanan selesai. Ulangi SHIFT, JOBS, BATARA dan TRANSFER saat mengubah ekonomi atau layanan.
 
 TAHAP 4A • PENGEMUDI BECAK DAN DOMPET
 - Sumber ekonomi di src/economy.mjs dan src/transit-sim.mjs. Empat pangkalan berbagi waktu tunggu 40 detik antara pilihan pendek dan jauh. Pertahankan rute taksi NPC lama. Simpan hanya hasil antar yang selesai di numpak-opo:dompet:v1. Baca aturan di README. Build dan 40 tes ekonomi serta transit lulus. Menu Kerja becak (4), pilihan jarak dekat dan jauh, rincian pembayaran, riwayat dan pembatalan tersedia di src/jobs.js. B masih menjemput untuk rute dekat.
@@ -604,7 +612,7 @@ TAHAP 4A • PENGEMUDI BECAK DAN DOMPET
 
 - Rilis 4A • HTML mandiri dari b768ca0 identik dengan dist menurut cmp. Seluruh 54 aset cocok dengan sumber. Galeri docs/verifikasi/becak-4a memuat 6 gambar PC dan 5 emulasi sentuh. Pembukaan langsung file:// serta perangkat fisik belum diuji. Dompet berlaku di satu browser dan asal halaman. Pindah berkas atau browser tidak menjamin dompet terbawa. Tarif dan tip hanya untuk gim.
 
-TITIK LANJUT SETELAH 4A
+CATATAN HISTORIS SETELAH 4A
 - Tahap 4 masih aktif. Usulan 4B adalah pekerjaan sopir Batik Solo Trans Sriwedari–Gladag, sebelum pekerjaan masinis. Pertahankan mode bebas dan penumpang, UI sentuh, interaksi halte, pemeriksaan pintu dan regresi 4A. Ikuti arahan terbaru pemilik.
 - Akun v1 khusus becak menggunakan indeks delapan pekerjaan saat validasi. Jangan mengubah urutan atau merusak simpanan lama. Jika memperluas dompet, sediakan migrasi teruji ke format yang mengenali jenis pekerjaan dan tarif historis. Hindari pembayaran ganda, termasuk saat pemain pindah peran. Belum ada sinkronisasi cloud atau toko kendaraan.
 
@@ -718,7 +726,7 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 UNDUHAN HTML OFFLINE PC DAN PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari b768ca0 (20.620.491 byte) dengan pekerjaan becak, dompet, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari b5b81a5 (20.636.634 byte) dengan shift sopir BST, pekerjaan becak, dompet bersama, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - Riwayat versi sebelum Tahap 3 • Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
@@ -860,16 +868,16 @@ TAHAP 3 — PERLUASAN PETA (PROTOTIPE 3A–3K TERUJI DI CHROMIUM)
 TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI (AKTIF)
 
 - 4A • Prototipe pengemudi becak dan dompet selesai di Chromium.
-- 4B • Shift sopir bus BST, sedang dikerjakan.
-- Masinis.
+- 4B • Shift sopir BST, dompet bersama dan HTML offline teruji di Chromium.
+- 4C • Pekerjaan masinis, belum dimulai.
 - Ojek online.
 - Kurir.
 - Pemadam kebakaran.
 - Operator alat berat.
 - Pengiriman barang.
-- Sistem uang dan tarif sudah tersedia untuk becak.
+- Sistem uang dan tarif sudah tersedia untuk becak dan BST.
 - Misi harian.
-- Penyimpanan progres ekonomi lokal tersedia untuk becak.
+- Penyimpanan progres ekonomi lokal tersedia untuk becak dan BST.
 - Pembelian kendaraan.
 
 TAHAP 5 — WAKTU, CUACA DAN PENCAHAYAAN
@@ -1000,7 +1008,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TITIK LANJUT 4B dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4B di bagian 7 dan lanjutkan sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TITIK LANJUT SETELAH 4B dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4B di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 
