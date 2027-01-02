@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 4H](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,75 MB, versi gim dari [`96e9044`](https://github.com/Puckymax/Numpak-Opo/commit/96e904445dc1f4f2d9799cd76bbbc8cf4d2ec8b8)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 4I](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,77 MB, versi gim dari [`b990a56`](https://github.com/Puckymax/Numpak-Opo/commit/b990a56a27866fa71d182972eeff8ea3fd6d7b70)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -19,6 +19,10 @@ Dompet v3 menyalin saldo, jumlah perjalanan, bintang dan lima transaksi terakhir
 Tekan **4 → Misi harian** atau ketuk **Pekerjaan → Misi harian**. Pilih profesi dari panel. Tanda centang menunjukkan profesi yang sudah menghasilkan uang hari ini. Titik kuning di tombol Pekerjaan menandakan ada hadiah. **Klaim** memindahkan seluruh bonus yang tersedia ke saldo. Kamu boleh mengambil sebagian hadiah lebih awal dan kembali setelah menyelesaikan pekerjaan lain.
 
 Setoran upah dan klaim tersimpan otomatis di browser yang sama. Jika penyimpanan ditolak, panel memberi peringatan dan progres baru hanya berlaku selama sesi berjalan. Gunakan jam perangkat yang benar.
+
+**[Galeri 10 tangkapan layar dan hasil uji 4I](docs/verifikasi/misi-4i)** • Di Chromium PC, becak, excavator dan pengiriman truk menghasilkan Rp149.500. Klaim Rp27.500 membuat saldo menjadi Rp177.000 dan tetap tersimpan setelah muat ulang. Emulasi sentuh menggunakan data contoh tiga hari dan jam simulasi untuk menguji pergantian hari.
+
+![Panel misi harian setelah menyelesaikan tiga jenis pekerjaan](docs/verifikasi/misi-4i/target.jpg)
 
 ## Tahap 4H • Pengiriman barang
 
@@ -762,12 +766,12 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 4I** • Misi harian lintas pekerjaan dengan bonus yang bisa diklaim sekali dan progres tersimpan di browser.
+**Usulan 4J** • Beli kendaraan dari saldo pekerjaan dan bonus misi. Simpan kepemilikan kendaraan tanpa mengubah riwayat pekerjaan.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
 3. **Kereta.** Perbaiki detail fasad tiap stasiun, keberadaan palang di lapangan dan lingkungan sekitar jalur. Periksa performa di ponsel fisik.
-4. **Misi dan progres tersimpan.** Pertahankan riwayat delapan pekerjaan saat menambah misi harian dan pembelian kendaraan. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
+4. **Misi dan progres tersimpan.** Pertahankan riwayat delapan pekerjaan dan progres misi harian saat menambah pembelian kendaraan. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
 
 ## Pertokoan dan trotoar
 

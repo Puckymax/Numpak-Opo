@@ -28,6 +28,19 @@ export async function dailyJourney(p, shots) {
   await board()
   assert(await p.locator('#dayClaim').isDisabled())
   await shot('awal')
+  for (const [kind, target] of Object.entries({
+    bst: '#shiftGo',
+    rail: '[data-contract=out]',
+    ojek: '[data-order]',
+    courier: '[data-route-id]',
+    fire: '[data-call]',
+  })) {
+    await click('[data-profession=' + kind + ']')
+    assert(await p.locator(target).first().isVisible(), kind)
+    await click('#close')
+    await board()
+  }
+  assert.equal((await account()).count, 0)
   await click('[data-profession=becak]')
   await click('[data-job="2"]')
   await step(0.1)

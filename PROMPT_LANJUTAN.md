@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4 AKTIF. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I aktif. Lihat TITIK LANJUT 4I di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4 AKTIF. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Prioritas berikutnya 4J pembelian kendaraan. Lihat TITIK LANJUT 4I di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- b990a56 • Sumber HTML 4I, panel misi PC dan sentuh. Lihat git log untuk commit rilis beserta galeri.
 - 3ae5c06 • Mesin misi harian, bonus beruntun, migrasi dompet v3 dan tes 4I.
 - 7ae0b9b • Rilis 4H dan titik awal misi harian 4I.
 - 96e9044 • Sumber HTML 4H, animasi bongkar muat, panel progres dan kendali truk.
@@ -637,9 +638,13 @@ TITIK LANJUT 4E • KURIR
 - Pemeriksaan tambahan • Paket yang diterima Pasar Pon tetap 100% dan muatan kedua turun menjadi 80% sesudah menabrak mobil uji. Membatalkan sesudah benturan tidak mengubah saldo. Tes dompet membaca lima jenis transaksi bersama. npm test dan uji umum HTML tanpa jaringan lulus. HTML dari 5cbb7bd cocok dengan dist lewat cmp dan node verify-offline.mjs docs/Numpak-Opo.html. Playwright menyajikan salinan lokal ke Chromium tanpa jaringan. Akses langsung file:// dan perangkat fisik belum diuji.
 
 TITIK LANJUT 4I • MISI HARIAN
-- Fondasi • src/daily.mjs memakai tanggal WIB, tiga profesi dan Rp100.000. Integrasi di wallet.credit untuk delapan jenis transaksi, claimDaily menyimpan hadiah bersama saldo dalam numpak-opo:dompet:v3. Satu kali migrasi dari v2 atau v1. Pertahankan riwayat pekerjaan dan ID lama. Build dan OFFLINE=1 node --test *.test.mjs lulus 147 tes, termasuk klaim sebagian, pembatalan, pergantian hari dan batas beruntun. Lanjutkan menu, pengujian Chromium dan rilis HTML.
+- Fondasi • src/daily.mjs memakai tanggal WIB, tiga profesi dan Rp100.000. Integrasi di wallet.credit untuk delapan jenis transaksi, claimDaily menyimpan hadiah bersama saldo dalam numpak-opo:dompet:v3. Satu kali migrasi dari v2 atau v1. Pertahankan riwayat pekerjaan dan ID lama. Build dan OFFLINE=1 node --test *.test.mjs lulus 147 tes, termasuk klaim sebagian, pembatalan, pergantian hari dan batas beruntun. Bonus per profesi Rp2.500 per hari, bonus target Rp20.000, tambahan Rp5.000 per hari beruntun sejak hari kedua hingga Rp30.000. Jam perangkat, pergantian pukul 00.00 WIB. Hadiah belum diklaim tetap tersedia.
 
-- Panel 4I di src/daily-board.js. Buka 4 → Misi harian. Uji DAILY=1 node journey.mjs untuk becak, excavator, truk dan klaim. OFFLINE=1 DAILY_ONLY=1 node smoke.mjs menguji data simulasi tiga hari, klaim, rotasi dan pergantian hari di Chromium tanpa jaringan. Tombol klaim kini terlihat tanpa menggulir pada empat ukuran termasuk 320 × 568 dan 568 × 320. Siapkan rilis HTML dan galeri setelah uji umum.
+- Panel 4I di src/daily-board.js. Buka 4 → Misi harian. Uji DAILY=1 node journey.mjs untuk becak, excavator, truk dan klaim. OFFLINE=1 DAILY_ONLY=1 node smoke.mjs menguji data simulasi tiga hari, klaim, rotasi dan pergantian hari di Chromium tanpa jaringan. Tombol klaim kini terlihat tanpa menggulir pada empat ukuran termasuk 320 × 568 dan 568 × 320.
+
+- Uji akhir 4I • OFFLINE=1 node --test *.test.mjs lulus 147 tes. OFFLINE=1 TEST_DPR=.45 npm test lulus termasuk 39 gambar uji umum. JOBS=1 node journey.mjs lulus delapan rute becak. DAILY=1 menguji seluruh pintasan, tiga pekerjaan berbayar dan klaim tanpa pengulangan setelah muat ulang.
+- Rilis 4I • docs/Numpak-Opo.html identik dengan build. Verifikasi 54 aset termasuk 47 MP3 ditambah lima font. Lihat docs/verifikasi/misi-4i untuk perintah dan 10 gambar. Chromium PC menjalankan tiga pekerjaan, Rp149.500 + Rp27.500 = Rp177.000 setelah klaim dan muat ulang. Data contoh tiga hari untuk uji sentuh menghasilkan klaim Rp37.500. Emulasi tanpa jaringan memakai Playwright, belum diuji lewat file:// atau perangkat fisik.
+- Prioritas 4J • Pembelian kendaraan. Pertahankan akses pekerjaan, kendaraan dinas, mode bebas dan simpanan lama. Rekomendasi teknis untuk src/economy.mjs, catat pengeluaran dan kepemilikan bersama saldo dalam satu simpanan. Validator kini menghitung penghasilan sebagai saldo dikurangi bonus yang diklaim. Sesuaikan dengan pengeluaran agar pembelian tidak membuat dompet ditolak setelah muat ulang. Uji saldo kurang, pembelian berulang, migrasi, muat ulang dan progres misi setelah pembelian.
 
 TITIK LANJUT 4H • PENGIRIMAN BARANG
 - src/freight.mjs memuat lima rute, dinamika truk, fase muat dan bongkar, bayaran serta validasi dompet v2. Pertahankan ID dan tarif plan 1. Regenerasi jalur dari peta OSM lokal dengan python3 freight_routes.py. Pekerjaan kurir motor 4E tetap terpisah.
@@ -648,7 +653,6 @@ TITIK LANJUT 4H • PENGIRIMAN BARANG
 - FREIGHT=1 node journey.mjs lulus di Chromium PC, lima pembayaran dengan total Rp520.000 pulih setelah muat ulang. FREIGHT_TOUCH=1 bersama FREIGHT=1 lulus Gading–Solo Baru, Rp70.000, dan pembatalan saat memuat pasir. OFFLINE=1 FREIGHT_ONLY=1 node smoke.mjs lulus di empat ukuran layar. Palet meluncur lewat pintu belakang dan material jatuh saat bak terangkat. Uji ulang lima rute dan kontrol sentuh lulus. Lihat docs/verifikasi/truk-4h untuk 31 tangkapan layar dan perintah uji.
 - HTML di docs identik dengan hasil build menurut cmp. node verify-offline.mjs docs/Numpak-Opo.html memeriksa 54 aset termasuk 47 MP3, ditambah lima font. Playwright memuat berkas tanpa jaringan. Pembukaan lewat file:// dan perangkat iPhone fisik belum teruji.
 - OFFLINE=1 npm test lulus termasuk uji umum di Chromium. Regresi node journey.mjs lulus dengan OPERATOR, FIRE, COURIER, OJEK, JOBS, SHIFT, DUTY, BATARA dan TRANSFER bergantian. Uji TRANSFER mencakup lima halte, 20 tangga dan 60 pintu.
-- Usulan 4I adalah misi harian lintas pekerjaan. Pertahankan saldo, lima transaksi terakhir dan dukungan data lama. Uji agar muat ulang atau pembatalan tidak menggandakan hadiah.
 
 TITIK LANJUT 4G • OPERATOR ALAT BERAT
 - src/operator.mjs mengatur tiga kontrak simulasi di Kartasura, Solo Baru dan Nguter. Tarif plan 1 dan ID kontrak dipakai validator dompet v2. Jangan ubah tarif lama saat menambah versi.
@@ -801,7 +805,7 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 UNDUHAN HTML OFFLINE PC DAN PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 96e9044 (20.754.784 byte) dengan pengiriman truk, kontrak operator alat berat, panggilan damkar, pengiriman kurir, order ojek, dinas masinis, shift sopir BST, pekerjaan becak, dompet bersama, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari b990a56 (20.770.515 byte) dengan misi harian, pengiriman truk, kontrak operator alat berat, panggilan damkar, pengiriman kurir, order ojek, dinas masinis, shift sopir BST, pekerjaan becak, dompet bersama, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - Riwayat versi sebelum Tahap 3 • Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
@@ -951,9 +955,9 @@ TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI (AKTIF)
 - 4G • Operator alat berat dan HTML offline teruji di Chromium.
 - 4H • Pengiriman barang dan HTML offline teruji di Chromium.
 - Sistem uang dan tarif sudah tersedia untuk becak, BST, masinis, ojek, kurir, damkar, operator dan truk.
-- 4I • Misi harian sedang dikerjakan.
+- 4I • Misi harian delapan profesi, hadiah beruntun, dompet v3 dan HTML offline teruji di Chromium.
 - Penyimpanan progres ekonomi lokal tersedia untuk becak, BST, masinis, ojek, kurir, damkar, operator dan truk.
-- 4J • Pembelian kendaraan.
+- 4J • Pembelian kendaraan dari saldo pekerjaan dan hadiah, prioritas berikutnya.
 
 TAHAP 5 — WAKTU, CUACA DAN PENCAHAYAAN
 
@@ -1083,7 +1087,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TITIK LANJUT 4I dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4H di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TITIK LANJUT 4I dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4I di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 
