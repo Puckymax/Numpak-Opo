@@ -20,7 +20,7 @@ Pedagang mengaduk isi mangkuk atau menyiapkan bungkusan. Pengunjung memesan, mel
 
 [Pratinjau Danar Hadi](docs/verifikasi/kota-6a/batik.jpg) · [Pratinjau toko buku](docs/verifikasi/kota-6a/buku.jpg) · [Galeri](docs/verifikasi/kota-6a)
 
-Jalankan `npm run build`, `npm start` dan di terminal lain `SOLAR=street QUALITY=high TEST_DPR=.62 SHOTS=screenshots/6a node journey.mjs`. Pratinjau ini memakai kamera uji. Tambahkan `STALLS=1` untuk memeriksa sepuluh lapak, pembeli, penyajian dan lampu malam. Pengujian akhir profil ponsel dan bayangan masih berjalan. Unduhan HTML tetap rilis 5E.
+Jalankan `npm run build`, `npm start` dan di terminal lain `SOLAR=street QUALITY=high TEST_DPR=.62 SHOTS=screenshots/6a node journey.mjs`. Pratinjau ini memakai kamera uji. Tambahkan `STALLS=1` untuk memeriksa sepuluh lapak, pembeli, penyajian dan lampu malam. Di profil ponsel, mobil dan motor NPC memakai bentuk sederhana untuk bayangan. Marka dan detail tipis di dinding tetap terlihat tanpa menggandakan bayangan permukaan. Uji Ultra di Chromium untuk mobil dan dua kamera kereta lulus dengan 235 panggilan dan 250.803 segitiga untuk bayangan pada setiap kamera. Pengukuran ini tidak menunjukkan FPS ponsel fisik. Unduhan HTML tetap rilis 5E.
 
 ## Tahap 5E • Suara lingkungan nyata
 

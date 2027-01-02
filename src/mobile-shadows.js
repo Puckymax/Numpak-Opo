@@ -49,5 +49,23 @@ export function vehicleShadows(sport, cabins, traffic) {
     ...sides.map((s) => wheel(s * 0.65, -0.6, 0.35, 0.055)),
     wheel(0, 1.19, 0.35, 0.055),
   ])
-  for (const npc of traffic) if (npc.parts?.cab) replace(npc.g, cab)
+  // Body, rider and wheels share one shadow across all three traffic LODs.
+  // Keep the actual car paint, lights and transparent parts in the colour pass.
+  const car = mergeGeometries([
+    box(0, .56, 0, 1.86, .78, 4.26),
+    box(0, 1.16, .06, 1.65, .56, 2.45),
+    ...sides.flatMap(s => sides.map(end => wheel(s*.86, end*1.34, .355, .18))),
+  ])
+  const bike = mergeGeometries([
+    box(0, .62, .23, .39, .35, 1.04),
+    box(0, .76, -.49, .41, .62, .24),
+    box(0, 1.17, .05, .47, .75, .37),
+    box(0, 1.67, -.066, .37, .39, .39),
+    ...sides.map(end => wheel(0, end*.613, .3, .14)),
+  ])
+  for (const npc of traffic) {
+    if (npc.parts?.cab) replace(npc.g, cab)
+    else if (npc.lampKind === 'car') replace(npc.g, car)
+    else if (npc.lampKind === 'bike') replace(npc.g, bike)
+  }
 }

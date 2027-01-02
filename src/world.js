@@ -1213,6 +1213,12 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
         'shade',
         'kerb',
       ].includes(m)
+      // At 1536 texels over 118 m the flat markings and shallow facade
+      // overlays duplicate shadows of the pavement or the solid wall.
+      if (compact && (m.startsWith('name-') || m.startsWith('guide') ||
+        ['pavers', 'paint', 'threshold', 'fittings', 'roster', 'etalase', 'cloth', 'kawung'].includes(m))) {
+        mesh.castShadow = false
+      }
       mesh.receiveShadow = !['trees', 'shade'].includes(m)
       group.add(mesh)
     }
