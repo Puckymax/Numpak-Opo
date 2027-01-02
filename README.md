@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 6G • Kepadatan lalu lintas
+
+Pola simulasi memakai dua jam sibuk, pukul 06.30–09.00 dan 16.00–18.00 WIB. Arus paling sepi terjadi pukul 23.00–04.00. Jadwal ini merupakan pilihan desain gim. Modul pengatur armada sudah diuji, integrasi dan rilis HTML menyusul.
+
 ## Tahap 6F • Ngarsopuro–Teuku Umar
 
 [Galeri, arah jalan dan hasil uji](docs/verifikasi/koridor-6f) · [Antrean dua simpang](docs/verifikasi/koridor-6f/padat.jpg) · [Batara melintas](docs/verifikasi/koridor-6f/batara.jpg) · [Hujan malam](docs/verifikasi/koridor-6f/malam.jpg)
@@ -963,7 +967,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 6G** • Variasikan kepadatan jam sibuk dan jam sepi di koridor Ngarsopuro–Teuku Umar. Jalankan `node --test corridor.test.mjs junction.test.mjs` untuk memeriksa prioritas kereta, pemisahan arus, antrean per lajur dan perpanjangan lampu hijau.
+**Tahap 6G aktif** • Variasikan kepadatan jam sibuk dan jam sepi di koridor Ngarsopuro–Teuku Umar. Jalankan `node --test corridor.test.mjs junction.test.mjs` untuk memeriksa prioritas kereta, pemisahan arus, antrean per lajur dan perpanjangan lampu hijau.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
