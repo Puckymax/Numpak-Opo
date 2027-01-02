@@ -29,7 +29,17 @@ Pilih **Peta → Solo → Sukoharjo**, lalu ketuk nama tujuan. Setibanya di sana
 
 ![Lapangan dan gazebo](lapangan.jpg)
 
-Gambar PC memakai profil Medium. Lima gambar tanpa antarmuka memakai kamera pengujian. Belum ada pengujian pada ponsel fisik. Lokasi dan jaringan mengikuti data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright). Model bangunan, taman dan patung merupakan interpretasi. Lihat [sumber data dan cakupan](../../../README.md#tahap-3i--koridor-sukoharjo).
+## HTML offline di Chromium dengan emulasi sentuh
+
+| Tujuan | Potret 393 × 793 | Lanskap 793 × 393 |
+| --- | --- | --- |
+| Peta | [Tab selatan](peta-potret.jpg) | [Tab selatan](peta-lanskap.jpg) |
+| The Park Solo Baru | [Pelataran](parkMall-potret.jpg) | [Pelataran](parkMall-lanskap.jpg) |
+| Patung Jamu Gendong | [Patung](jamu-potret.jpg) | [Patung](jamu-lanskap.jpg) |
+| Pasar Ir. Soekarno | [Pintu pasar](pasarSukoharjo-potret.jpg) | [Pintu pasar](pasarSukoharjo-lanskap.jpg) |
+| Alun-Alun Satya Negara | [Pintu utara](satyaNegara-potret.jpg) | [Pintu utara](satyaNegara-lanskap.jpg) |
+
+Gambar PC memakai profil Medium. Lima gambar tanpa antarmuka memakai kamera pengujian. Gambar sentuh memakai isi HTML mandiri dengan jaringan dimatikan di Chromium. Belum ada pengujian pada ponsel fisik. Lokasi dan jaringan mengikuti data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright). Model bangunan, taman dan patung merupakan interpretasi. Lihat [sumber data dan cakupan](../../../README.md#tahap-3i--koridor-sukoharjo).
 
 ## Ulangi pengujian
 

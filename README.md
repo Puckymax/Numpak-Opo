@@ -1,8 +1,8 @@
 # Numpak Opo? • Solo
 
-Jelajahi pusat Solo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
+Jelajahi Solo, Kartasura dan koridor menuju Sukoharjo di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 3H](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (18,33 MB, versi gim dari [`74e0444`](https://github.com/Puckymax/Numpak-Opo/commit/74e04447d78d6aad51629c318357ed8cb9f1dc4d)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 3I](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (19,26 MB, versi gim dari [`752d43f`](https://github.com/Puckymax/Numpak-Opo/commit/752d43f9eacbf21ed0675eb1ca38f822b6af7e7f)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -12,11 +12,11 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3I • Koridor Sukoharjo
 
-[Galeri PC](docs/verifikasi/sukoharjo) · [Peta](docs/verifikasi/sukoharjo/peta.jpg) · [Patung Jamu Gendong](docs/verifikasi/sukoharjo/patung.jpg) · [Pasar Ir. Soekarno](docs/verifikasi/sukoharjo/pasar.jpg)
+[Galeri 29 gambar PC dan sentuh](docs/verifikasi/sukoharjo) · [Peta](docs/verifikasi/sukoharjo/peta.jpg) · [Patung Jamu Gendong](docs/verifikasi/sukoharjo/patung.jpg) · [Pasar Ir. Soekarno](docs/verifikasi/sukoharjo/pasar.jpg)
 
 ![Alun-Alun Satya Negara di Sukoharjo](docs/verifikasi/sukoharjo/alun.jpg)
 
-Buka **Peta** dengan **M**, lalu pilih **Solo → Sukoharjo**. Utara ada di kiri. Garis kuning menandai perjalanan 11,52 km dari batas Gading di Jl. Brigjen Sudiarto melalui Grogol, Telukan dan Bulakrejo hingga Jl. Veteran di utara Alun-Alun Satya Negara. Ketuk jalan untuk berpindah atau pilih **Solo & Kartasura** untuk kembali ke peta lama. Perpindahan lewat peta membatalkan perjalanan aktif. HTML unduhan masih 3H selama pengembangan 3I.
+Buka **Peta** dengan **M**, lalu pilih **Solo → Sukoharjo**. Utara ada di kiri. Garis kuning menandai perjalanan 11,52 km dari batas Gading di Jl. Brigjen Sudiarto melalui Grogol, Telukan dan Bulakrejo hingga Jl. Veteran di utara Alun-Alun Satya Negara. Ketuk jalan untuk berpindah atau pilih **Solo & Kartasura** untuk kembali ke peta lama. Perpindahan lewat peta membatalkan perjalanan aktif.
 
 Pilih penanda, nama pada peta atau tombol tujuan. Turun dengan **X** atau **Turun**. Kembali lewat **R**, lalu **X**, atau lewat **Peta → Kendaraan saya** dan **Masuk**.
 
@@ -28,6 +28,8 @@ Pilih penanda, nama pada peta atau tombol tujuan. Turun dengan **X** atau **Turu
 Koridor ini memuat 3.041 ruas, 1.808 tapak bangunan sekitar dari OSM dan 2.936 bidang bangunan simulasi. Lebar jalan, ketinggian, fasad, vegetasi dan air disederhanakan. Cakupan terbatas pada empat bidang yang saling terhubung. Layanan BST dan Batara Kresna masih mengikuti rute sebelumnya.
 
 Data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright) dengan lisensi [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Lihat [kueri Overpass](sukoharjo.overpassql) dan [ekstrak lokal](sukoharjo-osm.json.gz). Setelah tahap Kartasura, jalankan `python3 sukoharjo.py` dengan Shapely 2 untuk membangun kembali bagian selatan di `assets/solo.json`. Untuk menyegarkan ekstrak, berikan berkas respons JSON mentah sebagai argumen pertama dan periksa kembali simpul sambungan. Jalankan `SUKOHARJO=1 SHOTS=screenshots/sk node journey.mjs` dengan server lokal aktif untuk menguji perjalanan. Uji sentuh dua orientasi memakai `OFFLINE=1 SUKOHARJO_ONLY=1 SHOTS=screenshots/sk-touch node smoke.mjs` setelah build.
+
+**Uji 3I** • Build dan 86 tes otomatis lulus, termasuk pemeriksaan 47 MP3. Perjalanan antarmoda serta kunjungan 3A–3H lulus uji ulang. Chromium PC menjalankan Sport GT dari Gading sampai Jl. Veteran tanpa pindah lokasi lewat peta. Uji ruang bebas mencakup 62.400 kombinasi posisi dan kendaraan di sepanjang garis tengah, ditambah sepuluh kendaraan di tiap titik kedatangan. Kontrol sentuh diuji dalam emulasi potret dan lanskap dengan jaringan dimatikan. Pada layar sempit, putar ke lanskap untuk melihat kedua papan nama alun-alun sekaligus. Uji perangkat fisik masih tertunda.
 
 ## Tahap 3H • Kawasan Kartasura
 
@@ -524,6 +526,8 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
+**Prioritas peta setelah 3I** • Periksa koneksi jalan dari batas selatan Sukoharjo menuju Wonogiri memakai data OSM. Verifikasi geometri rel dan stasiun Batara Kresna secara terpisah. Pertahankan layanan tujuh pemberhentian selama pemeriksaan.
+
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
 3. **Perluasan jalur kereta.** Verifikasi geometri rel dan letak stasiun Purwosari–Solo Kota, tambahkan perjalanan balik, lalu perluas bertahap menuju Wonogiri. Uji PC menjadi prioritas. Pengukuran iPhone dijadwalkan terpisah.
@@ -599,7 +603,7 @@ Kamera pengemudi Sport GT berada di dalam model kabin. Setir dan layar kecepatan
 
 ## Geografi
 
-[Data jalan, bangunan, taman dan rel © OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Data turunan di [assets/solo.json](assets/solo.json) tersedia berdasarkan [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Format koordinat lokal [timur, selatan] dalam meter, titik acuan 110.82 BT dan 7.57 LS. Peta mencakup pusat Solo, koridor barat hingga Purwosari, Solo Kota di timur serta Solo Balapan dan Manahan di utara. Buat ulang area pusat dengan Python 3 dan Shapely 2 dari [ekstrak OSM](https://api.openstreetmap.org/api/0.6/map?bbox=110.81,-7.577,110.831,-7.562) yang disimpan sebagai solo.osm menggunakan `python extract.py solo.osm`. Hasil mengikuti pembaruan OSM.
+[Data jalan, bangunan, taman dan rel © OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Data turunan di [assets/solo.json](assets/solo.json) tersedia berdasarkan [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Format koordinat lokal [timur, selatan] dalam meter, titik acuan 110.82 BT dan 7.57 LS. Peta mencakup pusat Solo, koridor barat hingga Kartasura, Solo Kota dan Pasar Gede di timur, Solo Balapan dan Manahan di utara serta jalur Gading–Sukoharjo di selatan. Buat ulang area pusat dengan Python 3 dan Shapely 2 dari [ekstrak OSM](https://api.openstreetmap.org/api/0.6/map?bbox=110.81,-7.577,110.831,-7.562) yang disimpan sebagai solo.osm menggunakan `python extract.py solo.osm`. Hasil mengikuti pembaruan OSM.
 
 Untuk perluasan barat, unduh [surakarta_drive.graphml](https://raw.githubusercontent.com/gardasvara/Green-VRPTW-Heterogeneous-OSM/5ab9fa9a6b0ca8322ac576375db6ab615766ab4f/Dataset/surakarta_drive.graphml) dari ekstrak OSMnx oleh Gardasvara Mistortoify, 5 Februari 2026. Jalankan `python extend.py surakarta_drive.graphml` setelah `extract.py` atau langsung pada peta yang disertakan. Data jalan © OpenStreetMap contributors, ODbL 1.0. Area barat memakai 563 ruas jalan permukaan dari ekstrak serta satu akses pelataran simulasi. Jalan layang tidak dimodelkan. Geometri rel tambahan, letak peron, bangunan dan 2.836 bidang bangunan prosedural adalah perkiraan untuk permainan.
 

@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Prototipe 3G The Heritage Palace dan HTML offline lulus uji Chromium. Tahap 3H Kawasan Kartasura dan HTML offline lulus uji Chromium. Tahap 3I koridor Sukoharjo sedang dikerjakan. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3I di bagian 7.
+Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Prototipe 3G The Heritage Palace dan HTML offline lulus uji Chromium. Tahap 3H Kawasan Kartasura dan HTML offline lulus uji Chromium. Tahap 3I koridor Sukoharjo dan HTML offline lulus uji Chromium. Prioritas peta berikutnya adalah perluasan menuju Wonogiri. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3I di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 62a3201 • Galeri PC koridor Sukoharjo.
 - 752d43f • Empat tujuan Sukoharjo, interaksi dan kamera kedatangan.
 - 5140ef0 • Jaringan OSM dari Gading ke Sukoharjo dan tab peta selatan.
 - 9b5b425 • Rilis HTML offline 3H Kartasura.
@@ -570,7 +571,9 @@ TAHAP 3I • KORIDOR SUKOHARJO
 - Uji jaringan • Build dan 85 tes lulus. SUKOHARJO=1 QUALITY=medium node journey.mjs memeriksa 62.400 kombinasi posisi dan kendaraan serta mengemudi sepanjang jalur di Chromium.
 - Tujuan • src/sukoharjo-layout.mjs mengatur orientasi, kedatangan dan pintasan. src/sukoharjo.js membangun pelataran The Park Solo Baru, Patung Jamu Gendong, Pasar Ir. Soekarno dan Alun-Alun Satya Negara. Tapak dari OSM, dekorasi dan pengunjung simulasi. Mal hanya eksterior. Kamera kedatangan menyesuaikan jarak ke fasad seberang. Build dan 86 tes termasuk 47 MP3 lulus. Regenerasi dari data 9b5b425 identik menurut cmp. Uji PC di Chromium lulus termasuk jalur utama, empat kedatangan dengan sepuluh kendaraan, turun, berjalan, kembali dan masuk lagi. Kontrol sentuh awal lulus dalam dua orientasi.
 - Galeri PC • 19 gambar di docs/verifikasi/sukoharjo. Kamera uji untuk lima gambar tanpa antarmuka. TRANSFER=1 node journey.mjs lulus. Isi 54 aset tertanam, termasuk data peta dan 47 MP3, cocok dengan berkas sumber.
-- TITIK LANJUT 3I • Lengkapi galeri sentuh setelah perubahan zoom, selesaikan regresi web serta offline dan rilis HTML.
+- Rilis 3I • HTML mandiri dari 752d43f. Galeri docs/verifikasi/sukoharjo memuat 19 gambar PC dan 10 gambar emulasi sentuh. OFFLINE=1 SUKOHARJO_ONLY=1 SHOTS=screenshots/sk-touch node smoke.mjs lulus di Chromium, potret 393 × 793 dan lanskap 793 × 393. Keempat tujuan diuji untuk turun, kembali dan masuk lagi. Dalam potret, kedua papan alun-alun tidak muat bersamaan. Gunakan lanskap untuk sudut lebih lebar. TEST_DPR=.45 npm test dan OFFLINE=1 TEST_DPR=.45 npm test masing-masing lulus 85 tes dan uji permainan dengan 39 gambar. HTML dimuat lewat setContent dengan jaringan dimatikan. Belum diuji pada ponsel fisik.
+- Regresi 3I • Uji journey.mjs di Chromium lulus untuk TRANSFER dan seluruh kunjungan 3A–3H dengan PURWOSARI, SOLO_KOTA, BALAPAN, MANAHAN, KERATON, PASAR_GEDE, HERITAGE dan KARTASURA. Jalankan satu variabel per sesi, misalnya KARTASURA=1 node journey.mjs.
+- TITIK LANJUT SETELAH 3I • Periksa jalur ke Wonogiri. Mulai dari jalan yang tersambung ke Jl. Veteran di Sukoharjo, telusuri simpul OSM di tepi selatan z=12900 dan periksa jembatan serta ruang bebas. Pertahankan peta selatan, empat tujuan baru, rute lima halte BST dan tujuh pemberhentian Batara Kresna. Verifikasi letak rel sebenarnya secara terpisah sebelum mengubah layanan.
 
 TAHAP 3H • KAWASAN KARTASURA
 
@@ -646,7 +649,7 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 UNDUHAN HTML OFFLINE PC DAN PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 74e0444 (18.328.004 byte) dengan Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 752d43f (19.263.697 byte) dengan Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - Riwayat versi sebelum Tahap 3 • Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
@@ -781,7 +784,7 @@ TAHAP 3 — PERLUASAN PETA (AKTIF)
 - Pasar Gede • 3F, prototipe kunjungan dan HTML offline teruji di Chromium.
 - The Heritage Palace • 3G, prototipe kunjungan dan HTML offline teruji di Chromium.
 - Kawasan Kartasura • 3H, jaringan, empat tujuan dan HTML offline teruji di Chromium.
-- Koridor Sukoharjo • 3I aktif.
+- Koridor Sukoharjo • 3I, jaringan Gading–Sukoharjo, empat tujuan dan HTML offline teruji di Chromium.
 - Perluasan bertahap menuju Wonogiri.
 - Jalur Batara Kresna yang sesuai geografi sebenarnya.
 
