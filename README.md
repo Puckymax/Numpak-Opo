@@ -20,7 +20,7 @@ Tekan **5 → Malam → Terapkan**. Tekan **3** untuk mencoba hujan. Coba juga s
 
 Warna pantulan mengikuti sumber cahaya di sekitar permukaan basah. Arah pandang, kekasaran dan riak hujan memengaruhi bentuknya. Peta cahaya lokal dan satu kelompok pijar menggantikan kebutuhan menghitung ratusan lampu dinamis per permukaan. Bayangan tiap lampu tidak dihitung secara terpisah.
 
-**Rilis 5B** • HTML mandiri 20.808.826 byte, 54 aset termasuk 47 MP3 dan lima font terverifikasi. Pada posisi awal di Chromium, jumlah panggilan render naik dari 587 saat siang menjadi 588 saat malam di Low, Medium, High dan Ultra. Lihat [26 tampilan dan hasil pengukuran](docs/verifikasi/lampu-5b). Uji sentuh dilakukan lewat emulasi tanpa jaringan. Pembukaan langsung melalui `file://` dan performa ponsel fisik belum diuji.
+**Rilis 5B** • 159 tes otomatis termasuk audio lulus. Regresi umum HTML offline lulus dengan 39 tangkapan layar yang ditinjau. HTML mandiri 20.808.826 byte, 54 aset termasuk 47 MP3 dan lima font terverifikasi. Pada posisi awal di Chromium, jumlah panggilan render naik dari 587 saat siang menjadi 588 saat malam di Low, Medium, High dan Ultra. Lihat [26 tampilan dan hasil pengukuran](docs/verifikasi/lampu-5b). Uji sentuh dilakukan lewat emulasi tanpa jaringan. Pembukaan langsung melalui `file://` dan performa ponsel fisik belum diuji.
 
 ## Tahap 5A • Waktu dan matahari di Solo
 
