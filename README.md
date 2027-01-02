@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 6D • SPBU Manahan
+
+Fondasi BBM tersedia di kode sumber untuk sembilan kendaraan bermotor. Isi awal tangki 60%. Harga dan kapasitas merupakan simulasi. Data tangki dan biaya BBM memakai bagian `fuel` opsional di dompet v5. Jalankan `node --test fuel.test.mjs` untuk memeriksa transaksi, konsumsi dan bantuan darurat.
+
 ## Tahap 6C • Minimarket
 
 [![Laras Mart di Jl. Slamet Riyadi](docs/verifikasi/minimarket-6c/depan.jpg)](docs/verifikasi/minimarket-6c)

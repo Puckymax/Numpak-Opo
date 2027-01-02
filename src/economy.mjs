@@ -1,3 +1,4 @@
+import {fuelCost,initialFuel,level,quoteFuel,specs} from './fuel.mjs'
 import { bill, basketLimit } from './groceries.mjs'
 import { menu, mealCost } from './warung.mjs'
 import { initialGarage, owns, prices, spent, validGarage, validId } from './dealer.mjs'
@@ -113,7 +114,7 @@ function valid(data, jobs, legacy = false) {
   if (data.garage !== undefined && !validGarage(data.garage)) return false
   const shopping = bill(data.groceries === undefined ? {} : data.groceries)
   if (!shopping) return false
-  const gross = shopping.total + data.balance + spent(data.garage ?? initialGarage) + mealCost(data.meals)
+  const gross = fuelCost(data.fuel) + shopping.total + data.balance + spent(data.garage ?? initialGarage) + mealCost(data.meals)
   if (!whole(gross)) return false
   const earnings = gross - (data.daily?.paid ?? 0)
   if (!whole(earnings)) return false
@@ -141,7 +142,7 @@ export function wallet(jobs, storage, day = soloDay) {
       if (previous === null) return data
       const old = JSON.parse(previous)
       const legacy = v2 === null
-      if (old?.groceries !== undefined || old?.meals !== undefined || (v4 === null && old?.garage !== undefined) || (v3 === null && old?.daily !== undefined) || !valid(old, jobs, legacy)) throw Error('Invalid legacy wallet')
+      if (old?.fuel !== undefined || old?.groceries !== undefined || old?.meals !== undefined || (v4 === null && old?.garage !== undefined) || (v3 === null && old?.daily !== undefined) || !valid(old, jobs, legacy)) throw Error('Invalid legacy wallet')
       // Untimed receipts from earlier versions are never replayed as today's work.
       data = legacy ? { ...old, history: old.history.map((item) => ({ ...item, kind: 'becak' })) } : old
       storage.setItem(walletKey, JSON.stringify(data))
@@ -178,6 +179,28 @@ export function wallet(jobs, storage, day = soloDay) {
   return {
     get garage() {
       return data.garage ?? initialGarage
+    },
+    consumeFuel(id, ml) {
+      if (!whole(id) || !specs[id] || !whole(ml) || !ml) return
+      refresh()
+      const fuel = data.fuel ?? initialFuel()
+      const tanks = { ...fuel.tanks, [id]: Math.max(0, level(fuel,id) - ml) }
+      save({ ...data, fuel: { ...fuel, tanks } })
+    },
+    refuel(id, grade, ml, expected, serial) {
+      refresh()
+      const fuel = data.fuel ?? initialFuel()
+      if (fuel.serial !== serial || level(fuel,id) !== expected) return 'stale'
+      const cost = quoteFuel(id,expected,grade,ml)
+      if (cost === null) return 'invalid'
+      if (data.balance < cost) return 'funds'
+      const tanks = { ...fuel.tanks, [id]: expected + ml }
+      const sold = { ...fuel.sold }
+      if (cost) sold[grade] = (sold[grade] ?? 0) + ml
+      const next = { plan: 1, serial: serial + 1, tanks, sold }
+      if (!whole(fuelCost(next))) return 'invalid'
+      save({ ...data, balance: data.balance-cost, fuel: next })
+      return 'bought'
     },
     checkout(cart, expectedCount) {
       refresh()
