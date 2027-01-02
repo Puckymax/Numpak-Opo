@@ -1,17 +1,5 @@
-// +z faces out from each landmark, +x is right when facing its front.
-function place(id, name, x, z, angle, arrival, label) {
-  const a = Math.cos(angle),
-    b = Math.sin(angle)
-  return {
-    id,
-    name,
-    arrival,
-    label,
-    axis: [a, b],
-    at: (u, v) => [x + a * u - b * v, z + b * u + a * v],
-    local: (u, v) => [a * (u - x) + b * (v - z), a * (v - z) - b * (u - x)],
-  }
-}
+import { place } from './place.mjs'
+
 // The road centreline on the six roundabout ways fits a 13.3 m circle.
 // Its centre is ~6 m from the monument POI. Keep the island concentric.
 export const tugu = place(

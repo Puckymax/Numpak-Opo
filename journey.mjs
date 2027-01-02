@@ -304,6 +304,65 @@ try {
     await p.locator('#cityView').click()
     assert.equal(await p.getAttribute('#cityView','aria-pressed'), 'true')
     await p.locator('#southView').click()
+    const { mall, jamu, pasar, alun, southStops } = await import('./src/sukoharjo-layout.mjs')
+    const step = (dt=.3) => p.evaluate(t => journey.step(t), dt)
+    const walk = (site,x,z) => p.evaluate(q => journey.walk(q), site.at(x,z))
+    for (const site of southStops) {
+      if (site !== mall) await p.keyboard.press('m')
+      await p.locator('#' + site.id).click()
+      await step()
+      assert.equal(await p.innerText('#road'), site.name)
+      await shot('tiba-' + site.id)
+      await p.evaluate(() => {
+        const { state, fleet, clipsShelter } = journey
+        for (let i = 0; i < fleet.length; i++)
+          if (clipsShelter(state.x, state.z, state.angle, i)) throw Error('Arrival ' + [state.x, state.z, i])
+      })
+      await p.keyboard.press('x')
+      const person = await step(1)
+      assert(person.walking)
+      // Walk past the bonnet on the exit side before crossing the car's axis.
+      const [side] = site.local(person.x,person.z)
+      await walk(site,2*Math.sign(side),site.arrival[1]-5)
+      await walk(site,0,site.arrival[1]-6)
+      if (site !== jamu) await walk(site,0,site===mall ? 8 : site===pasar ? -16 : -19)
+      if (site===pasar || site===alun) await shot('jalan-'+site.id)
+      await p.keyboard.press('r')
+      assert.equal((await step(0.2)).action, 'enter')
+      await p.keyboard.press('x')
+      assert(!(await step(1)).walking)
+    }
+    await p.evaluate(() => journey.resetAt(148))
+    await step()
+    if (screenshots) await p.addStyleTag({ content: 'body > :not(#game) {display:none!important}' })
+    for (const [name, site, eye, target] of [
+      ['alun', alun, [-8,2.7,16],[0,2,-5]],
+      ['lapangan', alun, [-57,42,36],[0,0,-35]],
+      ['patung', jamu, [10,3.4,12],[0,4,0]],
+      ['pasar', pasar, [10,3.2,24],[0,6,0]],
+      ['mal', mall, [-15,5.3,37],[0,9,0]],
+    ]) {
+      if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) continue
+      const pt = ([x, y, z]) => {
+        const [u, v] = site.at(x, z)
+        return [u, y, v]
+      }
+      await p.evaluate(
+        ([eye, target]) => {
+          const { cam, world, sun, climate } = journey
+          cam.position.set(...eye)
+          cam.lookAt(...target)
+          sun.target.position.set(...target)
+          sun.position.copy(sun.target.position).add(climate.direction)
+          sun.shadow.needsUpdate = true
+          world.show(eye[0], eye[2])
+          journey.activity(journey.state.clock, eye[0], eye[2], cam)
+        },
+        [pt(eye), pt(target)],
+      )
+      await shot(name)
+    }
+    console.log('Sukoharjo OK')
     assert.deepEqual(errors, [])
   } else if (process.env.KARTASURA) {
     const step = (t = 0.3) => p.evaluate((dt) => journey.step(dt), t)

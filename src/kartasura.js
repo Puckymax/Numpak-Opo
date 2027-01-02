@@ -12,7 +12,7 @@ const ivory = 0xf8e6bf,
 const tau = 2 * Math.PI
 
 // Hipped tiled roof with a raised ridge and corner flashing.
-function limasan(local, kit, x, y, z, w, d, h, ridge, color = clay) {
+export function limasan(local, kit, x, y, z, w, d, h, ridge, color = clay) {
   const { point: p, beam } = local
   const corner = (a, b) => p(x + (a * w) / 2, y, z + (b * d) / 2)
   const peak = (a) => p(x + (a * ridge) / 2, y + h, z)

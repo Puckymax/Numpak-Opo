@@ -1329,3 +1329,5 @@ nav button { transition-property: color, background, transform; }
   background: #ffcd28;
   color: #18212b;
 }
+
+.kartasura-stops[hidden] { display: none; }

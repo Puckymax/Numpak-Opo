@@ -1,3 +1,4 @@
+import { sukoharjo } from './sukoharjo'
 import { southStrips } from './sukoharjo-layout.mjs'
 import { kartasura } from './kartasura'
 import { heritage } from './heritage'
@@ -1183,7 +1184,9 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
       }
     }
   }
-  const kartasuraSignals = kartasura(data.kartasura, { mats, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, edges, fill, roads, nearest, parked: parkBike })
+  const districtKit = { mats, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, edges, fill, roads, nearest, parked: parkBike }
+  const kartasuraSignals = kartasura(data.kartasura, districtKit)
+  sukoharjo(data.sukoharjo, districtKit)
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []

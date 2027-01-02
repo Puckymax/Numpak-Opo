@@ -14,9 +14,16 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Buka **Peta** dengan **M**, lalu pilih **Solo → Sukoharjo**. Utara ada di kiri. Garis kuning menandai perjalanan 11,52 km dari batas Gading di Jl. Brigjen Sudiarto melalui Grogol, Telukan dan Bulakrejo hingga Jl. Veteran di utara Alun-Alun Satya Negara. Ketuk jalan untuk berpindah atau pilih **Solo & Kartasura** untuk kembali ke peta lama. Perpindahan lewat peta membatalkan perjalanan aktif. HTML unduhan masih 3H selama pengembangan 3I.
 
+Pilih penanda, nama pada peta atau tombol tujuan. Turun dengan **X** atau **Turun**. Kembali lewat **R**, lalu **X**, atau lewat **Peta → Kendaraan saya** dan **Masuk**.
+
+- **The Park Solo Baru** punya pelataran, kanopi dan fasad kaca. Bagian dalam mal belum tersedia.
+- **Patung Jamu Gendong** berada di taman segitiga di Bulakrejo.
+- **Pasar Ir. Soekarno** punya lorong pejalan kaki di antara dua deret los dan pengunjung.
+- **Alun-Alun Satya Negara** bisa dijelajahi lewat jalur tengah, sisi lapangan dan empat gazebo.
+
 Koridor ini memuat 3.041 ruas, 1.808 tapak bangunan sekitar dari OSM dan 2.936 bidang bangunan simulasi. Lebar jalan, ketinggian, fasad, vegetasi dan air disederhanakan. Cakupan terbatas pada empat bidang yang saling terhubung. Layanan BST dan Batara Kresna masih mengikuti rute sebelumnya.
 
-Data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright) dengan lisensi [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Lihat [kueri Overpass](sukoharjo.overpassql) dan [ekstrak lokal](sukoharjo-osm.json.gz). Setelah tahap Kartasura, jalankan `python3 sukoharjo.py` dengan Shapely 2 untuk membangun kembali bagian selatan di `assets/solo.json`. Untuk menyegarkan ekstrak, berikan berkas respons JSON mentah sebagai argumen pertama dan periksa kembali simpul sambungan. Jalankan `SUKOHARJO=1 SHOTS=screenshots/sk node journey.mjs` dengan server lokal aktif untuk menguji perjalanan.
+Data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright) dengan lisensi [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Lihat [kueri Overpass](sukoharjo.overpassql) dan [ekstrak lokal](sukoharjo-osm.json.gz). Setelah tahap Kartasura, jalankan `python3 sukoharjo.py` dengan Shapely 2 untuk membangun kembali bagian selatan di `assets/solo.json`. Untuk menyegarkan ekstrak, berikan berkas respons JSON mentah sebagai argumen pertama dan periksa kembali simpul sambungan. Jalankan `SUKOHARJO=1 SHOTS=screenshots/sk node journey.mjs` dengan server lokal aktif untuk menguji perjalanan. Uji sentuh dua orientasi memakai `OFFLINE=1 SUKOHARJO_ONLY=1 SHOTS=screenshots/sk-touch node smoke.mjs` setelah build.
 
 ## Tahap 3H • Kawasan Kartasura
 

@@ -1,4 +1,4 @@
-import { southView } from './sukoharjo-layout.mjs'
+import { southView, southPin, southStops } from './sukoharjo-layout.mjs'
 
 export function drawSouth(c, data, footprint, playerX, playerZ, angle) {
   const { width, height, x, z } = southView
@@ -11,7 +11,7 @@ export function drawSouth(c, data, footprint, playerX, playerZ, angle) {
   c.rotate(-Math.PI / 2)
   c.translate(-x, -z)
   c.fillStyle = '#273c46'
-  for (const [a,b,u,v] of footprint) c.fillRect(a,b,u-a,v-b)
+  for (const [a, b, u, v] of footprint) c.fillRect(a, b, u - a, v - b)
   c.lineJoin = c.lineCap = 'round'
   function lines(paths, color, size) {
     c.strokeStyle = color
@@ -19,23 +19,31 @@ export function drawSouth(c, data, footprint, playerX, playerZ, angle) {
     c.beginPath()
     for (const path of paths) {
       c.moveTo(...path[0])
-      for (let i=1; i<path.length; i++) c.lineTo(...path[i])
+      for (let i = 1; i < path.length; i++) c.lineTo(...path[i])
     }
     c.stroke()
   }
   lines(data.sukoharjo.rivers, '#4889a5', 21)
   const streets = [...data.keraton.roads, ...data.sukoharjo.roads]
-  lines(streets.map(r => r[2]), '#50616c', 5)
-  lines(streets.filter(r => r[1]>=8).map(r => r[2]), '#acc0c6', 13)
+  lines(
+    streets.map((r) => r[2]),
+    '#50616c',
+    5,
+  )
+  lines(
+    streets.filter((r) => r[1] >= 8).map((r) => r[2]),
+    '#acc0c6',
+    13,
+  )
   lines([data.sukoharjo.spine], '#ffbf32', 33)
   c.restore()
-  const text = (t,u,v,size,ink='#f3f5f0') => {
+  const text = (t, u, v, size, ink = '#f3f5f0') => {
     c.font = 'bold ' + size + 'px Arial'
     c.strokeStyle = '#15242e'
     c.lineWidth = 31
-    c.strokeText(t,u,v)
+    c.strokeText(t, u, v)
     c.fillStyle = ink
-    c.fillText(t,u,v)
+    c.fillText(t, u, v)
   }
   text('SOLO    →    SUKOHARJO', 375, 530, 264, '#ffca42')
   text('11,52 km   •   Gading ke alun-alun', 385, 884, 169)
@@ -43,18 +51,36 @@ export function drawSouth(c, data, footprint, playerX, playerZ, angle) {
   c.fillStyle = '#a4c4ce'
   c.fillRect(10560, 4500, 1000, 24)
   text('1 km', 11700, 4560, 148)
-  for (const [name,u,v] of [
-    ['Gading', 322, 2990], ['Grogol', 2530, 3380], ['Telukan', 4580, 4420],
-    ['Bulakrejo', 8280, 3200], ['Sukoharjo', 9890, 2040],
-  ]) text(name,u,v,173,'#baceda')
-  if (playerZ >= z - width/2 && playerX >= x - height/2 && playerX <= x + height/2) {
+  for (const [name, u, v] of [
+    ['Gading', 322, 2990],
+    ['Grogol', 2530, 3380],
+    ['Telukan', 4580, 4420],
+    ['Bulakrejo', 8280, 3200],
+    ['Sukoharjo', 9890, 2040],
+  ])
+    text(name, u, v, 173, '#baceda')
+  for (const site of southStops) {
+    const [u, v] = site.label
+    const [a, b] = southPin(site)
+    c.strokeStyle = c.fillStyle = '#ffdc82'
+    c.lineWidth = 15
+    c.beginPath()
+    c.moveTo(a, b)
+    c.lineTo(u + 980, v + (v > b ? -225 : 70))
+    c.stroke()
+    c.beginPath()
+    c.arc(a, b, 80, 0, 2 * Math.PI)
+    c.fill()
+    text(site.name, u, v, 201, '#ffdc82')
+  }
+  if (playerZ >= z - width / 2 && playerX >= x - height / 2 && playerX <= x + height / 2) {
     c.translate(width / 2 + playerZ - z, height / 2 + x - playerX)
     c.rotate(-angle - Math.PI / 2)
     c.beginPath()
-    c.moveTo(0,-125)
-    c.lineTo(90,92)
-    c.lineTo(0,57)
-    c.lineTo(-90,92)
+    c.moveTo(0, -125)
+    c.lineTo(90, 92)
+    c.lineTo(0, 57)
+    c.lineTo(-90, 92)
     c.closePath()
     c.lineWidth = 28
     c.strokeStyle = '#0e273b'

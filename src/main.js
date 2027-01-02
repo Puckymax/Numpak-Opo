@@ -1,4 +1,4 @@
-import { southPoint } from './sukoharjo-layout.mjs'
+import { southPoint, southStops, southShortcut, southArea } from './sukoharjo-layout.mjs'
 import { drawSouth } from './sukoharjo-map'
 import { kartasuraStops, kartasuraArea } from './kartasura-layout.mjs'
 import { heritagePoint, heritageAxis, heritageArrival, inHeritage } from './heritage-layout.mjs'
@@ -1268,23 +1268,33 @@ async function main() {
       close()
     }
     $('.stations').append(heritageButton)
-    const destinations = document.createElement('div')
-    destinations.className = 'kartasura-stops'
-    for (const site of kartasuraStops) {
-      const button = document.createElement('button')
-      button.id = site.id
-      button.className = 'yellow'
-      button.textContent = site.name
-      button.onclick = () => {
-        const [a,b] = site.axis
-        spawn(...site.at(...site.arrival), b, -a)
-        el = cam.aspect < 1 ? .19 : .1
-        zoom = cam.aspect < 1 ? 2.55 : 1.55
-        close()
+    function stopButtons(stops) {
+      const destinations = document.createElement('div')
+      destinations.className = 'kartasura-stops'
+      for (const site of stops) {
+        const button = document.createElement('button')
+        button.id = site.id
+        button.className = 'yellow'
+        button.textContent = site.name
+        button.onclick = () => {
+          const [a,b] = site.axis
+          spawn(...site.at(...site.arrival), b, -a)
+          el = cam.aspect < 1 ? .19 : .1
+          zoom = cam.aspect < 1 ? 2.55 : 1.55
+          if (stops === southStops) {
+            // Keep the lens off the opposite shopfront on narrow approaches.
+            el = cam.aspect < 1 ? .135 : .058
+            if (site.id !== 'parkMall') zoom = Math.min(zoom, (site.id === 'jamu' ? 13 : 8) / fleet[id][6])
+          }
+          close()
+        }
+        destinations.append(button)
       }
-      destinations.append(button)
+      return destinations
     }
-    $('.stations').after(destinations)
+    const destinations = stopButtons(kartasuraStops)
+    const southern = stopButtons(southStops)
+    $('.stations').after(destinations,southern)
     if (atBalapan(x, z)) $('#platform').textContent = 'Peron Solo Balapan'
     $('#platform').onclick = () => {
       if (atBalapan(x, z)) {
@@ -1319,6 +1329,8 @@ async function main() {
     let south
     function showRegion(value) {
       south = value
+      destinations.hidden = south
+      southern.hidden = !south
       $('#cityView').setAttribute('aria-pressed', !south)
       $('#southView').setAttribute('aria-pressed', south)
       const c = cv.getContext('2d')
@@ -1333,7 +1345,10 @@ async function main() {
     showRegion(z >= 1800)
     cv.onclick = (e) => {
       const rect = cv.getBoundingClientRect()
-      const [u, v] = (south ? southPoint : mapPoint)((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height)
+      const px = (e.clientX - rect.left) / rect.width, py = (e.clientY - rect.top) / rect.height
+      const destination = south && southShortcut(px,py)
+      if (destination) return $('#'+destination).click()
+      const [u, v] = (south ? southPoint : mapPoint)(px,py)
       if (!inCity(u, v, 0)) {
         $('#content p').textContent = 'Di luar area permainan. Pilih ruas jalan pada peta.'
         return
@@ -2200,7 +2215,7 @@ async function main() {
           ? 'Lintas Solo • Solo Kota'
           : Math.hypot(x - 156, z + 1421) < 32 ? 'Stasiun Solo Balapan'
           : inStadium(x, z) ? 'Stadion Manahan'
-          : kartasuraArea(x,z)?.name || (inHeritage(x,z) ? 'The Heritage Palace'
+          : kartasuraArea(x,z)?.name || southArea(x,z)?.name || (inHeritage(x,z) ? 'The Heritage Palace'
           : inPasar(x,z) ? 'Pasar Gede'
           : palaceArea(x, z)?.name || location.n || (z >= 1800 ? 'Koridor Sukoharjo' : x < -7400 ? 'Jalan lokal • Kartasura' : 'Jalan lokal • Solo')))
       mapDraw(ctx, false)

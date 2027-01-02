@@ -1,3 +1,4 @@
+import { mall, pasar as pasarSelatan, alun } from './sukoharjo-layout.mjs'
 import { pasar as pasarBarat, terminal, petilasan } from './kartasura-layout.mjs'
 import { heritagePoint, heritageAxis } from './heritage-layout.mjs'
 import { pasarPoint, pasarAxis, pasarCarts, counters } from './pasar-layout.mjs'
@@ -136,23 +137,32 @@ export function neighbourhood(scene, world) {
     add(x,z,job,yaw,speed)
     people.at(-1).heritage = true
   }
-  function kartasuraVisitor(place, ...args) {
+  function placeVisitor(place, ...args) {
     add(...args)
     people.at(-1).place = place
   }
   for (const s of [-1,1]) {
     for (let j=0;j<8;j++) {
-      kartasuraVisitor(pasarBarat,s*2.69,-8-j*6.1,'talk',s<0?Math.PI:0)
-      kartasuraVisitor(pasarBarat,s*(8.4+j*4.39),-.53,'serve',Math.PI/2)
+      placeVisitor(pasarBarat,s*2.69,-8-j*6.1,'talk',s<0?Math.PI:0)
+      placeVisitor(pasarBarat,s*(8.4+j*4.39),-.53,'serve',Math.PI/2)
     }
-    kartasuraVisitor(pasarBarat,s*1.76,-25,'walk',0,1.06+s*.09)
-    kartasuraVisitor(terminal,s*6,23,'talk',s>0?Math.PI:0)
-    kartasuraVisitor(terminal,s*6.95,23.3,'talk',s<0?Math.PI:0)
-    kartasuraVisitor(petilasan,s*6.5,6,'talk',s<0?Math.PI:0)
+    placeVisitor(pasarBarat,s*1.76,-25,'walk',0,1.06+s*.09)
+    placeVisitor(terminal,s*6,23,'talk',s>0?Math.PI:0)
+    placeVisitor(terminal,s*6.95,23.3,'talk',s<0?Math.PI:0)
+    placeVisitor(petilasan,s*6.5,6,'talk',s<0?Math.PI:0)
   }
   for (const x of [-12,12,19]) {
-    kartasuraVisitor(pasarBarat,x-.25,7.14,'serve',Math.PI/2)
-    kartasuraVisitor(pasarBarat,x+.41,9.18,'eat',-Math.PI/2)
+    placeVisitor(pasarBarat,x-.25,7.14,'serve',Math.PI/2)
+    placeVisitor(pasarBarat,x+.41,9.18,'eat',-Math.PI/2)
+  }
+  for (const s of [-1,1]) {
+    placeVisitor(alun,s*2,-46,'walk',0,1.31+s*.07)
+    placeVisitor(alun,s*16,-6,'talk',0)
+    placeVisitor(alun,s*16+1,-6,'talk',Math.PI)
+    placeVisitor(mall,s*6,10,'talk',0)
+    placeVisitor(mall,s*6+1,10,'talk',Math.PI)
+    placeVisitor(pasarSelatan,s*1.75,-17,'walk',0,1.12)
+    for(let j=0;j<5;j++) placeVisitor(pasarSelatan,s*3.3,-4-6*j,'talk',s<0?Math.PI:0)
   }
   const fabric = [
     0xae4132, 0xe2b346, 0x497674, 0x263c55, 0xe2d5bb, 0x297d52, 0x842f3d, 0x35414c, 0x6286a2, 0xd17b41,
@@ -213,7 +223,7 @@ export function neighbourhood(scene, world) {
     nearby.length = 0
     closePeople.count = farPeople.count = shadows.count = 0
     for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker, balapan, manahan, palace, pasar, heritage, place, lane } of people) {
-      if (place ? cx > -8600 : heritage ? cx > -6950 || cz > -1470 : pasar ? cx < 1150 || cz > 80 || cz < -260 : palace ? cz < 250 || cx < 380 || cx > 1220 : manahan ? cx > -1200 || cz > -1200 : balapan ? cz > -1290 : Math.abs(cx - X) > 124) continue
+      if (place ? Math.abs(cz-place.z)>240 : heritage ? cx > -6950 || cz > -1470 : pasar ? cx < 1150 || cz > 80 || cz < -260 : palace ? cz < 250 || cx < 380 || cx > 1220 : manahan ? cx > -1200 || cz > -1200 : balapan ? cz > -1290 : Math.abs(cx - X) > 124) continue
       const run = job === 'run',
         sit = job === 'sit' || job === 'phone',
         talk = job === 'talk' || job === 'serve'

@@ -544,3 +544,25 @@ test('Sukoharjo follows connected OSM edges all the way from Gading to Satya Neg
   for (const p of [[531.4,1800],[950.4,1800],[-120,4700],[800,7200],[1790,10100]]) assert(inCity(...p,18))
   for (const p of [[-610,4900],[0,8000],[1620,12910]]) assert(!inCity(...p,0))
 })
+
+test('Southern labels, pins and arrival streets agree on small maps', async () => {
+  const { southView, southPin, southShortcut, southArea, southStops } = await import('./src/sukoharjo-layout.mjs')
+  const { roads, spine } = JSON.parse(readFileSync('assets/solo.json')).sukoharjo
+  const reached = connectedPoints(roads.map(r => r[2]), spine[0])
+  for (const site of southStops) {
+    const [x,z] = site.at(...site.arrival)
+    assert.equal(southArea(x,z),site)
+    assert(roads.some(([,width,points]) => reached.has(String(points[0])) && points.some(([u,v],i) => {
+      if (!i) return false
+      const dx=points[i-1][0]-u, dz=points[i-1][1]-v
+      const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)))
+      return Math.hypot(x-u-dx*t,z-v-dz*t)<width/2
+    })),site.name)
+    for (const [a,b] of [southPin(site),site.label,[site.label[0]+900,site.label[1]-100]]) {
+      for (const width of [260,320,500,960]) {
+        const scale = width/southView.width
+        assert.equal(southShortcut(Math.round(a*scale)/width,Math.round(b*scale)/scale/southView.height),site.id)
+      }
+    }
+  }
+})

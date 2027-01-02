@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 5140ef0 • Jaringan OSM dari Gading ke Sukoharjo dan tab peta selatan.
 - 9b5b425 • Rilis HTML offline 3H Kartasura.
 - 766cf57 • Galeri 22 gambar Kartasura.
 - 74e0444 • Sumber gim 3H, lampu simpang, terminal dan uji bundaran.
@@ -566,7 +567,8 @@ TAHAP 3I • KORIDOR SUKOHARJO
 
 - Jaringan • Overpass HTTP 200. Lihat README, sukoharjo.overpassql, sukoharjo-osm.json.gz dan sukoharjo.py. Empat bidang bersambung menambah 3.041 ruas, 1.808 tapak OSM dan 2.936 bidang simulasi. Lintasan 319 titik dari (531,4, 1800) di batas Gading lewat Grogol dan Telukan berakhir di (2243, 12416) di Jl. Veteran, Sukoharjo. Jarak 11,52 km mengikuti simpul jalan dan arah satu jalur OSM. Peta M punya dua tab, utara di kiri pada tab selatan. Jalur BST dan kereta tetap.
 - Uji jaringan • Build dan 85 tes lulus. SUKOHARJO=1 QUALITY=medium node journey.mjs memeriksa 62.400 kombinasi posisi dan kendaraan serta mengemudi sepanjang jalur di Chromium.
-- TITIK LANJUT 3I • Isi empat tujuan, uji kunjungan PC serta sentuh, lalu rilis galeri dan HTML offline.
+- Tujuan • src/sukoharjo-layout.mjs mengatur orientasi, kedatangan dan pintasan. src/sukoharjo.js membangun pelataran The Park Solo Baru, Patung Jamu Gendong, Pasar Ir. Soekarno dan Alun-Alun Satya Negara. Tapak dari OSM, dekorasi dan pengunjung simulasi. Mal hanya eksterior. Kamera kedatangan menyesuaikan jarak ke fasad seberang. Build dan 86 tes termasuk 47 MP3 lulus. Regenerasi dari data 9b5b425 identik menurut cmp. Uji PC di Chromium lulus termasuk jalur utama, empat kedatangan dengan sepuluh kendaraan, turun, berjalan, kembali dan masuk lagi. Kontrol sentuh awal lulus dalam dua orientasi.
+- TITIK LANJUT 3I • Periksa ulang kamera sentuh setelah perubahan zoom, uji regresi, lalu terbitkan galeri dan HTML offline.
 
 TAHAP 3H • KAWASAN KARTASURA
 

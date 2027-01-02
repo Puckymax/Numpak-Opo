@@ -142,8 +142,25 @@ for i,t,p in data['rows']:
     nearby.append([round(height,1),i,p[:-1]])
     keep.append(shape)
 lots = parcels([r for r in roads if r[1]>=8],area,keep,random.Random(309))
+# Fit trees into gaps beside the route without planting inside buildings,
+# intersections, or across a bridge. No extra RNG calls in older districts.
+index = STRtree(keep + [Polygon(p) for _,_,p in lots])
+route_line = LineString(spine)
+trees = []
+rng = random.Random(310)
+for pos in range(18, int(route_line.length), 14):
+    x,z = route_line.interpolate(pos).coords[0]
+    u,v = route_line.interpolate(pos-1).coords[0]
+    for side in (-1,1):
+        for offset in (6,7.2,9,12,18):
+            a,b = round(x+(v-z)*side*offset,1),round(z+(x-u)*side*offset,1)
+            disk = Point(a,b).buffer(.8)
+            if area.contains(disk) and not len(index.query(disk,predicate='intersects')):
+                if all(math.hypot(i-a,j-b)>7 for i,j,_ in trees[-8:]):
+                    trees.append([a,b,rng.randrange(6,12)])
+                break
 city['sukoharjo'] = dict(roads=roads, buildings=lots, nearby=nearby, sites=places, green=green,
-                        rivers=rivers, bridges=bridges, spine=spine)
+                        rivers=rivers, bridges=bridges, trees=trees, spine=spine)
 print({k:len(v) for k,v in city['sukoharjo'].items()})
 if len(sys.argv)>1:
     snapshot.write_bytes(gzip.compress(json.dumps(data,separators=(',',':')).encode(),mtime=0))
