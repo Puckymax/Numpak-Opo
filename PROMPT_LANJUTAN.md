@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- a888d2f • Enam rasio, campuran rekaman dan respons suspensi 7B.
 - 473c47e • Rilis 7A Motor Bebek dan HTML offline.
 - 69bec7f • Sumber rilis 7A, tampilan dan uji pengisian offline Laras 110.
 - 57fdf49 • Jok berengsel, tangki dan nosel Laras 110.
@@ -727,7 +728,9 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 
 TITIK LANJUT 7B • MOTOR TRAIL
 - Merapi 125, motor enduro dua tak orisinal, ID 13. Pondasi enam rasio, tarikan dan suspensi di src/trail-motion.mjs dan src/sfx.mjs. Tiga rekaman CR85 Olympia_94 704792 CC0 dari pustaka lokal, juga dipakai Motor Mberr. Klakson Motor Balap. OFFLINE=1 node --test trail.test.mjs bebek.test.mjs audio.test.mjs lulus 7 tes termasuk pemutaran 58 MP3 di Chromium.
-- Lanjutkan model, pengendara, HUD, garasi, dealer, BBM, galeri, tes dan HTML. Jaga harga dan ID lama 0–12.
+- Model src/trail.js, pengendara, panel digital, garasi, dealer Rp325.000, tangki 8 L RON 92/98. Tarikan per gigi, roda depan 21 dan belakang 18 inci serta suspensi responsif. Harga dan ID lama 0–12 dipertahankan. Ojek dan kurir tetap memakai pinjaman Matic saat Trail aktif.
+- MODELS=13 SHOTS=screenshots/7b/studio node fleet-studio.mjs lulus di Chromium. Dua gambar diperiksa di docs/armada. Studio terisolasi menghasilkan 37 panggilan gambar dan 66.572 segitiga. OFFLINE=1 node --test *.test.mjs lulus 257 tes pada integrasi awal.
+- Lanjutkan pengujian permainan, pembelian, SPBU, layar sentuh, galeri, regresi dan HTML mandiri. Unduhan masih 7A.
 
 TITIK LANJUT 7A • MOTOR BEBEK
 - ID 12, gigi simulasi berpindah pada 21, 40 dan 63 km/jam. src/sfx.mjs mencampur cuplikan single0 dan single1 dari richwise 361407, CC0. Rekaman asli motor satu silinder tanpa konfirmasi model. Klakson memakai klakson-matic. node --test bebek.test.mjs audio.test.mjs lulus 3 tes, 58 MP3 diputar tanpa kesalahan. Model Laras 110, posisi pengendara, garasi, studio, dealer Rp95.000 dan BBM 4,2 L sudah terpasang. ID lama dipertahankan.

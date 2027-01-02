@@ -1,3 +1,4 @@
+import { trailTop } from './sfx.mjs'
 import { board, bicycle } from './cycles'
 import { truck, excavator, fittings } from './coachwork'
 import { becak } from './becak'
@@ -21,6 +22,7 @@ export const fleet = [
   ['Truk Boks', 86, 3.6, 4.1, 1.31, 2.6, 12.3],
   ['Truk Bak', 86, 3.6, 4.1, 1.31, 2.38, 11.8],
   ['Motor Bebek', 105, 5.4, 1.3, 0.4, 1.53, 4.65],
+  ['Motor Trail', trailTop, 7.8, 1.42, .445, 1.64, 5.1],
 ]
 const rubber = 0x13151a,
   dark = 0x20252b,
@@ -143,14 +145,14 @@ export function vehicle(id, color, low = false, gt) {
     brake = new T.MeshStandardMaterial({ color: 0xed1221, emissive: 0xfe0011, emissiveIntensity: 0.4 })
   const shadow = put(g, new T.Mesh(new T.PlaneGeometry(1, 1), blob), 0, 0.074, 0)
   shadow.rotation.x = -PI / 2
-  const length = [5.84,2.6,2.76,2.38,1.19,5.6,10.6,10.6,2.82,4.44,10.6,10.6,2.46][id]
+  const length = [5.84,2.6,2.76,2.38,1.19,5.6,10.6,10.6,2.82,4.44,10.6,10.6,2.46,2.84][id]
   shadow.position.y = id === 4 ? .005 : .035
   shadow.scale.set(fleet[id][4] * (id === 4 ? 1.29 : 3.06), length, 1)
   // The underbody shadow alone leaves the outer wheels looking suspended.
   if (id !== 5 && id !== 9) {
     const heavy = [6, 7, 10, 11].includes(id)
     const width = heavy ? .78 : id === 0 ? .59 : id === 4 ? .081 : id === 3 ? .13 : .261
-    const axles = heavy ? [-2.58,1.67,2.85] : id === 0 ? [-1.46,1.42] : id === 12 ? [-.627,.627] : id === 1 ? [-.637,.637] :
+    const axles = heavy ? [-2.58,1.67,2.85] : id === 0 ? [-1.46,1.42] : id === 13 ? [-.715,.715] : id === 12 ? [-.627,.627] : id === 1 ? [-.637,.637] :
       id === 4 ? [-.303,.303] : id === 3 ? [-.568,.568] : [-.699,.699]
     const track = heavy ? 1.055 : id === 0 ? .89 : id === 4 ? .113 : 0
     for (const x of track ? [-track,track] : [0]) for (const z of axles) {
@@ -356,15 +358,15 @@ export function vehicle(id, color, low = false, gt) {
     const bike = id === 3,
       skate = id === 4,
       racing = id === 2
-    let c = color || [0, 0x39aea5, 0xe2201d, 0xeda51e, 0xfe7d22, 0, 0, 0, 0x795dc5, 0, 0, 0, 0xac1026][id]
+    let c = color || [0, 0x39aea5, 0xe2201d, 0xeda51e, 0xfe7d22, 0, 0, 0, 0x795dc5, 0, 0, 0, 0xac1026, 0xff5407][id]
     if (skate) board(g, parts, wheels, { part, box, rod, put, ring })
     else if (bike) bicycle(g, c, parts, wheels, { box, rod, pipe, tire, put, egg, ring })
     else motor(g, id, c, brake, wheels, parts, { part, put, rod, ring, pipe, egg, box, label, batchTransit })
-    const rider = (parts.rider = put(g, new T.Group(), 0, 0, 0))
+    const rider = (parts.rider = put(parts.chassis ?? g, new T.Group(), 0, 0, 0))
     const torso = put(rider, new T.Group(), 0, 0, 0)
     const head = put(torso, new T.Group(), 0, 0, 0)
-    let y = skate ? 0.996 : bike ? 0.995 : id === 12 ? .925 : 0.94
-    let shirt = id === 12 ? 0x214464 : id === 1 ? 0x12614d : id === 2 ? 0xaf201b : 0x252532
+    let y = skate ? 0.996 : bike ? 0.995 : id === 13 ? 1.034 : id === 12 ? .925 : 0.94
+    let shirt = id === 13 ? 0x132849 : id === 12 ? 0x214464 : id === 1 ? 0x12614d : id === 2 ? 0xaf201b : 0x252532
     egg(torso, shirt, 0, y + 0.234, 0.036, 0.253, 0.367, 0.181).rotation.x = racing ? -0.7 : -0.2
     for (let s of [-1, 1]) {
       if (!bike) {
@@ -376,8 +378,8 @@ export function vehicle(id, color, low = false, gt) {
           k,
           [
             s * (skate ? 0.05 : 0.22),
-            skate ? 0.219 : id === 12 ? .33 : 0.341,
-            skate ? s * 0.187 : id === 12 ? .024 : id === 1 ? -0.124 : 0.221,
+            skate ? 0.219 : id === 13 ? .45 : id === 12 ? .33 : 0.341,
+            skate ? s * 0.187 : id === 13 ? .106 : id === 12 ? .024 : id === 1 ? -0.124 : 0.221,
           ],
           0.083,
         )
@@ -385,8 +387,8 @@ export function vehicle(id, color, low = false, gt) {
           rider,
           white,
           s * (skate ? 0.05 : 0.22),
-          skate ? 0.2 : id === 12 ? .337 : 0.389,
-          skate ? s * 0.187 : id === 12 ? .024 : id === 1 ? -0.124 : 0.221,
+          skate ? 0.2 : id === 13 ? .436 : id === 12 ? .337 : 0.389,
+          skate ? s * 0.187 : id === 13 ? .106 : id === 12 ? .024 : id === 1 ? -0.124 : 0.221,
           0.15,
           0.109,
           0.264,
@@ -445,6 +447,17 @@ export function vehicle(id, color, low = false, gt) {
       }
       ring(head, dark, 0, y + 0.614, helmetZ, 0.166, 0.009, 'y')
       box(head, dark, 0, y + 0.606, helmetZ + 0.172, 0.097, 0.036, 0.019, 0.008)
+    }
+    if (id === 13) {
+      // Long helmet peak, chin protector, goggles, buckled boots and elbow armour.
+      box(head,c,0,y+.787,-.278,.342,.028,.271,.013).rotation.x=-.12
+      box(head,dark,0,y+.591,-.272,.283,.095,.166,.036)
+      box(head,c,0,y+.602,-.353,.173,.038,.017,.008)
+      for(const s of [-1,1]){
+        egg(torso,c,s*.215,y+.39,.008,.079,.085,.107)
+        box(rider,chrome,s*.213,.418,.103,.155,.022,.25,.007)
+        for(let i=0;i<3;i++)box(rider,dark,s*.215,.501+i*.039,.052-i*.042,.171,.023,.154,.008).rotation.x=-.79
+      }
     }
     // Change pivot positions without changing the neutral pose.
     head.position.set(0, y + 0.56, helmetZ)

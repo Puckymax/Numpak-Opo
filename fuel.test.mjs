@@ -37,7 +37,7 @@ test('Pembelian BBM v5 menjaga misi, makanan, belanja dan simpanan garasi', () =
 test('Larangan salah jenis, kelebihan isi dan saldo kurang', () => {
   const { load, store } = setup()
   for (const id of [3, 4, 9, -1, 15, '1']) assert.equal(quoteFuel(id, 0, 'ron90', 1), null)
-  for (const id of [0, 1, 2, 5, 6, 7, 8, 10, 11, 12]) {
+  for (const id of [0, 1, 2, 5, 6, 7, 8, 10, 11, 12, 13]) {
     const s = specs[id],
       ml = s.capacity
     for (const n of [0, -1, 0.5, ml + 1, Infinity]) assert.equal(quoteFuel(id, 0, s.options[0], n), null)

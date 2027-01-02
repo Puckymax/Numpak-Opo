@@ -1,6 +1,6 @@
 # Numpak Opo? • Solo
 
-Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor bebek, matic, motor balap, Motor Mberr, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
+Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor bebek, motor trail, matic, motor balap, Motor Mberr, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
 **[Unduh HTML offline Numpak Opo? • Tahap 7A Motor Bebek](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,53 MB, versi gim dari [`69bec7f`](https://github.com/Puckymax/Numpak-Opo/commit/69bec7f03a152f5530c92260874c3c8ad04ea887)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
@@ -13,6 +13,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 ## Tahap 7B • Motor Trail
 
 **Dalam pengembangan** • Merapi 125 adalah motor enduro dua tak orisinal dengan enam gigi simulasi. Tiga rekaman Honda CR85 dari Olympia_94 (Freesound 704792, CC0) mengikuti putaran, beban gas dan gigi. Klakson berbagi rekaman dengan Motor Balap. Versi unduhan di atas masih 7A.
+
+Tekan **G → Motor Trail** untuk bermain bebas. **T** membuka studio dan **C** menampilkan panel digital. Harga dealer Rp325.000. Tangki 8 L menerima RON 92 dan 98. Kecepatan puncak simulasi 116 km/jam. Garpu depan memendek saat direm, lengan ayun belakang bergerak, dan tangan mengikuti posisi setang. Motor ini berpelana tunggal. Untuk ojek atau kurir, sistem tetap menyediakan pinjaman Matic saat Trail aktif.
+
+[![Merapi 125 di studio, klik untuk melihat sisi rantai](docs/armada/13-depan.jpg)](docs/armada/13-belakang.jpg)
 
 ## Tahap 7A • Motor Bebek
 
@@ -146,7 +150,7 @@ Peta **M → SPBU Manahan** membawa kendaraan ke jalur 01 di dekat Jl. Mayor Jen
 
 **Di perjalanan** • Tekan **7** untuk melihat tangki dan perkiraan jangkauan. Pada 10% muncul peringatan. Saat kosong, kendaraan meluncur hingga berhenti. Rem dan buka menu BBM untuk meminta bantuan gratis 0,5 L atau 2 L untuk kendaraan berat. BBM kendaraan dinas ditanggung pemberi kerja. Sepeda, skateboard dan becak tidak memakai BBM.
 
-Sepuluh kendaraan bermotor memiliki tangki masing-masing. Isi awal tangki 60%. Harga dan kapasitas merupakan simulasi. Data tangki dan biaya BBM memakai bagian `fuel` opsional di dompet v5. Jalankan `node --test fuel.test.mjs` untuk memeriksa transaksi, konsumsi dan bantuan darurat.
+Sebelas kendaraan bermotor memiliki tangki masing-masing. Isi awal tangki 60%. Harga dan kapasitas merupakan simulasi. Data tangki dan biaya BBM memakai bagian `fuel` opsional di dompet v5. Jalankan `node --test fuel.test.mjs` untuk memeriksa transaksi, konsumsi dan bantuan darurat.
 
 Konsumsi mengikuti laju, akselerasi dan muatan. Untuk excavator, gerak rantai dan kerja hidraulik dihitung per waktu. Kendaraan yang diam tanpa aktivitas tidak memakai BBM. Pengisian dipercepat untuk gim. Selang dan nosel tersambung selama transaksi. Layar dispenser di jalur 01 mengikuti volume dan biaya. Antrean motor jalur 02 merupakan dekorasi statis.
 
@@ -155,6 +159,7 @@ Konsumsi mengikuti laju, akselerasi dan muatan. Untuk excavator, gerak rantai da
 | Sport GT, Motor Balap, Motor Mberr | 65, 17, 7 L | Bensin 92 / 98 |
 | Motor Matic | 5 L | Bensin 90 / 92 |
 | Motor Bebek | 4,2 L | Bensin 90 / 92 |
+| Motor Trail | 8 L | Bensin 92 / 98 |
 | Excavator, Damkar, Truk Tangki | 300, 160, 180 L | Solar / Diesel 51 |
 | Truk Boks, Truk Bak | 120, 140 L | Solar / Diesel 51 |
 
@@ -303,7 +308,7 @@ Buka **G** atau ketuk **Garasi**. Ada tiga pilihan.
 | Motor Bebek | Rp95.000 | Damkar | Rp850.000 |
 | Motor Matic | Rp125.000 | Excavator | Rp980.000 |
 | Motor Mberr | Rp285.000 | Sport GT | Rp1.250.000 |
-| Truk Boks | Rp390.000 | | |
+| Motor Trail | Rp325.000 | Truk Boks | Rp390.000 |
 
 Gunakan browser dan alamat gim yang sama untuk melanjutkan simpanan lokal. Jika penyimpanan diblokir, perubahan hanya berlaku selama sesi berjalan. Semua harga dan spesifikasi merupakan nilai permainan.
 
@@ -1184,7 +1189,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | 4 | Becak, sopir BST, masinis, ojek, kurir, damkar, operator alat berat, pengiriman truk dan dompet bersama |
 | B | Jemput atau antar penumpang, ambil atau antar paket, semprot air damkar, gali atau tuang material, muat atau bongkar truk |
 | T | Lihat kendaraan 360° |
-| G | Pilih salah satu dari 13 kendaraan |
+| G | Pilih salah satu dari 14 kendaraan |
 | M | Peta, pilih ruas, stasiun, stadion, Keraton, alun-alun atau Pasar Gede |
 | C | Kamera kejar, pengemudi, sinematik dan bebas. Saat kontrak excavator, beralih antara sudut belakang dan atas |
 | Seret dan gulir | Putar kamera dan atur jarak |

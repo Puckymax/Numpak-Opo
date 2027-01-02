@@ -282,17 +282,18 @@ async function run() {
     assert.deepEqual(errors, [])
     return
   }
-  if (process.env.BEBEK_ONLY) {
-    const bike = '[data-car="12"]'
+  if (process.env.BEBEK_ONLY || process.env.TRAIL_ONLY) {
+    const trail = !!process.env.TRAIL_ONLY
+    const bike = trail ? '[data-car="13"]' : '[data-car="12"]'
     await p.keyboard.press('g')
     await p.locator(bike).scrollIntoViewIfNeeded()
     await shot('garasi')
     await click(bike)
     await step()
-    assert.match(await p.innerText('#current'), /Motor Bebek/)
+    assert.match(await p.innerText('#current'), trail ? /Motor Trail/ : /Motor Bebek/)
     await p.keyboard.press('t')
     await step()
-    assert.equal(await p.innerText('#count'), '13 / 13')
+    assert.equal(await p.innerText('#count'), trail ? '14 / 14' : '13 / 14')
     await shot('depan')
     const rotate = async (dx,dy) => {
       await p.mouse.move(420, 390)
@@ -313,7 +314,7 @@ async function run() {
     assert.equal(await p.innerText('#gear'), 'N')
     await shot('panel')
     await p.keyboard.down('w')
-    for(let j=0;j<17;j++) await step()
+    for(let j=0;j<(trail ? 12 : 17);j++) await step()
     await p.keyboard.up('w')
     const kph = Number(await p.innerText('#speed'))
     assert(kph >= 21 && kph < 40)
@@ -345,6 +346,10 @@ async function run() {
     await resize(390,780)
     await step()
     await shot('panel-tegak')
+    if(trail){
+      assert.deepEqual(errors,[])
+      return
+    }
     await p.addStyleTag({ content: '*{transition:none!important}' })
     const press = async selector => {
       await p.locator(selector).scrollIntoViewIfNeeded({timeout:9000})
@@ -375,7 +380,7 @@ async function run() {
   }
   if (process.env.TRUCKS_ONLY) {
     await p.keyboard.press('g')
-    assert.equal(await p.locator('.grid button').count(), 13)
+    assert.equal(await p.locator('.grid button').count(), 14)
     await shot('garasi')
     for (const [id, name] of [[10,'Truk Boks'],[11,'Truk Bak']]) {
       await click('.grid button:nth-child('+(id+1)+')')
@@ -1409,7 +1414,7 @@ async function run() {
     await p.keyboard.up('w')
     assert(Number(await p.locator('#speed').textContent()) > 0)
     await p.keyboard.press('g')
-    assert.equal(await p.locator('.grid button').count(), 13)
+    assert.equal(await p.locator('.grid button').count(), 14)
     await shot('garage')
     await click('.grid button:nth-child(7)')
     await p.keyboard.press('h')
@@ -1446,7 +1451,7 @@ async function run() {
     await p.keyboard.press('t')
     await click('#next')
     await step()
-    assert.equal(await p.locator('#count').textContent(), '10 / 13')
+    assert.equal(await p.locator('#count').textContent(), '10 / 14')
     await shot('becak-studio')
     await click('#choose')
     assert.match(await p.locator('#current').textContent(), /Becak Solo/)

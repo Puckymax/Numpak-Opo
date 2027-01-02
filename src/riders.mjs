@@ -61,7 +61,7 @@ export function pedals(g, rider, parts, { box, rod }, z, hipY, hipZ) {
 // Lean from the waist, independently of the banking chassis. The arms reach
 // from the moving shoulders to the actual rotating handlebar grips.
 export function poseRider(rider, torso, head, parts, { rod, egg }, shirt, hipY, racing, bike) {
-  const arms = []
+  const arms = [], axis = new T.Vector3(1,0,0)
   for (const s of [-1, 1]) {
     const upper = link(rider, rod, shirt, 0.081),
       lower = link(rider, rod, shirt, 0.063)
@@ -70,10 +70,15 @@ export function poseRider(rider, torso, head, parts, { rod, egg }, shirt, hipY, 
       elbow = new T.Vector3()
     arms.push(() => {
       shoulder.set(s * 0.179, 0.38, racing ? -0.065 : 0).applyMatrix4(torso.matrix)
-      const hand = glove.position.set(s * 0.35, 1.041, -0.442)
+      const grip = parts.grip
+      const hand = grip ? glove.position.set(s * grip[0], grip[1], grip[2]).add(parts.sliders.position)
+        : glove.position.set(s * 0.35, 1.041, -0.442)
       const fork = parts.fork ?? parts.bikeFork
       if (fork) {
         hand.sub(fork.position).applyQuaternion(fork.quaternion).add(fork.position)
+      }
+      if (grip) {
+        hand.sub(parts.chassis.position).applyAxisAngle(axis,-parts.chassis.rotation.x)
       }
       elbow.copy(shoulder).lerp(hand, 0.52)
       elbow.y -= 0.109

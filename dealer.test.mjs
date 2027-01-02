@@ -15,7 +15,7 @@ test('free bicycle, insufficient balance, unknown IDs and non-owned equipment', 
   assert(owns(a.garage, starter))
   assert.equal(a.garage.active, null)
   assert.equal(a.purchase(starter), 'owned')
-  for (const id of [null, -1, 13, 1.2, '0', NaN]) assert.equal(a.purchase(id), 'invalid')
+  for (const id of [null, -1, 14, 1.2, '0', NaN]) assert.equal(a.purchase(id), 'invalid')
   assert.equal(a.purchase(0), 'funds')
   assert.equal(a.equip(0), false)
   assert.equal(map.size, 0)
@@ -55,10 +55,10 @@ test('v3 copy, bonus, exact payment, stale tab, reload and more work preserve to
   assert.equal(c.claimDaily(), 2500)
   assert.equal(map.get(dailyKey), raw)
 })
-test('all thirteen fleet entries can be equipped and expenses survive a full history', () => {
+test('all fourteen fleet entries can be equipped and expenses survive a full history', () => {
   const { load } = setup()
   const a = load()
-  assert.equal(catalog.length, 13)
+  assert.equal(catalog.length, 14)
   for (let i = 0; i < 100; i++) a.credit(delivery)
   for (const id of catalog) {
     if (id !== starter) assert.equal(a.purchase(id), 'bought')
@@ -81,7 +81,7 @@ test('corrupt collection and forged deductions do not overwrite stored data', ()
     [[4], 4],
     [[starter], 3],
     [[4, 4], null],
-    [[13], null],
+    [[14], null],
     [[], 0],
     [['4'], null],
   ]) {

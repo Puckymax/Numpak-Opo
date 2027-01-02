@@ -1,3 +1,4 @@
+import { trail } from './trail'
 import { bebek } from './bebek'
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -119,7 +120,7 @@ export function motor(g, id, colour, brake, wheels, parts, kit) {
     clearcoatRoughness: 0.13,
     side: T.DoubleSide,
   })
-  const striped = id === 12 ? null : pinstripe(paint, step, race)
+  const striped = id === 12 || id === 13 ? null : pinstripe(paint, step, race)
   const leather = metal(step ? 0x633825 : race ? 0x19191e : 0x40261f, 0.02, 0.74)
   const trim = step ? steel : race ? 0xf13429 : 0xebae2a
   const axle = id === 12 ? .627 : step ? 0.637 : 0.699
@@ -178,6 +179,10 @@ export function motor(g, id, colour, brake, wheels, parts, kit) {
     const o = part(parent, new T.TorusGeometry(r, t, 12, 64), m, x, y, z)
     o.rotation.y = PI / 2
     return o
+  }
+  if (id === 13) {
+    g.remove(fork, body)
+    return trail(g, brake, wheels, parts, { ...kit, paint, tire, steel, loft, surface, disk })
   }
   if (id === 12) return bebek(body, upright, brake, wheels, parts, { ...kit, paint, tire, steel, loft, surface, disk })
   for (const front of [true, false]) {

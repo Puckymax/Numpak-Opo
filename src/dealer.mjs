@@ -1,6 +1,6 @@
 // Plan 1 follows the immutable fleet IDs. Preserve these prices for older saves.
 export const prices = Object.freeze([
-  1250000, 125000, 650000, 0, 25000, 980000, 850000, 540000, 285000, 60000, 390000, 460000, 95000,
+  1250000, 125000, 650000, 0, 25000, 980000, 850000, 540000, 285000, 60000, 390000, 460000, 95000, 325000,
 ])
 export const starter = 3
 export const catalog = prices.map((_, i) => i).sort((a, b) => prices[a] - prices[b])

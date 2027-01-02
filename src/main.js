@@ -68,7 +68,8 @@ import {
   nearestDoor,
 } from './bus-sim.mjs'
 import { ambience, nearestSound, streetSound } from './ambience.mjs'
-import { bebekIndicator, bebekKph, soundscape } from './sfx.mjs'
+import { trailDrive } from './trail-motion.mjs'
+import { trailIndicator, bebekIndicator, bebekKph, soundscape } from './sfx.mjs'
 import { explore } from './explore'
 import { transferGuide, busLanding, doorClear, shelterPoint } from './transfer.mjs'
 import { doorOffset } from './foot.mjs'
@@ -2200,8 +2201,8 @@ async function main() {
         g.visible = true
         g.position.set(0, 0, 0)
         g.rotation.set(0, 0, 0)
-        const h = [0.59,0.64,0.61,0.55,0.115,2.59,1.71,1.71,0.63,0.88,1.85,1.7,.64][i]
-        const d = [5.51, 2.49, 2.45, 2.23, 1.17, 11.26, 8.93, 8.93, 2.53, 3.56, 9.35, 9.35, 2.49][i]
+        const h = [0.59,0.64,0.61,0.55,0.115,2.59,1.71,1.71,0.63,0.88,1.85,1.7,.64,.715][i]
+        const d = [5.51, 2.49, 2.45, 2.23, 1.17, 11.26, 8.93, 8.93, 2.53, 3.56, 9.35, 9.35, 2.49, 2.87][i]
         c.position.set(d * 0.78, h + d * (i === 4 ? .55 : .26), -d * 0.63)
         c.lookAt(0, h, i === 5 ? -1 : 0)
         renderer.render(s, c)
@@ -2379,8 +2380,8 @@ async function main() {
     if (!dirty) return
     dirty = false
     const i = showIndex,
-      h = [0.59, 0.636, 0.604, 0.55, 0.115, 2.59, 1.71, 1.71, 0.63, 0.88, 1.85, 1.7, .64][i]
-    const distance = [6.74, 3.12, 3.21, 2.96, 1.39, 14.97, 11.78, 11.78, 3.25, 5.36, 12.2, 12.2, 3.08][i] * dolly
+      h = [0.59, 0.636, 0.604, 0.55, 0.115, 2.59, 1.71, 1.71, 0.63, 0.88, 1.85, 1.7, .64, .715][i]
+    const distance = [6.74, 3.12, 3.21, 2.96, 1.39, 14.97, 11.78, 11.78, 3.25, 5.36, 12.2, 12.2, 3.08, 3.55][i] * dolly
     studioCam.aspect = cam.aspect
     const large = i === 0 || [5,6,7,10,11].includes(i)
     const compact = innerHeight <= 520
@@ -2388,7 +2389,7 @@ async function main() {
     const fit = selling() ? (compact ? (innerHeight < 360 ? 1.67 : 1.46) : (large ? 1.21 : 1.42)) : 1
     const d = distance * Math.max(fit, (large ? 1.62 : 1.1) / cam.aspect)
     markings.visible = selling()
-    markings.scale.setScalar([6.55,2.92,2.94,2.68,1.24,12.4,10.25,10.25,2.98,4.6,10.25,10.25,2.84][i])
+    markings.scale.setScalar([6.55,2.92,2.94,2.68,1.24,12.4,10.25,10.25,2.98,4.6,10.25,10.25,2.84,3.22][i])
     markings.position.set(0,.003,i===5?-1.23:0)
     if (selling() && cam.aspect > 1)
       studioCam.setViewOffset(innerWidth,innerHeight,0,compact?13:16,innerWidth,innerHeight)
@@ -2632,7 +2633,7 @@ async function main() {
         cam.position.set(0, 1.98, 0.48).applyQuaternion(model.quaternion).add(model.position)
       else if (truck) cam.position.set(.56,2.41,-2.29).applyQuaternion(model.quaternion).add(model.position)
       else if (motorcycle) {
-        cam.position.set(0, 1.424, 0.184).applyQuaternion(model.quaternion).add(model.position)
+        cam.position.set(0, id === 13 ? 1.527 : 1.424, 0.184).applyQuaternion(model.quaternion).add(model.position)
       } else cam.position.set(x, h, z)
       cam.rotation.set(
         (id === 9 ? 0.135 : motorcycle || truck ? -0.067 : id === 0 ? 0.067 : 0.11) - el * 0.62,
@@ -2673,7 +2674,7 @@ async function main() {
       const y = h * 0.82 + dist * sin(pitch)
       cam.position.set(x + sin(spin) * dist * cos(pitch), y, z + cos(spin) * dist * cos(pitch))
       // Keep both helmets and the scooter in frame when orbiting a passenger.
-      const focus = openSeat ? .94 : motorJob() ? (innerWidth < 360 ? 1.05 : 1.25) : h * 1.36
+      const focus = openSeat ? .94 : id === 13 ? 1.23 : motorJob() ? (innerWidth < 360 ? 1.05 : 1.25) : h * 1.36
       followVehicle(cam.position, x, focus, z, clock, fleet[id][3] + 0.85)
       cam.lookAt(x, focus, z)
     }
@@ -2699,11 +2700,11 @@ async function main() {
     climate.update(clock, bus.role ? busView !== 2 : line.role ? railView !== 2 : !foot.active && mode === 1)
     skyMenu.refresh()
     const driving = !line.role && !bus.role && !foot.active && !foot.taxi
-    const spray = driving && [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 12].includes(id)
+    const spray = driving && [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13].includes(id)
     mist.update(clock, climate, model, fleet[id], driving && mode === 1 && id === 0, spray ? velocity : 0)
     if (player.parts.wipers) player.parts.wipers.visible = !mist.pane.visible
     const dark = 1 - T.MathUtils.smoothstep(climate.elevation, 0, 12)
-    const lamps = driving && [0, 1, 2, 6, 7, 8, 10, 11, 12].includes(id)
+    const lamps = driving && [0, 1, 2, 6, 7, 8, 10, 11, 12, 13].includes(id)
       ? Math.max(dark, .68 * climate.lampDemand) : 0
     if (player.parts.headlight) player.parts.headlight.emissiveIntensity = .52 + 3.28 * lamps
     beam.intensity = lamps * 380
@@ -2882,6 +2883,8 @@ async function main() {
   }
   function driveRoad(dt) {
     const [, max, acc, base, r] = fleet[id]
+    const startSpeed = velocity
+    const drive = id === 13 ? acc * trailDrive(velocity) : acc
     const gas = dry() ? 0 : input('w', 's')
     if (mode === 0 && !drag && Math.abs(velocity) > 1) az *= Math.exp(-dt * 3)
     if (mode !== 3) heading += (angle - heading) * (1 - Math.exp(-6 * dt))
@@ -2892,7 +2895,7 @@ async function main() {
         Math.sign(velocity) *
         Math.max(0, Math.abs(velocity) - dt * (keys[' '] ? 18 : 0.8 + Math.abs(velocity) * 0.085))
     else
-      velocity = clamp(velocity + dt * gas * (brake ? 13 : acc), -Math.min(max / 4, 18) / 3.6, max / 3.6)
+      velocity = clamp(velocity + dt * gas * (brake ? 13 : drive), -Math.min(max / 4, 18) / 3.6, max / 3.6)
     let speed = Math.abs(velocity)
     const priorAngle = angle
     angle +=
@@ -2930,6 +2933,7 @@ async function main() {
       x = u
       z = v
     }
+    if (dt > 0) player.parts.travel?.(dt,(velocity-startSpeed)/dt)
     animateRoad(dt, brake)
   }
   function animateRoad(dt, brake) {
@@ -2937,7 +2941,7 @@ async function main() {
       (w) =>
         (w.rotation.x -=
           (dt * velocity) /
-          (id === 0 ? 0.384 : player.parts.truckWheel ? 0.54 : player.parts.radius || 0.326)),
+          (id === 0 ? 0.384 : player.parts.truckWheel ? 0.54 : w.userData.radius || player.parts.radius || 0.326)),
     )
     player.brake.emissiveIntensity = brake ? 3.6 : 0.85
     if (id === 0) {
@@ -3181,7 +3185,7 @@ async function main() {
     right.set(1, 0, 0).applyQuaternion(cam.quaternion)
     const cabin = source === 'bus' ? busView !== 2 : source === 'rail' ? railView !== 2
       : mode === 1 && [0, 5, 6, 7, 10, 11].includes(source)
-    const tyres = location.dist <= location.w / 2 && [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 'bus'].includes(source)
+    const tyres = location.dist <= location.w / 2 && [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 'bus'].includes(source)
     sounds.environment(ambience({
       minute: daylight.minute, rain: climate.front.rain, water: climate.moisture,
       speed: velocity, cabin, tyres, puddle: tyres ? climate.puddle(location, x, z) : 0,
@@ -3200,8 +3204,8 @@ async function main() {
     updateTime()
     if (freight.current) freightHud(freight.current, writeText)
     if (operator.current) operatorHud(operator.current, writeText)
-    const bebek = id === 12 && !bus.role && !line.role && !foot.active && !foot.taxi
-    const speed = bebek ? bebekKph(velocity) : Math.round(Math.abs(velocity) * 3.6),
+    const geared = (id === 12 || id === 13) && !bus.role && !line.role && !foot.active && !foot.taxi
+    const speed = geared ? bebekKph(velocity) : Math.round(Math.abs(velocity) * 3.6),
       ratio = speed / (bus.role ? 40 : line.role ? 48 : fleet[id][1])
     const onDuty = !!(bus.shift || line.duty)
     if ($('#shiftData').hidden === onDuty) {
@@ -3314,7 +3318,7 @@ async function main() {
     }
     const gear = bus.role || line.role
       ? (bus.role ? bus.speed : line.speed) ? 'D' : 'N'
-      : bebek ? bebekIndicator(velocity)
+      : geared ? (id === 13 ? trailIndicator : bebekIndicator)(velocity)
       : !speed ? 'N' : velocity < 0 ? 'R' : id === 5 ? 'D' : Math.min(6, 1 + Math.floor(ratio * 6))
     writeText('#speed', speed)
     writeText('#gear', gear)
