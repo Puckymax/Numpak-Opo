@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 4G](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,72 MB, versi gim dari [`70c5236`](https://github.com/Puckymax/Numpak-Opo/commit/70c5236289e900e8dbdad195f4e939f508804c12)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 4H](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,75 MB, versi gim dari [`96e9044`](https://github.com/Puckymax/Numpak-Opo/commit/96e904445dc1f4f2d9799cd76bbbc8cf4d2ec8b8)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -12,13 +12,13 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 4H • Pengiriman barang
 
-Garasi **G** menyediakan Truk Boks dan Truk Bak untuk perjalanan bebas. Gunakan **T** untuk melihat model 360° dan **C** untuk berpindah ke kabin. Keduanya memakai rekaman mesin, roda dan klakson truk tangki yang sudah tersedia. Pengiriman tersedia di kode sumber. HTML unduhan masih di 4G.
+Garasi **G** menyediakan Truk Boks dan Truk Bak untuk perjalanan bebas. Gunakan **T** untuk melihat model 360° dan **C** untuk berpindah ke kabin. Keduanya memakai rekaman mesin, roda dan klakson truk tangki yang sudah tersedia.
 
 1. Pilih **4 → Pengiriman barang · Truk**, rute lalu **Ke gudang**. Tekan **B** atau ketuk panel pengiriman untuk memuat. Excavator otomatis mengisi bak pasir atau kerikil.
 2. Tahan **W / ▲** untuk maju dan **S / ▼** untuk mengerem. Selama kontrak, kemudi mengikuti jalur di radar. **A/D** atau panah samping menggeser posisi truk hingga 1,25 m. Lepaskan untuk kembali ke tengah jalur. Beban lebih berat memperlambat akselerasi dan memperpanjang pengereman.
 3. Rem saat petunjuk muncul. Berhenti dalam 6 meter terakhir lalu tekan **B** atau ketuk panel untuk membongkar. Upah masuk sekali setelah bongkar selesai. **4** atau tombol Pekerjaan membuka status dan pembatalan tanpa bayaran.
 
-Saat bongkar muat, ikuti bilah progres di panel. Palet bergerak melalui pintu belakang truk boks. Bak truk terangkat untuk menumpahkan pasir atau kerikil di depot.
+Bilah di bawah panel menunjukkan jarak yang sudah ditempuh. Saat bongkar muat, panel menampilkan persentase pekerjaan. Palet bergerak melalui pintu belakang truk boks. Bak truk terangkat untuk menumpahkan pasir atau kerikil di depot.
 
 Upah dasar ditambah Rp200 per persen kondisi dan Rp15.000 jika selesai tepat waktu. Benturan pada kecepatan mulai 2 m/dtk mengurangi kondisi 10 poin, mulai 7 m/dtk mengurangi 20 poin. Menabrak batas akhir gudang juga dapat merusak barang. Gunakan versi 4H atau lebih baru untuk membaca transaksi truk.
 
@@ -31,6 +31,10 @@ Upah dasar ditambah Rp200 per persen kondisi dan Rp15.000 jika selesai tepat wak
 | Nguter → Wonogiri | Kerikil | Bak | 6 t | 9.350 m | 14:10 | Rp125.000 |
 
 Jarak diukur sepanjang garis tengah jalan. Jalur berasal dari data [© kontributor OpenStreetMap](https://www.openstreetmap.org/copyright) yang sudah ada di `assets/solo.json` (ODbL). `python3 freight_routes.py` menghasilkan ulang `src/freight-paths.json` tanpa internet. Lokasi gudang, arah perjalanan, beban dan tarif adalah simulasi.
+
+**[Galeri 31 tangkapan layar dan hasil uji 4H](docs/verifikasi/truk-4h)** • Kelima pengiriman sejauh 34,13 km selesai tepat waktu tanpa kerusakan di Chromium PC. Setelah gim dimuat ulang, saldo Rp520.000 dan kelima transaksi tetap tersimpan. Emulasi sentuh Gading–Solo Baru menghasilkan Rp70.000. HTML offline diuji di empat ukuran layar. Uji fisik iPhone masih tertunda.
+
+![Excavator memuat pasir di Solo Baru](docs/verifikasi/truk-4h/excavator.jpg)
 
 ## Tahap 4G • Operator alat berat
 
@@ -748,12 +752,12 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**4H** • Pengiriman barang sedang dikerjakan.
+**Usulan 4I** • Misi harian lintas pekerjaan dengan bonus yang bisa diklaim sekali dan progres tersimpan di browser.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
 3. **Kereta.** Perbaiki detail fasad tiap stasiun, keberadaan palang di lapangan dan lingkungan sekitar jalur. Periksa performa di ponsel fisik.
-4. **Misi dan progres tersimpan.** Perluas sistem tarif, penilaian dan penyimpanan lokal dari becak dan BST ke moda lain. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
+4. **Misi dan progres tersimpan.** Pertahankan riwayat delapan pekerjaan saat menambah misi harian dan pembelian kendaraan. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
 
 ## Pertokoan dan trotoar
 
