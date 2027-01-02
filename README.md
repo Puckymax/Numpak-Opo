@@ -12,6 +12,14 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Audit akhir Tahap 6
 
+[Galeri audit, hasil pengukuran dan cara mengulang uji](docs/verifikasi/audit-6)
+
+| Kurir di Danar Hadi pukul 08.00 | Damkar dekat Jawa 4 pukul 17.00 |
+| --- | --- |
+| ![Kurir berhenti di titik antar](docs/verifikasi/audit-6/kurir-danar.jpg) | ![Petugas memadamkan api saat hujan](docs/verifikasi/audit-6/selang.jpg) |
+
+Semua 251 tes otomatis lulus. Pada uji jam sibuk, ketiga paket tiba utuh dan dua warga berhasil dievakuasi. Dompet menyimpan pembayaran masing-masing misi satu kali. Jarak kendaraan terdekat ke Sport GT yang diparkir mencapai 0,60 m di kedua ruas. Saat pemain berangkat, antrean bergerak lagi. Beban render tiga kamera acuan sama dengan 6J.
+
 Coba **M → Danar Hadi** atau **M → Jawa 4–Gambir Anom**. Saat berkendara, kedua pintasan memilih titik kosong jika kendaraan lain menempati lokasi tujuan. Saat berjalan, kamu tiba di trotoar dengan pandangan ke arah lalu lintas. Tekan **R** untuk kembali ke dekat kendaraan yang diparkir, lalu **X** untuk masuk.
 
 ## Tahap 6J • Jawa 4–Gambir Anom

@@ -62,10 +62,10 @@ const control = `
       }
       return this.step(.15)
     },
-    cycleJob() {
+    cycleJob(waypoint) {
       const target = fire.status(x,z,velocity) ?? motorJob()?.status(x,z,velocity)
-      const Y = fire.current ? fire.current.job.X-8 : target?.X ?? trips.current.Y
-      const finish = target?.at ?? trips.current.finish
+      const Y = waypoint ?? (fire.current ? fire.current.job.X-8 : target?.X ?? trips.current.Y)
+      const finish = waypoint == null ? target?.at ?? trips.current.finish : world.mainAt(Y,-2.05)
       // Supply only the player's controls along the real driving lane.
       for (let i=0;i<9000;i++) {
         const remaining = Math.hypot(x-finish[0],z-finish[1])

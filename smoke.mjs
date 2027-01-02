@@ -222,30 +222,44 @@ async function run() {
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
-  if (process.env.JAWA_ONLY) {
+  if (process.env.JAWA_ONLY || process.env.AUDIT6_ONLY) {
     // Touch the real map shortcut in the shipping HTML, without journey hooks.
-    const visit = async (w, h, name) => {
+    const visit = async (w, h, name, destination = '#jawaGambir') => {
       await resize(w, h)
       await step()
       await tap('#map')
-      await p.locator('#jawaGambir').scrollIntoViewIfNeeded()
+      await p.locator(destination).scrollIntoViewIfNeeded()
       await shot('peta-' + name)
-      await tap('#jawaGambir')
+      await tap(destination)
       await step()
       assert(await p.locator('#bigmap').isHidden())
       assert.match(await p.innerText('#road'), /Slamet Riyadi/)
       assert.equal(await p.innerText('#speed'), '0')
       await shot(name)
     }
+    if (process.env.AUDIT6_ONLY) await visit(390, 780, 'danar', '#danarHadi')
     await visit(390, 780, 'potret')
     await visit(780, 390, 'lanskap')
     await tap('#interact')
     for (let i = 0; i < 10; i++) await step()
     assert(await p.locator('body.onFoot').count())
+    if (process.env.AUDIT6_ONLY) {
+      await visit(390, 780, 'danar-kaki', '#danarHadi')
+      assert.match(await p.innerText('#road'), /Trotoar/)
+    }
     await visit(780, 390, 'trotoar')
     assert(await p.locator('body.onFoot').count())
     await tap('#map')
     assert(await p.locator('#returnCar').isVisible())
+    if (process.env.AUDIT6_ONLY) {
+      await p.locator('#returnCar').scrollIntoViewIfNeeded()
+      await tap('#returnCar')
+      await step()
+      await tap('#interact')
+      for (let i = 0; i < 10; i++) await step()
+      assert.equal(await p.locator('body.onFoot').count(), 0)
+      await shot('kembali')
+    }
     assert.deepEqual(errors, [])
     return
   }

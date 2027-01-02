@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 5c67402 • Perbaikan titik kedatangan dan posisi awal pekerjaan pada audit Tahap 6.
 - 198b802 • Rilis HTML 6J sebelum audit.
 - 820b01c • Sumber rilis 6J, titik tiba pejalan kaki dan galeri. Cari commit rilis HTML sesudahnya dengan git log dan cocokkan dengan git ls-remote origin refs/heads/main.
 - f3d78e9 • Pintasan Jawa 4–Gambir Anom, uji dua ruas dan perbaikan titik berhenti.
@@ -716,7 +717,10 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 
 AUDIT AKHIR TAHAP 6
 - SOLAR=audit-map node journey.mjs menunggu kendaraan dari arus asli masuk ke titik tujuan pada pukul 08.00. Pada 198b802 pintasan Danar Hadi menempatkan pemain di atas mobil yang sedang melintas. Perbaikan memakai arrivalSlot di kedua ruas. Uji ulang menghasilkan titik kosong 8,40 m dan 8,33 m dari tujuan. Pemain berjalan 0,925 m dalam 0,5 detik di masing-masing trotoar dan bisa kembali ke kendaraan yang diparkir.
-- src/passing-zones.mjs memeriksa lajur asal dan tujuan NPC saat memulai pekerjaan becak, ojek, kurir atau damkar. OFFLINE=1 node --test *.test.mjs lulus 251 tes. Lanjutkan skenario misi, parkir, pejalan kaki dan pemeriksaan HTML sebelum Tahap 7.
+- src/passing-zones.mjs memeriksa lajur asal dan tujuan NPC saat memulai pekerjaan becak, ojek, kurir atau damkar. OFFLINE=1 node --test *.test.mjs lulus 251 tes.
+- SOLAR=audit-courier dan SOLAR=audit-fire dengan node journey.mjs lulus. Kurir Gramedia pukul 08.00 mengantarkan tiga paket 100% dan menerima Rp21.000. Damkar pukul 17.00 saat hujan merespons selama 43 detik, menyelamatkan dua warga dan menerima Rp85.000. Saldo dan riwayat kedua misi pulih setelah muat ulang. Penguji memakai gas, rem dan kemudi. Peta saat misi tidak menyediakan pintasan.
+- SOLAR=audit-park mengamati 2.800 langkah per ruas saat mobil parkir dan pemain di trotoar. Celah minimum terhadap mobil 0,60 m, terhadap pejalan kaki 2,80 m dan 2,54 m. Kendaraan pengikut bergerak 1,57 m dalam 1,6 detik pada kedua ruas. BBM berkurang 58 ml setelah berkendara, saldo dan riwayat transaksi tetap.
+- SOLAR=lanes, jawa, junction, corridor, spillback, density, density-reload dan street serta RUSH=1 lulus. JOBS=1, OJEK=1, COURIER=1, FIRE=1, WARUNG=pc, MARKET=pc, FUEL=pc dan perjalanan antarmoda lulus. MOBILE_METRICS=1 TEST_DPR=.5 memberi hasil sama dengan 198b802 pada tiga kamera. Lihat docs/verifikasi/audit-6 untuk 17 gambar dan hasil pengukuran.
 
 TITIK LANJUT 6J • JAWA 4–GAMBIR ANOM
 - src/passing-zones.mjs menyimpan batas dan titik tujuan kedua ruas. Danar Hadi X −505 sampai −337. Ruas timur tambahan pada Jl. Slamet Riyadi X −224 sampai −129, di antara akses X −233,4 dan −120,6 dekat Jl. Jawa 4 dan Jl. Gambir Anom. Titik tujuan X −183. Sumber assets/solo.json © kontributor OpenStreetMap. Jalan selebar 14 m dalam gim, rel sejajar di selatan, di luar halte serta zebra cross X −304 dan −24. Batas ini untuk simulasi.
