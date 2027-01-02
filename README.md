@@ -18,6 +18,8 @@ Tekan **G → Motor Trail** untuk bermain bebas. **T** membuka studio dan **C** 
 
 [![Merapi 125 di studio, klik untuk melihat sisi rantai](docs/armada/13-depan.jpg)](docs/armada/13-belakang.jpg)
 
+[Galeri dan hasil uji 7B](docs/verifikasi/trail-7b) · [Dealer](docs/verifikasi/trail-7b/dealer-1360.jpg) · [Panel digital](docs/verifikasi/trail-7b/gas.jpg) · [Pengisian BBM](docs/verifikasi/trail-7b/spbu.jpg)
+
 ## Tahap 7A • Motor Bebek
 
 Tekan **G** dan pilih Motor Bebek di urutan ke-13. Tekan T untuk mengamati Laras 110 dari berbagai sudut dan C saat berkendara untuk melihat speedometer. Model memakai mesin horizontal bersirip, pelek jari-jari, dua peredam belakang dan pelindung kaki krem. Harga di dealer Rp95.000 dengan tangki 4,2 L untuk RON 90 atau 92. Kecepatan maksimum simulasi 105 km/jam.

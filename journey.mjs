@@ -1,3 +1,4 @@
+import { trailJourney } from './trail-journey.mjs'
 import { bebekJourney } from './bebek-journey.mjs'
 import { auditJourney } from "./audit-journey.mjs"
 import { laneJourney } from './lane-journey.mjs'
@@ -45,7 +46,7 @@ const control = `
     trips,ojek,courier,fire,operator,inCity,freight,roadPose,
     seat(){
       const [rack, passenger] = motorSeat.children
-      return {bike:id, mounted:!!motorSeat.parent && motorSeat.parent===player.parts.rider,
+      return {bike:id, dive:-(player.parts.sliders?.position.y ?? 0), mounted:!!motorSeat.parent && motorSeat.parent===player.parts.rider,
         riderVisible:player.parts.rider?.visible,open:player.parts.filler?.exposed,pillion:passenger.visible,cargo:rack.visible,
         packages:rack.children.filter(child=>child.isGroup && child.visible).length}
     },
@@ -237,7 +238,10 @@ const control = `
       }
     },
     render(){
-      pipeline.draw()
+      if (inspection) {
+        dirty=true
+        renderStudio()
+      } else pipeline.draw()
       const {calls,triangles}=renderer.info.render
       return {calls,triangles,geometries:renderer.info.memory.geometries}
     },
@@ -276,8 +280,8 @@ const browser = await chromium.launch({
 })
 try {
   const p = await browser.newPage({
-    viewport: process.env.BEBEK === 'touch' || process.env.FUEL === 'touch' || process.env.MARKET === 'touch' || process.env.WARUNG === 'touch' || process.env.FREIGHT_TOUCH || process.env.OPERATOR_TOUCH || process.env.FIRE_TOUCH || process.env.COURIER_TOUCH || process.env.OJEK_TOUCH || process.env.DUTY_TOUCH || process.env.MOBILE_METRICS || process.env.SHIFT_TOUCH ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: process.env.BEBEK !== 'pc' && process.env.FUEL !== 'pc' && process.env.MARKET !== 'pc' && process.env.WARUNG !== 'pc' && !process.env.SOLAR && !process.env.DAILY && !(process.env.FREIGHT && !process.env.FREIGHT_TOUCH) && !(process.env.OPERATOR && !process.env.OPERATOR_TOUCH) && !(process.env.FIRE && !process.env.FIRE_TOUCH) && !(process.env.COURIER && !process.env.COURIER_TOUCH) && !(process.env.OJEK && !process.env.OJEK_TOUCH) && !(process.env.DUTY && !process.env.DUTY_TOUCH) && !(process.env.SHIFT && !process.env.SHIFT_TOUCH) && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
+    viewport: process.env.TRAIL === 'touch' || process.env.BEBEK === 'touch' || process.env.FUEL === 'touch' || process.env.MARKET === 'touch' || process.env.WARUNG === 'touch' || process.env.FREIGHT_TOUCH || process.env.OPERATOR_TOUCH || process.env.FIRE_TOUCH || process.env.COURIER_TOUCH || process.env.OJEK_TOUCH || process.env.DUTY_TOUCH || process.env.MOBILE_METRICS || process.env.SHIFT_TOUCH ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
+    hasTouch: process.env.TRAIL !== 'pc' && process.env.BEBEK !== 'pc' && process.env.FUEL !== 'pc' && process.env.MARKET !== 'pc' && process.env.WARUNG !== 'pc' && !process.env.SOLAR && !process.env.DAILY && !(process.env.FREIGHT && !process.env.FREIGHT_TOUCH) && !(process.env.OPERATOR && !process.env.OPERATOR_TOUCH) && !(process.env.FIRE && !process.env.FIRE_TOUCH) && !(process.env.COURIER && !process.env.COURIER_TOUCH) && !(process.env.OJEK && !process.env.OJEK_TOUCH) && !(process.env.DUTY && !process.env.DUTY_TOUCH) && !(process.env.SHIFT && !process.env.SHIFT_TOUCH) && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
     deviceScaleFactor: process.env.SOLAR || process.env.FREIGHT || process.env.OPERATOR || process.env.FIRE || process.env.COURIER || process.env.OJEK || process.env.DUTY || process.env.SHIFT || process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
@@ -315,7 +319,10 @@ try {
     undefined,
     { polling: 200 },
   )
-  if (process.env.BEBEK) {
+  if (process.env.TRAIL) {
+    await trailJourney(p, screenshots, process.env.TRAIL === 'touch')
+    assert.deepEqual(errors, [])
+  } else if (process.env.BEBEK) {
     await bebekJourney(p, screenshots, process.env.BEBEK === 'touch')
     assert.deepEqual(errors, [])
   } else if (process.env.FUEL) {

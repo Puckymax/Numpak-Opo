@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- dfb8ab4 • Galeri offline 16 moda dan foto Merapi 125.
 - f9c29bd • Model, panel digital, pengendara dan integrasi kendaraan 7B.
 - a888d2f • Enam rasio, campuran rekaman dan respons suspensi 7B.
 - 473c47e • Rilis 7A Motor Bebek dan HTML offline.

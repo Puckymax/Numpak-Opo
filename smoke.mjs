@@ -58,7 +58,7 @@ async function run() {
     await p.context().setOffline(true)
     await p.addInitScript(controlledFrames)
     await p.goto(new URL('./dist/Numpak-Opo.html', import.meta.url).href)
-  } else if (process.env.OFFLINE && (process.env.FUEL_ONLY || process.env.MARKET_ONLY || process.env.WARUNG_ONLY || process.env.AMBIENCE_ONLY || process.env.SOLAR_ONLY || process.env.FORECAST_ONLY || process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
+  } else if (process.env.OFFLINE && (process.env.FUEL_ONLY || process.env.MARKET_ONLY || process.env.WARUNG_ONLY || process.env.AMBIENCE_ONLY || process.env.SOLAR_ONLY || process.env.FORECAST_ONLY || process.env.DEALER_ONLY || process.env.TRAIL_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)
@@ -280,6 +280,50 @@ async function run() {
       await shot('kembali')
     }
     assert.deepEqual(errors, [])
+    return
+  }
+  if (process.env.TRAIL_ONLY === 'panel') {
+    await click('#garage')
+    await click('[data-car="13"]')
+    await step()
+    await tap('#cam')
+    for (const [w,h] of [[390,780],[320,568],[780,390]]) {
+      await resize(w,h)
+      await step()
+      assert.equal(await p.innerText('#gear'),'N')
+      await shot('panel-'+w)
+    }
+    assert.deepEqual(errors,[])
+    return
+  }
+  if (process.env.TRAIL_ONLY === 'dealer') {
+    await p.addStyleTag({content:'*{transition:none!important}'})
+    const account = wallet([], {getItem:()=>null,setItem(){}})
+    for(let i=0;i<6;i++) account.credit(freightPay(hauls[0],100,0))
+    assert.equal(account.purchase(12),'bought')
+    await p.evaluate(([key,value])=>localStorage.setItem(key, JSON.stringify(value)),[walletKey,account.data])
+    await click('#garage')
+    await click('[data-lot=dealer]')
+    await click('[data-car="13"]')
+    await step()
+    assert.match(await p.innerText('#count'), /MERAPI 125/)
+    for (const [w,h] of [[1360,790],[393,793],[793,393],[320,568]]) {
+      await resize(w,h)
+      await step()
+      await shot('dealer-'+w)
+      await tap('#choose')
+      await tap('#cancelSale')
+    }
+    await tap('#choose')
+    await tap('#buy')
+    await tap('#choose')
+    await step()
+    assert.match(await p.innerText('#current'), /Motor Trail/)
+    const saved = await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),walletKey)
+    assert.equal(saved.balance,0)
+    assert.equal(saved.garage.active,13)
+    assert.deepEqual(saved.garage.bought,[12,13])
+    assert.deepEqual(errors,[])
     return
   }
   if (process.env.BEBEK_ONLY || process.env.TRAIL_ONLY) {
