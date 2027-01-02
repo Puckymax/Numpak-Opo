@@ -67,6 +67,7 @@ export async function laneJourney(page, shots) {
         if (stage === 'steer' && c.change?.distance >= 8 && c.lamps.flash) break
         if (stage === 'pass' && c.X >= -395) break
         if (stage === 'end' && c.X >= -382) break
+        if (stage === 'returned' && !c.pass && !c.change) break
         if (i === 1249) throw Error(stage + JSON.stringify([stats, c.X, c.offset, c.lamps]))
       }
       return { ...stats, X: c.X, offset: c.offset, side: c.lamps.side, steer: c.change?.slope }
@@ -96,6 +97,30 @@ export async function laneJourney(page, shots) {
     assert(result.maxDelta < 0.05 && result.minGap > 0.85)
     assert.equal(result.offset, bike ? -2.05 : -5.35)
     assert.equal(result.side, 0)
+
+    await page.evaluate(() => begin())
+    const warning = await sample('signal')
+    assert.equal(warning.side, -start.side)
+    const gap = warning.X + 394 - 2.63 - (bike ? 0.95 : 2.17)
+    assert(gap >= 12)
+    await photo(name + '-sein-kembali', bike ? [-5, -2.5, 1.6] : [-7, -3.4, 2], [3, bike ? -2.05 : -5.35, 1])
+    const merge = await sample('steer')
+    assert(merge.warning >= 1.2 && merge.flashes >= 3 && Math.sign(merge.steer) === warning.side)
+    await photo(name + '-kembali', [-7, bike ? -1 : -6.7, 4.2], [4, -3.7, 0.4])
+    await photo(name + '-kembali-depan', [8, bike ? -5.9 : -1.6, 3.3], [-5, -3.7, 0.7])
+    const done = await sample('returned')
+    const distance = -304 - done.X - (bike ? 0.95 : 2.17)
+    console.log(name + ' kembali', {
+      gap,
+      distance,
+      warning: done.warning,
+      maxDelta: done.maxDelta,
+      lane: done.offset,
+    })
+    assert(distance >= 33 && done.maxDelta < 0.05)
+    assert.equal(done.offset, bike ? -5.35 : -2.05)
+    assert.equal(done.side, 0)
+    await photo(name + '-lurus', [-8, -3.7, 4.8], [7, -3.7, 0.3])
   }
   await pass(false)
   // Control the initial gaps, leaving steering, brakes and blinkers to the game.
@@ -138,11 +163,59 @@ export async function laneJourney(page, shots) {
   console.log('BST', bst)
   assert(bst.speed > 8 && Math.abs(bst.bus - bst.car) < 5)
   await photo('prioritas-bst', [14, -2, 4.6], [0, -3, 1])
+  // Let a faster motorcycle catch up just as the car signals its return.
+  // The obstacle leaves the road after being overtaken, freeing the inner lane.
+  const abort = await page.evaluate(() => {
+    const { traffic, world, tick, spawn, bus } = journey
+    bus.car.g.visible = false
+    traffic.splice(0, traffic.length, subject)
+    Object.assign(subject, { X: -438, lamps: null, spd: 8 })
+    for (let i = 0; i < 700 && subject.X < -378; i++) tick(0.016)
+    if (!subject.pass || subject.change || subject.offset !== -5.35) throw Error('Belum melewati pemain')
+    spawn(...world.mainAt(-394, 10))
+    Object.assign(bike, { X: subject.X - 36, offset: -2.05, spd: 11, lamps: null })
+    traffic.push(bike)
+    let frames = 0
+    for (let i = 0; i < 160; i++) {
+      tick(0.016)
+      if (subject.lamps.side === 1) frames++
+      if (subject.change?.moving || subject.offset !== -5.35) throw Error('Memotong lajur motor')
+      if (!subject.pass) break
+    }
+    return { frames, cancelled: !subject.pass && !subject.change && !subject.lamps.side }
+  })
+  console.log('Batal kembali', abort)
+  assert(abort.frames > 0 && abort.frames < 75 && abort.cancelled)
+  const stayed = await page.evaluate(() => {
+    for (let i = 0; i < 258; i++) {
+      journey.tick(0.016)
+      if (subject.change || subject.offset !== -5.35 || subject.lamps.side) return false
+    }
+    return true
+  })
+  assert(stayed)
+  await photo('batal-kembali', [7, -4.2, 1.8], [-5, -3.5, 0.35])
+  const near = await page.evaluate(() => {
+    const { traffic, world, spawn, tick } = journey
+    bike.g.visible = false
+    traffic.splice(0, traffic.length, subject)
+    Object.assign(subject, { offset: -2.05, X: -398, lamps: null })
+    spawn(...world.mainAt(-354, -2.05))
+    let passed = false
+    for (let i = 0; i < 750 && subject.X < -334; i++) {
+      tick(0.016)
+      if (subject.lamps.side === 1) throw Error('Sein kembali dekat zebra cross')
+      if (subject.offset === -5.35) passed = true
+    }
+    return passed && subject.X >= -334 && subject.offset === -5.35 && !subject.change && !subject.pass
+  })
+  assert(near)
+  await photo('dekat-zebra', [-10, -3.2, 4.5], [5, -3, 0.65])
   await page.evaluate(() => {
     const { traffic, world, spawn, toFoot, climate } = journey
     for (const c of traffic) c.g.visible = false
     traffic.splice(0, traffic.length, bike)
-    Object.assign(bike, { X: -438, spd: 8, lamps: null, returnIn: 0, demand: 0 })
+    Object.assign(bike, { X: -438, offset: -5.35, spd: 8, lamps: null, returnIn: 0, demand: 0 })
     spawn(...world.mainAt(-394, -5.35))
     const [u, v] = world.mainAt(-394, -10)
     toFoot(u, v, Math.PI)

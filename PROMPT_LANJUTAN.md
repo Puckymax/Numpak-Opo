@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 69dfd26 • Pengemudi NPC kembali ke lajur asal di Danar Hadi.
 - d1d5066 • Rilis 6H dan titik awal 6I.
 - eb4a31a • Galeri dan uji 6H. Cocokkan commit rilis HTML berikutnya dengan git ls-remote origin refs/heads/main.
 - 47e3d6e • Integrasi 6H dengan simulasi lalu lintas.
@@ -709,7 +710,9 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 
 TITIK LANJUT 6I • KEMBALI KE LAJUR ASAL
 - Tetap di ruas Danar Hadi. src/lane-change.mjs menyimpan lajur awal dan ujung depan hambatan saat menyalip. Sesudah ada jarak 12 m antarbadan, periksa lagi kendaraan depan dan belakang, posisi pemain, BST, sirene, cuaca dan ruang untuk sein 1,2 detik. Batalkan rencana jika ada konflik sebelum berbelok. Batas akhir untuk bemper depan X −337, dengan zebra cross di X −304. Jangan menggeser kendaraan secara mendadak setelah mulai berbelok. Saat permintaan turun, buang rencana lama ketika kendaraan dikeluarkan dari arus.
-- node --test lane-change.test.mjs bus.test.mjs density.test.mjs lulus 36 tes termasuk delapan tes baru. Dua jenis kendaraan, tiga kecepatan dan empat interval simulasi. Uji lama pejalan kaki 6H sekarang memeriksa penyelesaian manuver pertama dalam 550 langkah dan penyelesaian manuver kembali secara terpisah. Regresi lengkap, gambar dan HTML menyusul.
+- node --test lane-change.test.mjs bus.test.mjs density.test.mjs lulus 36 tes termasuk delapan tes baru. Dua jenis kendaraan, tiga kecepatan dan empat interval simulasi. Uji lama pejalan kaki 6H sekarang memeriksa penyelesaian manuver pertama dalam 550 langkah dan penyelesaian manuver kembali secara terpisah. Sesudah pejalan kaki menepi, motor lurus di lajur sebelah pada langkah 172, memberi sein pada langkah 426, berbelok mulai langkah 501 lalu kembali lurus di lajur asal pada langkah 709.
+- SOLAR=lanes SHOTS=screenshots/kembali-6i node journey.mjs lulus. Lihat docs/verifikasi/kembali-6i. Saat sein kembali pertama terlihat, jarak antarbadan mobil 12,18 m dan motor 12,15 m. Jarak bemper depan ke penyeberangan sesudah manuver masing-masing 40,36 m dan 45,20 m. Uji motor menyusul membatalkan rencana setelah 13 langkah. Uji dekat zebra cross mempertahankan lajur baru.
+- OFFLINE=1 node --test *.test.mjs lulus 240 tes. SOLAR=corridor, spillback dan junction lulus. Jarak minimum antrean 1,10 m dan simpang hujan 1,40 m. RUSH=1 lulus 24/24 tanpa konflik. SOLAR=density menghitung 23, 16, 14 dan 19 kendaraan. SOLAR=density-reload memulihkan 11 kendaraan dan menambah 31 pada 120× dengan selang minimum 1,536 detik. MOBILE_METRICS=1 TEST_DPR=.5 lulus tiga kamera dengan 242 panggilan dan 252.757 segitiga untuk bayangan.
 
 TITIK LANJUT 6H • PERPINDAHAN LAJUR NPC
 - Ruas timur Slamet Riyadi di Danar Hadi, di antara penyeberangan X −548 dan −304. src/lane-change.mjs menggunakan proyeksi kendaraan parkir dari bus-sim.mjs. Sein 1,2 detik, cek ulang celah, perlindungan BST, hujan dan kemudi berdasarkan jarak tempuh. node --test lane-change.test.mjs bus.test.mjs density.test.mjs lulus 27 tes termasuk tujuh tes baru. Integrasi di main.js, explore.js dan density.mjs menjaga posisi fisik dan kedua lajur selama perpindahan, termasuk saat permintaan arus berubah.
@@ -1175,7 +1178,7 @@ TAHAP 6 — REALISME KOTA DAN NPC
 6F • Koridor Ngarsopuro–Teuku Umar, belok kanan dari Gatot Subroto, kendali antrean dan HTML offline teruji di Chromium.
 6G • Kepadatan sesuai jam sibuk dan jam sepi, grafik waktu dan HTML offline teruji di Chromium.
 6H • Mobil dan motor NPC berpindah lajur di Danar Hadi. Regresi lalu lintas dan HTML mandiri lulus di Chromium.
-6I • NPC kembali ke lajur asal jika aman. Regresi dan HTML dalam proses.
+6I • NPC kembali ke lajur asal jika aman. Regresi lalu lintas lulus di Chromium. HTML dalam proses.
 
 - Peningkatan fasad bangunan.
 - Bangunan khas Solo yang lebih akurat.

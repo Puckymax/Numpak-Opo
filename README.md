@@ -12,6 +12,12 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6I • Kembali ke lajur asal
 
+[Galeri 6I dan hasil pengujian](docs/verifikasi/kembali-6i) · [Motor menyusul dari belakang](docs/verifikasi/kembali-6i/batal-kembali.jpg) · [Menjelang zebra cross](docs/verifikasi/kembali-6i/dekat-zebra.jpg)
+
+| Mobil kembali ke kanan | Motor kembali ke kiri |
+| --- | --- |
+| ![Mobil kembali ke lajur asal](docs/verifikasi/kembali-6i/mobil-kembali-depan.jpg) | ![Motor kembali ke lajur tepi ketika hujan](docs/verifikasi/kembali-6i/motor-kembali.jpg) |
+
 Coba **M → Danar Hadi** dan biarkan kendaraan berhenti. Setelah menyalip, mobil dan motor NPC dapat kembali ke lajur sebelumnya. Amati sein kedua yang mengarah ke sisi sebaliknya. Pengemudi menunggu sampai ada ruang setidaknya 12 meter antara bagian belakang kendaraannya dan ujung depan kendaraan yang disalip.
 
 NPC memeriksa kembali celah selama sein menyala. Jika ada kendaraan yang mengejar atau antrean di depan menutup celah, pengemudi membatalkan rencana kembali. Pengemudi juga tetap di lajur baru jika sisa ruas terlalu pendek untuk menyelesaikan manuver sebelum zebra cross. Perilaku ini masih terbatas pada arah timur dekat Danar Hadi.
