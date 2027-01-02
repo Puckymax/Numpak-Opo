@@ -1,4 +1,4 @@
-import { danarHadi, passingZone } from './passing-zones.mjs'
+import { arrivalSlot, danarHadi, jawaGambir, passingZone } from './passing-zones.mjs'
 import { advanceChange, changeRoom, planChange, roadBody, sharesLane } from './lane-change.mjs'
 import { trafficDemand } from './density.mjs'
 import { arrive, advanceBranch, advanceExit, exitBlocked, follow } from './junction.mjs'
@@ -1891,7 +1891,7 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="' + overview.width / 4 + '" height="' + overview.height / 4 + '"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button class="yellow" id="goWarung">Warung Sari</button><button id="goMarket">Minimarket Laras</button><button id="goSpbu">SPBU Manahan</button><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="' + overview.width / 4 + '" height="' + overview.height / 4 + '"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button><button id="jawaGambir">Jawa 4–Gambir Anom</button></div><div class="shortcuts"><button class="yellow" id="goWarung">Warung Sari</button><button id="goMarket">Minimarket Laras</button><button id="goSpbu">SPBU Manahan</button><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
     $('#purwosari').onclick = () => {
       spawn(-2640, -898, 0, -1)
@@ -2083,7 +2083,24 @@ async function main() {
     document.querySelectorAll('.row button').forEach(
       (b, i) =>
         (b.onclick = () => {
-          if (i === 3) {
+          if (b.id === 'jawaGambir') {
+            // Stay on the sidewalk on foot. Face approaching traffic from
+            // the front of the player's vehicle without moving any NPC.
+            if (foot.active) {
+              const [u, v, tx, tz] = world.mainAt(jawaGambir.arrival, -10)
+              onFoot(u, v, Math.atan2(tz, -tx))
+            } else {
+              const X = arrivalSlot(jawaGambir, traffic, fleet[id][3])
+              if (X === null) {
+                close()
+                return toast('Jawa 4–Gambir Anom sedang padat. Coba lagi sebentar.')
+              }
+              resetAt(X)
+              az = PI - .23
+              el = .29
+              zoom = 1.17
+            }
+          } else if (i === 3) {
             spawn(242, -95, 0.969, 0.247)
             el = 0.046
             zoom = 1.19
@@ -3313,11 +3330,14 @@ async function main() {
     if (now - prevMap > 95) {
       location = nearest(x, z, world.roads)
       const station = foot.platform(x, z)
+      const onJawaWalk = foot.active && passingZone(x) === jawaGambir &&
+        Math.abs(z - world.mainAt(x, -10)[1]) < 2.6
       const inStation = station.station.outline && Math.hypot(x-station.center[0],z-station.center[1]) < 39
       writeText('#road', bus.role
         ? 'BST 01 • Gladag'
         : line.role
           ? 'Batara Kresna • ' + line.destination.name
+          : onJawaWalk ? 'Trotoar • Jl. Slamet Riyadi'
           : inStation ? 'Stasiun ' + station.station.name
           : Math.hypot(x - 156, z + 1421) < 32 ? 'Stasiun Solo Balapan'
           : world.spbu.near(x,z,16) ? 'SPBU Manahan'

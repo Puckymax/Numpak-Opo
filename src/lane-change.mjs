@@ -145,7 +145,10 @@ export function sharesLane(a, b) {
 // Protect the whole swept lane pair if the player enters mid-turn.
 export function changeRoom(car, body) {
   if (!onLanes(body) || body.X < car.X) return Infinity
-  return Math.max(0, body.X - car.X - car.half - body.half - 1.1)
+  // Compute a fixed stop coordinate first. Subtracting each half from
+  // the gap can leave a sub-ULP step that advances steering but not X.
+  const stop = body.X - (car.half + body.half + 1.1)
+  return Math.max(0, stop - car.X)
 }
 
 // Cubic smoothstep, with steering tangent to the path. Distance comes

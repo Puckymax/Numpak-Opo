@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 4a40b36 • Batas dua ruas dan uji geometri 6J.
 - 54652a0 • Rilis HTML 6I dan titik awal 6J.
 - 7e72221 • Uji dan galeri 6I. Lihat git log untuk hash rilis HTML sesudahnya dan cocokkan dengan git ls-remote origin refs/heads/main.
 - 69dfd26 • Pengemudi NPC kembali ke lajur asal di Danar Hadi.
@@ -712,7 +713,9 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 
 TITIK LANJUT 6J • JAWA 4–GAMBIR ANOM
 - src/passing-zones.mjs menyimpan batas dan titik tujuan kedua ruas. Danar Hadi X −505 sampai −337. Ruas timur tambahan pada Jl. Slamet Riyadi X −224 sampai −129, di antara akses X −233,4 dan −120,6 dekat Jl. Jawa 4 dan Jl. Gambir Anom. Titik tujuan X −183. Sumber assets/solo.json © kontributor OpenStreetMap. Jalan selebar 14 m dalam gim, rel sejajar di selatan, di luar halte serta zebra cross X −304 dan −24. Batas ini untuk simulasi.
-- node --test lane-change.test.mjs density.test.mjs bus.test.mjs lulus 43 tes. Termasuk geometri jalan dan rel, batas kedua ruas, mobil dan motor pada tiga kecepatan serta empat interval simulasi. Pintasan, uji Chromium, galeri dan HTML menyusul.
+- node --test lane-change.test.mjs density.test.mjs bus.test.mjs lulus 43 tes. Termasuk geometri jalan dan rel, batas kedua ruas, mobil dan motor pada tiga kecepatan serta empat interval simulasi.
+- M → Jawa 4–Gambir Anom mencari ruang di lajur dalam saat berkendara atau membuka pandangan dari trotoar saat berjalan. Uji titik kedatangan dan pembulatan titik berhenti motor menaikkan jumlah tes terarah menjadi 45. OFFLINE=1 node --test *.test.mjs lulus 249 tes.
+- SOLAR=jawa dan SOLAR=lanes dengan node journey.mjs lulus di Chromium. Motor diam selama 80 langkah saat pejalan kaki melintas. Di Jawa 4 motor kembali lurus di lajur semula 685 langkah setelah jalur bebas. OFFLINE=1 JAWA_ONLY=1 TEST_DPR=1 node smoke.mjs lulus dalam emulasi sentuh potret dan lanskap. Lanjutkan peninjauan galeri dan pengujian HTML lengkap.
 
 TITIK LANJUT 6I • KEMBALI KE LAJUR ASAL
 - Tetap di ruas Danar Hadi. src/lane-change.mjs menyimpan lajur awal dan ujung depan hambatan saat menyalip. Sesudah ada jarak 12 m antarbadan, periksa lagi kendaraan depan dan belakang, posisi pemain, BST, sirene, cuaca dan ruang untuk sein 1,2 detik. Batalkan rencana jika ada konflik sebelum berbelok. Batas akhir untuk bemper depan X −337, dengan zebra cross di X −304. Jangan menggeser kendaraan secara mendadak setelah mulai berbelok. Saat permintaan turun, buang rencana lama ketika kendaraan dikeluarkan dari arus.
@@ -1187,7 +1190,7 @@ TAHAP 6 — REALISME KOTA DAN NPC
 6G • Kepadatan sesuai jam sibuk dan jam sepi, grafik waktu dan HTML offline teruji di Chromium.
 6H • Mobil dan motor NPC berpindah lajur di Danar Hadi. Regresi lalu lintas dan HTML mandiri lulus di Chromium.
 6I • NPC kembali ke lajur asal jika aman. Regresi dan HTML mandiri lulus di Chromium.
-6J • Batas ruas Jawa 4–Gambir Anom dan Danar Hadi lulus uji unit. Integrasi dalam proses.
+6J • Pintasan Jawa 4–Gambir Anom dan manuver di kedua ruas lulus di Chromium. Galeri dan HTML dalam pemeriksaan.
 
 - Peningkatan fasad bangunan.
 - Bangunan khas Solo yang lebih akurat.

@@ -222,6 +222,33 @@ async function run() {
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
+  if (process.env.JAWA_ONLY) {
+    // Touch the real map shortcut in the shipping HTML, without journey hooks.
+    const visit = async (w, h, name) => {
+      await resize(w, h)
+      await step()
+      await tap('#map')
+      await p.locator('#jawaGambir').scrollIntoViewIfNeeded()
+      await shot('peta-' + name)
+      await tap('#jawaGambir')
+      await step()
+      assert(await p.locator('#bigmap').isHidden())
+      assert.match(await p.innerText('#road'), /Slamet Riyadi/)
+      assert.equal(await p.innerText('#speed'), '0')
+      await shot(name)
+    }
+    await visit(390, 780, 'potret')
+    await visit(780, 390, 'lanskap')
+    await tap('#interact')
+    for (let i = 0; i < 10; i++) await step()
+    assert(await p.locator('body.onFoot').count())
+    await visit(780, 390, 'trotoar')
+    assert(await p.locator('body.onFoot').count())
+    await tap('#map')
+    assert(await p.locator('#returnCar').isVisible())
+    assert.deepEqual(errors, [])
+    return
+  }
   if (process.env.TRUCKS_ONLY) {
     await p.keyboard.press('g')
     assert.equal(await p.locator('.grid button').count(),12)
@@ -1240,10 +1267,11 @@ async function run() {
       [1, 'sriwedari'],
       [5, 'radya-pustaka'],
       [6, 'danar-hadi'],
+      [10, 'jawa-gambir'],
       [7, 'pasar-pon'],
     ]) {
       await p.keyboard.press('m')
-      assert.equal(await p.locator('.row button').count(), 9)
+      assert.equal(await p.locator('.row button').count(), 10)
       await click('.row button:nth-child(' + i + ')')
       await step()
       await shot(place)

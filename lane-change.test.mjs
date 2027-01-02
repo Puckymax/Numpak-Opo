@@ -1,6 +1,6 @@
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import { danarHadi, jawaGambir, passingZone } from './src/passing-zones.mjs'
+import { arrivalSlot, danarHadi, jawaGambir, passingZone } from './src/passing-zones.mjs'
 import { busStops } from './src/bus-sim.mjs'
 import assert from 'node:assert/strict'
 import { lampState, updateLamps } from './src/npc-lamps.mjs'
@@ -21,7 +21,8 @@ function plan(car, others = [], obstacle = parked, wet = 0) {
 }
 for (const bike of [false, true])
   test(
-    (bike ? 'Motor ke kanan' : 'Mobil ke kiri') + ' memberi sein, menjaga kedua lajur dan meluruskan kemudi',
+    (bike ? 'Motor ke kanan' : 'Mobil ke kiri') +
+      ' memberi sein, menjaga kedua lajur dan meluruskan kemudi',
     () => {
       const car = driver(bike),
         start = car.offset,
@@ -66,7 +67,8 @@ test('Celah menutup, sirene menyala atau penghalang pergi sebelum setir dibelokk
   for (const reason of ['rear', 'front', 'emergency', 'gone']) {
     const car = driver()
     assert(plan(car))
-    const traffic = reason === 'rear' ? [driver(true, -449)] : reason === 'front' ? [driver(true, -410)] : []
+    const traffic =
+      reason === 'rear' ? [driver(true, -449)] : reason === 'front' ? [driver(true, -410)] : []
     planChange(car, traffic, null, parked, reason !== 'gone', reason === 'emergency', 0, 0.02)
     assert.equal(car.change, null)
     assert.equal(car.offset, -2.05)
@@ -315,7 +317,13 @@ test('Peta Solo • Jalan 14 m, rel di selatan dan tidak ada akses potong pada r
 })
 test('Jawa 4 • Hambatan terlihat di luar batas, tetapi niat kembali tidak berpindah antar ruas', () => {
   const c = passed(false, -166)
-  const tail = roadBody((x) => [x, 0, 1, 0], { x: -127, z: -2.05, angle: -Math.PI / 2, half: 3, width: 1 })
+  const tail = roadBody((x) => [x, 0, 1, 0], {
+    x: -127,
+    z: -2.05,
+    angle: -Math.PI / 2,
+    half: 3,
+    width: 1,
+  })
   assert(tail && !passingZone(tail.X))
   assert(!plan(c, [], null) && !c.pass)
   const car = driver(false, -223)
@@ -342,4 +350,23 @@ test('Jawa 4 • Pengemudi tetap di lajur baru bila ruang kembali terlalu pendek
   }
   assert.equal(car.offset, -5.35)
   assert(!car.change && !car.pass)
+})
+
+test('Jawa 4 • Motor berhenti tanpa pergeseran samping sekecil apa pun di depan pejalan kaki', () => {
+  const bike = driver(true, -203.99593600000006)
+  const walker = { X: bike.X + 2.34, side: -2.05, half: 0.29, width: 0.29 }
+  assert.equal(changeRoom(bike, walker), 0)
+  assert(changeRoom(bike, { ...walker, X: walker.X + 0.001 }) > 0)
+})
+
+test('Jawa 4 • Pintasan menghindari kendaraan yang diam atau sedang pindah lajur', () => {
+  const X = jawaGambir.arrival
+  const bike = driver(true, X)
+  assert.equal(arrivalSlot(jawaGambir, [bike], 2.63), X)
+  bike.change = { to: -2.05, moving: true }
+  assert.equal(arrivalSlot(jawaGambir, [bike], 2.63), X - 8)
+  const jam = Array.from({ length: 7 }, (_, i) => driver(false, X + (i - 3) * 8))
+  assert.equal(arrivalSlot(jawaGambir, jam, 2.63), null)
+  jam[3].returnIn = Infinity
+  assert.equal(arrivalSlot(jawaGambir, jam, 2.63), X)
 })

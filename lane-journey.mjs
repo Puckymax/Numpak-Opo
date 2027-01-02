@@ -1,8 +1,19 @@
 import assert from 'node:assert/strict'
 
-export async function laneJourney(page, shots) {
+import { danarHadi, jawaGambir } from './src/passing-zones.mjs'
+
+export async function laneJourney(page, shots, east = false) {
+  const zone = east ? jawaGambir : danarHadi
+  const label = east ? 'Jawa 4–Gambir Anom' : 'Danar Hadi'
   await page.keyboard.press('m')
-  await page.getByRole('button', { name: 'Danar Hadi', exact: true }).click()
+  await page.getByRole('button', { name: label, exact: true }).click()
+  if (east && shots) {
+    await page.evaluate(() => {
+      journey.step()
+      journey.render()
+    })
+    await page.screenshot({ path: shots + '/tiba.jpg', quality: 95 })
+  }
   await page.addStyleTag({ content: 'body > :not(#game) {visibility:hidden!important}' })
   const photo = async (name, from, to) => {
     if (!shots) return
@@ -25,11 +36,19 @@ export async function laneJourney(page, shots) {
     await page.screenshot({ path: shots + '/' + name + '.jpg', quality: 95 })
   }
   // First run from the actual map shortcut, using the original fleet.
-  const setup = await page.evaluate(() => {
+  const setup = await page.evaluate((zone) => {
+    window.arrival = zone.arrival
+    window.finish = zone.finish
     const { traffic, climate } = journey
     climate.choose(0)
     climate.daylight.set(480, 0)
-    window.subject = traffic.find((c) => c.X >= -441 && c.X < -440 && c.lampKind === 'car')
+    window.subject = traffic.find(
+      (c) => c.X >= arrival - 47 && c.X < arrival - 43 && c.lampKind === 'car' && !c.returnIn,
+    )
+    if (!subject) throw Error('Mobil awal tidak ditemukan di ' + arrival)
+    const [px, pz] = journey.world.mainAt(arrival, -2.05)
+    if (Math.hypot(journey.state.x - px, journey.state.z - pz) > 0.01)
+      throw Error('Lokasi pintasan salah')
     window.begin = () => {
       window.stats = { warning: 0, flashes: 0, maxDelta: 0, minGap: Infinity }
       window.previous = subject.offset
@@ -44,6 +63,7 @@ export async function laneJourney(page, shots) {
         stats.maxDelta = Math.max(stats.maxDelta, Math.abs(lane - previous))
         previous = lane
         if (c.change) {
+          if (c.X < zone.start || c.X + c.half > zone.finish) throw Error('Manuver di luar ruas')
           const side = Math.sign(c.change.to - c.offset)
           if (c.lamps.side !== side) throw Error('Sein salah arah')
           if (!c.change.moving) stats.warning += 0.016
@@ -56,7 +76,7 @@ export async function laneJourney(page, shots) {
           )
             throw Error('Posisi tabrakan')
         }
-        const [px, pz] = world.mainAt(-394, c.lampKind === 'car' ? -2.05 : -5.35)
+        const [px, pz] = world.mainAt(arrival, c.lampKind === 'car' ? -2.05 : -5.35)
         const [u, v, a, b] = world.mainAt(c.X, lane)
         const along = (px - u) * a + (pz - v) * b
         if (Math.abs(along) < c.half + 2.63) {
@@ -65,8 +85,8 @@ export async function laneJourney(page, shots) {
         }
         if (stage === 'signal' && c.change && !c.change.moving && c.lamps.flash) break
         if (stage === 'steer' && c.change?.distance >= 8 && c.lamps.flash) break
-        if (stage === 'pass' && c.X >= -395) break
-        if (stage === 'end' && c.X >= -382) break
+        if (stage === 'pass' && c.X >= arrival - 1) break
+        if (stage === 'end' && c.X >= arrival + 12) break
         if (stage === 'returned' && !c.pass && !c.change) break
         if (i === 1249) throw Error(stage + JSON.stringify([stats, c.X, c.offset, c.lamps]))
       }
@@ -76,10 +96,12 @@ export async function laneJourney(page, shots) {
     return [
       journey.state.x,
       subject.spd,
-      traffic.filter((c) => !c.returnIn && c.X > -500 && c.X < -350).map((c) => [c.lampKind, c.X, c.offset]),
+      traffic
+        .filter((c) => !c.returnIn && c.X > zone.start && c.X < zone.finish)
+        .map((c) => [c.lampKind, c.X, c.offset]),
     ]
-  })
-  console.log('Danar Hadi', setup)
+  }, zone)
+  console.log(label, setup)
   async function pass(bike) {
     const name = bike ? 'motor' : 'mobil'
     const sample = (stage) => page.evaluate((stage) => runUntil(stage), stage)
@@ -101,17 +123,24 @@ export async function laneJourney(page, shots) {
     await page.evaluate(() => begin())
     const warning = await sample('signal')
     assert.equal(warning.side, -start.side)
-    const gap = warning.X + 394 - 2.63 - (bike ? 0.95 : 2.17)
+    const gap = warning.X - zone.arrival - 2.63 - (bike ? 0.95 : 2.17)
     assert(gap >= 12)
-    await photo(name + '-sein-kembali', bike ? [-5, -2.5, 1.6] : [-7, -3.4, 2], [3, bike ? -2.05 : -5.35, 1])
+    await photo(name + '-sein-kembali', bike ? [-5, -2.5, 1.6] : [-7, -3.4, 2], [
+      3,
+      bike ? -2.05 : -5.35,
+      1,
+    ])
     const merge = await sample('steer')
     assert(merge.warning >= 1.2 && merge.flashes >= 3 && Math.sign(merge.steer) === warning.side)
     await photo(name + '-kembali', [-7, bike ? -1 : -6.7, 4.2], [4, -3.7, 0.4])
     await photo(name + '-kembali-depan', [8, bike ? -5.9 : -1.6, 3.3], [-5, -3.7, 0.7])
     const done = await sample('returned')
-    const distance = -304 - done.X - (bike ? 0.95 : 2.17)
+    const bumper = done.X + (bike ? 0.95 : 2.17)
+    const distance = (east ? -24 : -304) - bumper
+    assert(bumper <= zone.finish)
     console.log(name + ' kembali', {
       gap,
+      margin: zone.finish - bumper,
       distance,
       warning: done.warning,
       maxDelta: done.maxDelta,
@@ -130,8 +159,8 @@ export async function laneJourney(page, shots) {
       bike = traffic.find((c) => !c.feeder && c.spd > 0 && c.lampKind === 'bike')
     for (const c of traffic) c.g.visible = false
     traffic.splice(0, traffic.length, car, bike)
-    Object.assign(car, { offset: -2.05, X: -438, spd: 8, lamps: null })
-    Object.assign(bike, { offset: -5.35, X: -475, spd: 11, returnIn: 0, lamps: null })
+    Object.assign(car, { offset: -2.05, X: arrival - 44, spd: 8, lamps: null })
+    Object.assign(bike, { offset: -5.35, X: arrival - 81, spd: 11, returnIn: 0, lamps: null })
     let signalled = false,
       cancelled = false
     for (let i = 0; i < 500; i++) {
@@ -144,15 +173,21 @@ export async function laneJourney(page, shots) {
     return { signalled, cancelled, speed: car.lamps.speed, brake: car.lamps.brake, X: car.X }
   })
   console.log('Celah menutup', closed)
-  assert(closed.signalled && closed.cancelled && closed.brake && closed.speed < 0.1 && closed.X < -399)
+  assert(
+    closed.signalled &&
+      closed.cancelled &&
+      closed.brake &&
+      closed.speed < 0.1 &&
+      closed.X < zone.arrival - 5,
+  )
   await photo('batal', [-7, -4.8, 3.4], [4, -3.8, 0.45])
   const bst = await page.evaluate(() => {
     const { traffic, bus, busStops, tick } = journey
     bike.g.visible = false
     traffic.splice(0, traffic.length, bus.car)
     bus.wait(busStops[1])
-    for (let i = 0; i < 3500 && bus.car.X < -447; i++) tick(0.016)
-    Object.assign(subject, { X: -438, lamps: null })
+    for (let i = 0; i < 3500 && bus.car.X < arrival - 53; i++) tick(0.016)
+    Object.assign(subject, { X: arrival - 44, lamps: null })
     traffic.push(subject)
     for (let i = 0; i < 162; i++) {
       tick(0.016)
@@ -169,10 +204,10 @@ export async function laneJourney(page, shots) {
     const { traffic, world, tick, spawn, bus } = journey
     bus.car.g.visible = false
     traffic.splice(0, traffic.length, subject)
-    Object.assign(subject, { X: -438, lamps: null, spd: 8 })
-    for (let i = 0; i < 700 && subject.X < -378; i++) tick(0.016)
+    Object.assign(subject, { X: arrival - 44, lamps: null, spd: 8 })
+    for (let i = 0; i < 700 && subject.X < arrival + 16; i++) tick(0.016)
     if (!subject.pass || subject.change || subject.offset !== -5.35) throw Error('Belum melewati pemain')
-    spawn(...world.mainAt(-394, 10))
+    spawn(...world.mainAt(arrival, 10))
     Object.assign(bike, { X: subject.X - 36, offset: -2.05, spd: 11, lamps: null })
     traffic.push(bike)
     let frames = 0
@@ -199,25 +234,27 @@ export async function laneJourney(page, shots) {
     const { traffic, world, spawn, tick } = journey
     bike.g.visible = false
     traffic.splice(0, traffic.length, subject)
-    Object.assign(subject, { offset: -2.05, X: -398, lamps: null })
-    spawn(...world.mainAt(-354, -2.05))
+    Object.assign(subject, { offset: -2.05, X: finish - 61, lamps: null })
+    spawn(...world.mainAt(finish - 17, -2.05))
     let passed = false
-    for (let i = 0; i < 750 && subject.X < -334; i++) {
+    for (let i = 0; i < 750 && subject.X < finish + 3; i++) {
       tick(0.016)
       if (subject.lamps.side === 1) throw Error('Sein kembali dekat zebra cross')
       if (subject.offset === -5.35) passed = true
     }
-    return passed && subject.X >= -334 && subject.offset === -5.35 && !subject.change && !subject.pass
+    return (
+      passed && subject.X >= finish + 3 && subject.offset === -5.35 && !subject.change && !subject.pass
+    )
   })
   assert(near)
-  await photo('dekat-zebra', [-10, -3.2, 4.5], [5, -3, 0.65])
+  await photo(east ? 'dekat-akses' : 'dekat-zebra', [-10, -3.2, 4.5], [5, -3, 0.65])
   await page.evaluate(() => {
     const { traffic, world, spawn, toFoot, climate } = journey
     for (const c of traffic) c.g.visible = false
     traffic.splice(0, traffic.length, bike)
-    Object.assign(bike, { X: -438, offset: -5.35, spd: 8, lamps: null, returnIn: 0, demand: 0 })
-    spawn(...world.mainAt(-394, -5.35))
-    const [u, v] = world.mainAt(-394, -10)
+    Object.assign(bike, { X: arrival - 44, offset: -5.35, spd: 8, lamps: null, returnIn: 0, demand: 0 })
+    spawn(...world.mainAt(arrival, -5.35))
+    const [u, v] = world.mainAt(arrival, -10)
     toFoot(u, v, Math.PI)
     climate.daylight.set(1140, 0)
     climate.choose(2)
@@ -228,7 +265,7 @@ export async function laneJourney(page, shots) {
   // A pedestrian steps into the destination after the rider has committed.
   const hold = await page.evaluate(() => {
     const { tick, world, spawn } = journey
-    Object.assign(bike, { X: -438, offset: -5.35, lamps: null })
+    Object.assign(bike, { X: arrival - 44, offset: -5.35, lamps: null })
     for (let i = 0; i < 260 && !(bike.change?.distance >= 5); i++) tick(0.016)
     if (!bike.change?.moving) throw Error('Motor tidak mulai berbelok')
     spawn(...world.mainAt(bike.X + 9, -2.05))
@@ -239,6 +276,10 @@ export async function laneJourney(page, shots) {
     return {
       lateral,
       X,
+      deltaX: bike.X - X,
+      deltaSide: bike.change?.offset - lateral,
+      room: bike.lamps.room,
+      speed: bike.lamps.speed,
       stationary: bike.X === X && bike.change?.offset === lateral,
       brake: bike.lamps.brake,
     }
@@ -247,7 +288,7 @@ export async function laneJourney(page, shots) {
   assert(hold.stationary && hold.brake && hold.lateral > -5.35 && hold.lateral < -2.05)
   await photo('pejalan-kaki', [-5, -2.7, 3.5], [3, -3, 0.7])
   const cleared = await page.evaluate(() => {
-    journey.spawn(...journey.world.mainAt(-394, -10))
+    journey.spawn(...journey.world.mainAt(arrival, -10))
     const timeline = []
     let passed = false
     for (let i = 0; i < 950; i++) {
@@ -255,7 +296,7 @@ export async function laneJourney(page, shots) {
       const phase = bike.change ? (bike.change.moving ? 'belok' : 'sein') : 'lurus'
       if (i === 549 || timeline.at(-1)?.phase !== phase)
         timeline.push({ step: i + 1, phase, X: bike.X, lane: bike.offset })
-      if (i < 550 && bike.offset === -2.05 && !bike.change && bike.X > -390) passed = true
+      if (i < 550 && bike.offset === -2.05 && !bike.change && bike.X > arrival + 4) passed = true
       if (passed && !bike.change && bike.offset === -5.35) break
     }
     return { passed, timeline, lane: bike.offset, finished: !bike.pass && !bike.change }

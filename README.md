@@ -14,6 +14,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Mobil dan motor NPC dapat menyalip lalu kembali di ruas kedua Jl. Slamet Riyadi arah timur. Ruas ini terletak di antara akses Jl. Jawa 4 dan Jl. Gambir Anom, sebelah timur simpang Gajah Mada. Batas manuver ditentukan dari data peta gim. Aturan sein, hak jalan BST dan pemeriksaan celah mengikuti Danar Hadi.
 
+Coba saat bebas dari pekerjaan. Pilih pukul **08.00** di panel waktu (**5**), lalu buka **M → Jawa 4–Gambir Anom** dan biarkan kendaraan berhenti. Kamera menghadap ke arus yang datang dari belakang. Putar kamera untuk mengikuti kendaraan yang sudah lewat. Jika celah menutup atau ujung ruas terlalu dekat, pengemudi tetap di lajur baru.
+
+Saat berjalan kaki, pilih tujuan yang sama untuk mengamati jalan dari trotoar. Kendaraanmu tetap di tempat parkir. Saat berkendara, pintasan mencari ruang kosong di sekitar titik tujuan. Jika lajur penuh, coba lagi setelah arus bergerak.
+
 ## Tahap 6I • Kembali ke lajur asal
 
 [Galeri 6I dan hasil pengujian](docs/verifikasi/kembali-6i) · [Motor menyusul dari belakang](docs/verifikasi/kembali-6i/batal-kembali.jpg) · [Menjelang zebra cross](docs/verifikasi/kembali-6i/dekat-zebra.jpg)
