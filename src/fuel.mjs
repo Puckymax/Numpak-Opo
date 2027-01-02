@@ -20,6 +20,7 @@ export const specs = [
   null,
   [120, 19, 'solar', 'diesel'],
   [140, 23, 'solar', 'diesel'],
+  [4.2, 1.8, 'ron90', 'ron92'],
 ].map((row) => row && { capacity: row[0] * 1000, cruise: row[1], options: row.slice(2) })
 const validId = (id) => Number.isInteger(id) && !!specs[id]
 const whole = (n) => Number.isSafeInteger(n) && n >= 0

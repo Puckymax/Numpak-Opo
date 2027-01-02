@@ -12,6 +12,12 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 7A • Motor Bebek
 
+**Pratinjau pengembangan** • Tekan G dan pilih Motor Bebek di urutan ke-13. Tekan T untuk mengamati Laras 110 dari berbagai sudut dan C saat berkendara untuk melihat speedometer. Model memakai mesin horizontal bersirip, pelek jari-jari, dua peredam belakang dan pelindung kaki krem. Harga di dealer Rp95.000 dengan tangki 4,2 L untuk RON 90 atau 92. Kecepatan maksimum simulasi 105 km/jam.
+
+![Motor Bebek di studio](docs/verifikasi/bebek-7a/depan.jpg)
+
+[Galeri pengujian Chromium](docs/verifikasi/bebek-7a) • Integrasi pekerjaan dan rilis HTML masih dalam pengerjaan. Tautan unduh di atas masih berisi audit Tahap 6.
+
 Suara mesin memakai dua cuplikan [rekaman motor satu silinder oleh richwise](https://freesound.org/s/361407/) berlisensi CC0. Gim mencampur putaran rendah dan tinggi sesuai bukaan gas dan empat gigi simulasi. Model kendaraan dalam rekaman belum teridentifikasi. Klakson memakai rekaman Motor Matic. Lihat [kredit audio](assets/CREDITS.txt).
 
 ## Audit akhir Tahap 6

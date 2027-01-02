@@ -22,6 +22,7 @@ const categories = [
   'Roda tiga',
   'Angkutan boks',
   'Angkutan bak',
+  'Bebek · 4 gigi',
 ]
 const credits =
   '<p class="credit">Sport GT · Car Concept © 2024 Darmstadt Graphics Group GmbH / Eric Chadwick · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Model asli</a> · Mesh dan material disesuaikan.</p>'

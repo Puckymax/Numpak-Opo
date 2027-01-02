@@ -33,7 +33,7 @@ export async function fuelJourney(p, shots, touch) {
     const j = journey,
       s = j.world.spbu,
       errors = []
-    for (const i of [0, 1, 2, 5, 6, 7, 8, 10, 11])
+    for (const i of [0, 1, 2, 5, 6, 7, 8, 10, 11, 12])
       for (let d = 11.4; d > -12; d -= 0.25) {
         const a = s.at(-1.55, d)
         if (j.clipsShelter(...a, s.yaw, i) || j.world.blocked(...a, j.fleet[i][4])) {

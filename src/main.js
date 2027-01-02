@@ -2185,8 +2185,8 @@ async function main() {
         g.visible = true
         g.position.set(0, 0, 0)
         g.rotation.set(0, 0, 0)
-        const h = [0.59,0.64,0.61,0.55,0.115,2.59,1.71,1.71,0.63,0.88,1.85,1.7][i]
-        const d = [5.51, 2.49, 2.45, 2.23, 1.17, 11.26, 8.93, 8.93, 2.53, 3.56, 9.35, 9.35][i]
+        const h = [0.59,0.64,0.61,0.55,0.115,2.59,1.71,1.71,0.63,0.88,1.85,1.7,.64][i]
+        const d = [5.51, 2.49, 2.45, 2.23, 1.17, 11.26, 8.93, 8.93, 2.53, 3.56, 9.35, 9.35, 2.49][i]
         c.position.set(d * 0.78, h + d * (i === 4 ? .55 : .26), -d * 0.63)
         c.lookAt(0, h, i === 5 ? -1 : 0)
         renderer.render(s, c)
@@ -2364,8 +2364,8 @@ async function main() {
     if (!dirty) return
     dirty = false
     const i = showIndex,
-      h = [0.59, 0.636, 0.604, 0.55, 0.115, 2.59, 1.71, 1.71, 0.63, 0.88, 1.85, 1.7][i]
-    const distance = [6.74, 3.12, 3.21, 2.96, 1.39, 14.97, 11.78, 11.78, 3.25, 5.36, 12.2, 12.2][i] * dolly
+      h = [0.59, 0.636, 0.604, 0.55, 0.115, 2.59, 1.71, 1.71, 0.63, 0.88, 1.85, 1.7, .64][i]
+    const distance = [6.74, 3.12, 3.21, 2.96, 1.39, 14.97, 11.78, 11.78, 3.25, 5.36, 12.2, 12.2, 3.08][i] * dolly
     studioCam.aspect = cam.aspect
     const large = i === 0 || [5,6,7,10,11].includes(i)
     const compact = innerHeight <= 520
@@ -2373,7 +2373,7 @@ async function main() {
     const fit = selling() ? (compact ? (innerHeight < 360 ? 1.67 : 1.46) : (large ? 1.21 : 1.42)) : 1
     const d = distance * Math.max(fit, (large ? 1.62 : 1.1) / cam.aspect)
     markings.visible = selling()
-    markings.scale.setScalar([6.55,2.92,2.94,2.68,1.24,12.4,10.25,10.25,2.98,4.6,10.25,10.25][i])
+    markings.scale.setScalar([6.55,2.92,2.94,2.68,1.24,12.4,10.25,10.25,2.98,4.6,10.25,10.25,2.84][i])
     markings.position.set(0,.003,i===5?-1.23:0)
     if (selling() && cam.aspect > 1)
       studioCam.setViewOffset(innerWidth,innerHeight,0,compact?13:16,innerWidth,innerHeight)
@@ -2579,7 +2579,7 @@ async function main() {
     model.rotation.set(
       0,
       angle,
-      id === 1 || id === 2 || id === 3 || id === 8
+      player.parts.fork || player.parts.bikeFork
         ? turn * Math.min(0.39, Math.abs(velocity) * 0.035)
         : 0,
       'YXZ',
@@ -2683,11 +2683,11 @@ async function main() {
     climate.update(clock, bus.role ? busView !== 2 : line.role ? railView !== 2 : !foot.active && mode === 1)
     skyMenu.refresh()
     const driving = !line.role && !bus.role && !foot.active && !foot.taxi
-    const spray = driving && [0, 1, 2, 3, 6, 7, 8, 9, 10, 11].includes(id)
+    const spray = driving && [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 12].includes(id)
     mist.update(clock, climate, model, fleet[id], driving && mode === 1 && id === 0, spray ? velocity : 0)
     if (player.parts.wipers) player.parts.wipers.visible = !mist.pane.visible
     const dark = 1 - T.MathUtils.smoothstep(climate.elevation, 0, 12)
-    const lamps = driving && [0, 1, 2, 6, 7, 8, 10, 11].includes(id)
+    const lamps = driving && [0, 1, 2, 6, 7, 8, 10, 11, 12].includes(id)
       ? Math.max(dark, .68 * climate.lampDemand) : 0
     if (player.parts.headlight) player.parts.headlight.emissiveIntensity = .52 + 3.28 * lamps
     beam.intensity = lamps * 380
@@ -2940,6 +2940,7 @@ async function main() {
     if (player.parts.fork) player.parts.fork.rotation.y = turn * 0.226
     const cycle = player.parts.pedal?.(dt * velocity) ?? 0
     player.parts.pose?.(dt, velocity, turn, brake, cycle)
+    player.parts.gauge?.(velocity)
     const display = player.parts.display
     if (display) {
       const kph = Math.round(Math.abs(velocity) * 3.6)
@@ -3164,7 +3165,7 @@ async function main() {
     right.set(1, 0, 0).applyQuaternion(cam.quaternion)
     const cabin = source === 'bus' ? busView !== 2 : source === 'rail' ? railView !== 2
       : mode === 1 && [0, 5, 6, 7, 10, 11].includes(source)
-    const tyres = location.dist <= location.w / 2 && [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 'bus'].includes(source)
+    const tyres = location.dist <= location.w / 2 && [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 'bus'].includes(source)
     sounds.environment(ambience({
       minute: daylight.minute, rain: climate.front.rain, water: climate.moisture,
       speed: velocity, cabin, tyres, puddle: tyres ? climate.puddle(location, x, z) : 0,

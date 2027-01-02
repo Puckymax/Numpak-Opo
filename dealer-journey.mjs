@@ -18,7 +18,7 @@ export async function dealerJourney(p, resize, step, tap, shot, touch) {
   await press('[data-lot=personal]')
   assert.equal(await p.locator('[data-car]').count(), 1)
   await press('#visitLot')
-  assert.equal(await p.locator('[data-car]').count(), 12)
+  assert.equal(await p.locator('[data-car]').count(), catalog.length)
   await press('[data-car="0"]')
   await step()
   assert(await p.locator('#choose').isDisabled())

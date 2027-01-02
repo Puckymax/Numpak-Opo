@@ -1,3 +1,4 @@
+import { bebek } from './bebek'
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { texture } from './world'
@@ -106,7 +107,8 @@ export function batch(parent, palette, vertexPaint) {
   }
 }
 
-export function motor(g, id, colour, brake, wheels, parts, { part, put, rod, ring, pipe, egg, box, label }) {
+export function motor(g, id, colour, brake, wheels, parts, kit) {
+  const { part, put, rod, ring, pipe, egg, box, label } = kit
   const race = id === 2,
     step = id === 1
   const paint = new T.MeshPhysicalMaterial({
@@ -117,11 +119,11 @@ export function motor(g, id, colour, brake, wheels, parts, { part, put, rod, rin
     clearcoatRoughness: 0.13,
     side: T.DoubleSide,
   })
-  const striped = pinstripe(paint, step, race)
+  const striped = id === 12 ? null : pinstripe(paint, step, race)
   const leather = metal(step ? 0x633825 : race ? 0x19191e : 0x40261f, 0.02, 0.74)
   const trim = step ? steel : race ? 0xf13429 : 0xebae2a
-  const axle = step ? 0.637 : 0.699
-  const r = (parts.radius = step ? 0.285 : 0.321)
+  const axle = id === 12 ? .627 : step ? 0.637 : 0.699
+  const r = (parts.radius = id === 12 ? .292 : step ? 0.285 : 0.321)
   const fork = (parts.fork = put(g, new T.Group(), 0, 0, -axle))
   const upright = put(fork, new T.Group(), 0, 0, axle)
   const body = put(g, new T.Group(), 0, 0, 0)
@@ -177,6 +179,7 @@ export function motor(g, id, colour, brake, wheels, parts, { part, put, rod, rin
     o.rotation.y = PI / 2
     return o
   }
+  if (id === 12) return bebek(body, upright, brake, wheels, parts, { ...kit, paint, tire, steel, loft, surface, disk })
   for (const front of [true, false]) {
     const z = front ? -axle : axle
     const hub = put(front ? upright : body, new T.Group(), 0, r, z)
