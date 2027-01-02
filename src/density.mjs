@@ -99,7 +99,7 @@ function enter(car, traffic, world, x, z, parked) {
         (c) =>
           !c.returnIn &&
           !c.branch &&
-          Math.abs(c.offset - car.offset) < 1.6 &&
+          (Math.abs(c.offset - car.offset) < 1.6 || c.change) &&
           Math.abs(c.X - X) < car.half + c.half + 24,
       )
     )
@@ -134,7 +134,7 @@ export function trafficDemand(traffic, world, minute) {
           // Vehicles already on a side road finish their entire manoeuvre.
           // Keep the entire linked corridor active until the last junction
           // is clear, even when a tail is beyond the camera draw distance.
-          if (c.returnIn === Infinity) continue
+          if (c.returnIn === Infinity || c.change) continue
           if (c.feeder) {
             if (c.returnIn) rest(c)
           } else if (

@@ -12,7 +12,11 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6H • Perpindahan lajur NPC
 
-Pengembangan dimulai di ruas searah dekat Danar Hadi. Logika pemilihan celah dan lintasan sudah diuji terpisah. Integrasi gim dan HTML menyusul.
+Tekan **M → Danar Hadi** dan biarkan kendaraan berhenti. Amati lalu lintas dari belakang dengan memutar kamera. Jika ada ruang, mobil atau motor NPC yang mendekat dari barat menyalakan sein sekurangnya 1,2 detik sebelum bergeser. Saat celah menutup sebelum berbelok, pengemudi mematikan sein dan mengerem jika perlu. Pengendara juga bisa melewati kendaraan yang kamu tinggalkan saat berjalan kaki.
+
+Uji awal ini berlaku di dua lajur ke timur pada satu ruas Jl. Slamet Riyadi. NPC memeriksa kedua arah sepanjang lajur tujuan, memperhitungkan ukuran kendaraan parkir dan menambah jarak aman saat hujan atau ketika BST mendekat dari belakang. Gerak setir mengikuti jarak yang ditempuh. Selama manuver, kendaraan di belakang menjaga ruang di kedua lajur. Setelah melewati hambatan, NPC meneruskan perjalanan di lajur baru.
+
+BST, becak dan kendaraan dari simpang tetap mengikuti jalur layanan masing-masing. NPC tidak memulai manuver di halte, zebra cross atau perlintasan rel. Antrean lampu merah dan pejalan kaki tidak memicu aksi menyalip.
 
 ## Tahap 6G • Kepadatan lalu lintas
 

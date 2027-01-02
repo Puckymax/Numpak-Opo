@@ -136,3 +136,24 @@ test('A vehicle beyond draw distance still completes both junctions before retir
   flow.update(0.51, 120, -200, 0)
   assert.equal(car.returnIn, Infinity)
 })
+
+test('Arus turun di tengah perpindahan lajur dan kendaraan baru menghormati lajur tujuan', () => {
+  const { flow, traffic } = setup(480)
+  const car = traffic.find((c) => !c.feeder && c.demand > 0 && c.offset === -2.05)
+  car.X = -362
+  car.change = { moving: true, to: -5.35 }
+  const bike = traffic.find((c) => c.offset === -5.35 && c.demand > 0)
+  for (const X of [-104, -192]) {
+    traffic.push({ X, offset: -5.35, half: 1 })
+  }
+  flow.update(0.51, 120, 500, 0)
+  assert(!car.returnIn)
+  assert.equal(bike.returnIn, Infinity)
+  for (const c of traffic) if (c !== bike && c !== car) c.demand = undefined
+  flow.update(0.51, 480, 500, 0)
+  assert(!bike.returnIn)
+  assert.notEqual(bike.X, -362)
+  car.change = null
+  flow.update(0.51, 120, 500, 0)
+  assert.equal(car.returnIn, Infinity)
+})

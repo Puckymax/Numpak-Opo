@@ -1,3 +1,4 @@
+import { advanceChange, changeRoom, planChange, roadBody, sharesLane } from './lane-change.mjs'
 import { trafficDemand } from './density.mjs'
 import { arrive, advanceBranch, advanceExit, exitBlocked, follow } from './junction.mjs'
 import { burn, fuelMeter, grades, litres, specs } from './fuel.mjs'
@@ -2943,6 +2944,9 @@ async function main() {
   function moveTraffic(dt, base, r) {
     const emergency = siren && id === 6 && !foot.active && !foot.taxi && !bus.role && !line.role
     const playerBody = line.role || bus.role || foot.taxi ? null : { x, z, angle, half: base, width: r }
+    const parkedLane = roadBody(world.mainAt, foot.parked)
+    const playerLane = roadBody(world.mainAt, playerBody)
+    const stopped = !foot.active && Math.abs(velocity) < 0.15
     for (const car of traffic) {
       if (car.returnIn === Infinity) continue
       if (car.feeder) {
@@ -2997,7 +3001,9 @@ async function main() {
       }
       const dir = Math.sign(car.spd)
       const lights = car.lampKind && (car.lamps ??= lampState())
-      const [cx, cz, tx, tz] = world.mainAt(car.X, car.offset - dir * (lights?.shift ?? 0))
+      if (car.change || parkedLane || (stopped && playerLane))
+        planChange(car, traffic, parkedLane, playerLane, stopped, emergency, climate.moisture, dt)
+      const [cx, cz, tx, tz] = world.mainAt(car.X, (car.change?.offset ?? car.offset) - dir * (lights?.shift ?? 0))
       const ahead = ((x - cx) * tx + (z - cz) * tz) * dir
       const lateral = Math.abs((z - cz) * tx - (x - cx) * tz)
       let stopDistance = Infinity
@@ -3027,9 +3033,11 @@ async function main() {
       for (const other of traffic) {
         if (other.returnIn || other.branch) continue
         const gap = (other.X - car.X) * dir
-        if (gap > 0 && Math.abs(car.offset - other.offset) < 0.6)
+        if (gap > 0 && sharesLane(car, other))
           spaceLeft = Math.min(spaceLeft, Math.max(0, gap - car.half - other.half - 1.1))
       }
+      if (car.change?.moving)
+        spaceLeft = Math.min(spaceLeft, changeRoom(car, parkedLane), changeRoom(car, playerLane))
       const parked = foot.parked
       if (parked && Math.abs(parked.x - cx) < 22)
         spaceLeft = Math.min(spaceLeft, parkingRoom([cx, cz, tx, tz], parked, car))
@@ -3047,7 +3055,11 @@ async function main() {
         spaceLeft = Math.min(spaceLeft, crossing.distance(car, spaceLeft))
       // Queue discharge wave: ease away from a stop, retaining the existing
       // absolute safe-distance cap. BST uses its own throttle and brake model.
-      if (lights && !car.stops && (car.feeder || (car.X > 137 && car.X < 380))) {
+      const passingZone = dir > 0 && car.X > -506 && car.X < -340
+      if (lights && !car.stops && (passingZone || car.feeder || (car.X > 137 && car.X < 380))) {
+        const cruise = car.change
+          ? Math.min(car.spd, Math.max(7 - climate.moisture, (lights.speed ?? car.spd) - dt * 2))
+          : Math.abs(car.spd)
         step = follow(
           lights.speed ?? Math.abs(car.spd),
           exiting
@@ -3055,7 +3067,7 @@ async function main() {
                 car.spd,
                 Math.sqrt((4.2 - climate.moisture * 0.65) ** 2 + Math.max(0, exit.start - car.X) * 4.6),
               )
-            : Math.abs(car.spd),
+            : cruise,
           spaceLeft,
           dt,
           car.lampKind === 'bike' ? 2.65 : 1.95,
@@ -3086,14 +3098,16 @@ async function main() {
             (-sin(angle) * tx - cos(angle) * tz) * dir > 0.7
           const side = car.stops
             ? stopSignal(lights, stopDistance, car.pause > 0, car.pause <= 1, step)
-            : yieldSignal(lights, dt, step, behind, car.lampKind === 'bike' ? 0.46 : 0.28)
+            : car.change
+              ? advanceChange(car, step)
+              : yieldSignal(lights, dt, step, behind, car.lampKind === 'bike' ? 0.46 : 0.28)
           updateLamps(lights, dt, dt ? step / dt : 0, spaceLeft, false, exiting ? -1 : side)
           if (exiting && car.X >= exit.start) car.depart = { d: (car.X - exit.start) / exit.scale }
         }
       }
       if (car.X > 962) car.X = -1075
       if (car.X < -1080) car.X = 962
-      let [u, v, a, b] = world.mainAt(car.X, car.offset - dir * (lights?.shift ?? 0))
+      const [u, v, a, b] = world.mainAt(car.X, (car.change?.offset ?? car.offset) - dir * (lights?.shift ?? 0))
       car.g.visible = !car.returnIn && Math.hypot(u - x, v - z) < (car.parts ? 90 : 222)
       if (car.parts && car.g.visible) {
         const cycle = car.parts.pedal(step)
@@ -3102,6 +3116,7 @@ async function main() {
       }
       car.g.position.set(u, 0.04, v)
       car.g.rotation.y = Math.atan2(-a, -b) + (car.spd < 0 ? PI : 0)
+      if (car.change) car.g.rotation.y -= Math.atan(a * car.change.slope)
     }
   }
   const markets = [
