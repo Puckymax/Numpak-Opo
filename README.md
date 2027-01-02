@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 4D](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,66 MB, versi gim dari [`50f66e2`](https://github.com/Puckymax/Numpak-Opo/commit/50f66e269e52b71b63dfd2062af2cb66a165f552)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 4E](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,67 MB, versi gim dari [`5cbb7bd`](https://github.com/Puckymax/Numpak-Opo/commit/5cbb7bd1645f044ce0d81abe1e88b52fecc09335)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -29,6 +29,8 @@ Tekan **4 → Kurir** atau ketuk **Pekerjaan → Kurir**. Pilih rute, periksa ur
 Tarif gim Rp5.000 ditambah Rp500 per 50 m jarak rute yang dibulatkan ke atas. Bonus Rp2.000 per paket utuh berkurang Rp400 untuk setiap penurunan kondisi sebesar 20 poin akibat benturan mulai 2 m/s, maksimal sekali tiap dua detik. Paket yang telah diterima tidak terkena benturan berikutnya. Jarak mengikuti lajur pengiriman di Jl. Slamet Riyadi. Kilat Solo, pesanan dan tarif adalah simulasi.
 
 **[Galeri dan hasil uji 4E](docs/verifikasi/kurir-4e)** • Empat rute dengan delapan paket utuh menghasilkan Rp63.500 dalam uji Chromium PC. Uji terpisah dengan mobil berhenti di lajur mengonfirmasi bahwa benturan hanya menurunkan kondisi muatan yang masih dibawa.
+
+Seluruh 124 tes otomatis lulus, termasuk audio offline. Uji web dan HTML tanpa jaringan lulus di Chromium. Kontrol sentuh diuji lewat emulasi. HTML 4E identik dengan build 20.671.954 byte dan memuat 54 aset termasuk 47 MP3 serta lima font tambahan.
 
 ![Motor Matic Kilat Solo membawa tiga paket buku dari Gramedia](docs/verifikasi/kurir-4e/muatan.jpg)
 
