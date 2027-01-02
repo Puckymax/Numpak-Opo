@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor bebek, matic, motor balap, Motor Mberr, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Audit akhir Tahap 6](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,52 MB, versi gim dari [`f5320cc`](https://github.com/Puckymax/Numpak-Opo/commit/f5320ccb547cfcc56b38697842bd5c8321446e1a)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 7A Motor Bebek](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,53 MB, versi gim dari [`69bec7f`](https://github.com/Puckymax/Numpak-Opo/commit/69bec7f03a152f5530c92260874c3c8ad04ea887)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -12,7 +12,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 7A • Motor Bebek
 
-**Pratinjau pengembangan** • Tekan G dan pilih Motor Bebek di urutan ke-13. Tekan T untuk mengamati Laras 110 dari berbagai sudut dan C saat berkendara untuk melihat speedometer. Model memakai mesin horizontal bersirip, pelek jari-jari, dua peredam belakang dan pelindung kaki krem. Harga di dealer Rp95.000 dengan tangki 4,2 L untuk RON 90 atau 92. Kecepatan maksimum simulasi 105 km/jam.
+Tekan **G** dan pilih Motor Bebek di urutan ke-13. Tekan T untuk mengamati Laras 110 dari berbagai sudut dan C saat berkendara untuk melihat speedometer. Model memakai mesin horizontal bersirip, pelek jari-jari, dua peredam belakang dan pelindung kaki krem. Harga di dealer Rp95.000 dengan tangki 4,2 L untuk RON 90 atau 92. Kecepatan maksimum simulasi 105 km/jam.
 
 Panel analog dan indikator HUD menunjukkan N saat berhenti, R saat mundur dan gigi 1–4 saat maju. Perpindahan otomatis terjadi pada 21, 40 dan 63 km/jam mengikuti putaran audio. [Lihat panel saat melaju](docs/verifikasi/bebek-7a/gas.jpg).
 
@@ -22,7 +22,9 @@ Panel analog dan indikator HUD menunjukkan N saat berhenti, R saat mundur dan gi
 
 ![Motor Bebek di studio](docs/verifikasi/bebek-7a/depan.jpg)
 
-[Galeri pengujian Chromium](docs/verifikasi/bebek-7a) • Pengujian rilis HTML sedang berjalan. Tautan unduh di atas masih berisi audit Tahap 6.
+[Galeri pengujian Chromium](docs/verifikasi/bebek-7a) • [Ojek](docs/verifikasi/bebek-7a/boncengan.jpg) · [Kurir](docs/verifikasi/bebek-7a/paket.jpg) · [Isi BBM](docs/verifikasi/bebek-7a/isi-bbm.jpg)
+
+Rilis 7A lulus 254 tes otomatis. Uji PC dan emulasi sentuh dilakukan di Chromium. HTML diuji dengan jaringan dimatikan melalui Playwright. Pembukaan langsung lewat `file://` diblokir di Chromium Cloud. Belum ada uji ponsel fisik. Suara mesin memakai dua cuplikan rekaman CC0 motor satu silinder dari richwise. Model motor dalam rekaman belum terkonfirmasi. Klakson memakai rekaman Motor Matic.
 
 Suara mesin memakai dua cuplikan [rekaman motor satu silinder oleh richwise](https://freesound.org/s/361407/) berlisensi CC0. Gim mencampur putaran rendah dan tinggi sesuai bukaan gas dan empat gigi simulasi. Model kendaraan dalam rekaman belum teridentifikasi. Klakson memakai rekaman Motor Matic. Lihat [kredit audio](assets/CREDITS.txt).
 
@@ -1061,7 +1063,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 7A sedang dikerjakan.** Motor bebek dengan model, posisi pengendara dan rekaman mesin berlisensi. Pertahankan [uji jam sibuk Tahap 6](docs/verifikasi/audit-6) saat menambah armada.
+**Tahap 7A selesai di Chromium.** Usulan 7B adalah Motor Trail. Pertahankan [uji Motor Bebek](docs/verifikasi/bebek-7a) dan simpanan kendaraan sebelumnya. Pertahankan [uji jam sibuk Tahap 6](docs/verifikasi/audit-6) saat menambah armada.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
