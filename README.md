@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 6J](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,52 MB, versi gim dari [`820b01c`](https://github.com/Puckymax/Numpak-Opo/commit/820b01cde5c24be20d9618d7e87d555d212f543b)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Audit akhir Tahap 6](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,52 MB, versi gim dari [`f5320cc`](https://github.com/Puckymax/Numpak-Opo/commit/f5320ccb547cfcc56b38697842bd5c8321446e1a)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -21,6 +21,8 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 Semua 251 tes otomatis lulus. Pada uji jam sibuk, ketiga paket tiba utuh dan dua warga berhasil dievakuasi. Dompet menyimpan pembayaran masing-masing misi satu kali. Jarak kendaraan terdekat ke Sport GT yang diparkir mencapai 0,60 m di kedua ruas. Saat pemain berangkat, antrean bergerak lagi. Beban render tiga kamera acuan sama dengan 6J.
 
 Coba **M → Danar Hadi** atau **M → Jawa 4–Gambir Anom**. Saat berkendara, kedua pintasan memilih titik kosong jika kendaraan lain menempati lokasi tujuan. Saat berjalan, kamu tiba di trotoar dengan pandangan ke arah lalu lintas. Tekan **R** untuk kembali ke dekat kendaraan yang diparkir, lalu **X** untuk masuk.
+
+HTML offline telah diuji di Chromium dengan jaringan dimatikan, termasuk kontrol sentuh dalam emulasi potret dan lanskap. Pengujian perangkat fisik masih tertunda.
 
 ## Tahap 6J • Jawa 4–Gambir Anom
 
@@ -1041,7 +1043,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Setelah 6J** • Periksa perjalanan saat jam sibuk dengan misi aktif, kendaraan parkir dan pejalan kaki di kedua ruas. Bandingkan beban render dengan [hasil 6J](docs/verifikasi/jawa-6j) sebelum menambah armada Tahap 7.
+**Tahap 7 belum dimulai.** Usulan pertama adalah motor bebek dengan model, posisi pengendara dan rekaman mesin berlisensi. Pertahankan [uji jam sibuk Tahap 6](docs/verifikasi/audit-6) saat menambah armada.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
