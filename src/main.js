@@ -180,7 +180,7 @@ async function main() {
   const pipeline = lighting(renderer, scene, cam, quality)
   data.roads.push(...data.west.roads, ...data.east.roads, ...data.north.roads, ...data.manahan.roads, ...data.keraton.roads, ...data.pasarGede.roads, ...data.heritage.roads, ...data.kartasura.roads, ...data.sukoharjo.roads, ...data.wonogiri.roads)
   const network = prepareRail(data)
-  const world = makeCity(scene, data, asphalt, shops, foliage, interiors, network)
+  const world = makeCity(scene, data, asphalt, shops, foliage, interiors, network, quality.mobile || quality.level < 2)
   const showGates = crossingVisuals(scene, network.gates)
   const multisample = pipeline.effects ? pipeline.samples > 0 : gl.getContextAttributes().antialias
   for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = multisample

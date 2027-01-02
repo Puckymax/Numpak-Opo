@@ -10,6 +10,14 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 6A • Fasad dan kehidupan kota, progres awal
+
+Kode di main sudah memuat etalase berlapis, rak buku, pajangan kain batik, perlengkapan kedai, ornamen kayu dan detail jendela di Jl. Slamet Riyadi. Interior terlihat dari luar. Detail kecil dikelompokkan dalam petak 32 m dengan jangkauan lebih pendek pada profil ponsel dan kualitas rendah. Desain merupakan ilustrasi berdasarkan tapak yang sudah ada di gim.
+
+[Pratinjau Danar Hadi](docs/verifikasi/kota-6a/batik.jpg) · [Pratinjau toko buku](docs/verifikasi/kota-6a/buku.jpg) · [Galeri](docs/verifikasi/kota-6a)
+
+Jalankan `npm run build`, `npm start` dan di terminal lain `SOLAR=street QUALITY=high TEST_DPR=.62 SHOTS=screenshots/6a node journey.mjs`. Pratinjau ini memakai kamera uji. Variasi warung, pedagang dan warga, uji performa akhir dan regresi gameplay masih perlu dilanjutkan. Unduhan HTML tetap rilis 5E.
+
 ## Tahap 5E • Suara lingkungan nyata
 
 Sebelas potongan [rekaman CC0 dan kredit sumber](assets/CREDITS.txt) menambah suara angin di pepohonan, kicau burung, serangga, lalu lintas, pasar, stasiun, gerimis, hujan deras, hujan di kabin, jalan basah dan percikan. Rekaman berasal dari berbagai negara, termasuk suasana pasar di Sri Lanka dan Stasiun Euston di London. Desis ban dan percikan memadukan rekaman kendaraan lewat saat hujan dengan suara air.
@@ -861,7 +869,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan Tahap 6A** • Tingkatkan fasad khas Solo dan aktivitas warga di koridor Slamet Riyadi. Periksa kembali anggaran render di PC dan ponsel sebelum memperluas detail ke kawasan lain.
+**Tahap 6A sedang dikerjakan** • Tingkatkan fasad khas Solo dan aktivitas warga di koridor Slamet Riyadi. Periksa kembali anggaran render di PC dan ponsel sebelum memperluas detail ke kawasan lain.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

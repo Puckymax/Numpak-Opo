@@ -121,7 +121,7 @@ export function shopfronts({ lamp, quad, bar, mat, texture, tri }) {
     const heritage = index >= 8 && index < 12,
       modern = index >= 12
     const accent = colours[index % 8]
-    const line = (p, q, r, c) => bar(pt(...p), pt(...q), r, c)
+    const line = (p, q, r, c) => bar(pt(...p), pt(...q), r, c, r < .036 ? 'fine' : 'flat')
     const face = (a, b, bottom, top, z, c, m = 'flat') =>
       quad(m, c, pt(a, bottom, z), pt(b, bottom, z), pt(b, top, z), pt(a, top, z))
     const shelf = (a, b, Y, near, far, c, fall = 0) =>

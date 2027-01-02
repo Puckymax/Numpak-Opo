@@ -230,6 +230,7 @@ export function cityLights(scene, world, climate) {
     'palaceField',
     'cloth',
     'teak',
+    'ukir',
   ])
   const signs = new Set([
     'pasarName',

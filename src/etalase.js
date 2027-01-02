@@ -34,10 +34,10 @@ export function displayWindows({ mat, tri, quad, texture, interiors }) {
     if (kind === 'civic' || kind === 'museum') return null
     return 7
   }
-  return (pt, name, kind, i, count, a, b, top) => {
+  return (pt, name, kind, i, count, a, b, top, depth = 0) => {
     const index = tile(name, kind, i, Math.floor(count / 2))
     const low = 0.19,
-      back = 0.025,
+      back = depth && index !== null ? -depth : 0.025,
       front = 0.24
     const p = pt(a, low, back),
       q = pt(b, low, back),
@@ -53,9 +53,23 @@ export function displayWindows({ mat, tri, quad, texture, interiors }) {
       tri('etalase', light, r, s, p, [u + w, v + w, u, v + w, u, v])
     }
     for (const x of [a, b])
-      quad('flat', 0x594e43, pt(x, low, back), pt(x, low, front), pt(x, top, front), pt(x, top, back))
+      quad(
+        'flat',
+        depth ? 0x765137 : 0x594e43,
+        pt(x, low, back),
+        pt(x, low, front),
+        pt(x, top, front),
+        pt(x, top, back),
+      )
     for (const y of [low, top])
-      quad('flat', 0x8e8479, pt(a, y, back), pt(b, y, back), pt(b, y, front), pt(a, y, front))
+      quad(
+        'flat',
+        depth ? 0x9d7653 : 0x8e8479,
+        pt(a, y, back),
+        pt(b, y, back),
+        pt(b, y, front),
+        pt(a, y, front),
+      )
     if (index !== null)
       quad(
         'shopGlass',

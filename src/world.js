@@ -120,7 +120,7 @@ function facade(style) {
   )
 }
 // Static city geometry is batched by material and culled in local blocks.
-export function makeCity(scene, data, asphalt, shops, foliage, interiors, network) {
+export function makeCity(scene, data, asphalt, shops, foliage, interiors, network, compact = false) {
   const fixtures = []
   const lamp = ([x, y, z], kind) => fixtures.push({ x, y, z, kind })
   const mats = {},
@@ -203,7 +203,9 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
   for (let i = 0; i < 6; i++) mat('b' + i, facade(i))
   const col = new T.Color()
   function tri(m, c, p, q, r, uv = [0, 0, 1, 0, 1, 1]) {
-    const key = Math.floor(p[0] / 130) + ',' + Math.floor(p[2] / 130)
+    // Group small fittings separately. No extra shadow pass for fine trim.
+    const span = m === 'fine' ? 32 : 130
+    const key = Math.floor(p[0] / span) + ',' + Math.floor(p[2] / span) + ',' + span
     let cell = cells.get(key)
     if (!cell) {
       cell = {}
@@ -246,7 +248,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
   function wall(x, z, u, v, y, h, c, m = 'flat', w = 1, n = 1) {
     quad(m, c, [x, y, z], [u, y, v], [u, y + h, v], [x, y + h, z], w, n)
   }
-  function bar(p, q, r, c) {
+  function bar(p, q, r, c, material = 'flat') {
     const a = new V(...p),
       b = new V(...q),
       dir = b.clone().sub(a).normalize(),
@@ -262,7 +264,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
         .addScaledVector(v, sin((i * PI) / 2))
         .toArray()
     for (let i = 0; i < 4; i++)
-      quad('flat', c, point(a, i), point(a, i + 1), point(b, i + 1), point(b, i))
+      quad(material, c, point(a, i), point(a, i + 1), point(b, i + 1), point(b, i))
   }
   const furniture = neighbourhoodIndex()
   const roadsideTrees = []
@@ -1210,7 +1212,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []
   for (const [key, cell] of cells) {
-    let [x, z] = key.split(',').map(Number),
+    let [x, z, span] = key.split(',').map(Number),
       group = new T.Group()
     for (const [m, g] of Object.entries(cell)) {
       const geo = new T.BufferGeometry()
@@ -1218,9 +1220,10 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
       geo.setAttribute('uv', new T.Float32BufferAttribute(g.uv, 2))
       geo.setAttribute('color', new T.Float32BufferAttribute(g.color, 3))
       geo.computeVertexNormals()
-      const mesh = new T.Mesh(geo, mats[m])
+      const mesh = new T.Mesh(geo, mats[m === 'fine' ? 'flat' : m])
       if (m === 'flag') mesh.customDepthMaterial = flagDepth
       mesh.castShadow = ![
+        'fine',
         'asphalt',
         'avenueRoad',
         'sloLand',
@@ -1243,7 +1246,9 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
       object.matrixWorldAutoUpdate = false
     })
     scene.add(group)
-    chunks.push({ x: x * 130 + 65, z: z * 130 + 65, group })
+    // Include the half diagonal so a cell cannot disappear under the camera.
+    const range = span === 32 ? (compact ? 52 : 69) : 345
+    chunks.push({ x: (x + .5) * span, z: (z + .5) * span, group, range2: range * range })
   }
   cells.clear()
   const buildings = neighbourhoodIndex(32)
@@ -1282,7 +1287,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
       this.illuminate?.(x, z)
       if (x < -7800) kartasuraSignals(clock)
       showTrees(x, z)
-      for (let c of chunks) c.group.visible = (c.x - x) ** 2 + (c.z - z) ** 2 < 345 ** 2
+      for (let c of chunks) c.group.visible = (c.x - x) ** 2 + (c.z - z) ** 2 < c.range2
     },
   }
 }

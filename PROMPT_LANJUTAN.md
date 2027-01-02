@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5A–5E teruji di Chromium. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Regresi akhir 5C dan rilis HTML offline selesai di Chromium. Tahap 5D cuaca dinamis dan HTML offline lulus regresi Chromium. Tahap 5E suara lingkungan nyata dan HTML offline lulus regresi Chromium. Lihat TITIK LANJUT 5E di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5A–5E teruji di Chromium. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Regresi akhir 5C dan rilis HTML offline selesai di Chromium. Tahap 5D cuaca dinamis dan HTML offline lulus regresi Chromium. Tahap 5E suara lingkungan nyata dan HTML offline lulus regresi Chromium. Tahap 6A aktif, fasad dan etalase tersimpan. Lihat TITIK LANJUT 6A di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 158278d • Rilis HTML offline 5E. Titik simpan 6A berikutnya ada di git log.
 - be029a3 • Sumber HTML 5E, uji jeda, lebar kontrol 320 piksel dan verifikasi kredit. Lihat git log untuk hash rilis.
 - e453e81 • Suara terintegrasi dengan peta, waktu, cuaca, kendaraan dan kamera. Demo stereo dan lima gambar.
 - 1c66967 • Sebelas potongan CC0, pemutar lingkungan stereo dan uji 58 MP3.
@@ -673,6 +674,11 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 
 - Verifikasi akhir 5B • OFFLINE=1 node --test *.test.mjs lulus 159 tes. OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs lulus termasuk tombol 5, sentuh, rotasi, pergantian hari dan muat ulang. HTML disajikan Playwright tanpa jaringan. Perangkat fisik dan file:// belum diuji. SOLAR=quick TEST_DPR=.5 dengan QUALITY=low, medium, high dan ultra lulus lagi. Pada posisi awal 587 panggilan render siang dan 588 malam. SwiftShader 592 × 354, bukan angka FPS. Lihat galeri 26 tampilan di docs/verifikasi/lampu-5b. OFFLINE=1 TEST_DPR=.45 npm test lulus 158 tes dan regresi umum HTML 5B, 39 gambar sudah ditinjau. Salinan HTML di origin/main cocok dengan dist menurut cmp.
 
+TITIK LANJUT 6A • FASAD DAN KEHIDUPAN KOTA
+- Titik simpan atas permintaan pemilik sebelum limit akun. src/arcade.js, corridor.js dan etalase.js menambah ruang di balik kaca, rak buku, kain batik, mesin kopi dan ornamen. src/world.js memisahkan detail kecil per 32 m, radius pusat 52 m pada profil ponsel atau kualitas rendah dan sedang, 69 m pada PC tinggi dan ultra. Tapak dan tabrakan tetap.
+- Build dan 176 tes otomatis lulus pada iterasi awal. Kamera uji SOLAR=street QUALITY=high TEST_DPR=.62 SHOTS=screenshots/6a node journey.mjs. Lima gambar terbaru di docs/verifikasi/kota-6a. Sebelum perubahan pada 158278d, kamera batik 153 panggilan dan 113.714 segitiga, buku 155 dan 113.028, jalan 363 dan 283.997. METRICS=1 node journey.mjs sebelum perubahan memberi Ngarsopuro 532 dan 486.789, Crossing 498 dan 447.446. Angka tersebut bukan FPS perangkat fisik.
+- Lanjutkan 6A tanpa mengulang fasad. Gambar detail terbaru sudah ditinjau. Variasikan sepuluh angkringan di src/world.js dan aktivitas serta pakaian warga di src/activity.js. Jaga jalur pejalan kaki dan akses BST. Ulangi METRICS, tes audio, regresi umum offline, kontrol sentuh dan tinjau gambar. HTML di docs masih 5E, terbitkan 6A sesudah pengujian dan perbarui dokumentasi.
+
 TITIK LANJUT 5E • SUARA LINGKUNGAN NYATA
 - Sebelas potongan CC0 tercatat di assets/CREDITS.txt. Rekaman dari luar Solo mewakili suasana setempat. Desis roda dan percikan memadukan suara kendaraan lewat dan air. src/ambience.mjs mengatur lapisan, src/sfx.mjs memuat sesuai kebutuhan.
 - Pemutar diuji terpisah. OFFLINE=1 node --test *.test.mjs lulus 173 tes. node audio.test.mjs web dan offline memicu 58 MP3. Setelah integrasi, 176 tes otomatis termasuk render stereo lulus.
@@ -1060,6 +1066,8 @@ TAHAP 5 — WAKTU, CUACA, PENCAHAYAAN DAN SUARA LINGKUNGAN (5A–5E TERUJI DI CH
 
 TAHAP 6 — REALISME KOTA DAN NPC
 
+6A • Fasad dan etalase tahap awal tersimpan, aktivitas warga, uji akhir dan HTML belum selesai.
+
 - Peningkatan fasad bangunan.
 - Bangunan khas Solo yang lebih akurat.
 - Interior sejumlah toko.
@@ -1174,7 +1182,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TITIK LANJUT 5E dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4J di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TITIK LANJUT 6A dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4J di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 

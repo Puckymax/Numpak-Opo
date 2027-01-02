@@ -1,3 +1,4 @@
+import { transom, showroomBay, portico } from './arcade'
 import { grain } from './surfaces'
 import { displayWindows } from './etalase'
 // Keyed by rounded first vertex and facade edge in the bundled Solo footprints.
@@ -62,6 +63,7 @@ export function corridor({ lamp, mat, texture, quad, bar, mainAt, tri, interiors
       }),
     )
   mat('plaster',grain(texture,true))
+  mat('ukir', texture(512, 128, transom, true))
   const display = displayWindows({ mat, texture, quad, tri, interiors })
   function frame(pt) {
     const face = (x, u, y, v, z, c, m = 'flat', w = 1, h = 1) =>
@@ -74,7 +76,12 @@ export function corridor({ lamp, mat, texture, quad, bar, mainAt, tri, interiors
       for (const i of [x, u]) quad('flat', c, pt(i, y, z), pt(i, y, d), pt(i, v, d), pt(i, v, z))
       for (const j of [y, v]) slab(x, u, j, z, d, c)
     }
-    return { face, line, slab, block }
+    const small = (x, u, y, v, z, d, c) => {
+      face(x, u, y, v, d, c, 'fine')
+      for (const i of [x, u]) quad('fine', c, pt(i, y, z), pt(i, y, d), pt(i, v, d), pt(i, v, z))
+      quad('fine', c, pt(x, v, z), pt(u, v, z), pt(u, v, d), pt(x, v, d))
+    }
+    return { face, line, slab, block, small }
   }
   function streetPoint(X, S) {
     const [x, z, a, b] = mainAt(X, S)
@@ -83,7 +90,8 @@ export function corridor({ lamp, mat, texture, quad, bar, mainAt, tri, interiors
   }
   function draw(place, pt, w, h) {
     const [, name, , , , kind] = place
-    const { face, line, slab, block } = frame(pt)
+    const tools = frame(pt)
+    const { face, line, slab, block } = tools
     const museum = kind === 'museum',
       historic = museum || kind === 'batik' || kind === 'civic'
     const cafe = kind === 'cafe',
@@ -91,7 +99,9 @@ export function corridor({ lamp, mat, texture, quad, bar, mainAt, tri, interiors
     const mid = w / 2,
       base = Math.min(h * 0.73, historic ? 3.8 : 3.13)
     const count = Math.max(1, Math.round(w / 4))
-    face(0, w, 0, h, 0, historic ? cream : cafe ? 0xf1e5d5 : 0xe6e8ea, 'plaster', w/5,h/5)
+    const retail = kind === 'batik' || kind === 'books' || cafe || (kind === 'market' && name !== 'RUKUN MAKMUR')
+    const depth = retail ? Math.min(1.85, w / count * .45) : 0
+    face(0, w, depth ? base - .2 : 0, h, 0, historic ? cream : cafe ? 0xf1e5d5 : 0xe6e8ea, 'plaster', w/5,h/5)
     slab(0, w, 0.079, 0, 3.3, 0xaba599)
     if (museum) {
       for (const [a, b] of [
@@ -115,7 +125,15 @@ export function corridor({ lamp, mat, texture, quad, bar, mainAt, tri, interiors
     for (let j = 0; j < count; j++) {
       const start = (j * w) / count,
         end = ((j + 1) * w) / count
-      display(pt, name, kind, j, count, start + 0.2, end - 0.2, base - 0.2)
+      display(pt, name, kind, j, count, start + 0.2, end - 0.2, base - 0.2, depth)
+      if (depth) {
+        const finish = historic ? cream : cafe ? 0x66402a : 0x273338
+        face(start, start + .2, 0, base - .2, 0, finish)
+        face(end - .2, end, 0, base - .2, 0, finish)
+        face(start + .2, end - .2, 0, .19, 0, finish)
+        showroomBay(tools, name === 'Masdon Library' ? 'books' : kind, j, count, start + .2, end - .2, base - .2)
+        lamp(pt((start + end) / 2, base - .45, -.62), 'bulb')
+      }
       if (!historic) {
         const middle = (start + end) / 2,
           frameColor = cafe ? 0x553522 : iron
@@ -141,7 +159,7 @@ export function corridor({ lamp, mat, texture, quad, bar, mainAt, tri, interiors
         }
         // Leave the entrance bay open. Goods sit between the backdrop
         // and the projecting glass so they occlude the image at an angle.
-        if (j !== Math.floor(count / 2) && end - start > 2.5 && base > 2.4) {
+        if (!depth && j !== Math.floor(count / 2) && end - start > 2.5 && base > 2.4) {
           const x = start + 0.38
           const palette = kind === 'books' ? [0x9b3727, 0xe1bc7e, 0x38585d] : [0x946237, 0xe1e6ce, accent]
           for (let level = 0; level < 2; level++) {
@@ -178,6 +196,17 @@ export function corridor({ lamp, mat, texture, quad, bar, mainAt, tri, interiors
           Math.max(1, Math.round((h - base - 1.2) / 3.4)),
         )
         block(start, start + 0.21, base, h, 0.02, 0.31, cream)
+        if (cafe && h > base + 3.8) {
+          const width = end - start
+          // Deep timber sunshade, paired shutters and a perforated upper vent.
+          face(start + .28, end - .28, h - .89, h - .46, .055, 0xeab981, 'ukir', 2)
+          block(start + .13, end - .13, h - 1, h - .9, .025, .64, 0x65351c)
+          for (const x of [start + .3, end - .3 - width*.16]) {
+            block(x, x + width*.16, base + 1, h - 1, .027, .12, 0x305143)
+            for (let y=base+1.12;y<h-1.07;y+=.135)
+              tools.small(x+.04,x+width*.16-.04,y,y+.065,.12,.162,0x577660)
+          }
+        }
       }
     }
     // Narrow vertical fins and a tiled plinth give long shopfronts more depth.
@@ -281,6 +310,7 @@ export function corridor({ lamp, mat, texture, quad, bar, mainAt, tri, interiors
       }
     }
     if (kind === 'batik') {
+      portico(tools, w, base, count)
       // White stepped planters with splayed leaves flank the teak entry.
       for (const side of [-1, 1]) {
         const x = mid + side * 3.53
