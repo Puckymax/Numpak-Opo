@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 375c3da • Ekstrak lintasan, jalan dan tes geometri 3K.
 - 591a563 • Rilis HTML 3J, awal pekerjaan 3K.
 - bd97de4 • Sumber gim 3J, galeri PC, kamera potret dan perbaikan lingkungan.
 - 75918c0 • Empat tujuan dan pagar jembatan 3J.
@@ -573,6 +574,8 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 TAHAP 3K • BATARA KRESNA
 
 - Ekstrak lokal dan skrip batara.py, 335 titik rel, 10 ruas jembatan, 78 perlintasan terhubung jalan dan tiga tapak stasiun. Uji awal batara.test.mjs lulus. Selanjutnya integrasikan layanan dua arah, visual stasiun dan perlintasan, lalu uji dan terbitkan HTML.
+
+- Mesin perjalanan keluar, kembali dan pulang pergi serta logika palang lulus empat tes 3K. Uji mencakup urutan stasiun, enam pintu, kendali manual dan 78 palang dalam dua arah. Lanjutkan integrasi ke gim, uji visual dan HTML.
 
 TAHAP 3J • SUKOHARJO–NGUTER–WONOGIRI
 

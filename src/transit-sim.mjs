@@ -65,7 +65,13 @@ export function track(points) {
     return { x, z, a: (u - x) / l, b: (v - z) / l, start: length - l, end: length }
   })
   function at(s) {
-    const { x, z, a, b, start } = segments.find((r) => r.end >= s) ?? segments.at(-1)
+    let lo = 0, hi = segments.length - 1
+    while (lo < hi) {
+      const i = (lo + hi) >> 1
+      if (segments[i].end < s) lo = i + 1
+      else hi = i
+    }
+    const { x, z, a, b, start } = segments[lo]
     return [x + a * (s - start), z + b * (s - start)]
   }
   function project(x, z) {
@@ -73,13 +79,13 @@ export function track(points) {
       distance = Infinity
     for (const r of segments) {
       const d = Math.min(r.end - r.start, Math.max(0, (x - r.x) * r.a + (z - r.z) * r.b))
-      const gap = Math.hypot(x - r.x - d * r.a, z - r.z - d * r.b)
+      const gap = (x - r.x - d * r.a) ** 2 + (z - r.z - d * r.b) ** 2
       if (gap < distance) {
         distance = gap
         s = r.start + d
       }
     }
-    return { s, distance }
+    return { s, distance: Math.sqrt(distance) }
   }
   return { length, at, project }
 }
@@ -112,8 +118,33 @@ export function stationsOn(rail) {
   })
 }
 
+// The legacy binary search assumes increasing east coordinates, which only
+// holds for the Solo section. Use distance along the line beyond Sangkrah.
+export function bataraNetwork(points, extension) {
+  const solo = track(points)
+  const rail = track([...points, ...extension.route.slice(1)])
+  const city = stationsOn(solo)
+  const south = extension.stations.map(({ name, distance, outline }) => {
+    const s = solo.length + distance + trainLength / 2
+    return { name, s, outline, x: rail.at(s)[0] }
+  })
+  const out = [city[0], city.at(-1), ...south]
+  const plans = { city, out, back: [...out].reverse() }
+  return { rail, stations: [...city, ...south], plans, cityEnd: solo.length }
+}
+
 export const exchangeTime = 8
-export function trainMotion(rail, crossings, initial, stations = []) {
+export function trainMotion(rail, crossings, initial, city = [], network) {
+  const plans = network?.plans ?? { city }
+  let stations = city, route = 'city', direction = 1, returning = false, start = city[0]
+  function use(key) {
+    stations = plans[key]
+    route = key
+    direction = key === 'back' ? -1 : 1
+  }
+  // Keep the world-space consist fixed. The active cab changes ends, but
+  // the positive end, platform side and passenger door indices never flip.
+  const nose = () => front - (direction < 0 ? trainLength : 0)
   let front = initial,
     speed = 9,
     role = null,
@@ -133,7 +164,17 @@ export function trainMotion(rail, crossings, initial, stations = []) {
     next = stations[stations.indexOf(current) + 1]
   }
   return {
-    stations,
+    plans,
+    get stations() { return stations },
+    get route() { return route },
+    get direction() { return direction },
+    get nose() { return nose() },
+    get destination() { return stations.at(-1) },
+    get willReturn() { return returning },
+    get progress() {
+      const span = this.destination.s - start.s
+      return span ? Math.max(0, Math.min(1, (front - start.s) / span)) : 1
+    },
     get front() {
       return front
     },
@@ -150,7 +191,7 @@ export function trainMotion(rail, crossings, initial, stations = []) {
       return next
     },
     get remaining() {
-      return next ? next.s - front : 0
+      return next ? (next.s - front) * direction : 0
     },
     get dwell() {
       return dwell
@@ -172,13 +213,16 @@ export function trainMotion(rail, crossings, initial, stations = []) {
       if (closing) return 'Pintu menutup'
       if (dwell < 1) return 'Pintu membuka'
       if (dwell < 4.5) return 'Penumpang turun'
-      if (!next) return 'Stasiun akhir'
+      if (!next) return returning ? 'Bersiap balik arah' : 'Stasiun akhir'
       if (dwell < exchangeTime) return 'Penumpang naik'
       return role === 'driver' ? 'Tahan Maju / W' : 'Siap berangkat'
     },
-    board(index, mode) {
-      if (role || !stations[index + 1] || !stations[index] || !['driver', 'passenger'].includes(mode))
+    board(index, mode, key = 'city', roundTrip = false) {
+      if (role || !plans[key]?.[index + 1] || !plans[key][index] || !['driver', 'passenger'].includes(mode))
         return false
+      use(key)
+      start = stations[index]
+      returning = roundTrip && route !== 'city'
       role = mode
       arrive(stations[index])
       return true
@@ -186,17 +230,21 @@ export function trainMotion(rail, crossings, initial, stations = []) {
     // Boarding from the platform must never relocate the train or replay the exchange.
     boardAt(station) {
       if (role || !next || current !== station || !this.canLeave) return false
+      start = station
       role = 'passenger'
       return true
     },
     // Explicit wait skips to the next approach. An arriving train keeps its actual position.
-    waitAt(station) {
-      if (role || !stations.includes(station) || station === stations.at(-1)) return false
-      if (current === station) return false
-      if (next === station && station.s - front < 60) return true
+    waitAt(station, key = route) {
+      const stops = plans[key]
+      if (role || !stops?.includes(station) || station === stops.at(-1)) return false
+      if (route === key && current === station) return false
+      if (route === key && next === station && this.remaining < 60) return true
+      use(key)
+      returning = false
       current = null
       next = station
-      front = station.s - 36
+      front = station.s - 36 * direction
       speed = 7
       traction = closing = dwell = 0
       return true
@@ -207,6 +255,7 @@ export function trainMotion(rail, crossings, initial, stations = []) {
     leave() {
       if (!role || !this.canLeave) return false
       role = null
+      returning = false
       return true
     },
     blocks(x, z, r) {
@@ -214,14 +263,15 @@ export function trainMotion(rail, crossings, initial, stations = []) {
       return p.distance < r + 1.48 && p.s > front - trainLength - r && p.s < front + r
     },
     advance(dt, x, z, r, control = 0, waitingAt = null) {
-      let room = next ? next.s - front : Infinity
+      let room = next ? (next.s - front) * direction : Infinity
       if (!role) {
         const player = rail.project(x, z)
-        if (player.distance < r + 1.65 && player.s >= front)
-          room = Math.min(room, Math.max(0, player.s - front - r - 1))
+        const ahead = (player.s - nose()) * direction
+        if (player.distance < r + 1.65 && ahead >= 0)
+          room = Math.min(room, Math.max(0, ahead - r - 1))
       }
       for (const { c, s } of gates) {
-        const gap = s - front
+        const gap = (s - nose()) * direction
         const near = gap < Math.max(43, (speed * speed) / 5 + 6) && gap > -trainLength - 4
         c.trainWaiting = near && !c.inProgress && (gap <= 4 || (!current && speed > 0 && gap < room + 4))
         if (near && c.inProgress && gap >= 0) room = Math.min(room, Math.max(0, gap - 4))
@@ -229,11 +279,20 @@ export function trainMotion(rail, crossings, initial, stations = []) {
       const manual = role === 'driver'
       if (current) {
         dwell += dt
+        if (!next && route !== 'city' && (returning || !role) && dwell >= 12) {
+          use(direction > 0 ? 'back' : 'out')
+          start = current
+          returning = false
+          next = stations[1]
+          // The doors stay open while the crew changes ends.
+          dwell = 4.5
+          return
+        }
         // Closing takes a full second and cannot be interrupted by throttle.
         if (
           closing ||
           (dwell >= exchangeTime &&
-            (next || !role) &&
+            (next || (!role && route === 'city')) &&
             (manual ? control > 0 : dwell >= (!role && waitingAt === current ? 24 : 10)))
         ) {
           closing += dt
@@ -250,9 +309,9 @@ export function trainMotion(rail, crossings, initial, stations = []) {
       const before = speed
       speed = Math.min(limit, safeSpeed, Math.max(0, speed + dt * acceleration))
       traction = speed < before ? -1 : speed > before ? 1 : 0
-      front += Math.min(room, speed * dt)
-      if (next && next.s - front < 1e-5) arrive(next)
-      if (front > rail.length + trainLength + 135) {
+      front += direction * Math.min(room, speed * dt)
+      if (next && this.remaining < 1e-5) arrive(next)
+      if (route === 'city' && front > (network?.cityEnd ?? rail.length) + trainLength + 135) {
         front = -35
         next = stations[0]
       }

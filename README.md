@@ -14,6 +14,8 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. [Rel](batara.overpassql) dan [akses jalan](batara-roads.overpassql) diambil lewat Overpass. Jalankan `python batara.py` dengan Shapely 2 setelah `wonogiri.py` untuk mengolah kedua ekstrak `batara*-osm.json.gz`. Dari ujung rel lama di Sangkrah sampai ujung rel di selatan Wonogiri, 35 ruas tersambung melalui ID simpul OSM sepanjang 31,81 km. Jarak ini mencakup rel di luar titik berhenti. Dua penanda perlintasan tanpa jalan penghubung dikecualikan.
 
+Simulasi jarak dan pengereman diuji dengan `node --test batara.test.mjs`. Kereta berbalik dengan bertukar kabin di ujung lintasan. Sisi peron dan urutan fisik ketiga gerbong tetap sama.
+
 ## Tahap 3J • Sukoharjo–Nguter–Wonogiri
 
 [Galeri 37 gambar PC dan sentuh](docs/verifikasi/wonogiri) · [Peta](docs/verifikasi/wonogiri/peta.jpg) · [Pasar Nguter](docs/verifikasi/wonogiri/pasar-nguter.jpg) · [Jembatan](docs/verifikasi/wonogiri/sungai.jpg) · [Pusat kota](docs/verifikasi/wonogiri/lapangan.jpg)
