@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 5D](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,83 MB, versi gim dari [`caeb83a`](https://github.com/Puckymax/Numpak-Opo/commit/caeb83a278c0b92f92dc8cbfba36a47f311ad8e4)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 5E](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,43 MB, versi gim dari [`be029a3`](https://github.com/Puckymax/Numpak-Opo/commit/be029a30ae65d41ace8520fce199c4bb4e95ce20)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -13,11 +13,14 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 ## Tahap 5E • Suara lingkungan nyata
 
 Sebelas potongan [rekaman CC0 dan kredit sumber](assets/CREDITS.txt) menambah suara angin di pepohonan, kicau burung, serangga, lalu lintas, pasar, stasiun, gerimis, hujan deras, hujan di kabin, jalan basah dan percikan. Rekaman berasal dari berbagai negara, termasuk suasana pasar di Sri Lanka dan Stasiun Euston di London. Desis ban dan percikan memadukan rekaman kendaraan lewat saat hujan dengan suara air.
+
 **Tekan V atau ikon pengeras suara** untuk mengaktifkan audio. Coba **2 → M → Pasar Gede**, putar kamera dan bandingkan dengan **Stasiun Solo Balapan** saat malam. Volume mengikuti jarak dan arah kamera di enam pasar dan enam stasiun. Burung lebih aktif saat pagi, serangga muncul saat gelap, keramaian pasar mereda menjelang malam. Posisi kendaraan sekitar turut mengatur suara lalu lintas.
 
 Tekan **3** lalu **C** di Sport GT untuk mendengar hujan di dalam kabin. Suara luar lebih redup di kabin tertutup, termasuk BST dan Batara Kresna. Desis ban mengikuti kecepatan dan sisa air di jalan. Di ruas utama Jl. Slamet Riyadi, percikan mengikuti tekstur genangan.
 
 [Dengarkan demo stereo 29 detik](https://raw.githubusercontent.com/Puckymax/Numpak-Opo/main/docs/verifikasi/suara-5e/demo.mp3) · [Panduan, gambar dan hasil uji](docs/verifikasi/suara-5e)
+
+**Rilis 5E** • Sebanyak 176 tes otomatis lulus, termasuk dua uji audio Chromium. Regresi umum HTML tanpa jaringan lulus dan 39 gambar ditinjau. Berkas 22.431.105 byte cocok dengan hasil build, termasuk 65 aset yang memuat 58 MP3, lima font tambahan dan kredit lisensi.
 
 Uji web dan HTML tanpa jaringan di Chromium mengonfirmasi pemutaran rekaman di Pasar Gede, Solo Balapan dan Sport GT saat hujan. Uji klakson 12 moda lulus setelah penyesuaian [bilah kontrol 320 piksel](docs/verifikasi/suara-5e/kontrol-320.jpg). Penilaian dengan speaker atau headphone fisik masih diperlukan.
 

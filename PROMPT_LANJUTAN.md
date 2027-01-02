@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5 aktif. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Regresi akhir 5C dan rilis HTML offline selesai di Chromium. Tahap 5D cuaca dinamis dan HTML offline lulus regresi Chromium. Lihat TITIK LANJUT 5E di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5A–5E teruji di Chromium. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Regresi akhir 5C dan rilis HTML offline selesai di Chromium. Tahap 5D cuaca dinamis dan HTML offline lulus regresi Chromium. Tahap 5E suara lingkungan nyata dan HTML offline lulus regresi Chromium. Lihat TITIK LANJUT 5E di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- be029a3 • Sumber HTML 5E, uji jeda, lebar kontrol 320 piksel dan verifikasi kredit. Lihat git log untuk hash rilis.
 - e453e81 • Suara terintegrasi dengan peta, waktu, cuaca, kendaraan dan kamera. Demo stereo dan lima gambar.
 - 1c66967 • Sebelas potongan CC0, pemutar lingkungan stereo dan uji 58 MP3.
 - 3090961 • Rilis HTML offline 5D.
@@ -677,7 +678,9 @@ TITIK LANJUT 5E • SUARA LINGKUNGAN NYATA
 - Pemutar diuji terpisah. OFFLINE=1 node --test *.test.mjs lulus 173 tes. node audio.test.mjs web dan offline memicu 58 MP3. Setelah integrasi, 176 tes otomatis termasuk render stereo lulus.
 - Tersedia demo 29 detik, gambar dan cara uji di docs/verifikasi/suara-5e. V atau tombol audio mengaktifkan suara. Enam pasar dan enam stasiun memakai titik peta, arah kamera dan jarak. Suara lalu lintas mengikuti jalan dan kendaraan. Cuaca, waktu dan kabin mengubah campuran. Tekstur genangan Jl. Slamet Riyadi dibaca dari salinan 64 KiB di RAM, tanpa membaca GPU.
 - AMBIENCE_ONLY lulus web dan offline, termasuk transisi dari hujan deras ke gerimis. HORNS_ONLY offline lulus 12 moda dan sepuluh lebar layar setelah penyesuaian bilah kontrol 320 piksel. Uji pemutar saat jeda dan dekode bersamaan lulus. verify-offline.mjs kini juga membandingkan seluruh kredit lisensi dengan sumber.
-- Sebelum rilis ulangi regresi umum offline pada build terakhir dan bandingkan HTML di docs dengan dist.
+- Rilis HTML 5E • OFFLINE=1 node --test *.test.mjs lulus 176 tes termasuk dua uji audio. OFFLINE=1 TEST_DPR=.45 npm test lulus 174 tes dan regresi umum dengan 39 gambar ditinjau. Uji sentuh memakai emulasi Playwright. Belum diuji lewat file://, speaker fisik atau iPhone 14 Pro.
+- docs/Numpak-Opo.html cocok dengan build be029a3 menurut cmp dan node verify-offline.mjs. Sebanyak 65 aset termasuk 58 MP3, lima font tambahan dan kredit lisensi terverifikasi. SHA-256 c2a2523807080befd95d623a80062b75b1f7e6e797332cb3438fa8ce39a80bba.
+- Prioritas berikutnya • Ikuti arahan pemilik. Usulan 6A adalah fasad khas Solo dan aktivitas warga di koridor Slamet Riyadi. Jaga performa, waktu, cuaca, audio, kontrol sentuh, perjalanan dan progres karier.
 
 TITIK LANJUT 5D • CUACA DINAMIS
 - src/forecast.mjs mengatur lima kondisi, perpindahan manual, siklus otomatis dan air di permukaan. Gunakan detik permainan aktif, terpisah dari laju matahari dan kalender misi. Build dan OFFLINE=1 node --test *.test.mjs lulus 169 tes termasuk audio. SOLAR=front menguji sebelas sudut dan kondisi di Ngarsopuro. Kamera dan lalu lintas diatur oleh penguji untuk perbandingan. Uji WEATHER dan STORM lulus. Lihat docs/verifikasi/cuaca-5d.
@@ -685,7 +688,7 @@ TITIK LANJUT 5D • CUACA DINAMIS
 - Panel cuaca lewat 6, tahan ikon 500 ms atau Jeda → Atur cuaca. Pertahankan ketukan singkat dan 1/2/3 untuk akses instan. Otomatis mengikuti waktu bermain aktif, tidak disimpan saat muat ulang. SOLAR=drive lulus di PC. OFFLINE=1 FORECAST_ONLY=1 dan OFFLINE=1 SOLAR_ONLY=1 lulus di empat ukuran layar. Uji GRAPHICS_ONLY tanpa jaringan lulus untuk Medium 1080 × 1920 serta 1920 × 1080, kokpit hujan dan Ultra otomatis dengan Prioritaskan FPS.
 - Rilis HTML 5D • OFFLINE=1 node --test *.test.mjs lulus 169 tes termasuk audio. OFFLINE=1 TEST_DPR=.45 npm test lulus 168 tes serta regresi umum dengan 39 gambar ditinjau. SOLAR=quick DPR 0,5 pada 592 × 354 menghasilkan 587 → 588 panggilan render untuk Low dan Medium, 588 → 590 untuk High dan Ultra, sama dengan 5C. SOLAR=front di Ngarsopuro mengirim 836 → 2.400 tetes gerimis → deras di Low dan Medium, 1.638 → 4.700 di High dan Ultra. Belum ada hasil FPS fisik atau file://. Uji sentuh adalah emulasi Playwright.
 - docs/Numpak-Opo.html cocok dengan build caeb83a menurut cmp dan node verify-offline.mjs. SHA-256 769fb59c53d0a56ad1c800d3b750198d52704e417a5443db4b2226954507c390. Lihat docs/verifikasi/cuaca-5d untuk gambar dan perintah uji.
-- Prioritas berikutnya • Ikuti arahan pemilik. Usulan 5E adalah suara lingkungan nyata berlisensi, responsif terhadap cuaca. Pertahankan pintasan cuaca, kontrol sentuh, sistem pekerjaan, jam visual, kalender misi dan seluruh rekaman kendaraan.
+- Suara lingkungan nyata berlisensi yang responsif terhadap cuaca sudah tersedia di 5E. Pertahankan pintasan cuaca, kontrol sentuh, sistem pekerjaan, jam visual, kalender misi dan seluruh rekaman kendaraan.
 
 TITIK LANJUT 5C
 - Tahap 5C selesai di Chromium. src/npc-lamps.mjs mengatur rem sesuai perlambatan aktual, berhenti dan pedal BST manual. Sein kiri sebelum halte dan kanan saat berangkat, 90 kedipan/menit waktu simulasi. Mobil dan motor memberi jalan pada sirene searah dari belakang dalam lajur sendiri (maks. 28 dan 46 cm). ID lajur antrean tetap. Becak kayuh tidak mendapat lampu motor.
@@ -883,7 +886,7 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 UNDUHAN HTML OFFLINE PC DAN PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari caeb83a (rilis 5D, 20.827.261 byte) dengan cuaca otomatis dan manual, lampu kendaraan NPC, rem, sein, lampu kota otomatis, pantulan di permukaan basah, waktu dan matahari dinamis, dealer dan garasi pribadi, misi harian, pengiriman truk, kontrak operator alat berat, panggilan damkar, pengiriman kurir, order ojek, dinas masinis, shift sopir BST, pekerjaan becak, dompet bersama, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari be029a3 (rilis 5E, 22.431.105 byte) dengan suara lingkungan stereo, cuaca otomatis dan manual, lampu kendaraan NPC, rem, sein, lampu kota otomatis, pantulan di permukaan basah, waktu dan matahari dinamis, dealer dan garasi pribadi, misi harian, pengiriman truk, kontrak operator alat berat, panggilan damkar, pengiriman kurir, order ojek, dinas masinis, shift sopir BST, pekerjaan becak, dompet bersama, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - Riwayat versi sebelum Tahap 3 • Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
@@ -1037,13 +1040,13 @@ TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI (4A–4J TERUJI DI CHROMIUM)
 - Penyimpanan progres ekonomi lokal tersedia untuk becak, BST, masinis, ojek, kurir, damkar, operator dan truk.
 - 4J • Dealer, garasi pribadi, mode karier, mode bebas dan HTML offline teruji di Chromium.
 
-TAHAP 5 — WAKTU, CUACA DAN PENCAHAYAAN
+TAHAP 5 — WAKTU, CUACA, PENCAHAYAAN DAN SUARA LINGKUNGAN (5A–5E TERUJI DI CHROMIUM)
 
 5A • Siklus waktu, arah matahari dan transisi langit teruji khusus di Chromium pada empat tingkat grafis. Regresi umum, karier dan misi harian lulus.
 5B • Lampu jalan, toko dan bangunan otomatis serta HTML offline teruji di Chromium.
 5C • Lampu depan dan belakang NPC, rem, sein dan pantulan aspal basah. Regresi dan HTML offline teruji di Chromium.
 5D • Cuaca dinamis, panel PC dan sentuh serta HTML offline teruji di Chromium.
-5E • Suara lingkungan terintegrasi di gim, kontrol sentuh teruji, rilis HTML dalam pengerjaan.
+5E • Suara lingkungan stereo, kontrol sentuh dan HTML offline teruji di Chromium.
 
 - Siklus pagi, siang, sore dan malam.
 - Matahari dinamis.
