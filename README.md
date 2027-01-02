@@ -12,11 +12,17 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6J • Jawa 4–Gambir Anom
 
+[Galeri 6J dan pengujian](docs/verifikasi/jawa-6j) · [Dari trotoar](docs/verifikasi/jawa-6j/trotoar.jpg) · [Prioritas BST](docs/verifikasi/jawa-6j/prioritas-bst.jpg)
+
+| Mobil melewati pemain pada pagi hari | Motor menunggu pejalan kaki saat hujan |
+| --- | --- |
+| ![Mobil merah menyalip di Jl. Slamet Riyadi](docs/verifikasi/jawa-6j/mobil-lewat.jpg) | ![Pengendara mengerem di belakang pejalan kaki](docs/verifikasi/jawa-6j/pejalan-kaki.jpg) |
+
 Mobil dan motor NPC dapat menyalip lalu kembali di ruas kedua Jl. Slamet Riyadi arah timur. Ruas ini terletak di antara akses Jl. Jawa 4 dan Jl. Gambir Anom, sebelah timur simpang Gajah Mada. Batas manuver ditentukan dari data peta gim. Aturan sein, hak jalan BST dan pemeriksaan celah mengikuti Danar Hadi.
 
 Coba saat bebas dari pekerjaan. Pilih pukul **08.00** di panel waktu (**5**), lalu buka **M → Jawa 4–Gambir Anom** dan biarkan kendaraan berhenti. Kamera menghadap ke arus yang datang dari belakang. Putar kamera untuk mengikuti kendaraan yang sudah lewat. Jika celah menutup atau ujung ruas terlalu dekat, pengemudi tetap di lajur baru.
 
-Saat berjalan kaki, pilih tujuan yang sama untuk mengamati jalan dari trotoar. Kendaraanmu tetap di tempat parkir. Saat berkendara, pintasan mencari ruang kosong di sekitar titik tujuan. Jika lajur penuh, coba lagi setelah arus bergerak.
+Saat berjalan kaki, pilih tujuan yang sama untuk mengamati jalan dari trotoar dengan kamera orang pertama. Tekan **C** untuk berganti kamera. Kendaraanmu tetap di tempat parkir. Saat berkendara, pintasan mencari ruang kosong di sekitar titik tujuan. Jika lajur penuh, coba lagi setelah arus bergerak.
 
 ## Tahap 6I • Kembali ke lajur asal
 

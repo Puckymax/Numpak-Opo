@@ -261,10 +261,28 @@ export async function laneJourney(page, shots, east = false) {
     window.subject = bike
     begin()
   })
+  if (east) {
+    // Use the same map button while parked. Check the pavement in the
+    // collision model and walk forward to catch spawns inside shop fronts.
+    await page.keyboard.press('m')
+    await page.locator('#jawaGambir').evaluate(button => button.click())
+    const sidewalk = await page.evaluate(() => {
+      const { x, z, walking } = journey.step()
+      const { foot, world } = journey
+      const [u, v] = world.mainAt(arrival, -5.35)
+      return {
+        x, z, walking, free: foot.free(x, z), first: foot.first,
+        parked: Math.hypot(foot.parked.x - u, foot.parked.z - v),
+      }
+    })
+    assert(sidewalk.walking && sidewalk.first && sidewalk.free && sidewalk.parked < .01)
+    console.log('Trotoar', sidewalk)
+  }
   await pass(true)
   // A pedestrian steps into the destination after the rider has committed.
   const hold = await page.evaluate(() => {
     const { tick, world, spawn } = journey
+    window.pavement = [journey.state.x, journey.state.z, 1, 0]
     Object.assign(bike, { X: arrival - 44, offset: -5.35, lamps: null })
     for (let i = 0; i < 260 && !(bike.change?.distance >= 5); i++) tick(0.016)
     if (!bike.change?.moving) throw Error('Motor tidak mulai berbelok')
@@ -288,7 +306,7 @@ export async function laneJourney(page, shots, east = false) {
   assert(hold.stationary && hold.brake && hold.lateral > -5.35 && hold.lateral < -2.05)
   await photo('pejalan-kaki', [-5, -2.7, 3.5], [3, -3, 0.7])
   const cleared = await page.evaluate(() => {
-    journey.spawn(...journey.world.mainAt(arrival, -10))
+    journey.spawn(...pavement)
     const timeline = []
     let passed = false
     for (let i = 0; i < 950; i++) {
@@ -303,4 +321,15 @@ export async function laneJourney(page, shots, east = false) {
   })
   console.log('Sesudah pejalan kaki', cleared)
   assert(cleared.passed && cleared.finished && cleared.lane === -5.35)
+  if (east) {
+    await page.keyboard.press('m')
+    await page.locator('#jawaGambir').evaluate(button => button.click())
+    const start = await page.evaluate(() => journey.step())
+    await page.keyboard.down('w')
+    const end = await page.evaluate(() => journey.step(.5))
+    await page.keyboard.up('w')
+    const distance = Math.hypot(end.x - start.x, end.z - start.z)
+    console.log('Berjalan di trotoar', distance)
+    assert(end.walking && distance > .65)
+  }
 }

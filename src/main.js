@@ -2087,8 +2087,19 @@ async function main() {
             // Stay on the sidewalk on foot. Face approaching traffic from
             // the front of the player's vehicle without moving any NPC.
             if (foot.active) {
-              const [u, v, tx, tz] = world.mainAt(jawaGambir.arrival, -10)
-              onFoot(u, v, Math.atan2(tz, -tx))
+              // The frontage narrows opposite the vehicle arrival point.
+              // Look up the street from the wider pavement west of it.
+              const spot = [-195, -196, -194, -197, -198, -193].map(X => world.mainAt(X, -9.2))
+                .find(([u, v, tx, tz]) => foot.free(u, v) && foot.free(u - tx, v - tz))
+              if (!spot) {
+                close()
+                return toast('Trotoar sedang padat. Coba lagi sebentar.')
+              }
+              const [u, v, tx, tz] = spot
+              onFoot(u, v, Math.atan2(tx, tz) + .48)
+              // Keep the lens in front of the shop awnings.
+              foot.first = true
+              el = .23
             } else {
               const X = arrivalSlot(jawaGambir, traffic, fleet[id][3])
               if (X === null) {
