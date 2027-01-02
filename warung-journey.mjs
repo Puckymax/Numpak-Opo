@@ -75,6 +75,25 @@ export async function warungJourney(p, shots, touch) {
   )
   await tap('#interact', 'x')
   await shot('menu')
+  if (touch) {
+    for (const [width, height] of [
+      [320, 568],
+      [793, 393],
+      [393, 793],
+    ]) {
+      await p.setViewportSize({ width, height })
+      assert(
+        await p.evaluate(() => {
+          const panel = document.querySelector('dialog')
+          return (
+            panel.scrollWidth <= panel.clientWidth &&
+            [...panel.querySelectorAll('[data-dish]')].every((item) => item.scrollWidth <= item.clientWidth)
+          )
+        }),
+        'Menu overflow at ' + width,
+      )
+    }
+  }
   await tap('[data-dish="1"]')
   await tap('#dishBack')
   assert.equal((await wallet()).balance, initial)
@@ -104,7 +123,27 @@ export async function warungJourney(p, shots, touch) {
     })
     await shot('meja')
   }
-  await p.keyboard.press('r')
+  const collisions = await p.evaluate(() => {
+    const { world, cam } = journey
+    const w = world.warung,
+      hits = []
+    for (const d of [-1.8, 0.1, 2.8, 5.3]) {
+      journey.toFoot(...w.at(0, d), w.yaw)
+      for (const pitch of [0.04, 0.3, 1.2])
+        for (let i = 0; i < 24; i++) {
+          journey.orbit((i * Math.PI) / 12, pitch, 1.45)
+          const { x, y, z } = cam.position
+          if (world.furniture.blocked(x, z, 0.12, y, 0.12)) hits.push([d, pitch, i])
+        }
+    }
+    return hits
+  })
+  assert.deepEqual(collisions, [])
+  console.log('288 camera angles clear')
+  if (touch) {
+    await tap('#map')
+    await tap('#returnCar')
+  } else await p.keyboard.press('r')
   assert.equal((await step(0.5)).action, 'enter')
   await tap('#interact', 'x')
   assert(!(await step(0.7)).walking)

@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5A–5E teruji di Chromium. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Regresi akhir 5C dan rilis HTML offline selesai di Chromium. Tahap 5D cuaca dinamis dan HTML offline lulus regresi Chromium. Tahap 5E suara lingkungan nyata dan HTML offline lulus regresi Chromium. Tahap 6A fasad, lapak, aktivitas warga dan HTML offline teruji di Chromium. Tahap 6B aktif. Lihat TITIK LANJUT 6B di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5A–5E teruji di Chromium. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Regresi akhir 5C dan rilis HTML offline selesai di Chromium. Tahap 5D cuaca dinamis dan HTML offline lulus regresi Chromium. Tahap 5E suara lingkungan nyata dan HTML offline lulus regresi Chromium. Tahap 6A fasad, lapak, aktivitas warga dan HTML offline teruji di Chromium. Tahap 6B Warung Sari dan HTML mandiri lulus di Chromium. Lihat TITIK LANJUT 6B di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 6b598b0 • Sumber HTML 6B, Warung Sari. Lihat git log untuk commit rilis.
 - 86a3332 • Fondasi Warung Sari dan simpanan v5.
 - 19ad5db • Rilis 6A dan galeri.
 - 791f0c8 • Sumber HTML 6A, optimasi bayangan teruji. Commit rilis ada di git log.
@@ -495,7 +496,7 @@ Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 7. HASIL PENGUJIAN DAN PEKERJAAN TERSISA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Progres terbaru • Lihat TITIK LANJUT 6A di bagian ini. Pengujian 4B mencakup 108 tes otomatis termasuk audio.
+Progres terbaru • Lihat TITIK LANJUT 6B di bagian ini. Pengujian 4B mencakup 108 tes otomatis termasuk audio.
 
 Riwayat pengujian sebelum perluasan peta
 
@@ -682,7 +683,10 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 TITIK LANJUT 6B • WARUNG SARI
 - Warung simulasi di X 106, S -20 sisi utara Slamet Riyadi. src/warung.mjs memuat proyeksi, jalur pelanggan dan menu. Dompet v5 menyalin simpanan v1–v4. Jaga urutan harga menu karena jumlah per item digunakan untuk menghitung belanja pada saat muat ulang. Belanja tidak memengaruhi misi dan lima transaksi kerja.
 - src/warung-view.js memakai kelompok geometri kota dan detail petak 32 m. Penjual, dua warga duduk dan satu pelanggan berjalan berbagi model aktivitas. Pelanggan mengalah saat pemain menghalangi jalurnya. Pintu selalu terbuka untuk pejalan kaki. Kamera memakai pembatas perabot. Atap melindungi interior dari hujan.
-- M → Warung Sari, W ke kasir, X untuk menu, S keluar, R lalu X untuk naik kendaraan. src/warung-panel.js memakai harga simulasi. Belum ada sistem lapar. Build dan OFFLINE=1 node --test *.test.mjs lulus 185 tes. WARUNG=pc dan WARUNG=touch node journey.mjs lulus termasuk simpan, kembali naik kendaraan dan muat ulang. Lanjutkan regresi dan rilis HTML. Unduhan masih 6A.
+- M → Warung Sari, W ke kasir, X untuk menu, S keluar, R lalu X untuk naik kendaraan. src/warung-panel.js memakai harga simulasi. Belum ada sistem lapar. Build dan OFFLINE=1 node --test *.test.mjs lulus 185 tes. WARUNG=pc dan WARUNG=touch node journey.mjs lulus termasuk simpan, kembali naik kendaraan dan muat ulang. Uji keyboard dan emulasi sentuh 393 × 793 memakai Chromium. Kamera lulus di 288 kombinasi per profil, menu diperiksa pada lebar 320, 393 dan 793 piksel. Galeri 13 gambar di docs/verifikasi/warung-6b.
+- Rilis HTML 6B • OFFLINE=1 TEST_DPR=.45 npm test lulus 183 tes dan pemeriksaan umum dengan 39 gambar. OFFLINE=1 WARUNG_ONLY=1 TEST_DPR=.33 node smoke.mjs lulus dengan saldo simulasi v4 Rp70.000, lari ke kasir, beli es teh dan simpan v5 Rp67.000. Cadangan v4 tetap. Chromium menerima isi dist/Numpak-Opo.html tanpa jaringan. Kebijakan cloud memblokir file://. Uji iPhone 14 Pro fisik ditunda.
+- node audio.test.mjs web lulus 58 MP3. TRANSFER=1 lulus akses lima halte, 20 tangga, 60 pintu serta perjalanan antarmoda. JOBS=1 lulus delapan perjalanan becak, saldo dan lima transaksi pulih. MOBILE_METRICS=1 lulus untuk tiga kamera dengan 237 panggilan dan 251.137 segitiga per lintasan bayangan. METRICS=1 Ngarsopuro 534 dan 470.579, Crossing 499 dan 426.511. Angka ini mengukur beban render di Chromium. FPS fisik masih perlu diuji.
+- Usulan 6C sesuai arahan pemilik selanjutnya • Mulai dengan satu minimarket, rak, pelanggan mengantre dan kasir. Pisahkan catatan belanja baru dari indeks menu warung. Pertahankan hitungan penghasilan, misi harian, garasi, akses pejalan kaki, cuaca dan anggaran bayangan. Ukur sebelum memperluas.
 
 TITIK LANJUT 6A • FASAD DAN KEHIDUPAN KOTA
 - Optimasi 6A • Marka dan lapisan tipis fasad dilewati saat menghitung bayangan di profil ringan, mobil dan motor NPC memakai bentuk bayangan bersama di profil ponsel. MOBILE_METRICS=1 di Chromium Ultra (393 × 793, DPR 1) lulus, ketiga kamera 235 panggilan dan 250.803 segitiga untuk bayangan. METRICS=1 Ngarsopuro 534 dan 470.297, Crossing 499 dan 426.233. Jangan samakan dengan FPS fisik. OFFLINE=1 node --test *.test.mjs lulus 179 tes, node audio.test.mjs web lulus. TRANSFER, BLOCKED_DOORS=all dan PARKING_RUSH lulus.
@@ -907,7 +911,7 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 UNDUHAN HTML OFFLINE PC DAN PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 791f0c8 (rilis 6A, 22.442.868 byte) dengan variasi lapak, gerak warga, pencahayaan, fasad dan etalase, suara lingkungan stereo, cuaca otomatis dan manual, lampu kendaraan NPC, rem, sein, lampu kota otomatis, pantulan di permukaan basah, waktu dan matahari dinamis, dealer dan garasi pribadi, misi harian, pengiriman truk, kontrak operator alat berat, panggilan damkar, pengiriman kurir, order ojek, dinas masinis, shift sopir BST, pekerjaan becak, dompet bersama, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 6b598b0 (rilis 6B, 22.456.802 byte) dengan Warung Sari, dompet v5, variasi lapak, gerak warga, pencahayaan, fasad dan etalase, suara lingkungan stereo, cuaca otomatis dan manual, lampu kendaraan NPC, rem, sein, lampu kota otomatis, pantulan di permukaan basah, waktu dan matahari dinamis, dealer dan garasi pribadi, misi harian, pengiriman truk, kontrak operator alat berat, panggilan damkar, pengiriman kurir, order ojek, dinas masinis, shift sopir BST, pekerjaan becak, dompet bersama, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - Riwayat versi sebelum Tahap 3 • Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
@@ -1082,7 +1086,8 @@ TAHAP 5 — WAKTU, CUACA, PENCAHAYAAN DAN SUARA LINGKUNGAN (5A–5E TERUJI DI CH
 TAHAP 6 — REALISME KOTA DAN NPC
 
 6A • Fasad, etalase, sepuluh lapak, gerak dan pakaian warga, optimasi bayangan dan HTML offline teruji di Chromium.
-6B • Warung Sari teruji di Chromium. Rilis HTML dan regresi masih berjalan.
+6B • Warung Sari, transaksi dompet v5 dan HTML mandiri teruji di Chromium.
+6C • Usulan minimarket, belum dimulai.
 
 - Peningkatan fasad bangunan.
 - Bangunan khas Solo yang lebih akurat.

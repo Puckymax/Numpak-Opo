@@ -1,4 +1,5 @@
-import { walletKey } from './src/economy.mjs'
+import { freightPay, hauls } from './src/freight.mjs'
+import { wallet, garageKey, walletKey } from './src/economy.mjs'
 import { forecastTouch } from './forecast-journey.mjs'
 import { solarControls } from './solar-journey.mjs'
 import { dealerJourney } from './dealer-journey.mjs'
@@ -47,7 +48,13 @@ async function run() {
       return 1
     }
   }
-  if (process.env.OFFLINE && (process.env.AMBIENCE_ONLY || process.env.SOLAR_ONLY || process.env.FORECAST_ONLY || process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
+  if (process.env.OFFLINE && process.env.WARUNG_ONLY) {
+    // Migrate a v4 wallet in the standalone build with networking disabled.
+    const account = wallet([], { getItem: () => null, setItem() {} })
+    account.credit(freightPay(hauls[0], 100, 0))
+    await p.addInitScript(([key, data]) => localStorage.setItem(key, JSON.stringify(data)), [garageKey, account.data])
+  }
+  if (process.env.OFFLINE && (process.env.WARUNG_ONLY || process.env.AMBIENCE_ONLY || process.env.SOLAR_ONLY || process.env.FORECAST_ONLY || process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)
@@ -99,6 +106,27 @@ async function run() {
   )
   assert(await p.locator('#load').isHidden(), errors.join('\n'))
   console.log('WebGL ready')
+  if (process.env.OFFLINE && process.env.WARUNG_ONLY) {
+    await click('#map')
+    await click('#goWarung')
+    await p.keyboard.down('Shift')
+    await p.keyboard.down('w')
+    for (let i = 0; i < 19; i++) await step()
+    await p.keyboard.up('w')
+    await p.keyboard.up('Shift')
+    assert.match(await p.innerText('#interact'), /Pesan makanan/)
+    await click('#interact')
+    await click('[data-dish="3"]')
+    await click('#payMeal')
+    assert.match(await p.innerText('.dishes'), /Sudah dibayar/)
+    const saved = key => p.evaluate(key => JSON.parse(localStorage.getItem(key)), key)
+    assert.equal((await saved(garageKey)).balance, 70000)
+    assert.equal((await saved(walletKey)).balance, 67000)
+    assert.deepEqual((await saved(walletKey)).meals, [0,0,0,1])
+    assert.deepEqual(errors, [])
+    console.log('Offline file, v4 backup, run and buy tea OK')
+    return
+  }
   if (process.env.AVENUE) {
     // Use the same map shortcuts as a player so the sight lines are reproducible.
     await shot('solo')

@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 6A](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,44 MB, versi gim dari [`791f0c8`](https://github.com/Puckymax/Numpak-Opo/commit/791f0c8650fb0397582efa0129512ea15ec82b2c)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 6B](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,46 MB, versi gim dari [`6b598b0`](https://github.com/Puckymax/Numpak-Opo/commit/6b598b0106bea427ccb3e03330efaa8460d621e0)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -12,13 +12,17 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6B • Warung Sari
 
+[![Warung Sari di dekat Ngarsopuro](docs/verifikasi/warung-6b/depan.jpg)](docs/verifikasi/warung-6b)
+
+[Galeri PC dan kontrol sentuh](docs/verifikasi/warung-6b) · [Ruang makan saat malam](docs/verifikasi/warung-6b/meja.jpg) · [Menu dan harga](docs/verifikasi/warung-6b/menu.jpg)
+
 Buka **M → Warung Sari** atau ikuti trotoar sisi utara Jl. Slamet Riyadi sekitar 26 m ke barat dari Ngarsopuro. Masuk lewat pintu tengah dengan **W** atau tombol maju. Tekan **C** untuk melihat dari mata pemain. Di depan kasir, tekan **X** atau ketuk **Pesan makanan**, pilih hidangan lalu konfirmasi harga. Keluar lewat pintu yang sama. **R** membawa pemain kembali ke samping kendaraan. Tekan **X** untuk naik.
 
 Warung ini fiktif. Nasi liwet Rp12.000, timlo Solo Rp10.000, serabi Rp5.000 dan es teh Rp3.000 dibayar dari hasil pekerjaan di gim. Pembelian menghasilkan konfirmasi dan mengurangi saldo. Belum ada efek lapar atau stamina.
 
 Dompet v5 menyalin simpanan v1–v4 saat pertama kali dibuka, lalu mencatat jumlah setiap makanan yang dibeli. Saldo berkurang sesuai harga, penghasilan misi, rating, garasi dan riwayat perjalanan tetap. Simpanan lama tidak dihapus. Lanjutkan bermain di versi terbaru agar progres konsisten.
 
-Jalankan `WARUNG=pc SHOTS=screenshots/warung-pc node journey.mjs` dan `WARUNG=touch SHOTS=screenshots/warung-touch node journey.mjs` setelah build dan server aktif. Keduanya memeriksa pintu, perabot, kasir, saldo kurang, pembatalan, pembayaran, keluar, kembali ke kendaraan dan muat ulang di Chromium. Unduhan HTML masih 6A.
+Jalankan `WARUNG=pc SHOTS=screenshots/warung-pc node journey.mjs` dan `WARUNG=touch SHOTS=screenshots/warung-touch node journey.mjs` setelah build dan server aktif. Keduanya memeriksa pintu, perabot, kasir, saldo kurang, pembatalan, pembayaran, keluar, kembali ke kendaraan dan muat ulang di Chromium. Uji HTML mandiri dengan `OFFLINE=1 WARUNG_ONLY=1 TEST_DPR=.33 node smoke.mjs`. Chromium menerima HTML dari hasil build melalui Playwright dengan jaringan dimatikan. Kebijakan cloud memblokir pembukaan langsung lewat `file://`. iPhone 14 Pro fisik belum diuji.
 
 ## Tahap 6A • Fasad dan kehidupan kota
 
@@ -108,7 +112,7 @@ Regresi 5A lulus di Chromium dengan 39 gambar HTML offline. Uji karier dan misi 
 
 ## Tahap 4J • Dealer kendaraan dan garasi pribadi
 
-Dompet v4 menyalin data versi sebelumnya tanpa menghapusnya. Saldo, hadiah misi, bintang dan lima transaksi terakhir tetap tersedia. Harga simulasi mengikuti skala upah di dalam gim. Sepeda menjadi kendaraan awal gratis. Pembelian menyimpan kepemilikan dan memotong saldo dalam satu penulisan tanpa mengurangi penghasilan misi.
+Sejak 6B, dompet v5 menyalin data versi sebelumnya tanpa menghapusnya. Saldo, hadiah misi, bintang dan lima transaksi terakhir tetap tersedia. Harga simulasi mengikuti skala upah di dalam gim. Sepeda menjadi kendaraan awal gratis. Pembelian menyimpan kepemilikan dan memotong saldo dalam satu penulisan tanpa mengurangi penghasilan misi.
 
 Buka **G** atau ketuk **Garasi**. Ada tiga pilihan.
 
@@ -135,7 +139,7 @@ Gunakan browser dan alamat gim yang sama untuk melanjutkan simpanan lokal. Jika 
 
 Hari berganti pukul 00.00 WIB sesuai jam perangkat. Selesaikan pekerjaan berbayar dari tiga profesi berbeda dan kumpulkan Rp100.000 dari pekerjaan untuk mendapat bonus Rp20.000. Masing-masing dari delapan profesi memberi Rp2.500 untuk penyelesaian pertama hari itu. Pekerjaan berulang tetap menambah penghasilan. Mulai hari kedua berturut-turut, bonus tambahan naik Rp5.000 per hari hingga Rp30.000. Hadiah yang belum diambil tetap tersedia setelah pergantian hari.
 
-Dompet v3 menyalin saldo, jumlah perjalanan, bintang dan lima transaksi terakhir dari v2 atau v1 tanpa menghapus data lama. Transaksi lama tidak dihitung sebagai misi baru. Hadiah tidak menambah penghasilan misi, jumlah perjalanan atau bintang.
+Dompet v5 menyalin saldo, jumlah perjalanan, bintang dan lima transaksi terakhir dari versi lama tanpa menghapusnya. Transaksi lama tidak dihitung sebagai misi baru. Hadiah tidak menambah penghasilan misi, jumlah perjalanan atau bintang.
 
 Tekan **4 → Misi harian** atau ketuk **Pekerjaan → Misi harian**. Pilih profesi dari panel. Tanda centang menunjukkan profesi yang sudah menghasilkan uang hari ini. Titik kuning di tombol Pekerjaan menandakan ada hadiah. **Klaim** memindahkan seluruh bonus yang tersedia ke saldo. Kamu boleh mengambil sebagian hadiah lebih awal dan kembali setelah menyelesaikan pekerjaan lain.
 
@@ -887,7 +891,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 6B aktif** • Warung Sari lulus uji keyboard dan sentuh di Chromium. Regresi dan rilis HTML masih berjalan.
+**Tahap 6B selesai di Chromium** • Warung Sari tersedia di web dan HTML mandiri. Usulan 6C adalah satu minimarket yang bisa dimasuki dengan rak, antrean dan kasir. Ukur biaya render dan uji akses sebelum menambah cabang.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
