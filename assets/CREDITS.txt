@@ -117,3 +117,39 @@ CC BY-SA 4.0 • https://creativecommons.org/licenses/by-sa/4.0/
 klakson-rel — CC203 Horn.wav by GETAS Productions
 https://commons.wikimedia.org/wiki/File:CC203_Horn.wav
 The adapted audio file assets/sfx/klakson-rel.mp3 is also licensed CC BY-SA 4.0.
+
+5E • Rekaman lingkungan (assets/sfx/alam-*.mp3)
+CC0 1.0 • https://creativecommons.org/publicdomain/zero/1.0/
+Rekaman mewakili suasana permainan dan berasal dari berbagai lokasi di luar Solo.
+Diolah menjadi mono 32 kHz MP3 64 kb/s, tapis frekuensi rendah dan penyesuaian
+level dengan FFmpeg (loudnorm -22 LUFS, batas -4 dBTP). Waktu relatif terhadap
+salinan sumber berikut. Pemutar membaurkan ujung loop setelah dekode.
+
+Salinan Freesound CC0 dari Civitas (16 detik per potongan)
+https://github.com/reneodlt/civitas/blob/cd618f4cc77595e792501e7b234e2824c2c55064/packages/client/src/audio/CREDITS.md
+alam-gerimis • rain-light.opus • Rain light 2 (rural) • jmbphilmes
+https://freesound.org/s/200273/
+alam-deras • rain-heavy.opus • Heavy Rain and gutter.WAV • barkenov
+https://freesound.org/s/640651/
+alam-pasar • market.opus • Street Market in Sri Lanka • florianreichelt
+https://freesound.org/s/423449/
+alam-stasiun • station-hall.opus • EustonStation_ST.wav • habbis92
+https://freesound.org/s/256626/
+alam-lalu-lintas • traffic.opus • Traffic medium city dry road xy 120 degrees recording.wav • nickpursehouse
+https://freesound.org/s/110309/
+
+Salinan CC0 dari game-sfx-skill, SHA-256 sumber dicocokkan dengan katalog
+https://github.com/zhuxu317/game-sfx-skill/blob/7da7706b1afaed7a0620878203c302c022c3be18/catalog.csv
+alam-kabin • city_cabin_rain.ogg 17–29 s • hujan di kabin mobil • inchadney
+alam-jalan-basah • city_cabin_rain.ogg 52,6–56,4 s • kendaraan lewat saat hujan,
+ditapis di atas 550 Hz untuk lapisan suara desis roda • inchadney
+https://freesound.org/people/inchadney/sounds/132852/
+alam-angin • nature_miguel_wind.ogg 25–41 s • Strong Wind and Trees 1 • Joseph Sardin
+https://bigsoundbank.com/strong-wind-and-trees-1-s1450.html
+alam-burung • nature_tropical_birds.ogg 12–32 s • burung di Thailand • kyles
+https://freesound.org/people/kyles/sounds/177654/
+alam-serangga • nature_night_cicadas.ogg 30–46 s • serangga malam di Meksiko • felix.blume
+https://freesound.org/people/felix.blume/sounds/328293/
+alam-percikan • foley_splash-01.wav 0–0,9 s • splash_04.ogg • rubberduck
+https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+Desis dan percikan merupakan campuran rekaman kendaraan lewat dan air.

@@ -98,11 +98,17 @@ export function hornClip(id) {
   const name = id === 'bus' ? 'bst' : id === 'rail' ? 'rel' : horns[id]
   return name && 'klakson-' + name
 }
-const events = new Set(['bus-air', 'open', 'close', 'step-a', 'step-b'])
+const events = new Set(['bus-air', 'open', 'close', 'step-a', 'step-b', 'alam-percikan'])
 export function soundscape(asset, onError, context = new AudioContext()) {
   const master = context.createGain()
   master.gain.value = 0
   master.connect(context.destination)
+  const outside = context.createBiquadFilter()
+  outside.type = 'lowpass'
+  outside.frequency.value = 19000
+  outside.Q.value = -3
+  outside.connect(master)
+  const field = new Map()
   const buffers = new Map(),
     looping = new Map(),
     shots = new Set()
@@ -132,7 +138,7 @@ export function soundscape(asset, onError, context = new AudioContext()) {
     }
     return buffers.get(name)
   }
-  function play({ buffer, start }, volume, rate, loop) {
+  function play({ buffer, start }, volume, rate, loop, ambient) {
     const source = context.createBufferSource()
     const node = context.createGain()
     source.buffer = buffer
@@ -140,11 +146,17 @@ export function soundscape(asset, onError, context = new AudioContext()) {
     if (loop) source.loopStart = start
     source.playbackRate.value = rate
     node.gain.value = volume
-    source.connect(node).connect(master)
-    const item = { source, gain: node.gain }
+    source.connect(node)
+    let panner
+    if (ambient) {
+      panner = context.createStereoPanner()
+      node.connect(panner).connect(ambient === 'alam-kabin' ? master : outside)
+    } else node.connect(master)
+    const item = { source, gain: node.gain, panner }
     source.onended = () => {
       shots.delete(item)
       node.disconnect()
+      panner?.disconnect()
     }
     source.start()
     return item
@@ -155,11 +167,11 @@ export function soundscape(asset, onError, context = new AudioContext()) {
       if (clip && enabled && generation === current) shots.add(play(clip, volume, 1, false))
     })
   }
-  function fade(item) {
+  function fade(item, duration = 0.012) {
     if (!item.source) return
     const now = context.currentTime
-    item.gain.setTargetAtTime(0, now, 0.012)
-    item.source.stop(now + 0.085)
+    item.gain.setTargetAtTime(0, now, duration)
+    item.source.stop(now + 7 * duration)
   }
   let horn, lastHorn = -Infinity
   function honk(id) {
@@ -188,7 +200,56 @@ export function soundscape(asset, onError, context = new AudioContext()) {
     looping.clear()
     stepDistance = 0
   }
+  // Keep the landscape continuous across vehicle changes. A late decode
+  // must not restart a loop after leaving an area, muting or pausing.
+  let inside = false, inWater = false, nextSplash = 0
+  function tune(item, now) {
+    item.gain.setTargetAtTime(item.volume, now, 0.11)
+    item.panner.pan.setTargetAtTime(item.pan, now, 0.085)
+    item.source.playbackRate.setTargetAtTime(item.rate, now, 0.09)
+  }
+  function environment({ layers, cabin, splash }) {
+    if (!enabled) return
+    const now = context.currentTime
+    if (inside !== cabin) {
+      inside = cabin
+      outside.frequency.setTargetAtTime(cabin ? 1550 : 19000, now, 0.09)
+    }
+    for (const [name, item] of field) {
+      if (layers.some(layer => layer.name === name)) continue
+      field.delete(name)
+      fade(item, 0.08)
+    }
+    for (const { name, gain, rate, pan } of layers) {
+      let item = field.get(name)
+      if (!item) {
+        item = {}
+        field.set(name, item)
+        load(name).then(clip => {
+          if (field.get(name) !== item) return
+          if (!clip) return field.delete(name)
+          Object.assign(item, play(clip, 0, item.rate, true, name))
+          tune(item, context.currentTime)
+        })
+      }
+      item.volume = gain * (cabin && name !== 'alam-kabin' ? 0.34 : 1)
+      item.pan = pan
+      item.rate = rate
+      if (item.source) tune(item, now)
+    }
+    if (splash < 0.18) inWater = false
+    if (!inWater && splash > 0.38) {
+      inWater = true
+      if (now >= nextSplash) {
+        once('alam-percikan', 0.42 * splash * (cabin ? 0.34 : 1))
+        nextSplash = now + 0.75
+      }
+    }
+  }
   function silence() {
+    for (const item of field.values()) fade(item)
+    field.clear()
+    inWater = false
     master.gain.setTargetAtTime(0, context.currentTime, 0.012)
     reset()
   }
@@ -256,6 +317,7 @@ export function soundscape(asset, onError, context = new AudioContext()) {
   }
   return {
     update,
+    environment,
     honk,
     silence,
     preload: (names) => Promise.all(names.map(load)),

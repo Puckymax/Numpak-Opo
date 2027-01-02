@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 5E • Suara lingkungan nyata
+
+Sebelas potongan [rekaman CC0 dan kredit sumber](assets/CREDITS.txt) menambah suara angin di pepohonan, kicau burung, serangga, lalu lintas, pasar, stasiun, gerimis, hujan deras, hujan di kabin, jalan basah dan percikan. Rekaman berasal dari berbagai negara, termasuk suasana pasar di Sri Lanka dan Stasiun Euston di London. Desis ban dan percikan memadukan rekaman kendaraan lewat saat hujan dengan suara air. Pemutar dan aset sudah diuji terpisah. Integrasi peta dan rilis HTML menyusul.
+
 ## Tahap 5D • Cuaca dinamis
 
 Tekan **6**, pilih **Jeda → Atur cuaca** atau tahan ikon cuaca selama setengah detik. Pilih **Cerah**, **Berawan**, **Mendung**, **Gerimis**, **Hujan deras** atau **Otomatis**, lalu tekan **Terapkan**.
@@ -1074,7 +1078,7 @@ Tekan **Z** atau ketuk ikon terompet untuk membunyikan klakson sekali. Tombol in
 
 Jalankan `HORNS_ONLY=1 TEST_DPR=.6 node smoke.mjs` dan ulangi dengan `OFFLINE=1`. Tes ini mengamati sumber audio yang diputar oleh gim setelah tombol disentuh atau Z ditekan, termasuk [Sport GT di layar potret](docs/verifikasi/klakson-potret.jpg) dan [klakson damkar saat sirene aktif](docs/verifikasi/damkar-sirene.jpg). Pada layar hingga 420 piksel, bilah kontrol memakai lebar penuh.
 
-Ada 47 file MP3 termasuk 12 potongan rekaman klakson dan bel. Ketiga motor menggunakan potongan berbeda dari klakson MZ ETZ250. Sepeda, becak dan skateboard memakai bel sepeda. Excavator menggunakan klakson industri, damkar memakai Whelen, BST memakai klakson bus sekolah dan Batara Kresna memakai rekaman lokomotif CC203. Ini pendekatan bunyi untuk gim. Atribusi dan lisensi tiap berkas ada di [kredit rekaman](assets/CREDITS.txt).
+Ada 58 file MP3 termasuk 12 potongan rekaman klakson dan bel. Ketiga motor menggunakan potongan berbeda dari klakson MZ ETZ250. Sepeda, becak dan skateboard memakai bel sepeda. Excavator menggunakan klakson industri, damkar memakai Whelen, BST memakai klakson bus sekolah dan Batara Kresna memakai rekaman lokomotif CC203. Ini pendekatan bunyi untuk gim. Atribusi dan lisensi tiap berkas ada di [kredit rekaman](assets/CREDITS.txt).
 
 Suara bus berasal dari rekaman bus tingkat London, pelepasan tekanan udara kendaraan lain dan pintu kereta.
 

@@ -1,4 +1,5 @@
 // Run the production mixer through Chromium's audio graph without a sound card.
+import { ambience } from './src/ambience.mjs'
 import { chromium } from 'playwright'
 import { readFileSync, readdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -22,7 +23,7 @@ try {
       )
   } else await p.goto('http://localhost:3000/assets/CREDITS.txt')
   const result = await p.evaluate(
-    async ({ assets, files, code }) => {
+    async ({ assets, files, code, mixes }) => {
       const { soundscape, hornClip } = await import(
         'data:text/javascript;charset=utf-8,' + encodeURIComponent(code)
       )
@@ -60,6 +61,7 @@ try {
         ['foot', 2, 0, false, false, null, 0.89],
         ['foot', 5, 0, false, false, null, 1.4],
         ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 'bus', 'rail'].map(id => [id, 0, 0, false, false, 'horn']),
+        ...mixes.map(mix => ['ambient', mix]),
         ['mute'],
       )
       const interval = 0.22,
@@ -94,7 +96,10 @@ try {
       for (const [i, args] of states.entries()) {
         ctx.suspend(i * interval).then(async () => {
           if (args[0] === 'mute') mixer.enable(false)
-          else if (args[5] === 'horn') {
+          else if (args[0] === 'ambient') {
+            mixer.update('foot', 0, 0, false, false)
+            mixer.environment(args[1])
+          } else if (args[5] === 'horn') {
             if (!mixer.honk(args[0]) || mixer.honk(args[0])) errors.push('repeat ' + args[0])
             await Promise.resolve()
             if (!seen.has(hornClip(args[0]))) errors.push('horn ' + args[0])
@@ -116,7 +121,15 @@ try {
       }
       return { peak, tail, missing: files.filter((n) => !seen.has(n)), errors, energy }
     },
-    { assets, files, code: readFileSync('src/sfx.mjs', 'utf8') },
+    {
+      assets, files, code: readFileSync('src/sfx.mjs', 'utf8'),
+      mixes: [
+        ambience({minute:380, market:{level:1, pan:-.6}, traffic:1}),
+        ambience({minute:1380, station:{level:1, pan:.6}}),
+        ambience({minute:620, rain:.25, water:.5, tyres:true, speed:13}),
+        ambience({minute:600, rain:1, water:1, cabin:true, tyres:true, speed:15, puddle:1}),
+      ],
+    },
   )
   console.log(offline ? 'Offline' : 'HTTP', files.length, 'MP3', result)
   assert.deepEqual(result.errors, [])
