@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 3K](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,61 MB, versi gim dari [`1ea97bc`](https://github.com/Puckymax/Numpak-Opo/commit/1ea97bc4a62bb866aa7cf3c931c4bed6f9307143)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 4A](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,62 MB, versi gim dari [`b768ca0`](https://github.com/Puckymax/Numpak-Opo/commit/b768ca083f78e6be43a517aa1c318e6389db440e)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -12,6 +12,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 4A • Pengemudi becak dan dompet
 
+[Galeri 11 gambar](docs/verifikasi/becak-4a) · [Rute dekat](docs/verifikasi/becak-4a/pekerjaan.jpg) · [Rute jauh](docs/verifikasi/becak-4a/jauh.jpg) · [Struk](docs/verifikasi/becak-4a/struk.jpg) · [Riwayat](docs/verifikasi/becak-4a/riwayat.jpg)
+
+![Mengantar penumpang ke Pasar Pon](docs/verifikasi/becak-4a/antar.jpg)
+
 Tekan **4** atau ketuk **Kerja becak** saat mengemudi. Pilih **Jarak dekat** atau **Jarak jauh**, lalu pilih baris perjalanan. Kamu langsung pindah ke pangkalan dengan penumpang di becak. Ikuti garis kuning, berhenti paling jauh 8 meter dari penanda **TURUN** dan tekan **B** atau ketuk **Antar**. Setelah menerima bayaran, pilih **Cari penumpang** atau **Jalan bebas**. Buka **Riwayat** untuk memeriksa saldo dan rata-rata penilaian. Saat mengantar, menu ini memungkinkan pembatalan tanpa bayaran.
 
 Tarif simulasi terdiri dari Rp5.000 ditambah Rp500 per 25 meter rute yang dibulatkan ke kelipatan terdekat. Harga ditentukan sebelum berangkat. Rating awal lima bintang berkurang satu untuk setiap benturan mulai 2 m/s dengan jeda dua detik, dan satu jika jarak kayuh melebihi 135% rute. Nilai minimum satu. Tip lima bintang Rp2.000 dan empat bintang Rp1.000. Menunggu di jalan tidak mengurangi nilai.
@@ -19,6 +23,8 @@ Tarif simulasi terdiri dari Rp5.000 ditambah Rp500 per 25 meter rute yang dibula
 Saldo rupiah gim, jumlah perjalanan, total bintang dan lima transaksi terakhir disimpan di localStorage setelah penumpang turun. Pekerjaan aktif tidak dipulihkan saat dimuat ulang. Jika penyimpanan diblokir, penuh atau rusak, hasil baru hanya berlaku selama sesi itu. Uji dengan `node --test economy.test.mjs transit.test.mjs`.
 
 Setelah build, jalankan server lokal lalu `JOBS=1 SHOTS=screenshots/jobs node journey.mjs` untuk menguji pembatalan, delapan perjalanan dan pemulihan saldo setelah memuat ulang. Untuk HTML mandiri, gunakan `OFFLINE=1 JOBS_ONLY=1 SHOTS=screenshots/jobs-m node smoke.mjs`. Penyimpanan mengikuti browser dan asal halaman. Gunakan browser dan lokasi berkas yang sama. Membuka salinan baru atau menghapus data browser dapat membuat dompet tampak kosong.
+
+**Hasil 4A** • Delapan perjalanan selesai di Chromium PC dengan kemudi, gas dan rem pada jam simulasi dipercepat. Saldo Rp110.000 dengan tip maksimum dan riwayat bertahan setelah pemuatan ulang. HTML mandiri lulus uji pemilihan rute dan pembatalan tanpa jaringan di Chromium dengan emulasi sentuh. Ukuran yang diperiksa meliputi 393 × 793, 793 × 393, 320 × 568 dan 568 × 320. Lingkungan uji memblokir pembukaan langsung melalui file:// sehingga Playwright menyajikan isi berkas. Ponsel fisik belum diuji.
 
 ## Tahap 3K • Batara Kresna
 
@@ -583,12 +589,12 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Sesudah 3K** • Prioritas roadmap berikutnya adalah pekerjaan dan ekonomi di Tahap 4.
+**Sesudah 4A** • Usulan Tahap 4B adalah pekerjaan sopir BST di lima halte dengan pendapatan yang terhubung ke dompet pemain.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
 3. **Kereta.** Perbaiki detail fasad tiap stasiun, keberadaan palang di lapangan dan lingkungan sekitar jalur. Periksa performa di ponsel fisik.
-4. **Misi dan progres tersimpan.** Beri pemain pilihan pekerjaan antarmoda, tarif, penilaian ketepatan waktu dan penyimpanan lokal. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
+4. **Misi dan progres tersimpan.** Perluas sistem tarif, penilaian dan penyimpanan lokal dari pekerjaan becak ke moda lain. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
 
 ## Pertokoan dan trotoar
 
