@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 6E](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,51 MB, versi gim dari [`9f35c80`](https://github.com/Puckymax/Numpak-Opo/commit/9f35c805ac19f968c0f286fb63bfef1146b0debd)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 6F](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,52 MB, versi gim dari [`3c03897`](https://github.com/Puckymax/Numpak-Opo/commit/3c038973c261cd0b477a3a9836ce071ff5a68338)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -17,6 +17,8 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 ![Antrean belok kanan dari Gatot Subroto](docs/verifikasi/koridor-6f/gatot.jpg)
 
 Tekan **M → Zebra Cross** di luar perjalanan aktif. Perhatikan motor dan mobil yang menyeberangi rel dari Jl. Gatot Subroto, lalu belok kanan ke lajur dalam. Dari seberang, kendaraan Jl. Diponegoro mendapat giliran sendiri. Ikuti kendaraan di lajur kiri menuju Gladag melewati halte Pasar Pon. Sebagian berbelok ke utara di Jl. Teuku Umar. Bila lajur tujuan penuh, kendaraan menunggu sebelum simpang. Lampu Teuku Umar bisa memperpanjang hijau hingga tujuh detik untuk membantu mengurai antrean atau melayani BST.
+
+**Rilis 6F** • 218 tes otomatis dan regresi HTML offline di Chromium lulus. Pada uji kepadatan, seluruh 24 kendaraan termasuk BST melewati simpang kedua setelah hambatan dibuka. Jarak minimum antrean 1,10 meter.
 
 ## Tahap 6E • Simpang Ngarsopuro
 
@@ -961,7 +963,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**6F dalam pengembangan** • Simpang Ngarsopuro dan Teuku Umar. Jalankan `node --test corridor.test.mjs junction.test.mjs` untuk memeriksa prioritas kereta, pemisahan arus, antrean per lajur dan perpanjangan lampu hijau.
+**Usulan 6G** • Variasikan kepadatan jam sibuk dan jam sepi di koridor Ngarsopuro–Teuku Umar. Jalankan `node --test corridor.test.mjs junction.test.mjs` untuk memeriksa prioritas kereta, pemisahan arus, antrean per lajur dan perpanjangan lampu hijau.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
