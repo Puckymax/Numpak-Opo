@@ -1,3 +1,4 @@
+import { danarHadi, passingZone } from './passing-zones.mjs'
 import { advanceChange, changeRoom, planChange, roadBody, sharesLane } from './lane-change.mjs'
 import { trafficDemand } from './density.mjs'
 import { arrive, advanceBranch, advanceExit, exitBlocked, follow } from './junction.mjs'
@@ -2087,7 +2088,7 @@ async function main() {
             el = 0.046
             zoom = 1.19
           } else if (i === 0 || i === 4 || i === 5) {
-            resetAt(i === 0 ? -729 : i === 4 ? -595 : -394)
+            resetAt(i === 0 ? -729 : i === 4 ? -595 : danarHadi.arrival)
             // Move the chase camera clear of the rank directly behind the car.
             az = -PI / 2 + (i === 0 ? 0.18 : 0.29)
             el = 0.165
@@ -3001,7 +3002,8 @@ async function main() {
       }
       const dir = Math.sign(car.spd)
       const lights = car.lampKind && (car.lamps ??= lampState())
-      if (car.pass || car.change || parkedLane || (stopped && playerLane))
+      const passing = dir > 0 && passingZone(car.X)
+      if (car.pass || car.change || (passing && (parkedLane || (stopped && playerLane))))
         planChange(car, traffic, parkedLane, playerLane, stopped, emergency, climate.moisture, dt)
       const [cx, cz, tx, tz] = world.mainAt(car.X, (car.change?.offset ?? car.offset) - dir * (lights?.shift ?? 0))
       const ahead = ((x - cx) * tx + (z - cz) * tz) * dir
@@ -3055,8 +3057,7 @@ async function main() {
         spaceLeft = Math.min(spaceLeft, crossing.distance(car, spaceLeft))
       // Queue discharge wave: ease away from a stop, retaining the existing
       // absolute safe-distance cap. BST uses its own throttle and brake model.
-      const passingZone = dir > 0 && car.X > -506 && car.X < -340
-      if (lights && !car.stops && (passingZone || car.feeder || (car.X > 137 && car.X < 380))) {
+      if (lights && !car.stops && (passing || car.feeder || (car.X > 137 && car.X < 380))) {
         const cruise = car.change
           ? Math.min(car.spd, Math.max(7 - climate.moisture, (lights.speed ?? car.spd) - dt * 2))
           : Math.abs(car.spd)

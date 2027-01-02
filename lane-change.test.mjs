@@ -1,4 +1,7 @@
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { danarHadi, jawaGambir, passingZone } from './src/passing-zones.mjs'
+import { busStops } from './src/bus-sim.mjs'
 import assert from 'node:assert/strict'
 import { lampState, updateLamps } from './src/npc-lamps.mjs'
 import { advanceChange, planChange, changeRoom, sharesLane, roadBody } from './src/lane-change.mjs'
@@ -128,50 +131,60 @@ function drive(car, obstacle, dt, others = [], wet = 0) {
   updateLamps(car.lamps, dt, car.spd, Infinity, false, side)
 }
 
-for (const bike of [false, true])
-  test((bike ? 'Motor' : 'Mobil') + ' menyelesaikan dua manuver terpisah di beberapa laju bingkai', () => {
-    for (const dt of [0.01, 0.016, 0.033, 0.08])
-      for (const speed of [6, 9, 11]) {
-        const car = driver(bike)
-        car.spd = speed
-        const origin = car.offset
-        const obstacle = { ...parked, side: origin }
-        let warnings = 0,
-          returning = false,
-          lat = origin,
-          started = false
-        for (let i = 0; i < 22 / dt; i++) {
-          const before = car.X
-          drive(car, obstacle, dt, [], bike ? 1 : 0)
-          const s = car.change?.offset ?? car.offset
-          assert(Math.abs(s - lat) <= 0.25 * speed * dt + 1e-6)
-          lat = s
-          if (car.pass) {
-            started = true
-            assert.equal(car.pass.lane, origin)
-            if (!car.change) assert.equal(car.lamps.side, 0)
-            else {
-              assert(before - car.half >= obstacle.X + obstacle.half + 12)
-              assert.equal(car.lamps.side, bike ? -1 : 1)
-              if (!car.change.moving) warnings += dt
-              else {
-                returning = true
-                assert(warnings >= 1.2 - 1e-8)
-                assert(sharesLane(car, driver(bike)))
-                assert(sharesLane(driver(!bike), car))
+for (const [name, zone] of [
+  ['Danar Hadi', danarHadi],
+  ['Jawa 4–Gambir Anom', jawaGambir],
+])
+  for (const bike of [false, true])
+    test(
+      name +
+        ' • ' +
+        (bike ? 'Motor' : 'Mobil') +
+        ' menyelesaikan dua manuver terpisah di beberapa laju bingkai',
+      () => {
+        for (const dt of [0.01, 0.016, 0.033, 0.08])
+          for (const speed of [6, 9, 11]) {
+            const car = driver(bike, zone.arrival - 44)
+            car.spd = speed
+            const origin = car.offset
+            const obstacle = { ...parked, X: zone.arrival, side: origin }
+            let warnings = 0,
+              returning = false,
+              lat = origin,
+              started = false
+            for (let i = 0; i < 22 / dt; i++) {
+              const before = car.X
+              drive(car, obstacle, dt, [], bike ? 1 : 0)
+              const s = car.change?.offset ?? car.offset
+              assert(Math.abs(s - lat) <= 0.25 * speed * dt + 1e-6)
+              lat = s
+              if (car.pass) {
+                started = true
+                assert.equal(car.pass.lane, origin)
+                if (!car.change) assert.equal(car.lamps.side, 0)
+                else {
+                  assert(before - car.half >= obstacle.X + obstacle.half + 12)
+                  assert.equal(car.lamps.side, bike ? -1 : 1)
+                  if (!car.change.moving) warnings += dt
+                  else {
+                    returning = true
+                    assert(warnings >= 1.2 - 1e-8)
+                    assert(sharesLane(car, driver(bike)))
+                    assert(sharesLane(driver(!bike), car))
+                  }
+                }
+              } else if (started) {
+                assert(returning && !car.change)
+                assert.equal(car.lamps.side, 0)
+                assert.equal(car.offset, origin)
+                assert(car.X + car.half <= zone.finish)
+                break
               }
             }
-          } else if (started) {
-            assert(returning && !car.change)
-            assert.equal(car.lamps.side, 0)
-            assert.equal(car.offset, origin)
-            assert(car.X + car.half <= -337)
-            break
+            assert(returning && !car.pass)
           }
-        }
-        assert(returning && !car.pass)
-      }
-  })
+      },
+    )
 
 function passed(bike = false, X = -377) {
   const car = driver(bike, X)
@@ -248,4 +261,85 @@ test('Manuver kembali yang sudah berjalan mempertahankan posisinya saat direm', 
   for (let i = 0; i < 110; i++) drive(car, parked, 0.02)
   assert.equal(car.offset, -2.05)
   assert(!car.pass && !car.change)
+})
+
+test('Dua ruas terpisah dan area simpang, zebra cross serta halte tetap di luar batas', () => {
+  for (const X of [-985, -665, -540, -296, -16, 212, 353, 482, 960]) {
+    for (let dx = -30; dx <= 22; dx++) assert.equal(passingZone(X + dx), null)
+  }
+  for (const X of [...busStops.map((s) => s.X), -882, 298]) {
+    for (let dx = -25; dx <= 25; dx++) assert.equal(passingZone(X + dx), null)
+  }
+  for (const X of [-233.4, -120.6, -97.5, -62.5]) assert(!passingZone(X))
+  for (const zone of [danarHadi, jawaGambir]) {
+    assert.equal(passingZone(zone.arrival), zone)
+    assert(!passingZone(zone.start - 0.01) && !passingZone(zone.finish + 0.01))
+    assert(!plan(driver(false, zone.start - 0.01), [], { ...parked, X: zone.start + 42 }))
+    assert(!plan(driver(false, zone.finish - 46), [], { ...parked, X: zone.finish - 7 }))
+  }
+})
+
+test('Peta Solo • Jalan 14 m, rel di selatan dan tidak ada akses potong pada ruas tambahan', () => {
+  const { roads, rails } = JSON.parse(readFileSync(new URL('./assets/solo.json', import.meta.url)))
+  const { start, finish } = jawaGambir
+  const segments = (p) => p.slice(1).map(([u, v], i) => [...p[i], u, v])
+  const road = roads
+    .filter(([name, width]) => name === 'Jl. Slamet Riyadi' && width === 14)
+    .flatMap(([, , p]) => segments(p))
+  const at = (lines, X) => {
+    const [x, z, u, v] = lines.find(([x, , u]) => x <= X && X < u)
+    return z + ((v - z) * (X - x)) / (u - x)
+  }
+  const rail = segments(rails[0])
+  for (let X = start; X <= finish; X += 0.5) {
+    const z = at(road, X)
+    assert(at(rail, X) - z > 6)
+    assert(Math.abs(at(road, X + 0.5) - z) < 0.18)
+  }
+  // Check both clipped endpoints of every intersecting segment, including
+  // side roads whose endpoints are both outside the test area.
+  for (const [name, , points] of roads) {
+    if (name === 'Jl. Slamet Riyadi') continue
+    for (const [x, z, u, v] of segments(points)) {
+      const left = Math.max(start, Math.min(x, u)),
+        right = Math.min(finish, Math.max(x, u))
+      if (left > right) continue
+      const samples = [left, right, ...road.map(([X]) => X).filter((X) => X > left && X < right)]
+      const distances =
+        x === u
+          ? [z - at(road, x), v - at(road, x)]
+          : samples.map((X) => z + ((v - z) * (X - x)) / (u - x) - at(road, X))
+      assert(Math.min(...distances) > 7 || Math.max(...distances) < -7, name)
+    }
+  }
+})
+test('Jawa 4 • Hambatan terlihat di luar batas, tetapi niat kembali tidak berpindah antar ruas', () => {
+  const c = passed(false, -166)
+  const tail = roadBody((x) => [x, 0, 1, 0], { x: -127, z: -2.05, angle: -Math.PI / 2, half: 3, width: 1 })
+  assert(tail && !passingZone(tail.X))
+  assert(!plan(c, [], null) && !c.pass)
+  const car = driver(false, -223)
+  assert(plan(car, [], { ...parked, X: jawaGambir.arrival }))
+  assert(!plan(car, [driver(true, -230)], { ...parked, X: jawaGambir.arrival }))
+})
+test('Jawa 4 • BST dari belakang dan kendaraan di depan tetap mendapat ruang', () => {
+  const obstacle = { ...parked, X: jawaGambir.arrival }
+  for (const other of [
+    { ...driver(true, -245), offset: -4.84, stops: [], half: 4.18 },
+    driver(true, -206),
+    driver(false, -201),
+  ]) {
+    const car = driver(false, -223)
+    assert(!plan(car, [other], obstacle))
+    assert.equal(car.offset, -2.05)
+  }
+})
+test('Jawa 4 • Pengemudi tetap di lajur baru bila ruang kembali terlalu pendek', () => {
+  const car = driver(false, -201)
+  for (let i = 0; i < 500; i++) {
+    drive(car, { ...parked, X: -157 }, 0.02)
+    assert.notEqual(car.lamps.side, 1)
+  }
+  assert.equal(car.offset, -5.35)
+  assert(!car.change && !car.pass)
 })

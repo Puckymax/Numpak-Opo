@@ -1,19 +1,17 @@
 import { parkingProjection } from './bus-sim.mjs'
+import { passingZone } from './passing-zones.mjs'
 import { inner } from './corridor.mjs'
 import { lane as outer } from './junction.mjs'
 
-// Eastbound Danar Hadi only. Keep both the obstacle and the manoeuvre
-// between the clear zones of the crossings at X -548 and -304.
 const announce = 1.2,
   length = 20,
-  // Keep the front bumper at least 33 m upstream of the next crossing.
-  finishBy = -337,
+  endBuffer = 8,
   clearance = 12
 
 // Project at the obstacle's own tangent. Using the driver's current
 // tangent 45 m upstream can place the obstacle in the wrong lane.
 export function roadBody(mainAt, body, speed = 0) {
-  if (!body || body.x < -500 || body.x > -290) return null
+  if (!body || !passingZone(body.x, 48)) return null
   const road = mainAt(body.x)
   const p = parkingProjection(road, body)
   return { X: body.x + road[3] * p.side, side: p.side, width: p.width, half: p.half, speed: Math.abs(speed) }
@@ -62,7 +60,7 @@ function returnClear(car, body, wet) {
   return gap >= Math.max(clearance, rearRoom(car, body.speed ?? 0, wet))
 }
 
-function candidate(car, traffic, parked, player, stopped, emergency, wet) {
+function candidate(car, traffic, parked, player, stopped, emergency, wet, zone) {
   if (emergency || car.lamps.shift || car.lamps.yieldTime) return
   if (car.pass) {
     if (car.X - car.half < car.pass.front + clearance || car.lamps.speed < 2) return
@@ -73,7 +71,7 @@ function candidate(car, traffic, parked, player, stopped, emergency, wet) {
   const width = car.half < 1 ? 0.65 : 1.2
   const to = car.offset === inner ? outer : inner
   const obstacle = covers(parked, car.offset, width) ? parked : stopped && player
-  if (!covers(obstacle, car.offset, width) || obstacle.X > -345) return
+  if (!covers(obstacle, car.offset, width) || obstacle.X > zone.finish - endBuffer) return
   const gap = obstacle.X - car.X - obstacle.half - car.half
   const remaining = Math.max(0, announce - (car.change?.time ?? 0))
   if (gap > 42 || gap < length + 2 + remaining * car.spd) return
@@ -94,24 +92,28 @@ function candidate(car, traffic, parked, player, stopped, emergency, wet) {
 // after the warning, so traffic already there retains priority.
 export function planChange(car, traffic, parked, player, stopped, emergency, wet, dt) {
   if (dt <= 0 || car.change?.moving) return
+  const zone = passingZone(car.X)
+  if (!zone || (car.pass && passingZone(car.pass.start) !== zone)) {
+    car.change = car.pass = null
+    return
+  }
   if (car.pass) {
     const remaining = Math.max(0, announce - (car.change?.time ?? 0))
     const finish = car.X + car.half + length + (remaining + dt) * car.spd
-    if (car.X < car.pass.start || car.offset === car.pass.lane || finish > finishBy) {
+    if (car.X < car.pass.start || car.offset === car.pass.lane || finish > zone.finish) {
       car.pass = null
       car.change = null
     }
   }
   if (
-    car.X < -505 ||
-    (!car.pass && car.X > -365) ||
+    (!car.pass && car.X > zone.finish - length - endBuffer) ||
     car.spd <= 0 ||
     car.feeder ||
     (car.lampKind !== 'car' && car.lampKind !== 'bike') ||
     (car.offset !== outer && car.offset !== inner)
   )
     return
-  const target = candidate(car, traffic, parked, player, stopped, emergency, wet)
+  const target = candidate(car, traffic, parked, player, stopped, emergency, wet, zone)
   if (!target) {
     // A lost gap during the return warning ends this attempt. Do not
     // keep switching the blinker back on while approaching the crossing.

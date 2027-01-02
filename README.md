@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 6J • Jawa 4–Gambir Anom
+
+Mobil dan motor NPC dapat menyalip lalu kembali di ruas kedua Jl. Slamet Riyadi arah timur. Ruas ini terletak di antara akses Jl. Jawa 4 dan Jl. Gambir Anom, sebelah timur simpang Gajah Mada. Batas manuver ditentukan dari data peta gim. Aturan sein, hak jalan BST dan pemeriksaan celah mengikuti Danar Hadi.
+
 ## Tahap 6I • Kembali ke lajur asal
 
 [Galeri 6I dan hasil pengujian](docs/verifikasi/kembali-6i) · [Motor menyusul dari belakang](docs/verifikasi/kembali-6i/batal-kembali.jpg) · [Menjelang zebra cross](docs/verifikasi/kembali-6i/dekat-zebra.jpg)
@@ -20,7 +24,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Coba **M → Danar Hadi** dan biarkan kendaraan berhenti. Setelah menyalip, mobil dan motor NPC dapat kembali ke lajur sebelumnya. Amati sein kedua yang mengarah ke sisi sebaliknya. Pengemudi menunggu sampai ada ruang setidaknya 12 meter antara bagian belakang kendaraannya dan ujung depan kendaraan yang disalip.
 
-NPC memeriksa kembali celah selama sein menyala. Jika ada kendaraan yang mengejar atau antrean di depan menutup celah, pengemudi membatalkan rencana kembali. Pengemudi juga tetap di lajur baru jika sisa ruas terlalu pendek untuk menyelesaikan manuver sebelum zebra cross. Perilaku ini masih terbatas pada arah timur dekat Danar Hadi.
+NPC memeriksa kembali celah selama sein menyala. Jika ada kendaraan yang mengejar atau antrean di depan menutup celah, pengemudi membatalkan rencana kembali. Pengemudi juga tetap di lajur baru jika sisa ruas terlalu pendek untuk menyelesaikan manuver sebelum zebra cross. Pada tahap 6I perilaku ini diuji di arah timur dekat Danar Hadi.
 
 **Rilis 6I** • 240 tes otomatis lulus. Pengujian Chromium mencakup kendaraan yang menyusul dari belakang, hujan malam, penyeberangan, BST, dua simpang dan perubahan kepadatan lalu lintas. HTML mandiri lulus uji Playwright tanpa jaringan. Chromium cloud memblokir akses langsung melalui `file://`. Uji fisik iPhone 14 Pro masih tertunda.
 
@@ -1013,7 +1017,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 6J** • Uji perpindahan lajur dan manuver kembali di satu ruas searah tambahan. Periksa geometri jalan, lokasi halte, penyeberangan dan simpang sebelum memilih ruas. Pertahankan perlindungan BST dan ulangi [pengujian 6H](docs/verifikasi/lajur-6h) serta [6I](docs/verifikasi/kembali-6i).
+**Tahap 6J** • Uji perpindahan lajur dan manuver kembali di ruas Jawa 4–Gambir Anom. Periksa geometri jalan, lokasi halte, penyeberangan dan simpang sebelum memilih ruas. Pertahankan perlindungan BST dan ulangi [pengujian 6H](docs/verifikasi/lajur-6h) serta [6I](docs/verifikasi/kembali-6i).
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
