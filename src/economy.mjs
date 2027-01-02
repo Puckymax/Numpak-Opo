@@ -1,3 +1,4 @@
+import { menu, mealCost } from './warung.mjs'
 import { initialGarage, owns, prices, spent, validGarage, validId } from './dealer.mjs'
 import { available, recordDaily, soloDay, today, validDaily } from './daily.mjs'
 import { validFreightReceipt } from './freight.mjs'
@@ -11,7 +12,8 @@ import { validShift } from './shift.mjs'
 export const legacyKey = 'numpak-opo:dompet:v1'
 export const previousKey = 'numpak-opo:dompet:v2'
 export const dailyKey = 'numpak-opo:dompet:v3'
-export const walletKey = 'numpak-opo:dompet:v4'
+export const garageKey = 'numpak-opo:dompet:v4'
+export const walletKey = 'numpak-opo:dompet:v5'
 const whole = (n) => Number.isSafeInteger(n) && n >= 0
 const formatter = new Intl.NumberFormat('id-ID')
 export const rupiah = (amount) => 'Rp' + formatter.format(amount)
@@ -108,7 +110,9 @@ function valid(data, jobs, legacy = false) {
     stars += item.stars
   }
   if (data.garage !== undefined && !validGarage(data.garage)) return false
-  const earnings = data.balance + spent(data.garage ?? initialGarage) - (data.daily?.paid ?? 0)
+  const gross = data.balance + spent(data.garage ?? initialGarage) + mealCost(data.meals)
+  if (!whole(gross)) return false
+  const earnings = gross - (data.daily?.paid ?? 0)
   if (!whole(earnings)) return false
   if (data.daily !== undefined && !validDaily(data.daily, data.count, earnings)) return false
   const earlier = data.count - data.history.length
@@ -127,13 +131,14 @@ export function wallet(jobs, storage, day = soloDay) {
   function read() {
     const raw = storage.getItem(walletKey)
     if (raw === null) {
-      const v3 = storage.getItem(dailyKey)
+      const v4 = storage.getItem(garageKey)
+      const v3 = v4 ?? storage.getItem(dailyKey)
       const v2 = v3 ?? storage.getItem(previousKey)
       const previous = v2 ?? storage.getItem(legacyKey)
       if (previous === null) return data
       const old = JSON.parse(previous)
       const legacy = v2 === null
-      if (old?.garage !== undefined || (v3 === null && old?.daily !== undefined) || !valid(old, jobs, legacy)) throw Error('Invalid legacy wallet')
+      if (old?.meals !== undefined || (v4 === null && old?.garage !== undefined) || (v3 === null && old?.daily !== undefined) || !valid(old, jobs, legacy)) throw Error('Invalid legacy wallet')
       // Untimed receipts from earlier versions are never replayed as today's work.
       data = legacy ? { ...old, history: old.history.map((item) => ({ ...item, kind: 'becak' })) } : old
       storage.setItem(walletKey, JSON.stringify(data))
@@ -170,6 +175,16 @@ export function wallet(jobs, storage, day = soloDay) {
   return {
     get garage() {
       return data.garage ?? initialGarage
+    },
+    buyMeal(id, expectedOrders) {
+      refresh()
+      if (!whole(id) || !menu[id]) return 'invalid'
+      const meals = data.meals?.slice() ?? menu.map(() => 0)
+      if (meals.reduce((sum,n) => sum+n,0) !== expectedOrders) return 'stale'
+      if (data.balance < menu[id].price) return 'funds'
+      meals[id]++
+      save({ ...data, balance: data.balance - menu[id].price, meals })
+      return 'bought'
     },
     purchase(id) {
       refresh()

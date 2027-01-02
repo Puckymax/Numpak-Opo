@@ -10,6 +10,12 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 6B • Warung Sari
+
+Fondasi warung simulasi di dekat Ngarsopuro sudah tersedia di kode. Dompet v5 menyalin simpanan v1–v4 saat pertama kali dibuka, lalu mencatat jumlah setiap makanan yang dibeli. Saldo berkurang sesuai harga, penghasilan misi, rating, garasi dan riwayat perjalanan tetap. Simpanan lama tidak dihapus. Lanjutkan bermain di versi terbaru agar progres konsisten.
+
+Interior dan interaksi masih dikembangkan. Unduhan HTML masih 6A.
+
 ## Tahap 6A • Fasad dan kehidupan kota
 
 ![Pembeli di bawah lampu angkringan](docs/verifikasi/kota-6a/lapak/malam.jpg)
@@ -877,7 +883,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 6B** • Mulai dari satu warung yang bisa dimasuki. Uji ambang pintu, kamera, interaksi dan biaya render di PC dan ponsel sebelum memperluas ke toko lain.
+**Tahap 6B aktif** • Mulai dari satu warung yang bisa dimasuki. Uji ambang pintu, kamera, interaksi dan biaya render di PC dan ponsel sebelum memperluas ke toko lain.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

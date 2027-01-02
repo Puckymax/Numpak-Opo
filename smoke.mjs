@@ -1,3 +1,4 @@
+import { walletKey } from './src/economy.mjs'
 import { forecastTouch } from './forecast-journey.mjs'
 import { solarControls } from './solar-journey.mjs'
 import { dealerJourney } from './dealer-journey.mjs'
@@ -399,7 +400,7 @@ async function run() {
     await press('#switchDuty')
     await step()
     assert.match(await p.innerText('#duty'),/PENUMPANG/)
-    assert.equal(await p.evaluate(()=>localStorage.getItem('numpak-opo:dompet:v4')),null)
+    assert.equal(await p.evaluate(key=>localStorage.getItem(key), walletKey),null)
     assert.deepEqual(errors,[])
     return
   }
@@ -451,7 +452,7 @@ async function run() {
     await step()
     assert(await p.locator('#shiftData').isHidden())
     assert(await p.locator('#alight').isVisible())
-    assert.equal(await p.evaluate(() => localStorage.getItem('numpak-opo:dompet:v4')), null)
+    assert.equal(await p.evaluate(key => localStorage.getItem(key), walletKey), null)
     assert.deepEqual(errors, [])
     return
   }
