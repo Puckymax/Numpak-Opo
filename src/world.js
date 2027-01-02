@@ -1,3 +1,4 @@
+import { buildMarket } from './market-view'
 import { buildWarung } from './warung-view'
 import { stalls as menus, paintMenus, cart } from './angkringan.mjs'
 import { southernRail } from './batara-south'
@@ -1185,6 +1186,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
   sukoharjo(data.sukoharjo, districtKit)
   wonogiri(data.wonogiri, districtKit)
   southernRail(network, { ...districtKit, along })
+  const market = buildMarket(scene, mainAt, {texture, lamp, furniture, compact})
   const warung = buildWarung(mainAt, { quad, tri, bar, mat, texture, lamp, furniture })
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
@@ -1258,6 +1260,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
     materials: mats,
     fixtures,
     warung,
+    market,
     roadsideTrees,
     furniture,
     shelterBlocked: shelterParking(stops, mainAt, furniture, busStops),
@@ -1269,6 +1272,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
     benches,
     blocked,
     show(x, z, clock = 0) {
+      market.show(x, z)
       this.illuminate?.(x, z)
       if (x < -7800) kartasuraSignals(clock)
       showTrees(x, z)

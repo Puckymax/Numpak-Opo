@@ -67,3 +67,44 @@ test('Belanja tidak sah tidak menimpa simpanan', () => {
     assert.equal(store.get(walletKey), raw)
   }
 })
+
+import { minimarket } from './src/minimarket.mjs'
+const site = () => minimarket(() => [44, -20, 0.8, 0.6])
+test('Pintu otomatis membuka dari dua sisi dan menunggu pemain keluar', () => {
+  const m = site()
+  for (const side of [-1, 1]) {
+    assert(m.door(...m.at(0, 0), 0.29))
+    m.advance(0.5, ...m.at(0, side * 2))
+    assert(!m.door(...m.at(0, 0), 0.29))
+    m.advance(2, ...m.at(0.9, 0))
+    assert.equal(m.opening, 1)
+    m.advance(0.4, ...m.at(0, side * 3))
+    assert.equal(m.opening, 1)
+    m.advance(1, ...m.at(0, side * 4))
+  }
+  assert.equal(m.opening, 0)
+})
+test('Tiga pelanggan menjaga jarak, mengantre dan mengalah', () => {
+  const m = site()
+  for (let i = 0; i < 3200; i++) {
+    m.advance(0.01, ...m.at(0, 1))
+    const [a, b] = m.visitors
+    assert(Math.hypot(a.u - b.u, a.d - b.d) > 1)
+    for (const v of m.visitors) assert(Math.abs(v.u) > 2.8 && v.d >= 2 && v.d < 8)
+  }
+  for (let i = 0; i < 750; i++) {
+    m.advance(0.01, ...m.at(4.2, 2.47))
+    assert(!m.occupied(...m.at(4.2, 2.47), 0.29))
+  }
+})
+test('Kasir hanya di dalam toko dan tiga zona barang terpisah', () => {
+  const m = site()
+  for (const [i, p] of [
+    [0, [0, 7.4]],
+    [1, [-0.5, 5]],
+    [2, [0.5, 5]],
+  ])
+    assert.equal(m.action(...m.at(...p)).section, i)
+  assert.equal(m.action(...m.at(1.4, 2)).type, 'checkout')
+  assert(!m.action(...m.at(3, -0.2)))
+})

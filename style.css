@@ -2255,3 +2255,42 @@ dialog:has(.dishes) h2 { color: #ffedc3; font-size: 26px; }
   .dishes [data-dish] { font-size: 16px; padding: 11px 7px; gap: 7px; }
   .dishes small { font-size: 13px; }
 }
+
+dialog:has(.mart) {width:min(440px,95vw); background:linear-gradient(155deg,#123d3c,#111c24 44%);padding:18px}
+dialog:has(.mart) .heading {margin-bottom:12px}
+dialog:has(.mart) h2 {font-size:24px}
+.martHead,.martItem,.martTotal,.mart footer {display:flex;align-items:center;gap:9px}
+.martHead {background:#006852;padding:11px;border-radius:10px 10px 0 0;border-bottom:3px solid #ffc72c}
+.martHead b {font:italic 18px H;margin-right:auto}
+.martItem {background:#ffffff08;padding:12px 9px;border-bottom:1px solid #ffffff16;font:18px H}
+.martItem span {flex:1}
+.martItem small {display:block;color:#b0cdc8;font:14px B;margin-top:3px}
+.martItem b:last-child,.martTotal b {margin-left:auto;color:#ffdb61}
+.mart button {min-width:40px;height:43px;border-radius:11px}
+.martItem button {font:23px B;background:#1b534c}
+.mart button:disabled {opacity:.36}
+.mart svg {color:#72e4c5;flex:none}
+.martTotal {padding:14px 5px 0;font:17px H}
+.mart p {color:#b5d7cd;margin:10px 0 14px}
+.mart footer button {flex:1;padding:0 6px}
+.mart footer button.yellow {flex:1.4}
+@media(max-width:410px),(max-height:480px){
+  dialog:has(.mart) {padding:10px;max-height:96dvh}
+  dialog:has(.mart) h2 {font-size:20px}
+  .martHead {font-size:14px;padding:8px}
+  .martItem {padding:7px 4px;gap:5px;font-size:16px}
+  .martItem svg {width:18px}
+  .martItem small {font-size:12px}
+  .mart footer button {font-size:14px}
+}
+@media(max-height:480px) and (min-width:520px) {
+  dialog:has(.mart) {width:min(680px,95vw)}
+  dialog:has(.mart) .heading {margin-bottom:4px}
+  .mart {display:grid;grid-template-columns:1.32fr 1fr;column-gap:14px;align-items:start}
+  .martHead,.martItem {grid-column:1}
+  .martTotal,.mart p,.mart footer {grid-column:2}
+  .martTotal {grid-row:1}
+  .mart p {grid-row:2}
+  .mart footer {grid-row:3 / span 2;flex-wrap:wrap}
+  .mart footer button {min-width:144px}
+}

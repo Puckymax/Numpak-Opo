@@ -21,7 +21,7 @@ function rippleMap() {
   return map
 }
 
-function rainfall(compact, time, storm, site) {
+function rainfall(compact, time, storm, site, market) {
   const positions = [],
     ends = []
   let seed = 184
@@ -43,13 +43,14 @@ function rainfall(compact, time, storm, site) {
       time,
       storm,
       minRange: { value: 1 },
+      market: {value: new T.Vector4(market.x, market.z, market.a, market.b)},
       warung: { value: new T.Vector4(site.x, site.z, site.a, site.b) },
       cabins: { value: Array.from({ length: 4 }, () => new T.Vector4()) },
     },
     vertexShader: `
       attribute float tip;
       uniform float time,minRange,storm;
-      uniform vec4 warung;
+      uniform vec4 warung,market;
       uniform vec4 cabins[4];
       varying float alpha;
       void main(){
@@ -63,6 +64,9 @@ function rainfall(compact, time, storm, site) {
         vec2 w=p.xz-warung.xy;
         float depth=dot(w,vec2(warung.w,-warung.z));
         if(abs(dot(w,warung.zw))<5.12 && depth> -1.3 && depth<8.8 && p.y<4.1) alpha=0.;
+        w=p.xz-market.xy;
+        depth=dot(w,vec2(market.w,-market.z));
+        if(abs(dot(w,market.zw))<5.7 && depth> -1.95 && depth<9.5 && p.y<3.85) alpha=0.;
         // The four oriented roofs follow the bus and the three rail coaches.
         for(int i=0;i<4;i++){
           vec4 roof=cabins[i];
@@ -161,7 +165,7 @@ function wetSurface(material, pools, rain, time, ripples, storm) {
   }
 }
 
-export function weather(renderer, scene, sky, street, sun, hemi, materials, compact, cabins, site) {
+export function weather(renderer, scene, sky, street, sun, hemi, materials, compact, cabins, site, market) {
   const probe = skyProbe(renderer, scene, sky, street, compact)
   // Three uses scene.environmentIntensity for implicit envMaps. Bind the
   // probe explicitly so each surface can have its own reflection intensity.
@@ -175,7 +179,7 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
   pools.colorSpace = T.NoColorSpace
   const ripples = { value: null }
   const front = forecast()
-  const drops = rainfall(compact, time, storm, site)
+  const drops = rainfall(compact, time, storm, site, market)
   const cover = { value: 0 }
   const daylight = solarClock()
   const solar = { value: new T.Vector3() }

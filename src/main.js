@@ -1,3 +1,4 @@
+import { shopping } from './market-panel'
 import { orderMeal } from './warung-panel'
 import { weatherControls } from './weather-panel'
 import { npcOptics } from './npc-optics'
@@ -299,6 +300,7 @@ async function main() {
     quality.level < 2,
     [coach.g, ...train.cabins],
     world.warung,
+    world.market,
   )
   const illuminateCity = cityLights(scene, world, climate)
   const illuminateTraffic = npcOptics(scene, world, climate, traffic, cam, quality)
@@ -413,6 +415,9 @@ async function main() {
     }
     const action = foot.action(x, z)
     switch (action.type) {
+      case 'shelf':
+      case 'checkout':
+        return shopping(action, world.market.cart, trips.account, dialog, close, updateWallet)
       case 'meal':
         return orderMeal(trips.account, dialog, close, updateWallet)
       case 'rideBus':
@@ -484,6 +489,14 @@ async function main() {
   // reach of the excavator arm separately from the tracks.
   function clipsShelter(u, v, yaw, i = id, swivel = vehicles[i].parts.base?.rotation.y) {
     const [, , , half, width] = fleet[i]
+    if (world.market.near(u, v, 21)) {
+      const n = Math.ceil(half / width)
+      for (let j = -n; j <= n; j++) {
+        const d = j * half / n
+        const [across, depth] = world.market.local(u + sin(yaw) * d, v + cos(yaw) * d)
+        if (Math.abs(across) < 5.73 + width && depth > -1.3 - width && depth < 9.55 + width) return true
+      }
+    }
     if (world.warung.near(u, v, 18)) {
       const n = Math.ceil(half / width)
       for (let j = -n; j <= n; j++) {
@@ -1688,7 +1701,7 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="' + overview.width / 4 + '" height="' + overview.height / 4 + '"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button class="yellow" id="goWarung">Warung Sari</button><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="' + overview.width / 4 + '" height="' + overview.height / 4 + '"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button class="yellow" id="goWarung">Warung Sari</button><button id="goMarket">Minimarket Laras</button><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
     $('#purwosari').onclick = () => {
       spawn(-2640, -898, 0, -1)
@@ -1797,6 +1810,12 @@ async function main() {
       const index = train.platforms.indexOf(foot.platform(x, z))
       close()
       goPlatform(index)
+    }
+    $('#goMarket').onclick = () => {
+      close()
+      onFoot(...world.market.at(0, -5), world.market.yaw)
+      el = .02
+      zoom = cam.aspect < 1 ? 1.85 : 1.52
     }
     $('#goWarung').onclick = () => {
       close()
@@ -2486,6 +2505,7 @@ async function main() {
     }
     climate.daylight.advance(dt)
     clock += dt
+    world.market.advance(dt, x, z)
     world.warung.advance(clock, dt, x, z)
     const [, , , base, r] = fleet[id]
     const person = foot.active || foot.taxi
@@ -2905,6 +2925,7 @@ async function main() {
         if (!cab) guideHud(p, action)
         $('#footTitle').textContent = cab
           ? 'Becak • ' + cab.point.end
+          : world.market.inside(x,z) ? 'Laras Mart'
           : world.warung.inside(x,z) ? 'Warung Sari'
           : balapanVisit ? 'Peron Solo Balapan'
           : p.deck

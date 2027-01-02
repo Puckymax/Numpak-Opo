@@ -121,7 +121,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
     const p = platform(x, z).sample(x, z)
     if (Math.abs(p.height - height) > 0.205 || p.furniture) return false
     if (p.deck || p.steps) return p.side > 1.88 && p.side < 4.95
-    if (world.warung.occupied(x, z, radius)) return false
+    if (world.market.occupied(x, z, radius) || world.warung.occupied(x, z, radius)) return false
     if (world.furniture.blocked(x, z, radius) || world.nearPeople?.(x, z, radius)) return false
     if (line.blocks(x, z, radius) || world.blocked(x, z, radius)) return false
     if (state.parked && clearance(state.parked, x, z) < radius) return false
@@ -156,9 +156,9 @@ export function explore(scene, world, train, traffic, trips, soft) {
             break
           }
         }
-      } else if (world.warung.inside(x, z)) {
+      } else if (world.market.inside(x, z) || world.warung.inside(x, z)) {
         // Slide parallel to the counter instead of drifting along a world axis.
-        const shop = world.warung
+        const shop = world.market.inside(x, z) ? world.market : world.warung
         const [a, b] = shop.local(x, z)
         const [across, depth] = shop.local(u, v)
         for (const q of [shop.at(across, b), shop.at(a, depth)]) {
@@ -178,7 +178,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
     return [nx, nz, angle, dt ? length / dt : 0]
   }
   function action(x, z) {
-    const meal = world.warung.action(x, z)
+    const meal = world.market.action(x, z) ?? world.warung.action(x, z)
     if (meal && !meal.hint) return meal
     const p = platform(x, z),
       s = p.sample(x, z)
@@ -282,7 +282,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
       state.travel = 0
       const [u, v] = p.target
       if (
-        !state.guide && !world.warung.near(x, z, 10) &&
+        !state.guide && !world.warung.near(x, z, 10) && !world.market.near(x, z, 10) &&
         ((!p.deck && distance(x, z, p.target) < 40) ||
           (p.deck && !p.nearDoor && line.current === p.station))
       ) {

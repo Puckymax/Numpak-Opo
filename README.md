@@ -12,7 +12,9 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6C • Minimarket
 
-Fondasi transaksi tersedia di kode sumber. Sembilan produk memakai harga simulasi. Dompet v5 mencatat jumlah pembelian per kode barang secara terpisah dari menu Warung Sari. Keranjang menampung hingga 12 barang. Jalankan `node --test minimarket.test.mjs warung.test.mjs` untuk memeriksa saldo, pembayaran ulang dan pemulihan data.
+**Laras Mart** adalah minimarket fiktif di sisi utara Jl. Slamet Riyadi, sekitar 65 m di barat Warung Sari. Buka **M → Minimarket Laras** di versi web. Maju melewati pintu otomatis, tekan **C** untuk tampilan orang pertama. Dekati rak camilan di kiri, sembako di kanan atau kulkas di belakang. Tekan **X** atau ketuk nama bagian, pilih jumlah dengan **+** dan **−**, lalu pilih **Lanjut belanja**. Kembali ke kasir di kanan pintu masuk. Tekan **X**, periksa total dan pilih **Bayar**. Keranjang belum dibayar hanya bertahan selama sesi. **R** lalu **X** untuk kembali naik kendaraan.
+
+ Sembilan produk memakai harga simulasi. Dompet v5 mencatat jumlah pembelian per kode barang secara terpisah dari menu Warung Sari. Keranjang menampung hingga 12 barang. Jalankan `node --test minimarket.test.mjs warung.test.mjs` untuk memeriksa saldo, pembayaran ulang dan pemulihan data.
 
 ## Tahap 6B • Warung Sari
 
@@ -895,7 +897,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 6B selesai di Chromium** • Warung Sari tersedia di web dan HTML mandiri. Usulan 6C adalah satu minimarket yang bisa dimasuki dengan rak, antrean dan kasir. Ukur biaya render dan uji akses sebelum menambah cabang.
+**Setelah 6C** • Usulan 6D adalah SPBU interaktif dan sistem bahan bakar kendaraan.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

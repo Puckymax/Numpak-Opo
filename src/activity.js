@@ -187,6 +187,9 @@ export function neighbourhood(scene, world) {
   placeVisitor(shop, 0, 7.08, 'stir', Math.PI / 2)
   for (const s of [-1, 1]) placeVisitor(shop, 3.32 * s, 2.71, s < 0 ? 'sit' : 'phone', Math.PI / 2)
   placeVisitor(shop, visitorU, 0, 'walk', -Math.PI / 2)
+  const market = world.market
+  placeVisitor(market, 3.1, .71, 'serve', -Math.PI/2)
+  for (const [i] of market.visitors.entries()) placeVisitor(market, i, 0, 'shopper')
   const fabric = [
     0xae4132, 0xe2b346, 0x497674, 0x263c55, 0xe2d5bb, 0x297d52, 0x842f3d, 0x35414c, 0x6286a2, 0xd17b41,
     0x51405c,
@@ -306,7 +309,8 @@ export function neighbourhood(scene, world) {
       )
         continue
       if (place === shop && !shop.near(cx, cz, 32)) continue
-      const visit = place === shop && job === 'walk' ? world.warung.visitor : null
+      if (place === market && !market.near(cx, cz, 30)) continue
+      const visit = job === 'shopper' ? market.visitors[X] : place === shop && job === 'walk' ? world.warung.visitor : null
       const run = job === 'run',
         sit = job === 'sit' || job === 'phone',
         talk = job === 'talk' || job === 'serve'
@@ -330,7 +334,7 @@ export function neighbourhood(scene, world) {
         : place && speed
           ? [...place.at(X, S + x0 - X), -place.axis[1], place.axis[0]]
           : place
-            ? [...place.at(X, visit?.d ?? S), ...place.axis]
+            ? [...place.at(visit?.u ?? X, visit?.d ?? S), ...place.axis]
             : heritage && speed
               ? [...heritagePoint(X, S + x0 - X), -heritageAxis[1], heritageAxis[0]]
               : heritage
@@ -407,7 +411,9 @@ export function neighbourhood(scene, world) {
         shape(run ? 0xf6e8c4 : hair, foot + 0.053, level, k, 0.148, 0.071, 0.076)
         shape(0xcac1b3, foot + 0.054, level - 0.043, k, 0.139, 0.021, 0.072)
         const l = side * 0.199
-        const pose = id < atCounter || (place === shop && vendor) ? counterPose(job, side, time, id) : null
+        const pose = place === market
+          ? job === 'serve' || !moving || side === -1 ? counterPose('order',side,time,id) : null
+          : id < atCounter || (place === shop && vendor) ? counterPose(job, side, time, id) : null
         const elbow = pose ? pose[0] * 0.46 : lean - step * 0.178 - (run ? 0.09 : 0),
           ey = hip + (pose ? 0.16 + pose[1] * 0.27 : 0.2)
         const hand = pose
@@ -454,7 +460,7 @@ export function neighbourhood(scene, world) {
                 )
               break
             case 'bag':
-              tote(hand, hy, hz)
+              if (place !== market || job !== 'serve') tote(hand, hy, hz)
               break
             case 'bowl':
               shape(0xf7e5c7, hand, hy + 0.053, hz, 0.123, 0.065, 0.123)

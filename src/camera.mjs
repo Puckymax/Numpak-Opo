@@ -10,7 +10,7 @@ export function cameraReach(world, x, y, z, dx, dy, dz, extra) {
       u = x + t * dx,
       h = y + t * dy,
       v = z + t * dz
-    if (world.furniture.blocked(u, v, 0.155, h, 0.155) || world.blocked(u, v, 0.14) || extra?.(u, h, v))
+    if (world.furniture.blocked(u, v, 0.155, h, 0.155) || world.blocked(u, v, 0.14) || (h < 2.94 && world.market?.door(u, v, .155)) || extra?.(u, h, v))
       return (i - 1) / steps
   }
   return 1
