@@ -63,9 +63,9 @@ export async function junctionJourney(page, shots) {
   assert(stop.brake && stop.side === 2)
   await photo('simpang', [11, -11, 12], [-10, 1, 1])
   await page.evaluate(() =>
-    advance(() => sample.first.branch?.d > 5.2 && sample.first.lamps.flash === -1, 60),
+    advance(() => sample.first.branch?.d > 8.4 && sample.first.lamps.flash === -1, 60),
   )
-  const turn = await photo('belok', [-1, -11, 2.2], [-10, -2, 1.2])
+  const turn = await photo('belok', [-2, -14, 1.85], [-8, -3.2, 1.5])
   assert(turn.main === 2 && turn.side === 0 && !turn.brake)
   await photo('tikungan', [-19, 2.4, 4.9], [-5, -4, 1])
   await page.evaluate(() => {
@@ -73,7 +73,7 @@ export async function junctionJourney(page, shots) {
     journey.climate.choose(2)
     journey.step()
   })
-  await photo('hujan', [-1, -12, 1.45], [-10, -2, 1.2])
+  await photo('hujan', [-2, -14, 1.35], [-8, -3.2, 1.5])
   await page.evaluate(() => advance(() => !sample.first.branch, 8))
   assert.equal(await page.evaluate(() => sample.first.offset), -5.35)
   await page.evaluate(() =>
@@ -81,6 +81,12 @@ export async function junctionJourney(page, shots) {
   )
   const walk = await photo('penyeberang', [-20, 1.5, 1.84], [-8.4, -0.5, 1.65])
   assert.equal(walk.side, 2)
+  // Run a second departure from Ngarsopuro via the real waiting service.
+  await page.evaluate(() => {
+    journey.line.waitAt(journey.network.stations[3], 'city')
+    advance(() => sample.c.trainWaiting && journey.line.speed > 0, 60)
+  })
+  await photo('batara', [-16, 0, 3.5], [8, 4, 2])
   const stats = await page.evaluate(() => {
     const { c, side } = sample
     const { traffic, bus, tick } = journey
@@ -97,7 +103,10 @@ export async function junctionJourney(page, shots) {
       through += ahead.filter((t) => !t.branch && t.X > 224).length
       const cars = traffic.filter((t) => t.branch)
       if (cars.length < n) merged++
-      if (c.trainWaiting) trains++
+      if (c.trainWaiting) {
+        if (c.inProgress) throw Error('Konflik penyeberang dengan Batara')
+        trains++
+      }
       if (side.walkers.some((w) => w.walking)) walked++
       if (side.light === 0 && (c.light !== 2 || c.inProgress)) throw Error('Konflik fase')
       for (const t of cars) {
@@ -110,6 +119,8 @@ export async function junctionJourney(page, shots) {
     return { merged, through, minGap, trains, walked, bus: bus.car.X, ms: performance.now() - start }
   })
   console.log('240 detik', stats)
-  assert(stats.merged >= 3 && stats.through >= 3 && stats.minGap >= 1.39 && stats.walked > 0)
+  assert(
+    stats.merged >= 3 && stats.through >= 3 && stats.minGap >= 1.39 && stats.walked > 0 && stats.trains > 0,
+  )
   assert.deepEqual(initial.obstructions, [])
 }

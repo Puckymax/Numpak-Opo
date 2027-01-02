@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import map from './assets/solo.json' with { type: 'json' }
-import { junction, arrive, advanceBranch, incoming, lane, mergeX } from './src/junction.mjs'
+import { junction, arrive, advanceBranch, incoming, lane, mergeX, follow } from './src/junction.mjs'
 import { makeCrossing } from './src/crossings.mjs'
 
 function road(X, s = 0) {
@@ -148,4 +148,29 @@ test('Antrean campuran dilepas bergiliran, kendaraan berikutnya menunggu ruang s
   assert(greens >= 2)
   assert.equal(order[0], car)
   assert.deepEqual(order, expected)
+})
+
+test('Kuning: jangan mengerem mendadak bila jalan keluar bebas, antre bila terhalang', () => {
+  const { c, traffic, step } = setup()
+  traffic.length = 0
+  step(27)
+  assert.equal(c.light, 1)
+  const car = { X: 192, spd: 10, half: 2.17, lamps: { speed: 9.5 } }
+  assert.equal(c.distance(car), Infinity)
+  assert(c.distance(car, 15) < 7)
+  car.lamps.speed = 2
+  assert(c.distance(car) < 7)
+  step(3)
+  car.lamps.speed = 9.5
+  assert(c.distance(car) < 7)
+})
+test('Aspal basah memperpanjang jarak pengereman dan memperlambat akselerasi', () => {
+  for (const [speed, room] of [
+    [0, 100],
+    [10, 8],
+  ]) {
+    const dry = follow(speed, 10, room, 0.016, 2, 0)
+    const wet = follow(speed, 10, room, 0.016, 2, 1)
+    assert(wet > 0 && wet < dry)
+  }
 })

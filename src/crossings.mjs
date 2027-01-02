@@ -26,7 +26,9 @@ export function makeCrossing(junction, mainAt, index, south = 8.1) {
     },
     update(dt, traffic, px, pz, radius) {
       elapsed += dt
-      const occupied = traffic.some((car) => !car.branch && !car.returnIn && Math.abs(car.X - X) / a < car.half + 1.8)
+      const occupied = traffic.some(
+        (car) => !car.branch && !car.returnIn && Math.abs(car.X - X) / a < car.half + 1.8,
+      )
       const dx = px - x,
         dz = pz - z
       const along = dx * a + dz * b,
@@ -34,10 +36,7 @@ export function makeCrossing(junction, mainAt, index, south = 8.1) {
       const hold =
         crossing.trainWaiting ||
         occupied ||
-        (radius !== null &&
-          Math.abs(along) < radius + 1.75 &&
-          side > -8 - radius &&
-          side < south + radius)
+        (radius !== null && Math.abs(along) < radius + 1.75 && side > -8 - radius && side < south + radius)
       if (elapsed >= 22 && hold) elapsed -= dt
       let done = true
       for (const p of walkers) {
@@ -64,7 +63,12 @@ export function makeCrossing(junction, mainAt, index, south = 8.1) {
       // Keep the rear bumper beyond the far edge, even on green. Both room
       // and approach are in map X units, while vehicle lengths are metres.
       const exit = approach + (car.half + 2) * a + (crossing.branch && car.spd > 0 ? 16 : 0)
-      return crossing.light || room < exit ? Math.max(0, line) : Infinity
+      // On amber, commit only if the measured speed leaves too little
+      // distance for reaction and braking, and the entire exit is clear.
+      const speed = car.lamps?.speed ?? 0
+      const committed =
+        crossing.branch && crossing.light === 1 && speed > 1 && line < speed * 0.45 + (speed * speed) / 6.4
+      return (crossing.light && !committed) || room < exit ? Math.max(0, line) : Infinity
     },
     blocks(px, pz, r) {
       if (crossing.branch?.blocks(px, pz, r)) return true

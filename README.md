@@ -12,6 +12,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6E • Simpang Ngarsopuro
 
+[Galeri simpang dan hasil uji](docs/verifikasi/simpang-6e) · [Antrean Diponegoro](docs/verifikasi/simpang-6e/antrean.jpg) · [Penyeberang](docs/verifikasi/simpang-6e/penyeberang.jpg)
+
+![Kendaraan berbelok kiri di Ngarsopuro saat hujan](docs/verifikasi/simpang-6e/hujan.jpg)
+
 Versi pengembangan menambahkan mobil dan motor dari Jl. Diponegoro yang berbelok kiri ke Jl. Slamet Riyadi arah Gladag. Dari posisi awal, maju sekitar 50 meter sampai mendekati zebra cross. Perhatikan sein, kendaraan yang mulai bergerak bergiliran dan lampu simpang saat penyeberang selesai melintas. Untuk melihat dari samping, gunakan kamera bebas atau berjalan ke trotoar utara.
 
 Lampu samping meminta giliran saat ada antrean. Kendaraan menunggu ruang keluar termasuk untuk BST. Arah arus dan pengaturan sinyal adalah simulasi berdasarkan geometri peta gim. Jalankan `SOLAR=junction SHOTS=screenshots/simpang node journey.mjs` dengan server aktif untuk mengulang pengujian.

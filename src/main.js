@@ -287,15 +287,27 @@ async function main() {
   const sideRoad = world.lights.branch
   // Reuse models and the regular traffic list for lights, sound and collision.
   // Only the approach uses a separate path. Once merged, follow the next BST.
-  for (let i=0;i<8;i++) {
+  for (let i = 0; i < 8; i++) {
     const bike = i % 3 !== 0
-    const {g, brake} = vehicle(bike ? 1 : 0, [0x314863,0xa8292b,0xd6d9d8,0xefe8d9][i%4], true)
-    if (soft) g.traverse(o=>o.castShadow=false)
+    const { g, brake } = vehicle(bike ? 1 : 0, [0x314863, 0xa8292b, 0xd6d9d8, 0xefe8d9][i % 4], true)
+    if (soft) g.traverse((o) => (o.castShadow = false))
     scene.add(g)
-    const car = { g, brake, feeder:true, lampKind:bike?'bike':'car', half:bike?.95:2.17,
-      spd:7.6+(i%4)*.69, X:0, offset:0, returnIn:0 }
-    if(i<3) arrive(car,[-26,-45,-69][i])
-    else { car.returnIn=12+(i-3)*17; g.visible=false }
+    const car = {
+      g,
+      brake,
+      feeder: true,
+      lampKind: bike ? 'bike' : 'car',
+      half: bike ? 0.95 : 2.17,
+      spd: 7.6 + (i % 4) * 0.69,
+      X: 0,
+      offset: 0,
+      returnIn: 0,
+    }
+    if (i < 3) arrive(car, [-26, -45, -69][i])
+    else {
+      car.returnIn = 12 + (i - 3) * 17
+      g.visible = false
+    }
     traffic.push(car)
   }
   const fire = fireService(world.mainAt, trips.account, (u,v) =>
@@ -2923,30 +2935,41 @@ async function main() {
   }
   function moveTraffic(dt, base, r) {
     const emergency = siren && id === 6 && !foot.active && !foot.taxi && !bus.role && !line.role
-    const playerBody = line.role || bus.role || foot.taxi ? null : {x,z,angle,half:base,width:r}
+    const playerBody = line.role || bus.role || foot.taxi ? null : { x, z, angle, half: base, width: r }
     for (const car of traffic) {
       if (car.feeder) {
         if (car.returnIn) {
           car.returnIn -= dt
           if (car.returnIn > 0) continue
-          const [sx,sz]=sideRoad.path.at(-112)
-          if (Math.hypot(x-sx,z-sz)<60 || traffic.some(c=>c.branch?.d < -97) ||
-            (foot.parked && Math.hypot(foot.parked.x-sx,foot.parked.z-sz)<10)) {
-            car.returnIn=2
+          const [sx, sz] = sideRoad.path.at(-112)
+          if (
+            Math.hypot(x - sx, z - sz) < 60 ||
+            traffic.some((c) => c.branch?.d < -97) ||
+            (foot.parked && Math.hypot(foot.parked.x - sx, foot.parked.z - sz) < 10)
+          ) {
+            car.returnIn = 2
             continue
           }
-          arrive(car,-112)
+          arrive(car, -112)
         }
         if (car.branch) {
-          const [u,v,a,b] = advanceBranch(sideRoad,car,traffic,dt,playerBody,foot.parked)
-          car.g.position.set(u,.04,v)
-          car.g.rotation.y = Math.atan2(-a,-b)
-          car.g.visible = Math.hypot(u-x,v-z) < 222
+          const [u, v, a, b] = advanceBranch(
+            sideRoad,
+            car,
+            traffic,
+            dt,
+            playerBody,
+            foot.parked,
+            climate.moisture,
+          )
+          car.g.position.set(u, 0.04, v)
+          car.g.rotation.y = Math.atan2(-a, -b)
+          car.g.visible = Math.hypot(u - x, v - z) < 222
           continue
         }
-        if (car.X>961 || (car.X>475 && !car.g.visible)) {
-          car.returnIn=14
-          car.g.visible=false
+        if (car.X > 961 || (car.X > 475 && !car.g.visible)) {
+          car.returnIn = 14
+          car.g.visible = false
           continue
         }
       }
@@ -2999,9 +3022,15 @@ async function main() {
         spaceLeft = Math.min(spaceLeft, crossing.distance(car, spaceLeft))
       // Queue discharge wave: ease away from a stop, retaining the existing
       // absolute safe-distance cap. BST uses its own throttle and brake model.
-      if (lights && !car.stops && (car.feeder || Math.abs(car.X-212)<75)) {
-        step = follow(lights.speed ?? Math.abs(car.spd),Math.abs(car.spd),spaceLeft,dt,
-          car.lampKind==='bike'?2.65:1.95)
+      if (lights && !car.stops && (car.feeder || Math.abs(car.X - 212) < 75)) {
+        step = follow(
+          lights.speed ?? Math.abs(car.spd),
+          Math.abs(car.spd),
+          spaceLeft,
+          dt,
+          car.lampKind === 'bike' ? 2.65 : 1.95,
+          climate.moisture,
+        )
       } else step = Math.min(step, spaceLeft, dt * Math.sqrt(7 * spaceLeft))
       if (car === bus.car) {
         const previousX = car.X
@@ -3019,11 +3048,15 @@ async function main() {
       } else {
         car.X += dir * step
         if (lights) {
-          const behind = emergency && ahead < 0 && ahead > -45 && lateral < 4.6 &&
-            (-sin(angle) * tx - cos(angle) * tz) * dir > .7
+          const behind =
+            emergency &&
+            ahead < 0 &&
+            ahead > -45 &&
+            lateral < 4.6 &&
+            (-sin(angle) * tx - cos(angle) * tz) * dir > 0.7
           const side = car.stops
             ? stopSignal(lights, stopDistance, car.pause > 0, car.pause <= 1, step)
-            : yieldSignal(lights, dt, step, behind, car.lampKind === 'bike' ? .46 : .28)
+            : yieldSignal(lights, dt, step, behind, car.lampKind === 'bike' ? 0.46 : 0.28)
           updateLamps(lights, dt, dt ? step / dt : 0, spaceLeft, false, side)
         }
       }

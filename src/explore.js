@@ -94,7 +94,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
   function position(car) {
     if (car.branch) {
       const { x, z } = car.g.position
-      return {x,z,angle:car.g.rotation.y,half:car.half,width:car.half<1?.42:1}
+      return { x, z, angle: car.g.rotation.y, half: car.half, width: car.half < 1 ? 0.42 : 1 }
     }
     const [x, z, a, b] = world.mainAt(car.X, car.offset)
     return {

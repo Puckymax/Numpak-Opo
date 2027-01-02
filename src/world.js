@@ -1,3 +1,4 @@
+import { incoming } from './junction.mjs'
 import { buildStation } from './spbu-view'
 import { buildMarket } from './market-view'
 import { buildWarung } from './warung-view'
@@ -232,8 +233,9 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
     }
     if (m === 'avenueRoad') {
       // Each OSM edge used to restart the wear pattern at zero.
-      const start = (x + d * a) / 32,
-        end = start + (l * a) / 32
+      const axis = Math.abs(a) > Math.abs(b) ? a : b
+      const start = ((axis === a ? x : z) + d * axis) / 32,
+        end = start + (l * axis) / 32
       tri(m, c, pt(0, 0.5), pt(1, 0.5), pt(1, -0.5), [start, 0, end, 0, end, 1])
       tri(m, c, pt(1, -0.5), pt(0, -0.5), pt(0, 0.5), [end, 1, start, 1, start, 0])
       return
@@ -401,6 +403,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
         seg.avenue = true
         main.push(seg)
       }
+      const approach = n === 'Jl. Diponegoro' && Math.abs(x + a * l - 211.8) < 0.1
       let y = 0.001 * w
       if (w >= 7) strip(x, z, a, b, -0.3, 0, l + 0.6, sr ? 28 : w + 5, -0.007, 0xeee9dd, 'pavers')
       if (sr)
@@ -419,14 +422,22 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
         w,
         y,
         sr ? 0xa1a5a9 : w >= 7 ? 0x898e94 : 0xa3a5a5,
-        sr ? 'avenueRoad' : 'asphalt',
+        sr || approach ? 'avenueRoad' : 'asphalt',
       )
-      if (w >= 8 && n !== 'Bundaran Kartasura' && !clockArc(x,z,a,b,l)) {
-        for (const s of [-1, 1])
-          strip(x, z, a, b, 0, s * (w / 2 - 0.38), l, 0.11, 0.028, 0xe4ded0, 'paint')
+      if (w >= 8 && n !== 'Bundaran Kartasura' && !clockArc(x, z, a, b, l)) {
+        // Break the edge lines at the mouth. Keep the centre dash out
+        // of the rail crossing and both painted pedestrian paths.
+        const south = n === 'Jl. Jenderal Gatot Subroto' && z < 40
+        for (const side of [-1, 1]) {
+          const from = sr && Math.abs(x - 211.8) < 0.1 ? 5 : 0
+          const to = sr && Math.abs(x + a * l - 211.8) < 0.1 ? l - 5 : approach || south ? l - 8 : l
+          if (to > from)
+            strip(x, z, a, b, from, side * (w / 2 - 0.38), to - from, 0.11, 0.028, 0xe4ded0, 'paint')
+        }
+        const end = approach ? l - 13 : south ? l - 8 : l
         if (!sr)
-          for (let d = 0; d < l; d += 8)
-            strip(x, z, a, b, d, 0, Math.min(l - d, 3.5), 0.105, 0.029, 0xf4ebc5)
+          for (let d = 0; d < end; d += 8)
+            strip(x, z, a, b, d, 0, Math.min(end - d, 3.5), 0.105, 0.029, 0xf4ebc5)
       }
     })
   main.sort((a, b) => a.x - b.x)
@@ -996,6 +1007,66 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
   }
   cityWalk({ lamp, mat, texture, place, close, stops, row })
   const lights = signals(scene, junctions, mainAt, strip, bar)
+  // Local street hardware. The lettering is shared by both faces.
+  {
+    const point = (d, s, y) => {
+      const [x, z] = incoming(d, s)
+      return [x, y, z]
+    }
+    const sign = mat(
+      'guideDiponegoro',
+      texture(1024, 200, (c) => {
+        c.fillStyle = '#005645'
+        c.fillRect(0, 0, 1024, 200)
+        c.strokeStyle = '#f8ffed'
+        c.lineWidth = 7
+        c.strokeRect(10, 10, 1004, 180)
+        c.fillStyle = '#ffdf86'
+        c.font = 'bold 43px Arial'
+        c.textAlign = 'center'
+        c.fillText('S U R A K A R T A', 512, 64)
+        c.fillStyle = '#f9fffc'
+        c.font = 'bold 97px Arial'
+        c.fillText('JL. DIPONEGORO', 512, 161)
+      }),
+    )
+    for (const s of [-1, 1]) {
+      const d = -8.1 - s * 0.16
+      quad(
+        sign,
+        0xffffff,
+        point(d, -5.5 - 1.63 * s, 3.14),
+        point(d, -5.5 + 1.63 * s, 3.14),
+        point(d, -5.5 + 1.63 * s, 3.78),
+        point(d, -5.5 - 1.63 * s, 3.78),
+      )
+    }
+    for (const [d, s] of [
+      [-13.6, 4.55],
+      [-32, -4.7],
+      [-56, 4.7],
+      [-80, -4.7],
+    ]) {
+      const end = s * 0.31
+      furniture.circle(...incoming(d, s).slice(0, 2), 0.15, 7)
+      bar(point(d, s, 0), point(d, s, 7.25), 0.124, 0x40525a)
+      bar(point(d, s, 6.2), point(d, s * 0.64, 7.23), 0.067, 0x40525a)
+      bar(point(d, s, 7.22), point(d, end, 7.22), 0.09, 0x40525a)
+      bar(point(d - 0.46, end, 7.15), point(d + 0.46, end, 7.15), 0.21, 0x314049)
+      bar(point(d - 0.39, end, 7.03), point(d + 0.39, end, 7.03), 0.148, 0xfff2c3)
+      lamp(point(d, end, 6.95), 'road')
+    }
+    furniture.circle(...incoming(-8.1, -5.5).slice(0, 2), 0.18, 7)
+    // Short delineators leave the two zebra landings unobstructed.
+    for (const side of [-1, 1])
+      for (let i = 0; i < 6; i++) {
+        const d = -15.6 - i * 1.9,
+          s = side * 4.18
+        bar(point(d, s, 0), point(d, s, 0.72), 0.092, 0x27363e)
+        bar(point(d, s, 0.52), point(d, s, 0.62), 0.095, 0xffc340)
+        furniture.circle(...incoming(d, s).slice(0, 2), 0.1, 0.72)
+      }
+  }
   function guide(X, left, forward) {
     const [x, z, a, b] = mainAt(X),
       pt = (s, y) => [x - b * s, y, z + a * s]

@@ -48,7 +48,8 @@ export function turnPath(mainAt) {
     const f = (distance - offsets[i - 1]) / (offsets[i] - offsets[i - 1])
     return points[i - 1].map((value, j) => value + f * (points[i][j] - value))
   }
-  return { stop, end, at }
+  const sweep = Array.from({ length: Math.ceil(end + 5) }, (_, i) => at(i))
+  return { stop, end, at, sweep }
 }
 
 // Stop on red even when the nearby main zebra is already clear. A vehicle
@@ -134,9 +135,9 @@ export function arrive(car, d) {
   car.lamps = lampState()
 }
 
-export function follow(speed, limit, room, dt, acceleration = 2.1) {
-  const desired = Math.min(limit, Math.sqrt(Math.max(0, 5.6 * room)))
-  const next = Math.min(desired, speed + acceleration * dt)
+export function follow(speed, limit, room, dt, acceleration = 2.1, wet = 0) {
+  const desired = Math.min(limit, Math.sqrt(Math.max(0, (5.6 - wet * 1.2) * room)))
+  const next = Math.min(desired, speed + acceleration * (1 - wet * 0.18) * dt)
   return Math.min(room, next * dt)
 }
 
@@ -155,7 +156,7 @@ function obstacle(pose, body, car) {
   return Math.max(0, ahead - body.half * c - body.width * s - car.half - 0.85)
 }
 
-export function advanceBranch(side, car, traffic, dt, player, parked) {
+export function advanceBranch(side, car, traffic, dt, player, parked, wet = 0) {
   const state = car.branch
   const { path } = side
   const pose = path.at(state.d)
@@ -179,8 +180,7 @@ export function advanceBranch(side, car, traffic, dt, player, parked) {
     room = Math.min(room, obstacle(pose, body, car))
     if (!state.entered && Math.abs(body.x - mergeX) < 22) {
       // Sample the swept path before committing. Include the receiving lane.
-      for (let d = 0; d <= path.end + 5; d += 1) {
-        const [x, z] = path.at(d)
+      for (const [x, z] of path.sweep) {
         if (Math.hypot(body.x - x, body.z - z) < body.half + (car.half > 1 ? 1.45 : 1)) {
           free = false
           break
@@ -192,11 +192,11 @@ export function advanceBranch(side, car, traffic, dt, player, parked) {
   if (!state.entered && (side.light !== 0 || !free)) room = Math.min(room, line)
   room = Math.max(0, room)
   // Approach at urban speed, slow to 15 km/h through the curve.
-  const limit = Math.min(car.spd, Math.sqrt(4.2 ** 2 + Math.max(0, line) * 4.8))
-  const travel = follow(state.speed, limit, room, dt, car.half > 1 ? 1.95 : 2.45)
+  const limit = Math.min(car.spd, Math.sqrt((4.2 - wet * 0.65) ** 2 + Math.max(0, line) * (4.8 - wet)))
+  const travel = follow(state.speed, limit, room, dt, car.half > 1 ? 1.95 : 2.45, wet)
   if (dt > 0) state.speed = travel / dt
   state.d += travel
-  if (travel > line) state.entered = true
+  if (travel > 0 && travel > line) state.entered = true
   updateLamps(car.lamps, dt, state.speed, room, false, state.d > -30 ? -1 : 0)
   const point = path.at(state.d)
   car.X = point[0]
