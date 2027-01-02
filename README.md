@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 5C](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,82 MB, versi gim dari [`5d0d740`](https://github.com/Puckymax/Numpak-Opo/commit/5d0d740eae55cafd8c9426c9564c4abf87cb58d2)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 5D](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,83 MB, versi gim dari [`caeb83a`](https://github.com/Puckymax/Numpak-Opo/commit/caeb83a278c0b92f92dc8cbfba36a47f311ad8e4)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -24,7 +24,7 @@ Coba **5 → Malam → Terapkan** kemudian pilih **Hujan deras** lewat panel **6
 
 ![Hujan malam di Ngarsopuro](docs/verifikasi/cuaca-5d/malam.jpg)
 
-Unduhan masih versi 5C.
+**Rilis 5D** • 169 tes otomatis termasuk audio lulus. Regresi umum HTML offline dan rotasi sentuh lulus di Chromium. HTML 20.827.261 byte identik dengan build, dengan 54 aset termasuk 47 MP3 ditambah lima font. Perubahan cuaca menggunakan satu peta dasar langit dan menyesuaikan jumlah tetes. Pengukuran siang dan malam menunjukkan jumlah panggilan render yang sama dengan 5C pada Low hingga Ultra. Hasil Full HD dan sentuhan berasal dari emulasi. FPS ponsel fisik dan pembukaan langsung melalui `file://` belum terverifikasi.
 
 ## Tahap 5C • Lalu lintas
 
@@ -847,7 +847,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 5D** • Tambahkan cuaca mendung dan transisi cerah, mendung serta hujan. Pertahankan kontrol manual, jam visual, respons lampu dan pantulan jalan basah.
+**Usulan Tahap 5E** • Lengkapi suasana Solo dengan rekaman lingkungan berlisensi yang sesuai, termasuk hujan, lalu lintas dan suasana jalan. Pertahankan suara kendaraan, sirene dan pengumuman yang sudah ada.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

@@ -42,6 +42,12 @@ Dua pengukuran terpisah memakai Chromium dan SwiftShader. SOLAR=front menghitung
 
 Uji HTML mandiri di Playwright memakai jaringan yang dimatikan. Uji Full HD memeriksa ukuran buffer WebGL 1080 × 1920 dan 1920 × 1080 dengan grafis Medium, lalu kembali ke Ultra otomatis dengan Prioritaskan FPS. Ukuran gambar mengikuti layar emulasi.
 
+## Rilis HTML offline
+
+Seluruh 169 tes termasuk audio lulus. Regresi umum menjalankan 168 tes di antaranya dan menghasilkan 39 gambar yang ditinjau. Pengujian BST mencakup perubahan cuaca dari kursi penumpang, rotasi, perpindahan ke pengemudi dan kembali berjalan kaki. [Lihat kabin BST saat hujan](bst.jpg).
+
+Berkas 20.827.261 byte cocok dengan build menurut pemeriksaan biner. Verifikasi mencakup 54 aset termasuk 47 MP3 serta lima font. Playwright memuat HTML langsung dari isi berkas tanpa jaringan. Pengujian ini belum mencakup pembukaan melalui file:// atau iPhone fisik.
+
 ## Perintah uji
 
 ```sh
@@ -54,6 +60,7 @@ SOLAR=drive SHOTS=screenshots/cuaca-pc node journey.mjs
 OFFLINE=1 FORECAST_ONLY=1 SHOTS=screenshots/cuaca-sentuh node smoke.mjs
 OFFLINE=1 SOLAR_ONLY=1 SHOTS=screenshots/cuaca-jam node smoke.mjs
 OFFLINE=1 GRAPHICS_ONLY=1 SHOTS=screenshots/cuaca-grafis node smoke.mjs
+OFFLINE=1 BUS_ONLY=1 SHOTS=screenshots/cuaca-bst node smoke.mjs
 OFFLINE=1 TEST_DPR=.45 SHOTS=screenshots/cuaca-umum npm test
 node verify-offline.mjs docs/Numpak-Opo.html
 ```
