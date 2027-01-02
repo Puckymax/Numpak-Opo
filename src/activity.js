@@ -46,7 +46,8 @@ export function neighbourhood(scene, world) {
       const n = people.length,
         run = n % 7 === 2
       add(
-        X + side * 7,
+        // The controlled foot crossing below takes over across Diponegoro.
+        X + side * 7 === 230 && side < 0 ? 235 : X + side * 7,
         side < 0 ? -10.54 : X < -800 ? 13.55 : 11.37,
         run ? 'run' : 'walk',
         0,
@@ -63,6 +64,10 @@ export function neighbourhood(scene, world) {
       add(crossing.X, 0, 'cross')
       Object.assign(people.at(-1), { crossing, walker })
     }
+  }
+  for (const walker of world.lights.branch.walkers) {
+    add(212, 0, 'cross')
+    Object.assign(people.at(-1), { crossing: world.lights.branch, walker })
   }
   // Add station passengers last so the avenue keeps the same IDs, gait and clothing.
   const station = (x, z, job, yaw, speed = 0) => {

@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- ae16f6a • Fondasi simpang, logika antrean dan prioritas penyeberangan.
 - 3aef887 • Rilis SPBU dan HTML 6D, awal 6E.
 - 7c1cb7c • Sumber HTML 6D, perincian visual dan galeri. Commit rilis ada sesudahnya, periksa git log dan git ls-remote.
 - f570ce3 • Simulasi tangki dan transaksi 6D.
@@ -692,7 +693,9 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 
 TITIK LANJUT 6E • SIMPANG NGARSOPURO
 - Simulasi satu arus Jl. Diponegoro dari utara belok kiri menuju Gladag. Geometri dari assets/solo.json © kontributor OSM, simpul [211.8, 21.3]. Ekstrak gim tidak menyimpan oneway. Akses OSM terkini ditolak HTTP 403. Arah, fase dan durasi adalah simulasi.
-- src/junction.mjs dan src/crossings.mjs • Jalur belok menurut jarak, fase permintaan sesudah penyeberang, waktu pengosongan, ruang BST, rem dan sein. Enam tes baru lulus. Integrasi visual, uji padat dan HTML masih perlu diselesaikan. Unduhan masih versi 6D.
+- src/junction.mjs dan src/crossings.mjs • Jalur belok menurut jarak, fase permintaan sesudah penyeberang, waktu pengosongan, ruang BST, rem dan sein. Tujuh tes baru lulus termasuk pelepasan bergilir delapan kendaraan.
+- Integrasi Chromium • SOLAR=junction SHOTS=screenshots/simpang node journey.mjs menguji lalu lintas normal. Pada uji pertama simulasi 240 detik tercatat 13 manuver masuk dan 24 kendaraan melewati titik X 224, jarak minimum antrean samping 1,40 m. Enam gambar ditinjau. RUSH=1 lulus dengan seluruh 24 kendaraan, jarak minimum 1,10 m tanpa konflik penyeberang. Ada delapan kendaraan yang bergantian masuk dari utara, dua pejalan kaki, tiang, zebra dan lampu tambahan dalam kelompok LED lama.
+- Lanjutkan pemeriksaan khusus saat kereta di simpang, detail visual, biaya simulasi, MOBILE_METRICS dan regresi HTML tanpa jaringan. Unduhan masih versi 6D.
 
 TITIK LANJUT 6D • SPBU MANAHAN
 - Fondasi BBM di src/fuel.mjs dan src/economy.mjs. Tingkat tangki dalam ml per ID armada, harga simulasi per ml tetap. Validasi pengeluaran dari volume per jenis BBM. Pertahankan data v5 tanpa fuel dan cadangan lama. Tes dealer, warung, minimarket dan BBM lulus 23 pemeriksaan.

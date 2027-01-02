@@ -115,3 +115,37 @@ test('Lampu samping tidak mengambil waktu tanpa antrean, ruang keluar harus muat
   assert(c.distance(bus, 34) < 12)
   assert.equal(c.distance(bus, 45), Infinity)
 })
+
+test('Antrean campuran dilepas bergiliran, kendaraan berikutnya menunggu ruang sendiri', () => {
+  const { traffic, side, c, car } = setup()
+  for (let i = 1; i < 8; i++) {
+    const v = { half: i % 3 ? 0.95 : 2.17, spd: 7 + i / 2 }
+    arrive(v, -7 - i * 8)
+    traffic.push(v)
+  }
+  const order = [],
+    expected = [...traffic]
+  let greens = 0
+  for (let k = 0; k < 18000; k++) {
+    const before = c.light
+    c.update(0.016, traffic, 0, 0, null)
+    if (c.light === 0 && before === 2) greens++
+    let front = Infinity
+    for (const v of traffic) {
+      if (!v.branch) {
+        v.X += v.spd * 0.016
+        continue
+      }
+      assert(front - v.branch.d - v.half >= 1.39)
+      front = v.branch.d - v.half
+      const entered = v.branch.entered
+      advanceBranch(side, v, traffic, 0.016, null, null)
+      if (!v.branch) order.push(v)
+      else if (!entered && v.branch.entered) assert.equal(side.light, 0)
+    }
+    if (order.length === traffic.length) break
+  }
+  assert(greens >= 2)
+  assert.equal(order[0], car)
+  assert.deepEqual(order, expected)
+})

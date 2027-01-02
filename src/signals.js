@@ -1,13 +1,16 @@
+import { junction, incoming } from './junction.mjs'
 import * as T from 'three'
 import { makeCrossing } from './crossings.mjs'
 
 // Static hardware joins the street chunks. Only the LED lenses change colour.
 export function signals(scene, junctions, mainAt, strip, bar) {
   const crossings = junctions.map((X, i) => makeCrossing(X, mainAt, i, X < -820 ? 12.6 : 10.3))
+  const branch = junction(mainAt)
+  crossings.find((c) => c.X === 204).branch = branch
   const lenses = new T.InstancedMesh(
     new T.CircleGeometry(1, 20),
     new T.MeshBasicMaterial(),
-    crossings.length * 6,
+    crossings.length * 6 + 3,
   )
   const obj = new T.Object3D(),
     color = new T.Color()
@@ -25,7 +28,7 @@ export function signals(scene, junctions, mainAt, strip, bar) {
         z,
         a,
         b,
-        -3.25 * dir - 0.14,
+        -3.25 * dir - 0.14 + (crossing.branch && dir < 0 ? 12 / a : 0),
         dir > 0 ? -3.5 : 1.55,
         0.28,
         dir > 0 ? 6.9 : 3.3,
@@ -54,6 +57,54 @@ export function signals(scene, junctions, mainAt, strip, bar) {
       }
     }
   }
+  // Three more aspects in the same LED batch. Paint and the cantilever
+  // join the existing street chunks, including the striped pole base.
+  const [x, z, a, b] = incoming(0)
+  const pt = (d, s, y) => {
+    const [u, v] = incoming(d, s)
+    return [u, y, v]
+  }
+  for (let i = -4; i <= 4; i++) strip(x, z, a, b, -11.98, i * 0.85, 2.74, 0.46, 0.054, 0xf5efda, 'paint')
+  strip(x, z, a, b, branch.path.stop, -1.94, 0.32, 3.66, 0.054, 0xfffae7, 'paint')
+  // Left arrow and the dashed outside edge of the turn.
+  strip(x, z, a, b, -21.7, -1.85, 3.5, 0.22, 0.054, 0xf5efda, 'paint')
+  strip(x, z, a, b, -18.45, -2.34, 0.22, 1.19, 0.054, 0xf5efda, 'paint')
+  for (const sign of [-1, 1]) {
+    const [u, v] = incoming(-18.34, -3)
+    strip(
+      u,
+      v,
+      sign * a * 0.707 - b * 0.707,
+      sign * b * 0.707 + a * 0.707,
+      0,
+      0,
+      0.95,
+      0.21,
+      0.055,
+      0xf5efda,
+      'paint',
+    )
+  }
+  for (let d = 5; d < branch.path.end; d += 2.45) {
+    const [u, v, p, q] = branch.path.at(d)
+    strip(u, v, p, q, 0, 1.83, 1.05, 0.108, 0.052, 0xebe5bf, 'paint')
+  }
+  const dark = 0x232b30
+  bar(pt(-8.1, -4.55, 0), pt(-8.1, -4.55, 6.96), 0.15, dark)
+  for (let i = 0; i < 5; i++)
+    bar(pt(-8.1, -4.55, 0.25 + i * 0.4), pt(-8.1, -4.55, 0.45 + i * 0.4), 0.16, 0xf3ac22)
+  bar(pt(-8.1, -4.55, 6.82), pt(-8.1, -1.36, 6.82), 0.12, dark)
+  bar(pt(-8.1, -4.55, 5.4), pt(-8.1, -3.13, 6.82), 0.076, dark)
+  bar(pt(-8.1, -1.85, 4.82), pt(-8.1, -1.85, 6.82), 0.54, dark)
+  for (let j = 0; j < 3; j++) {
+    const y = 5.19 + j * 0.57
+    bar(pt(-8.56, -2.17, y + 0.26), pt(-8.56, -1.53, y + 0.26), 0.073, dark)
+    obj.position.set(...pt(-8.66, -1.85, y))
+    obj.rotation.y = Math.atan2(-a, -b)
+    obj.scale.setScalar(0.215)
+    obj.updateMatrix()
+    lenses.setMatrixAt(slot++, obj.matrix)
+  }
   scene.add(lenses)
   function update(dt, traffic, x, z, r) {
     crossings.forEach((crossing, i) => {
@@ -66,6 +117,12 @@ export function signals(scene, junctions, mainAt, strip, bar) {
       }
       lenses.instanceColor.needsUpdate = true
     })
+    if (branch.displayed !== branch.light) {
+      branch.displayed = branch.light
+      for (let j = 0; j < 3; j++)
+        lenses.setColorAt(slot - 3 + j, color.set(j === branch.light ? on[j] : off[j]))
+      lenses.instanceColor.needsUpdate = true
+    }
   }
-  return { crossings, update }
+  return { crossings, update, branch }
 }

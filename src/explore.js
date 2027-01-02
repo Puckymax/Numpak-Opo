@@ -92,6 +92,10 @@ export function explore(scene, world, train, traffic, trips, soft) {
     return closest(ranks, (r) => (r.returnIn ? Infinity : distance(x, z, world.mainAt(r.X, curb))))
   }
   function position(car) {
+    if (car.branch) {
+      const { x, z } = car.g.position
+      return {x,z,angle:car.g.rotation.y,half:car.half,width:car.half<1?.42:1}
+    }
     const [x, z, a, b] = world.mainAt(car.X, car.offset)
     return {
       x,

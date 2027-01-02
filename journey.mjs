@@ -1,3 +1,4 @@
+import { junctionJourney } from './junction-journey.mjs'
 import { fuelJourney } from './fuel-journey.mjs'
 import { marketJourney, marketMetrics } from './market-journey.mjs'
 import { warungJourney } from './warung-journey.mjs'
@@ -34,7 +35,7 @@ const control = `
 
   window.journey={
     network,sun,showCabs,heritagePoint,pasarPoint,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
-    activity,traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
+    activity,traffic,tick,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     trips,ojek,courier,fire,operator,inCity,freight,roadPose,
     haulTo(left) {
@@ -338,6 +339,7 @@ try {
     assert.deepEqual(errors, [])
   } else if (process.env.SOLAR) {
     if (process.env.SOLAR === "street") await streetViews(p, screenshots)
+    else if (process.env.SOLAR === "junction") await junctionJourney(p, screenshots)
     else if (process.env.SOLAR === "city") await cityViews(p, screenshots)
     else if (process.env.SOLAR === "front") await forecastJourney(p, screenshots)
     else if (process.env.SOLAR === "drive") await forecastDrive(p, screenshots)
