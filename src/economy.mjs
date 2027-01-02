@@ -1,3 +1,4 @@
+import { bill, basketLimit } from './groceries.mjs'
 import { menu, mealCost } from './warung.mjs'
 import { initialGarage, owns, prices, spent, validGarage, validId } from './dealer.mjs'
 import { available, recordDaily, soloDay, today, validDaily } from './daily.mjs'
@@ -110,7 +111,9 @@ function valid(data, jobs, legacy = false) {
     stars += item.stars
   }
   if (data.garage !== undefined && !validGarage(data.garage)) return false
-  const gross = data.balance + spent(data.garage ?? initialGarage) + mealCost(data.meals)
+  const shopping = bill(data.groceries === undefined ? {} : data.groceries)
+  if (!shopping) return false
+  const gross = shopping.total + data.balance + spent(data.garage ?? initialGarage) + mealCost(data.meals)
   if (!whole(gross)) return false
   const earnings = gross - (data.daily?.paid ?? 0)
   if (!whole(earnings)) return false
@@ -138,7 +141,7 @@ export function wallet(jobs, storage, day = soloDay) {
       if (previous === null) return data
       const old = JSON.parse(previous)
       const legacy = v2 === null
-      if (old?.meals !== undefined || (v4 === null && old?.garage !== undefined) || (v3 === null && old?.daily !== undefined) || !valid(old, jobs, legacy)) throw Error('Invalid legacy wallet')
+      if (old?.groceries !== undefined || old?.meals !== undefined || (v4 === null && old?.garage !== undefined) || (v3 === null && old?.daily !== undefined) || !valid(old, jobs, legacy)) throw Error('Invalid legacy wallet')
       // Untimed receipts from earlier versions are never replayed as today's work.
       data = legacy ? { ...old, history: old.history.map((item) => ({ ...item, kind: 'becak' })) } : old
       storage.setItem(walletKey, JSON.stringify(data))
@@ -175,6 +178,17 @@ export function wallet(jobs, storage, day = soloDay) {
   return {
     get garage() {
       return data.garage ?? initialGarage
+    },
+    checkout(cart, expectedCount) {
+      refresh()
+      const order = bill(cart)
+      if (!order?.count || order.count > basketLimit) return 'invalid'
+      const groceries = { ...data.groceries }
+      if (bill(groceries).count !== expectedCount) return 'stale'
+      if (data.balance < order.total) return 'funds'
+      for (const [sku, qty] of Object.entries(cart)) groceries[sku] = (groceries[sku] ?? 0) + qty
+      save({ ...data, balance: data.balance - order.total, groceries })
+      return 'bought'
     },
     buyMeal(id, expectedOrders) {
       refresh()

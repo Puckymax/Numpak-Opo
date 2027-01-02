@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 6C • Minimarket
+
+Fondasi transaksi tersedia di kode sumber. Sembilan produk memakai harga simulasi. Dompet v5 mencatat jumlah pembelian per kode barang secara terpisah dari menu Warung Sari. Keranjang menampung hingga 12 barang. Jalankan `node --test minimarket.test.mjs warung.test.mjs` untuk memeriksa saldo, pembayaran ulang dan pemulihan data.
+
 ## Tahap 6B • Warung Sari
 
 [![Warung Sari di dekat Ngarsopuro](docs/verifikasi/warung-6b/depan.jpg)](docs/verifikasi/warung-6b)
