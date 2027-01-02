@@ -1,3 +1,4 @@
+import { dealerJourney } from './dealer-journey.mjs'
 import { dailyTouch } from './daily-journey.mjs'
 import { wonogiriStops } from './src/wonogiri-layout.mjs'
 import { southStops } from './src/sukoharjo-layout.mjs'
@@ -18,10 +19,10 @@ const browser = await chromium.launch({
 const errors = []
 async function run() {
   const p = await browser.newPage({
-    hasTouch: !process.env.AVENUE && !process.env.PURWOSARI_ONLY && !process.env.SOLO_KOTA_ONLY,
+    hasTouch: (!process.env.DEALER_ONLY || !!process.env.DEALER_TOUCH) && !process.env.AVENUE && !process.env.PURWOSARI_ONLY && !process.env.SOLO_KOTA_ONLY,
     deviceScaleFactor: Number(process.env.TEST_DPR || 1),
     viewport:
-      process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.DUTY_ONLY || process.env.SHIFT_ONLY || process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
+      process.env.DEALER_TOUCH || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.DUTY_ONLY || process.env.SHIFT_ONLY || process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
         ? { width: 390, height: 780 }
         : { width: 1360, height: 790 },
   })
@@ -43,7 +44,7 @@ async function run() {
       return 1
     }
   }
-  if (process.env.OFFLINE && (process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
+  if (process.env.OFFLINE && (process.env.DEALER_ONLY || process.env.DAILY_ONLY || process.env.FREIGHT_ONLY || process.env.OPERATOR_ONLY || process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)
@@ -151,6 +152,11 @@ async function run() {
       await shot('kabin-'+id)
       if(id===10)await p.keyboard.press('g')
     }
+    assert.deepEqual(errors,[])
+    return
+  }
+  if (process.env.DEALER_ONLY) {
+    await dealerJourney(p,resize,step,tap,shot,!!process.env.DEALER_TOUCH)
     assert.deepEqual(errors,[])
     return
   }

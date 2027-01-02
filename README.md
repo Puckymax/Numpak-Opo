@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 4I](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,77 MB, versi gim dari [`b990a56`](https://github.com/Puckymax/Numpak-Opo/commit/b990a56a27866fa71d182972eeff8ea3fd6d7b70)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 4J](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,78 MB, versi gim dari [`ebaae51`](https://github.com/Puckymax/Numpak-Opo/commit/ebaae5166033de6cae9a3dc01b556262feccf5b8)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -30,6 +30,10 @@ Buka **G** atau ketuk **Garasi**. Ada tiga pilihan.
 | Truk Boks | Rp390.000 | Sport GT | Rp1.250.000 |
 
 Gunakan browser dan alamat gim yang sama untuk melanjutkan simpanan lokal. Jika penyimpanan diblokir, perubahan hanya berlaku selama sesi berjalan. Semua harga dan spesifikasi merupakan nilai permainan.
+
+**[Galeri 19 tangkapan layar dan pengujian 4J](docs/verifikasi/dealer-4j)** • Lihat katalog, konfirmasi, koleksi pribadi dan perbandingan tampilan PC dengan emulasi sentuh.
+
+![Motor Matic di dealer 360°](docs/verifikasi/dealer-4j/pc/matic.jpg)
 
 ## Tahap 4I • Misi harian
 
@@ -787,12 +791,12 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 4J** • Beli kendaraan dari saldo pekerjaan dan bonus misi. Simpan kepemilikan kendaraan tanpa mengubah riwayat pekerjaan.
+**Usulan 5A** • Siklus pagi hingga malam di Solo. Sesuaikan posisi matahari dan warna langit secara bertahap, lalu uji pencahayaan dan bayangan pada tiap tingkat grafis. Pertahankan kalender misi harian berdasarkan WIB.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
 3. **Kereta.** Perbaiki detail fasad tiap stasiun, keberadaan palang di lapangan dan lingkungan sekitar jalur. Periksa performa di ponsel fisik.
-4. **Misi dan progres tersimpan.** Pertahankan riwayat delapan pekerjaan dan progres misi harian saat menambah pembelian kendaraan. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
+4. **Misi dan progres tersimpan.** Pertahankan riwayat delapan pekerjaan dan progres misi harian serta koleksi kendaraan saat mengubah waktu simulasi. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
 
 ## Pertokoan dan trotoar
 
@@ -854,7 +858,7 @@ Gunakan `node fleet-studio.mjs` untuk mengambil gambar studio tanpa memuat geome
 
 ## Eksplorasi visual
 
-Pilih **Garasi → Lihat 360°** atau tekan **T**. Seret untuk memutar kamera, gulir untuk memperbesar, dan pakai A atau D untuk membandingkan kendaraan. Enter memakai kendaraan yang sedang dilihat. Escape kembali tanpa mengubah pilihan.
+Pilih **Garasi → Lihat 360°** atau tekan **T**. Seret untuk memutar kamera, gulir untuk memperbesar, dan pakai A atau D untuk membandingkan kendaraan. Enter memakai kendaraan yang tersedia atau membuka konfirmasi jika kendaraan perlu dibeli dan saldo cukup. Escape kembali tanpa mengubah pilihan.
 
 ![Sport GT di studio](docs/studio.jpg)
 
