@@ -1,3 +1,4 @@
+import { stalls as menus, paintMenus, cart } from './angkringan.mjs'
 import { southernRail } from './batara-south'
 import batara from './batara-data.json'
 import { wonogiri } from './wonogiri'
@@ -689,7 +690,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
   board('bst', 'BATIK SOLO TRANS', '#91381b')
   board('coffee', 'KOPI  •  SOLO', '#523126', '#ffe1ad')
   board('batik', 'BATIK   SOLO', '#722917', '#ffda79')
-  board('snack', 'ANGKRINGAN', '#e6ab32', '#581514')
+  mat('name-stalls', texture(1024, 960, paintMenus))
   function place(X, S) {
     const [x, z, a, b] = mainAt(X, S)
     const at = (d, y, s) => [x + d * a - b * s, y, z + d * b + a * s]
@@ -782,38 +783,13 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
     for (let i = 0; i < 3; i++) cap(0, 0.55, i * 0.15 - 0.15, 4, 0.145, 0x9f5e37)
     for (let d of [-1.7, 1.7]) tube([d, 0, 0], [d, 0.55, 0], 0.09, dark)
   }
-  const stalls = [-747, -448, -249, -107, 65, 168, 246, 411, 593, 752],
-    benches = []
-  for (let X of stalls) {
+  const stalls = menus.map(({ X }) => X), benches = []
+  for (const [index, X] of stalls.entries()) {
     row(X, -13.8, 0.45, 0.91, 2.4)
-    const { tube, panel, face, cap } = place(X, -13.8)
-    const red = 0xa84220
-    for (let s of [-1, 1]) for (let d of [-1, 1]) tube([d, 0, s], [d, 2.35, s], 0.045, 0x563423)
-    panel('snack', -1.016, 1.8, 0, 2.2, 0.6)
-    panel('snack', 1.016, 1.8, 0, -2.2, 0.6)
-    panel('snack', -1.009, 1.8, 0, -2.2, 0.6)
-    panel('snack', 1.009, 1.8, 0, 2.2, 0.6)
-    face('snack', 0, 0.17, 1.01, 2, 0.77)
-    cap(0, 1.02, 0.6, 2.2, 0.83, 0x9e5b28)
-    for (let i = -3; i <= 3; i++) {
-      tube([i * 0.266, 1.02, 0.62], [i * 0.266, 1.11, 0.62], 0.153, 0xe6dbc4)
-      for (let j = -1; j <= 1; j++)
-        tube(
-          [i * 0.266 + 0.054 * j, 1.11, 0.56],
-          [i * 0.266 + 0.054 * j, 1.16, 0.7],
-          0.056,
-          i < 0 ? 0xac5623 : 0xc5a456,
-        )
-    }
-    for (let i = -1; i < 2; i++)
-      tube([0.89, 1.02, 0.48 + i * 0.144], [0.89, 1.28, 0.48 + i * 0.144], 0.066, 0x8c3121)
-    face('snack', 0, 1.91, 1.05, 2, 0.45)
-    for (let i = -2; i <= 2; i++) {
-      const col = i % 2 ? 0xe9ddb1 : red
-      cap(i * 0.51, 2.48, 0, 0.51, 2.61, col)
-      tube([i * 0.51 - 0.255, 2.38, 1.29], [i * 0.51 + 0.255, 2.38, 1.29], 0.117, col)
-    }
-    if ([-747, 168, 246, 411].includes(X)) continue
+    cart(place(X, -13.8), index, { tri, quad, bar, lamp })
+  }
+  // Shop signs across the road are independent of vendor relocation.
+  for (const X of [-448, -249, -107, 65, 593, 752]) {
     if (atPlatform(X + 5)) continue
     const shop = place(X + 5, 12.3)
     shop.tube([0, 0, 0], [0, 5.2, 0], 0.086, 0x48403a)

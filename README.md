@@ -14,9 +14,11 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Kode di main sudah memuat etalase berlapis, rak buku, pajangan kain batik, perlengkapan kedai, ornamen kayu dan detail jendela di Jl. Slamet Riyadi. Interior terlihat dari luar. Detail kecil dikelompokkan dalam petak 32 m dengan jangkauan lebih pendek pada profil ponsel dan kualitas rendah. Desain merupakan ilustrasi berdasarkan tapak yang sudah ada di gim.
 
+Sepuluh lapak di koridor menyajikan soto, serabi, es dawet, sate buntel, wedang, nasi kucing, timlo, nasi liwet, jadah bakar dan leker. Papan menu menggunakan satu tekstur bersama. Lampu gantung mengikuti jam lampu toko. Nama dan posisi lapak merupakan ilustrasi.
+
 [Pratinjau Danar Hadi](docs/verifikasi/kota-6a/batik.jpg) · [Pratinjau toko buku](docs/verifikasi/kota-6a/buku.jpg) · [Galeri](docs/verifikasi/kota-6a)
 
-Jalankan `npm run build`, `npm start` dan di terminal lain `SOLAR=street QUALITY=high TEST_DPR=.62 SHOTS=screenshots/6a node journey.mjs`. Pratinjau ini memakai kamera uji. Variasi warung, pedagang dan warga, uji performa akhir dan regresi gameplay masih perlu dilanjutkan. Unduhan HTML tetap rilis 5E.
+Jalankan `npm run build`, `npm start` dan di terminal lain `SOLAR=street QUALITY=high TEST_DPR=.62 SHOTS=screenshots/6a node journey.mjs`. Pratinjau ini memakai kamera uji. Tambahkan `STALLS=1` untuk memeriksa sepuluh lapak, pembeli, penyajian dan lampu malam. Variasi gerak warga dan pengujian akhir masih berjalan. Unduhan HTML tetap rilis 5E.
 
 ## Tahap 5E • Suara lingkungan nyata
 
