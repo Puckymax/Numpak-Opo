@@ -69,7 +69,7 @@ export function ojekView(scene, rider, mainAt, ride, soft) {
     const [x, z] = ride.onboard ? job.finish : job.start
     const sign = ride.onboard ? arrival : pickup
     sign.visible = ring.visible = true
-    sign.position.set(x, 3.12 + Math.sin(time * 3) * 0.08, z)
+    sign.position.set(x, 2.45 + Math.sin(time * 3) * 0.08, z)
     sign.lookAt(cam.position)
     ring.position.set(x, 0.089, z)
     ring.material.color.setHex(ride.onboard ? 0xffcc28 : 0x4fdfcf)

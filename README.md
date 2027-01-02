@@ -19,7 +19,9 @@ Tekan **4 → Ojek online** atau ketuk **Pekerjaan → Ojek online**. Pilih sala
 3. Tekan **4** untuk melihat status atau membatalkan tanpa bayaran. **M** membuka peta tanpa pindah lokasi selama order aktif. Selesaikan atau batalkan order sebelum berganti moda.
 4. Periksa **Riwayat** untuk lima transaksi terbaru. Saldo disimpan di browser jika penyimpanan tersedia. Gunakan versi 4D atau lebih baru untuk membaca transaksi ojek. Order yang belum selesai tidak diteruskan saat halaman dimuat ulang.
 
-Integrasi PC dan emulasi sentuh lulus di Chromium. Salinan HTML di GitHub masih versi 4C sampai verifikasi akhir.
+**[Galeri dan hasil uji 4D](docs/verifikasi/ojek-4d)** • Kelima order lulus di Chromium PC. Emulasi sentuh juga lulus dari Ngarsopuro ke Masdon Library. HTML mandiri diuji tanpa jaringan pada empat ukuran layar. Pengujian iPhone fisik masih ditunda.
+
+![Motor Matic dengan penumpang ojek di Ngarsopuro](docs/verifikasi/ojek-4d/melaju.jpg)
 
 ## Tahap 4C • Masinis Batara Kresna
 

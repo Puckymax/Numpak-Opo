@@ -2031,7 +2031,7 @@ async function main() {
       const y = h * 0.82 + dist * sin(pitch)
       cam.position.set(x + sin(spin) * dist * cos(pitch), y, z + cos(spin) * dist * cos(pitch))
       // Keep both helmets and the scooter in frame when orbiting a passenger.
-      const focus = ojek.current ? 1.25 : h * 1.36
+      const focus = ojek.current ? (innerWidth < 360 ? 1.05 : 1.25) : h * 1.36
       followVehicle(cam.position, x, focus, z, clock, fleet[id][3] + 0.85)
       cam.lookAt(x, focus, z)
     }
@@ -2381,7 +2381,7 @@ async function main() {
         ? 'Turun becak'
         : foot.active
           ? balapanVisit && !action.type && !foot.guide ? 'Kunjungan peron • Kereta statis' : (action.label ?? 'Masuk ' + fleet[id][0])
-          : 'Turun'
+          : ojek.current ? 'Order' : 'Turun'
       writeText('#interact span', foot.transition
         ? foot.transition.done
           ? 'Naik…'
@@ -2450,7 +2450,7 @@ async function main() {
     }
     if (ojek.current) {
       const target = ojek.status(x, z, velocity)
-      writeText('#fare strong', target.action + ' • ' + target.label + '  ' + Math.ceil(target.distance) + ' m')
+      writeText('#fare strong', target.action + ' • ' + target.label + '  ' + Math.ceil(target.distance) + '\u00a0m')
       writeText('#fare span', ojek.current.passenger + ' · ' + rupiah(ojek.current.price))
       writeText('#fare small', target.ready ? 'Tekan B atau ketuk' : target.near
         ? 'Berhenti dulu' : ojek.onboard ? 'Ikuti garis kuning' : 'Ikuti garis toska')

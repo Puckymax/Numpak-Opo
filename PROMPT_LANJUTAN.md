@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 322e638 • Menu, peta, penumpang dan uji PC serta sentuh untuk ojek.
 - 6606241 • Lima order ojek dengan dua pemberhentian dan pembayaran dompet.
 - d53db39 • Rilis HTML 4C, masinis.
 - 23dfba5 • Sumber HTML 4C dengan Kunci Maju. Periksa git log untuk commit rilis.
@@ -607,7 +608,8 @@ TITIK LANJUT 4C • TUGAS MASINIS BATARA KRESNA SELESAI DI CHROMIUM
 TITIK LANJUT 4D • OJEK ONLINE
 - src/ojek-routes.mjs menyimpan lima ID dan tarif tetap. Pertahankan urutan untuk validasi kuitansi dompet v2. src/ojek.mjs membutuhkan dua pemberhentian dalam radius 8 m dengan laju maksimal 0,15 m/s. Tip dan penalti mengikuti becak sejak naik. Pembatalan tidak dibayar.
 - Build dan OFFLINE=1 node --test *.test.mjs lulus 120 tes. Menu dan model penumpang terintegrasi. Tekan 4 → Ojek online, B di lokasi jemput toska dan B di tujuan kuning. Pilih 4 untuk melihat atau membatalkan order. M menampilkan peta tanpa pintasan.
-- OJEK=1 node journey.mjs lulus lima order, saldo uji Rp65.000 menjadi Rp126.500 dan pulih setelah muat ulang. OJEK=1 OJEK_TOUCH=1 lulus satu order, +Rp9.500. Kontrol berkendara disimulasikan. Regresi JOBS, SHIFT, DUTY, BATARA dan TRANSFER lulus. OFFLINE=1 OJEK_ONLY=1 node smoke.mjs lulus empat ukuran layar. Berikutnya verifikasi visual akhir dan rilis HTML. Ikuti arahan pemilik dan baca bagian 8. Pertahankan riwayat campuran, validasi tarif lama dan satu pembayaran per tugas. Uji JOBS, SHIFT, DUTY, BATARA serta TRANSFER saat mengubah ekonomi atau moda. Verifikasi iPhone fisik masih ditunda.
+- OJEK=1 node journey.mjs lulus lima order, saldo uji Rp65.000 menjadi Rp126.500 dan pulih setelah muat ulang. OJEK=1 OJEK_TOUCH=1 lulus satu order, +Rp9.500. Kontrol berkendara disimulasikan. Regresi JOBS, SHIFT, DUTY, BATARA dan TRANSFER lulus. OFFLINE=1 OJEK_ONLY=1 node smoke.mjs lulus empat ukuran layar. Lihat docs/verifikasi/ojek-4d.
+- Kamera dan penanda disesuaikan. Gas sentuh menggerakkan motor, laju turun saat dilepas. Riwayat empat jenis pekerjaan pulih pada pengujian dompet. npm test, uji umum HTML tanpa jaringan dan 120 tes termasuk audio lulus. Berikutnya simpan salinan HTML hasil build. Ikuti arahan pemilik dan baca bagian 8. Pertahankan riwayat campuran, validasi tarif lama dan satu pembayaran per tugas. Uji JOBS, SHIFT, DUTY, BATARA serta TRANSFER saat mengubah ekonomi atau moda. Verifikasi iPhone fisik masih ditunda.
 
 TAHAP 4B • SHIFT SOPIR BATIK SOLO TRANS
 - Fondasi 4B • src/shift.mjs menghitung pendapatan dan penilaian. src/economy.mjs menyalin numpak-opo:dompet:v1 ke numpak-opo:dompet:v2 satu kali. Jangan menghapus data v1 atau mengubah urutan pekerjaan becak. Build dan 17 tes ekonomi serta BST lulus saat fondasi dibuat.

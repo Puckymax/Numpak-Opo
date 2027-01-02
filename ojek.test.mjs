@@ -1,3 +1,5 @@
+import { railPay } from './src/rail-duty.mjs'
+import { shiftPay } from './src/shift.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { service } from './src/transit-sim.mjs'
@@ -62,13 +64,33 @@ test('mixed receipts persist and invalid ojek saves remain untouched', () => {
   const { ride, trips, reload, store } = setup()
   trips.start(trips.jobs[0], 0)
   stop(trips, trips.current.finish)
+  const bst = {
+    kind: 'bst',
+    plan: 1,
+    passengers: 6,
+    skipped: [],
+    impacts: 0,
+    hardBrakes: 0,
+    seconds: 515,
+    allowance: 275,
+    deadline: 270,
+  }
+  trips.account.credit({ ...bst, ...shiftPay(bst) })
+  trips.account.credit({
+    kind: 'rail',
+    plan: 1,
+    code: 'city',
+    seconds: 503,
+    emergency: 0,
+    ...railPay('city', 503),
+  })
   const job = ride.jobs[2]
   ride.start(job)
   stop(ride, job.start)
   const item = stop(ride, job.finish)
   assert.deepEqual(
     reload().account.data.history.map((i) => i.kind),
-    ['ojek', 'becak'],
+    ['ojek', 'rail', 'bst', 'becak'],
   )
   for (const change of [
     { job: 50 },
@@ -80,7 +102,10 @@ test('mixed receipts persist and invalid ojek saves remain untouched', () => {
   ]) {
     const bad = { ...item, ...change }
     assert.throws(() => trips.account.credit(bad))
-    const raw = JSON.stringify({ ...trips.account.data, history: [bad, trips.account.data.history[1]] })
+    const raw = JSON.stringify({
+      ...trips.account.data,
+      history: [bad, ...trips.account.data.history.slice(1)],
+    })
     store.set(walletKey, raw)
     const account = reload().account
     assert.equal(account.saved, false)

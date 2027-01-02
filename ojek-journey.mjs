@@ -34,7 +34,19 @@ export async function ojekJourney(p, shots, touch) {
   await step()
   await serve()
   assert.equal(await p.evaluate(() => journey.ojek.onboard), false)
-  if (!touch) {
+  if (touch) {
+    const session = await p.context().newCDPSession(p)
+    const b = await p.locator('#touch [data-key=w]').boundingBox()
+    const before = await step()
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: b.x + b.width / 2, y: b.y + b.height / 2 }],
+    })
+    const moving = await p.evaluate(() => journey.step(1))
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    assert(moving.x > before.x + 1 && moving.velocity > 1)
+    assert((await step()).velocity < moving.velocity)
+  } else {
     for (const key of ['n', 'y', 'g', 't', 'x', 'r']) {
       await p.keyboard.press(key)
       await click('#resumeOrder')
@@ -69,6 +81,15 @@ export async function ojekJourney(p, shots, touch) {
       await work()
       await shot('aktif')
       await click('#resumeOrder')
+      if (!touch) {
+        await p.keyboard.down('w')
+        const moving = await p.evaluate(() => journey.step(1.1))
+        await p.keyboard.up('w')
+        assert(moving.velocity > 1)
+        await p.evaluate(() => journey.orbit(1.96, 0.08, 0.82))
+        await shot('melaju')
+        await p.evaluate(() => journey.orbit(0, 0.24, 1))
+      }
     }
     const arrival = await p.evaluate(() => journey.cycleJob())
     assert(arrival.x > pickup.x + 250 && arrival.velocity === 0)

@@ -1664,3 +1664,6 @@ dialog:has(.bstJob) .heading { margin-bottom: 14px; }
 .ojek .offer { padding-block:7px; }
 .ojek .offers { gap:6px; }
 .ojek .shiftAction { margin-top:0; height:40px; }
+@media (max-width:355px) {
+  #fare strong { font-size:14px; }
+}
