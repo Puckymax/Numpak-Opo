@@ -1,3 +1,7 @@
+import { fireService } from './fire.mjs'
+import { fireBoard, fireHud } from './fire-job'
+import { fireView } from './fire-view'
+import { parkingEntry } from './foot.mjs'
 import { courierService } from './courier.mjs'
 import { courierBoard } from './courier-job'
 import { courierView } from './courier-view'
@@ -252,6 +256,14 @@ async function main() {
   }
   becakTraffic(scene, traffic, soft)
   const foot = explore(scene, world, train, traffic, trips, soft)
+  const fire = fireService(world.mainAt, trips.account, (u,v) =>
+    !world.blocked(u,v,.6) && !world.furniture.blocked(u,v,.6))
+  const showFire = fireView(scene, fire, foot, soft)
+  function fireBlocked() {
+    if (fire.current?.phase !== 'fire' || fire.current.refilling || !foot.parked) return false
+    const [u,v] = fire.current.job.fire
+    return parkingEntry(foot.parked,x,z,u-x,v-z,.08) !== Infinity
+  }
   if (quality.mobile && !soft) vehicleShadows(vehicles[0].g, train.cabins, traffic)
   const climate = weather(
     renderer,
@@ -315,6 +327,7 @@ async function main() {
     toast('Peron ' + p.station.name + ' • X untuk berinteraksi')
   }
   function interact() {
+    if (fire.current) return fireAction()
     if (motorJob()) return orderStatus()
     if (foot.transition) return
     if (bus.role) return leaveBus()
@@ -776,16 +789,16 @@ async function main() {
     }
     dot(train.position(), '#ff7355', full ? 13 : 7)
     const ride = motorJob()
-    if (ride || (!line.role && !bus.role && !foot.active && !foot.taxi && id === 9)) {
-      const trip = ride?.status(x, z, velocity) ?? trips.status(x, z, clock)
-      if (!ride && !trips.ride)
+    if (fire.current || ride || (!line.role && !bus.role && !foot.active && !foot.taxi && id === 9)) {
+      const trip = fire.status(x,z,velocity) ?? ride?.status(x, z, velocity) ?? trips.status(x, z, clock)
+      if (!fire.current && !ride && !trips.ride)
         for (const p of trips.points) if (clock >= p.ready) dot(p.curb, '#4fdfcf', full ? 13 : 6)
       if (trip.at) {
         c.beginPath()
         c.moveTo(x, z)
-        const color = ride && !ride.onboard ? '#4fdfcf' : '#ffc82d'
-        if (ride) {
-          const end = trip.X
+        const color = fire.current ? '#ff503c' : ride && !ride.onboard ? '#4fdfcf' : '#ffc82d'
+        if (ride || fire.current?.phase==='drive') {
+          const end = ride ? trip.X : fire.current.job.X-8
           if (x > -900 && x < 950 && Math.abs(z - world.mainAt(x)[1]) < 35) {
             const dx = x < end ? 8 : -8
             for (let u = x; Math.abs(end-u) > 8; u += dx) {
@@ -872,7 +885,66 @@ async function main() {
     ...motorControls(courier), account: trips.account,
     history: back => jobs.board(2, back),
   })
+  function finishFire(){
+    fire.cancel()
+    siren = false
+    keys = {}
+    document.body.classList.remove('fireDuty','hosing')
+    $('#fireHud').hidden = $('#hose').hidden = true
+    $('#notice').style.opacity = 0
+    showFire(clock,cam,x,z)
+  }
+  function fireAction(){
+    if (foot.transition || modal.open) return
+    const c=fire.current
+    const target=fire.status(x,z,velocity)
+    if (c.phase==='drive') {
+      if (target.meters>8) return toast('Berhenti dalam jarak 8 m dari lingkaran')
+      if (!target.ready) return toast('Berhenti dulu untuk turun')
+      if (train.onTrack(x,z,fleet[6][4])) return toast('Parkir di luar jalur kereta')
+      const point=foot.exit({x,z,angle,width:fleet[6][4],half:fleet[6][3]},true)
+      if (!point) return toast('Geser damkar agar pintu bebas')
+      if (!fire.deploy(x,z,velocity)) return
+      onFoot(...point,angle)
+      foot.begin(x,z,foot.parked)
+      return
+    }
+    if (c.phase==='fire') return toast(c.refilling?'Tahan B di dekat mobil':'Tahan B atau Semprot')
+    if (!target.ready) return toast('Dekati warga hingga 4 m')
+    const result=fire.rescue(x,z)
+    if (!result) return toast('Warga aman • Dekati warga berikutnya')
+    finishFire()
+    updateWallet()
+    brigade.receipt(result)
+  }
+  const brigade = fireBoard({
+    fire, account: trips.account, dialog, close, back: () => jobs.board(),
+    history: back => jobs.board(2, back),
+    begin(job) {
+      if (trips.current || motorJob() || fire.current || bus.role || line.role || foot.taxi || foot.transition) return
+      const berth=[0,-9,9,-18,18,-27,27,-36,36].map(dx=>world.mainAt(job.start+dx,-2.05))
+        .find(([u,v,a,b])=>!clipsShelter(u,v,Math.atan2(-a,-b),6) && !world.blocked(u,v,1.31) &&
+          !world.lights.crossings.some(c=>c.blocks(u,v,4.1)) &&
+          !traffic.some(car=>!car.returnIn && Math.abs(car.offset+2.05)<2.7 && Math.abs(car.X-u)<car.half+5))
+      close()
+      if (!berth) return toast('Lajur penuh • Coba lagi setelah jalan kosong')
+      if (!fire.start(job)) return
+      select(6)
+      spawn(...berth)
+      selectGuide(null)
+      document.body.classList.add('fireDuty')
+      $('#fireHud').hidden=false
+      toast('Panggilan damkar • '+job.area)
+    },
+    cancel(){
+      finishFire()
+      close()
+      toast('Tugas dibatalkan • Tanpa gaji')
+    },
+  })
+  $('#fireHud').onclick = () => { if (fire.current && !foot.transition) brigade.status() }
   const jobs = jobBoard({
+    openFire: brigade.list,
     ojek, openOjek: orders.list, openCourier: parcels.list,
     trips, dialog, close, time: () => clock, openBST: () => paidBus.overview(),
     openRail: () => paidRail.overview(),
@@ -895,6 +967,7 @@ async function main() {
   })
   function workMenu() {
     if (foot.transition || foot.taxi || bus.role || line.role) return
+    if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
     jobs.board()
   }
@@ -1049,6 +1122,7 @@ async function main() {
     toast('Turun di halte ' + bus.current.name)
   }
   function busMenu() {
+    if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
     if (bus.shift) return paidBus.overview()
     if (foot.taxi || foot.transition || line.role) return toast('Turun dahulu untuk berganti moda')
@@ -1151,6 +1225,7 @@ async function main() {
   $('#holdPower').onclick = () => line.togglePower()
   $('#closeDoors').onclick = () => line.closeDoors()
   function trainMenu() {
+    if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
     if (line.duty) return paidRail.overview()
     if (bus.role) return busMenu()
@@ -1342,8 +1417,9 @@ async function main() {
     benchmark.menu($('#performance'))
     $('#resume').onclick = close
     $('#how').onclick = help
-    if (motorJob()) $('#reset').textContent = 'Order aktif'
+    if (fire.current || motorJob()) $('#reset').textContent = fire.current ? 'Tugas damkar' : 'Order aktif'
     $('#reset').onclick = () => {
+      if (fire.current) return brigade.status()
       if (motorJob()) return orderStatus()
       if (foot.taxi) interact()
       else resetAt()
@@ -1365,7 +1441,7 @@ async function main() {
           ['Z', 'Klakson atau bel saat mengemudi • panduan saat berjalan'],
           ['Y', 'Batik Solo Trans • penumpang atau pengemudi'],
           ['N', 'Batara Kresna • penumpang atau masinis'],
-          ['H', 'Sirene damkar'],
+          ['H', 'Sirene damkar • B tahan selang'],
           ['4', 'Pekerjaan dan dompet'],
           ['K', 'Tutup pintu saat dinas masinis'],
           ['B', 'Becak, ojek, kurir • Ambil / antar'],
@@ -1384,6 +1460,18 @@ async function main() {
     )
   }
   function bigmap() {
+    if (fire.current) {
+      const c=fire.current
+      const target=fire.status(x,z,velocity)
+      const label=c.phase==='drive'?'Parkir damkar':c.phase==='rescue'?'Evakuasi warga':c.refilling?'Isi ulang':'Titik api'
+      dialog('Peta damkar',`<canvas id="bigmap" width="${overview.width/4}" height="${overview.height/4}"></canvas>
+        <p>${label} • ${c.job.area} · ${Math.ceil(target.meters)} m. Ikuti garis merah. Pindah lokasi dinonaktifkan selama tugas.</p>
+        <div class="row"><button id="callInfo">Detail tugas</button><button class="yellow" id="callResume">Lanjut</button></div>`)
+      mapDraw($('#bigmap').getContext('2d'),true)
+      $('#callInfo').onclick=brigade.status
+      $('#callResume').onclick=close
+      return
+    }
     const ride = motorJob()
     if (ride) {
       const trip = ride.status(x, z, velocity)
@@ -1627,6 +1715,7 @@ async function main() {
     select(i)
   }
   function garage() {
+    if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
     if (foot.transition) return
     if (foot.taxi) return toast('Turun dari becak terlebih dahulu')
@@ -1765,6 +1854,7 @@ async function main() {
     $('#count').textContent = String(showIndex + 1).padStart(2, '0') + ' / ' + fleet.length
   }
   function inspect() {
+    if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
     if (foot.transition) return
     close()
@@ -1843,6 +1933,7 @@ async function main() {
     }
   }
   function reset() {
+    if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
     if (foot.taxi) return interact()
     if (foot.active) {
@@ -1898,6 +1989,7 @@ async function main() {
     }
     keys[k] = 1
     if (['1', '2', '3'].includes(k)) return chooseWeather(Number(k) - 1)
+    if (k === 'z' && fire.current && foot.active) return
     if (k === 'z' && foot.active) {
       const next = choices.findIndex((button) => button.dataset.mode === foot.guide) + 1
       return selectGuide(choices[next]?.dataset.mode ?? null)
@@ -2068,7 +2160,7 @@ async function main() {
       cam.rotateX(-el)
     }
     vehicles[6].parts.flash.forEach((m, i) => {
-      m.emissiveIntensity = siren && Math.floor(clock * 4) % 2 === i ? 3 : .28
+      m.emissiveIntensity = (siren || fire.current) && Math.floor(clock * 4) % 2 === i ? 3 : .28
     })
     climate.update(clock, bus.role ? busView !== 2 : line.role ? railView !== 2 : !foot.active && mode === 1)
     const driving = !line.role && !bus.role && !foot.active && !foot.taxi
@@ -2083,6 +2175,7 @@ async function main() {
       beam.position.set(x - sin(angle) * nose, id === 0 ? 0.64 : 0.94, z - cos(angle) * nose)
       beam.target.position.set(x - sin(angle) * (nose + 8), 0, z - cos(angle) * (nose + 8))
     }
+    showFire(clock,cam,x,z)
     showStands(clock, cam)
     showOjek()
     showOrderMarker(clock, cam)
@@ -2142,6 +2235,16 @@ async function main() {
         keys.shift,
       )
     } else if (!foot.taxi && !bus.role) driveRoad(dt)
+    if (fire.current) {
+      const c=fire.current
+      const phase=c.phase
+      fire.advance(dt,x,z,keys.b,foot.active && !foot.transition && !fireBlocked())
+      if (c.spraying) angle=Math.atan2(x-c.job.fire[0],z-c.job.fire[1])
+      if (phase!==c.phase) {
+        keys.b=0
+        toast('Api padam • Evakuasi warga')
+      }
+    }
     moveTraffic(dt, person ? 0.29 : base, person ? 0.29 : r)
     if (bus.role) {
       ;({ x, z, angle } = foot.position(bus.car))
@@ -2395,7 +2498,7 @@ async function main() {
       writeText('#switchDuty', shift ? 'Shift · Y' : manual ? 'Jadi penumpang' : 'Jadi pengemudi')
       writeText('#alight', stopRequested ? 'Batal turun' : bus.ready ? 'Turun' : 'Pesan turun')
     } else if (!line.role) {
-      const action = foot.active ? foot.action(x, z) : null
+      const action = fire.current ? {type:'fire',label:'Evakuasi'} : foot.active ? foot.action(x, z) : null
       const cab = foot.taxi
       $('#interact').classList.toggle('guiding', !!(foot.guide && action?.hint && !foot.transition))
       const balapanVisit = foot.active && onBalapanApron(x, z)
@@ -2469,6 +2572,11 @@ async function main() {
       for (let i = Math.min(lastLit, lit); i < Math.max(lastLit, lit); i++)
         gauge[i].setAttribute('stroke', i < lit ? '#ffcd23' : i > 46 ? '#ff6748' : '#ffffffe0')
       lastLit = lit
+    }
+    if (fire.current) {
+      const target=fire.status(x,z,velocity)
+      fireHud(fire.current,target,fireBlocked())
+      $('#interact').classList.toggle('ready',target.ready && !foot.transition)
     }
     const ride = motorJob()
     if (ride) {

@@ -12,7 +12,19 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 4F • Pemadam kebakaran
 
-Fondasi tiga panggilan simulasi telah diuji. Setelah berhenti di lokasi, petugas memadamkan api dan mengevakuasi semua warga. Gaji mencakup tugas, penyelamatan, bonus respons dan bonus waktu penyelesaian. Antarmuka serta HTML 4F masih dalam pengerjaan.
+Tekan **4 → Pemadam kebakaran** atau buka menu **Pekerjaan** di layar sentuh. Pilih salah satu panggilan simulasi di koridor Jl. Slamet Riyadi.
+
+1. Ikuti penanda menuju lokasi. Tekan **H** untuk sirene. Berhenti dalam radius 8 m lalu tekan **X** atau ketuk **Turun**.
+2. Dekati api hingga 18 m, paling jauh 22 m dari mobil. Tahan **B** atau **Semprot**. Jika tangki 360 L kosong, kembali hingga 6 m dari mobil dan tahan tombol yang sama selama 3 detik.
+3. Setelah api padam, dekati setiap warga hingga 4 m. Tekan **X** atau ketuk **Evakuasi**. Gaji masuk ke dompet setelah semua warga aman. Tekan **4** untuk melihat status atau membatalkan tanpa bayaran.
+
+| Panggilan simulasi | Warga | Air | Target respons | Gaji maksimum |
+|---|---:|---:|---:|---:|
+| Gerobak Sriwedari | 1 | 210 L | 35 dtk | Rp60.000 |
+| Lapak kayu Slamet Riyadi | 2 | 330 L | 65 dtk | Rp85.000 |
+| Kios Gladag | 2 | 540 L | 95 dtk | Rp100.000 |
+
+Di luar gaji pokok, kamu mendapat Rp10.000 per warga, Rp12.000 jika turun tepat waktu dan Rp6.000 jika selesai selambatnya 60 detik setelah target respons. HTML offline masih versi 4E.
 
 ## Tahap 4E • Kurir
 

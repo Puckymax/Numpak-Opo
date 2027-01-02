@@ -42,6 +42,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
     return cab
   })
   const state = {
+    avatar,
     active: false,
     guide: null,
     free,
@@ -129,8 +130,8 @@ export function explore(scene, world, train, traffic, trips, soft) {
       return false
     return !world.lights.crossings.some((c) => c.blocks(x, z, radius))
   }
-  function exit(vehicle) {
-    return exitPoint(vehicle, (x, z) => free(x, z), !!state.taxi)
+  function exit(vehicle, curbFirst = !!state.taxi) {
+    return exitPoint(vehicle, (x, z) => free(x, z), curbFirst)
   }
   function walk(dt, x, z, angle, yaw, w, d, run) {
     const [dx, dz] = stride(w, d, yaw, run)

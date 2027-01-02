@@ -56,8 +56,10 @@ export function traveller(scene) {
   rod(head, 0x7a3627, [-0.026, -0.065, -0.129], [0.026, -0.065, -0.129], 0.007)
   batch(head)
   head.scale.set(0.91, 0.92, 0.91)
+  const arms = []
   const limbs = [-1, 1].map((s) => {
     const shoulder = joint(torso, s * 0.21, 0.418, 0)
+    arms.push(shoulder)
     rod(shoulder, ochre, [0, 0, 0], [s * 0.04, -0.282, 0], 0.078)
     egg(shoulder, ochre, 0, 0, 0, 0.079, 0.077, 0.079)
     const elbow = joint(shoulder, s * 0.04, -0.267, 0)
@@ -145,5 +147,5 @@ export function traveller(scene) {
     for (const move of limbs) move(phase, moving, run, seated, transfer, idle)
   }
   g.visible = false
-  return { g, pose }
+  return { g, pose, torso, head, pack, arms }
 }

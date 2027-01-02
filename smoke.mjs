@@ -20,7 +20,7 @@ async function run() {
     hasTouch: !process.env.AVENUE && !process.env.PURWOSARI_ONLY && !process.env.SOLO_KOTA_ONLY,
     deviceScaleFactor: Number(process.env.TEST_DPR || 1),
     viewport:
-      process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.DUTY_ONLY || process.env.SHIFT_ONLY || process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
+      process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.DUTY_ONLY || process.env.SHIFT_ONLY || process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
         ? { width: 390, height: 780 }
         : { width: 1360, height: 790 },
   })
@@ -42,7 +42,7 @@ async function run() {
       return 1
     }
   }
-  if (process.env.OFFLINE && (process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
+  if (process.env.OFFLINE && (process.env.FIRE_ONLY || process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)
@@ -125,6 +125,49 @@ async function run() {
       selector,
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  if (process.env.FIRE_ONLY) {
+    await p.addStyleTag({content:'* { transition:none !important }'})
+    const press = async selector => {
+      await p.locator(selector).scrollIntoViewIfNeeded({timeout:10000})
+      await tap(selector)
+    }
+    await resize(393,793)
+    await step()
+    await press('#work')
+    await press('#jobFire')
+    await shot('panggilan-offline')
+    await press('[data-call="0"]')
+    await press('#fireGo')
+    await step()
+    for(const [w,h] of [[393,793],[793,393],[568,320],[320,568]]) {
+      await resize(w,h)
+      await step()
+      const boxes=[]
+      for(const selector of ['#fireHud','#siren','#interact','#map','#cluster']){
+        const rect=await p.locator(selector).boundingBox()
+        assert(rect,selector)
+        for(const r of boxes)assert(rect.x+rect.width<=r.x || r.x+r.width<=rect.x ||
+           rect.y+rect.height<=r.y || r.y+r.height<=rect.y,JSON.stringify({w,h,selector,rect,r}))
+        boxes.push({...rect,selector})
+      }
+      await tap('#siren')
+      await step()
+      await shot('respons-'+w)
+      await tap('#interact')
+      await step()
+      assert.match(await p.innerText('#fireHud'),/Gerobak/)
+      await tap('#fireHud')
+      await press('#fireGo')
+    }
+    await tap('#fireHud')
+    await press('#fireReturn')
+    await press('#fireCancel')
+    await step()
+    assert(await p.locator('#fireHud').isHidden())
+    assert.equal(await p.innerText('#work b'),'Rp0')
+    assert.deepEqual(errors,[])
+    return
   }
   if (process.env.COURIER_ONLY || process.env.OJEK_ONLY) {
     const courier=!!process.env.COURIER_ONLY

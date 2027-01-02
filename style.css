@@ -1695,3 +1695,62 @@ dialog:has(.bstJob) .heading { margin-bottom: 14px; }
   .manifest li { font-size:15px; padding:5px; }
   .manifest small { font-size:13px; }
 }
+
+/* Tugas pemadam kebakaran */
+#jobFire { color:#fff2dc; background:#ac312a; border-color:#ff8269; }
+#jobFire:disabled { opacity:.55; cursor:default; }
+.fireJob .walletCard { background:linear-gradient(115deg,#591f2e,#c33128); border-color:#ff8a685c; }
+.fireJob .walletCard small, .fireJob summary, .fireJob .offer > :last-child small { color:#ffd59b; }
+.fireJob .walletCard svg { width:43%; max-width:190px; }
+.fireJob details { margin:15px 0; }
+.fireJob .offer:not(:disabled):hover { border-color:#ff896a; }
+.fireJob .manifest .next { background:#d4413129; }
+.fireJob .manifest .next b { background:#ff674c; color:#141b26; }
+.fireJob h3.cabLabel { font-size:19px; }
+#fireHistory { font-size:14px; height:38px; padding:0 12px; }
+.fireDuty :is(#work,#footHud), .fireDuty.hosing #interact, #fireHud[hidden], #hose[hidden] { display:none; }
+#fireHud {
+  position:fixed; left:var(--pad); top:calc(var(--pad) + 66px);
+  display:grid; gap:4px; justify-items:start; justify-content:stretch; width:213px;
+  height:auto; padding:11px 15px; border-left:4px solid #ff6147; text-align:left;
+  font:16px B; font-variant-numeric:tabular-nums;
+}
+#fireHud strong { font:19px C; }
+#fireHud span { color:#ffca9c; }
+#fireHud.late span { color:#ff9587; }
+#fireHud progress { height:6px; width:100%; accent-color:#ff7655; border:none; }
+#fireHud progress::-webkit-progress-bar { border-radius:5px; background:#ffffff27; }
+#fireHud progress::-webkit-progress-value { background:#ff6a4a; border-radius:5px; }
+#fireHud small { color:#d2e8f0; font:14px B; }
+.hosing #fireHud progress::-webkit-progress-value { background:#59cbff; }
+#hose {
+  position:fixed; left:50%; bottom:36px; transform:translateX(-50%); height:54px;
+  background:#70dcff; color:#102537; border:2px solid #cfedff;
+  font:20px H; padding:0 22px; touch-action:none; user-select:none; -webkit-touch-callout:none;
+}
+#hose.active { background:#e0f8ff; }
+#hose:disabled { background:#233443; color:#c9dce5; border-color:#586e80; }
+@media (max-width:530px) {
+  #jobFire { grid-column:1/-1; }
+  .fireJob .walletCard strong { font-size:20px; }
+  .fireJob .walletCard span { font-size:13px; }
+}
+@media (pointer:coarse),(max-width:780px),(max-height:540px) {
+  #fireHud { top:66px; left:10px; width:179px; font-size:14px; gap:2px; padding:7px 10px; }
+  #fireHud strong { font-size:17px; }
+  #fireHud small { font-size:13px; }
+  .fireDuty #siren { top:112px; right:var(--pad); height:37px; padding:0 10px; }
+  .fireDuty.onFoot #interact, #hose { left:14px; right:auto; bottom:14px; transform:none; min-width:106px; height:47px; padding:0 10px; }
+  .fireDuty #notice { top:34%; max-width:90vw; }
+}
+@media (max-height:480px) and (min-width:500px) {
+  #fireHud { width:169px; padding:5px 9px; }
+  .fireDuty #siren { top:66px; right:119px; }
+  .fireDuty #left { transform:scale(.47); }
+  .fireDuty.onFoot #interact, #hose { left:50%; transform:translateX(-50%); }
+}
+@media (max-width:499px), (min-height:481px) {
+  .fireDuty.onFoot #footPad [data-key='shift'] {
+    position:static; grid-row:1; grid-column:1; width:46px; font-size:14px;
+  }
+}

@@ -1,3 +1,4 @@
+import { fireJourney } from './fire-journey.mjs'
 import { courierJourney } from './courier-journey.mjs'
 import { ojekJourney } from './ojek-journey.mjs'
 import { counters, pasarCarts, pasarCabs, clockArc } from './src/pasar-layout.mjs'
@@ -24,7 +25,7 @@ const control = `
     network,sun,showCabs,heritagePoint,pasarPoint,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     activity,traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
-    trips,ojek,courier,
+    trips,ojek,courier,fire,
     orbit(yaw,pitch,distance){az=yaw;el=pitch;zoom=distance;view(0)},
     // Same manual key state and railway logic as the game, with accelerated travel between platforms.
     nextPlatform(){
@@ -37,8 +38,8 @@ const control = `
       return this.step(.15)
     },
     cycleJob() {
-      const target = motorJob()?.status(x,z,velocity)
-      const Y = target?.X ?? trips.current.Y
+      const target = fire.status(x,z,velocity) ?? motorJob()?.status(x,z,velocity)
+      const Y = fire.current ? fire.current.job.X-8 : target?.X ?? trips.current.Y
       const finish = target?.at ?? trips.current.finish
       // Supply only the player's controls along the real driving lane.
       for (let i=0;i<9000;i++) {
@@ -53,7 +54,7 @@ const control = `
         const delta = Math.atan2(x-u,z-v)-angle
         const steer = Math.atan2(sin(delta),cos(delta))
         const wait=world.lights.crossings.some(c=>c.X-x>4 && c.X-x<9 && c.light!==0)
-        keys={w:!wait && velocity<5,' ':wait,a:steer>.018,d:steer<-.018}
+        keys={w:!wait && velocity<(fire.current ? 8.5 : 5),' ':wait,a:steer>.018,d:steer<-.018}
         tick(.04)
       }
       throw Error('Blocked '+[x,z,Y,velocity,angle,clock])
@@ -237,9 +238,9 @@ const browser = await chromium.launch({
 })
 try {
   const p = await browser.newPage({
-    viewport: process.env.COURIER_TOUCH || process.env.OJEK_TOUCH || process.env.DUTY_TOUCH || process.env.MOBILE_METRICS || process.env.SHIFT_TOUCH ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !(process.env.COURIER && !process.env.COURIER_TOUCH) && !(process.env.OJEK && !process.env.OJEK_TOUCH) && !(process.env.DUTY && !process.env.DUTY_TOUCH) && !(process.env.SHIFT && !process.env.SHIFT_TOUCH) && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
-    deviceScaleFactor: process.env.COURIER || process.env.OJEK || process.env.DUTY || process.env.SHIFT || process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
+    viewport: process.env.FIRE_TOUCH || process.env.COURIER_TOUCH || process.env.OJEK_TOUCH || process.env.DUTY_TOUCH || process.env.MOBILE_METRICS || process.env.SHIFT_TOUCH ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
+    hasTouch: !(process.env.FIRE && !process.env.FIRE_TOUCH) && !(process.env.COURIER && !process.env.COURIER_TOUCH) && !(process.env.OJEK && !process.env.OJEK_TOUCH) && !(process.env.DUTY && !process.env.DUTY_TOUCH) && !(process.env.SHIFT && !process.env.SHIFT_TOUCH) && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
+    deviceScaleFactor: process.env.FIRE || process.env.COURIER || process.env.OJEK || process.env.DUTY || process.env.SHIFT || process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
   p.on('pageerror', (e) => {
@@ -268,7 +269,7 @@ try {
   }
   if (process.env.SHADOWS) params.set('shadows', process.env.SHADOWS)
   if (process.env.QUALITY) params.set('quality', process.env.QUALITY)
-  if (process.env.COURIER || process.env.DUTY || process.env.OJEK) await seedRailWallet(p)
+  if (process.env.FIRE || process.env.COURIER || process.env.DUTY || process.env.OJEK) await seedRailWallet(p)
   if (process.env.SHIFT) await seedWallet(p)
   await p.goto('http://localhost:3000/?' + params)
   await p.waitForFunction(
@@ -305,6 +306,9 @@ try {
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
     assert.deepEqual(errors, [])
+  } else if (process.env.FIRE) {
+    await fireJourney(p, screenshots, !!process.env.FIRE_TOUCH)
+    assert.deepEqual(errors,[])
   } else if (process.env.COURIER) {
     await courierJourney(p, screenshots, !!process.env.COURIER_TOUCH)
     assert.deepEqual(errors,[])
