@@ -1667,3 +1667,31 @@ dialog:has(.bstJob) .heading { margin-bottom: 14px; }
 @media (max-width:355px) {
   #fare strong { font-size:14px; }
 }
+
+/* Kurir paket */
+.jobLinks .bstLink { padding-inline:4px; gap:5px; }
+#jobCourier { background:#833717; color:#ffdfad; border-color:#f88856; }
+#jobCourier:disabled { opacity:.5; cursor:default; }
+.courier .walletCard { background:linear-gradient(112deg,#542738,#a94320); border-color:#ffc98c55; }
+.courier .walletCard svg { width:44%; max-width:200px; }
+.courier .walletCard small, .courier .offer b, .courier summary { color:#ffbe85; }
+.courier .offer > :last-child small { color:#ffbe85; margin:0 0 2px; }
+.courier .offer:hover { border-color:#ff995c; }
+.courier .jobLinks, .courier details { margin:14px 0; }
+.manifest { list-style:none; padding:0; margin:12px 0; }
+.manifest li { display:flex; align-items:center; font:17px H; gap:10px; padding:7px 9px; border-radius:9px; }
+.manifest b { display:grid; place-items:center; width:26px; height:26px; font:15px H; background:#334556; border-radius:50%; }
+.manifest small { margin-left:auto; font:14px B; color:#c7d4dd; }
+.manifest .next { background:#ff954421; }
+.manifest .next b { background:#ffa667; color:#162231; }
+.manifest .done b, .manifest .done small { color:#7cf5ca; }
+.manifest .done b { background:#154938; }
+#routeHistory { padding:0 12px; font-size:14px; height:38px; }
+@media(max-width:530px) {
+  .jobLinks:has(#jobCourier) { display:grid; grid-template-columns:1fr 1fr; margin-top:9px; }
+  .jobLinks .bstLink { height:38px; margin:0; }
+  .courier .walletCard strong { font-size:20px; }
+  .courier .walletCard span { font-size:13px; }
+  .manifest li { font-size:15px; padding:5px; }
+  .manifest small { font-size:13px; }
+}

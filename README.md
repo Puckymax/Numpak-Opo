@@ -12,7 +12,23 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 4E • Kurir
 
-Fondasi empat rute telah diuji. Tarif gim Rp5.000 ditambah Rp500 per 50 m jarak rute yang dibulatkan ke atas dan bonus hingga Rp2.000 per paket. Kondisi setiap paket dicatat saat diserahkan. Dompet menerima satu pembayaran sesudah alamat terakhir. Menu dan HTML 4E masih dalam pengerjaan.
+Tekan **4 → Kurir** atau ketuk **Pekerjaan → Kurir**. Pilih rute, periksa urutan alamat, lalu pilih **Mulai kirim**. Motor Matic dengan boks oranye siap di dekat toko.
+
+1. Ikuti garis toska menuju toko. Berhenti dalam radius 8 m dan tekan **B** atau ketuk **Ambil** untuk memuat semua paket.
+2. Ikuti garis kuning ke alamat aktif. Berhenti dan tekan **B** atau ketuk **Antar** di tiap alamat. Jumlah paket di motor berkurang setelah serah terima.
+3. Gunakan **M** untuk melihat peta dan **4** untuk memeriksa daftar tujuan serta kondisi paket. Membatalkan rute, termasuk setelah sebagian paket diserahkan, tidak menghasilkan bayaran.
+4. Sesudah alamat terakhir, periksa laporan dan **Riwayat dompet**. Saldo tersimpan di browser bila penyimpanan tersedia. Rute yang belum selesai hilang saat memuat ulang halaman. Gunakan versi 4E atau lebih baru untuk membaca transaksi kurir.
+
+| Toko dan tujuan | Barang | Jarak | Maksimum |
+| --- | --- | ---: | ---: |
+| Sekutu → Bobopod | Kopi | 137 m | Rp8.500 |
+| Kayu Manis → Pasar Pon → Masdon Library | Makan siang | 321 m | Rp12.500 |
+| Sami Luwes → Ngarsopuro → Gladag | Belanjaan | 1.226 m | Rp21.500 |
+| Gramedia → Danar Hadi → Ngarsopuro → Masdon Library | Buku | 977 m | Rp21.000 |
+
+Tarif gim Rp5.000 ditambah Rp500 per 50 m jarak rute yang dibulatkan ke atas. Bonus Rp2.000 per paket utuh berkurang Rp400 untuk setiap penurunan kondisi sebesar 20 poin akibat benturan mulai 2 m/s, maksimal sekali tiap dua detik. Paket yang telah diterima tidak terkena benturan berikutnya. Jarak mengikuti lajur pengiriman di Jl. Slamet Riyadi. Kilat Solo, pesanan dan tarif adalah simulasi.
+
+Gameplay teruji di Chromium. Salinan HTML di GitHub masih versi 4D sampai verifikasi akhir.
 
 ## Tahap 4D • Ojek online
 
@@ -777,8 +793,8 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | H | Beralih peran di bus atau kereta, atau nyalakan sirene damkar |
 | E | Turun atau pesan turun dari angkutan umum |
 | N | Pilih stasiun dan peran di Batara Kresna |
-| 4 | Pekerjaan becak, shift BST, dinas masinis, ojek online dan dompet bersama |
-| B | Jemput atau antar penumpang saat becak atau ojek berhenti |
+| 4 | Becak, sopir BST, masinis, ojek, kurir dan dompet bersama |
+| B | Jemput atau antar penumpang becak dan ojek, ambil atau antar paket kurir |
 | T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari sepuluh kendaraan |
 | M | Peta, pilih ruas, stasiun, stadion, Keraton, alun-alun atau Pasar Gede |

@@ -20,6 +20,7 @@ export function ojekService(mainAt, account) {
     const near = distance <= 8
     return {
       at,
+      X: quality ? current.Y : current.X,
       distance,
       near,
       ready: near && Math.abs(speed) <= 0.15,

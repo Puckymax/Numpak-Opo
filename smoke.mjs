@@ -20,7 +20,7 @@ async function run() {
     hasTouch: !process.env.AVENUE && !process.env.PURWOSARI_ONLY && !process.env.SOLO_KOTA_ONLY,
     deviceScaleFactor: Number(process.env.TEST_DPR || 1),
     viewport:
-      process.env.OJEK_ONLY || process.env.DUTY_ONLY || process.env.SHIFT_ONLY || process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
+      process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.DUTY_ONLY || process.env.SHIFT_ONLY || process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
         ? { width: 390, height: 780 }
         : { width: 1360, height: 790 },
   })
@@ -42,7 +42,7 @@ async function run() {
       return 1
     }
   }
-  if (process.env.OFFLINE && (process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
+  if (process.env.OFFLINE && (process.env.COURIER_ONLY || process.env.OJEK_ONLY || process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)
@@ -126,7 +126,8 @@ async function run() {
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
-  if (process.env.OJEK_ONLY) {
+  if (process.env.COURIER_ONLY || process.env.OJEK_ONLY) {
+    const courier=!!process.env.COURIER_ONLY
     await p.addStyleTag({content:'* { transition:none !important }'})
     const press = async selector => {
       await p.locator(selector).scrollIntoViewIfNeeded({timeout:9000})
@@ -135,9 +136,12 @@ async function run() {
     await resize(393,793)
     await step()
     await press('#work')
-    await press('#jobOjek')
+    await press(courier ? '#jobCourier' : '#jobOjek')
     await shot('order-offline')
-    await press('[data-order="3"]')
+    if(courier){
+      await press('[data-route-id="3"]')
+      await press('#routeGo')
+    } else await press('[data-order="3"]')
     await step()
     for (const [w,h] of [[393,793],[793,393],[568,320],[320,568]]) {
       await resize(w,h)
@@ -147,14 +151,14 @@ async function run() {
       const map = await p.locator('#map').boundingBox()
       assert(fare.x + fare.width <= work.x && fare.y + fare.height <= map.y,JSON.stringify({w,h,fare,work,map}))
       await tap('#fare')
-      assert.match(await p.innerText('#fare'),/Jemput • Radya Pustaka/)
-      await shot('jemput-'+w)
+      assert.match(await p.innerText('#fare'),courier ? /Ambil • Gramedia/ : /Jemput • Radya Pustaka/)
+      await shot((courier?'ambil-':'jemput-')+w)
       await tap('#work')
-      await press('#resumeOrder')
+      await press(courier?'#routeGo':'#resumeOrder')
     }
     await tap('#work')
-    await press('#cancelOrder')
-    await press('#cancelOrder')
+    await press(courier?'#routeBack':'#cancelOrder')
+    await press(courier?'#abortRoute':'#cancelOrder')
     await step()
     assert(await p.locator('#fare').isHidden())
     assert.equal(await p.innerText('#work b'),'Rp0')

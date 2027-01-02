@@ -52,32 +52,50 @@ export function ojekView(scene, rider, mainAt, ride, soft) {
   pillion.position.z = 0.52
   rider.add(pillion)
   scene.add(waiting)
-  const pickup = label(scene, 'JEMPUT', 0, 0, 0, 2.4, 0.6, '#4fdfcf', '#112b36')
-  const arrival = label(scene, 'TURUN', 0, 0, 0, 2.4, 0.6, '#ffcc28', '#112b36')
-  pickup.castShadow = arrival.castShadow = false
-  const ring = new T.Mesh(
-    new T.RingGeometry(1.72, 1.88, 48),
-    new T.MeshBasicMaterial({ transparent: true, opacity: 0.87, depthWrite: false }),
-  )
-  ring.rotation.x = -Math.PI / 2
-  scene.add(ring)
-  return (time, cam) => {
+  return () => {
     const job = ride.current
     pillion.visible = ride.onboard
-    arrival.visible = waiting.visible = pickup.visible = ring.visible = false
+    waiting.visible = false
     if (!job) return
-    const [x, z] = ride.onboard ? job.finish : job.start
-    const sign = ride.onboard ? arrival : pickup
-    sign.visible = ring.visible = true
-    sign.position.set(x, 2.45 + Math.sin(time * 3) * 0.08, z)
-    sign.lookAt(cam.position)
-    ring.position.set(x, 0.089, z)
-    ring.material.color.setHex(ride.onboard ? 0xffcc28 : 0x4fdfcf)
     if (!ride.onboard) {
       const [u, v, a, b] = mainAt(job.X - 3, -7.8)
       waiting.position.set(u, 0.04, v)
       waiting.rotation.y = Math.atan2(b, -a) + 0.4
       waiting.visible = true
     }
+  }
+}
+
+// Both motor jobs use the same pickup/drop colours and road marker.
+export function orderMarker(scene, ojek, courier) {
+  const signs = ['JEMPUT', 'TURUN', 'AMBIL', 'ANTAR'].map((text, i) => {
+    const sign = label(scene, text, 0, 0, 0, 2.4, 0.6, i % 2 ? '#ffcc28' : '#4fdfcf', '#112b36')
+    sign.castShadow = false
+    return sign
+  })
+  const ring = new T.Mesh(
+    new T.RingGeometry(1.72, 1.88, 48),
+    new T.MeshBasicMaterial({ transparent: true, opacity: 0.87, depthWrite: false }),
+  )
+  ring.rotation.x = -Math.PI / 2
+  scene.add(ring)
+  let sign
+  return (time, cam) => {
+    if (sign) sign.visible = false
+    ring.visible = !!(ojek.current || courier.current)
+    if (!ring.visible) return
+    const delivery = courier.current
+    const loaded = delivery ? courier.onboard : ojek.onboard
+    const [x, z] = delivery
+      ? delivery.stops[courier.index].at
+      : loaded
+        ? ojek.current.finish
+        : ojek.current.start
+    sign = signs[(delivery ? 2 : 0) + Number(loaded)]
+    sign.visible = true
+    sign.position.set(x, 2.45 + Math.sin(time * 3) * 0.08, z)
+    sign.lookAt(cam.position)
+    ring.position.set(x, 0.089, z)
+    ring.material.color.setHex(loaded ? 0xffcc28 : 0x4fdfcf)
   }
 }

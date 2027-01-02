@@ -9,7 +9,7 @@ import { coachPitch, trainMotion } from './transit-sim.mjs'
 
 const { put, box, egg, rod, label, blob } = modelling
 
-function passenger(shirt, seated) {
+export function passenger(shirt, seated) {
   const g = new T.Group(),
     skin = 0xb7714a,
     hair = 0x251e21,
