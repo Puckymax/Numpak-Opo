@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 3J](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,41 MB, versi gim dari [`bd97de4`](https://github.com/Puckymax/Numpak-Opo/commit/bd97de4103b6737f69a823b287cd026cf44c0fbc)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 3K](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,61 MB, versi gim dari [`1ea97bc`](https://github.com/Puckymax/Numpak-Opo/commit/1ea97bc4a62bb866aa7cf3c931c4bed6f9307143)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -11,6 +11,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
 ## Tahap 3K • Batara Kresna
+
+[Galeri 19 gambar PC dan sentuh](docs/verifikasi/batara) · [Sukoharjo](docs/verifikasi/batara/sukoharjo.jpg) · [Pasarnguter](docs/verifikasi/batara/pasarnguter-peron.jpg) · [Wonogiri](docs/verifikasi/batara/wonogiri.jpg) · [Palang otomatis](docs/verifikasi/batara/palang.jpg)
+
+![Batara Kresna saat berhenti di Sukoharjo](docs/verifikasi/batara/kereta.jpg)
 
 **N → Ke Wonogiri** memilih Purwosari → Solo Kota → Sukoharjo → Pasarnguter → Wonogiri, sekitar 36,63 km sekali jalan. **Ke Purwosari** menempuh arah sebaliknya. Pilih **Pulang pergi** di stasiun pertama lalu **Naik sebagai penumpang** atau **Jadi masinis**. Setelah 12 detik di ujung lintasan, kabin aktif berpindah. Masinis tetap perlu menahan **W** atau **Maju**. Tekan **E** untuk turun atau memesan pemberhentian. Untuk layanan lama, pilih **Lintas kota**.
 
@@ -25,6 +29,8 @@ Simulasi jarak dan pengereman diuji dengan `node --test batara.test.mjs`. Kereta
 Uji 3K dengan `BATARA=1 TEST_DPR=.82 SHOTS=screenshots/batara node journey.mjs` setelah build dan menjalankan server. Uji waktu simulasi memakai langkah dipercepat di antara stasiun. Untuk berkas mandiri, gunakan `OFFLINE=1 BATARA_ONLY=1 SHOTS=screenshots/rail-touch node smoke.mjs`.
 
 Marka berhenti membantu menjaga jarak dari palang. Simulasi memperhitungkan panjang, lebar, dan sudut kendaraan saat mendekati palang. Kendaraan yang sudah di tengah perlintasan dapat keluar ketika palang mulai menutup.
+
+**Hasil uji 3K** • 93 tes otomatis lulus. Chromium PC menyelesaikan perjalanan pulang pergi dan pengujian antarmoda. HTML tanpa jaringan lulus uji sentuh dalam emulasi 393 × 793 dan 793 × 393. Seluruh 54 aset tertanam cocok dengan berkas sumber. Performa ponsel fisik belum diuji.
 
 ## Tahap 3J • Sukoharjo–Nguter–Wonogiri
 
@@ -559,7 +565,7 @@ Di kabin, perhatikan kecepatan, nama stasiun berikutnya dan sisa jarak. Lepaskan
 
 ![Kursi, rak bagasi dan pegangan tangan di gerbong](docs/batara-gerbong.jpg)
 
-Di tiap peron, pintu geser sisi kanan membuka. Penumpang turun lebih dulu. Di stasiun antara, penumpang berikutnya berjalan masuk dan duduk. Kereta baru bergerak setelah pintu menutup. Gunakan kamera **Pintu** untuk melihat pergantian penumpang.
+Di tiap pemberhentian, pintu geser di sisi peron membuka. Penumpang turun lebih dulu. Di stasiun antara, penumpang berikutnya berjalan masuk dan duduk. Kereta baru bergerak setelah pintu menutup. Gunakan kamera **Pintu** untuk melihat pergantian penumpang.
 
 ![Penumpang naik dari peron Ngarsopuro](docs/batara-peron.jpg)
 
@@ -722,7 +728,7 @@ Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
 
 Uji [antrean di lima halte](docs/pohon/halte) menempatkan bus, tujuh motor dan delapan mobil di dua lajur. Mobil pemain diparkir melintang selama 18 detik. Dalam simulasi ini jarak minimum satu lajur selama hambatan adalah 1,10 m. Semua kendaraan melewati titik parkir dalam 35 detik setelah penghalang dipindahkan. Kamera uji menghadap papan halte dari belakang antrean.
 
-Tes perjalanan menggunakan server lokal dan jam simulasi terkontrol dalam bundle sementara. Pemeriksaan akses menjalankan fungsi gerak pejalan kaki di sekitar lima titik tunggu BST dan melintasi 14 tangga serta 42 posisi pintu pada tujuh peron. Uji `DOORS` menempatkan 16 kendaraan di dua lajur saat naik dan saat mendekati tujuan. Pemain berjalan ke pintu, naik dengan **X**, memesan turun dengan **E**, lalu berjalan lagi setelah tiba. Seluruh 32 kombinasi lulus di Chromium, mencakup dua pintu BST dan enam pintu Batara Kresna pada masing-masing empat ruas antarpemberhentian. [Lihat pintu terakhir di Ngarsopuro](docs/verifikasi/kereta-akhir.jpg).
+Tes perjalanan menggunakan server lokal dan jam simulasi terkontrol dalam bundle sementara. Pemeriksaan akses menjalankan fungsi gerak pejalan kaki di sekitar lima titik tunggu BST dan melintasi 20 tangga serta 60 posisi pintu pada sepuluh peron. Uji `DOORS` menempatkan 16 kendaraan di dua lajur saat naik dan saat mendekati tujuan. Pemain berjalan ke pintu, naik dengan **X**, memesan turun dengan **E**, lalu berjalan lagi setelah tiba. Seluruh 32 kombinasi lulus di Chromium, mencakup dua pintu BST dan enam pintu Batara Kresna pada masing-masing empat ruas antarpemberhentian. [Lihat pintu terakhir di Ngarsopuro](docs/verifikasi/kereta-akhir.jpg).
 
 Uji `BLOCKED_DOORS=1` menjalankan empat skenario Ngarsopuro → Pasar Pon di Chromium pada 390 × 780 dan 780 × 390. Antrean berisi BST, tujuh motor dan delapan mobil. Pengujian menempatkan Sport GT atau truk tangki di tepi halte tanpa menghalangi lajur bus. Posisi kendaraan dan pembukaan kembali jalur diatur oleh pengujian. Pemain memakai kontrol sentuh.
 

@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Prototipe 3G The Heritage Palace dan HTML offline lulus uji Chromium. Tahap 3H Kawasan Kartasura dan HTML offline lulus uji Chromium. Tahap 3I koridor Sukoharjo dan HTML offline lulus uji Chromium. Tahap 3J Sukoharjo–Nguter–Wonogiri dan HTML offline lulus uji Chromium. Tahap 3K Batara Kresna aktif, lihat bagian 7. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3K di bagian 7.
+Titik simpan terbaru • PROTOTIPE 3A–3K TERUJI DI CHROMIUM. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Prototipe 3G The Heritage Palace dan HTML offline lulus uji Chromium. Tahap 3H Kawasan Kartasura dan HTML offline lulus uji Chromium. Tahap 3I koridor Sukoharjo dan HTML offline lulus uji Chromium. Tahap 3J Sukoharjo–Nguter–Wonogiri dan HTML offline lulus uji Chromium. Tahap 3K Batara Kresna pulang pergi dan HTML offline lulus uji Chromium. Lihat bagian 7 untuk titik lanjut menuju Tahap 4. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3K di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 1ea97bc • Sumber rilis HTML 3K, akses peron, lingkungan lintasan dan jarak aman palang. Periksa git log untuk hash commit rilis.
 - 4d2f5a2 • Integrasi stasiun, peron, perlintasan dan perjalanan 3K di Chromium.
 - 8bbac19 • Simulasi perjalanan pulang pergi dan logika palang.
 - 375c3da • Ekstrak lintasan, jalan dan tes geometri 3K.
@@ -575,13 +576,19 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 
 TAHAP 3K • BATARA KRESNA
 
-- Ekstrak lokal dan skrip batara.py, 335 titik rel, 10 ruas jembatan, 78 perlintasan terhubung jalan dan tiga tapak stasiun. Uji awal batara.test.mjs lulus. Selanjutnya integrasikan layanan dua arah, visual stasiun dan perlintasan, lalu uji dan terbitkan HTML.
+- Ekstrak lokal dan skrip batara.py, 335 titik rel, 10 ruas jembatan, 78 perlintasan terhubung jalan dan tiga tapak stasiun. Uji awal batara.test.mjs lulus.
 
-- Mesin perjalanan keluar, kembali dan pulang pergi serta logika palang lulus empat tes 3K. Uji mencakup urutan stasiun, enam pintu, kendali manual dan 78 palang dalam dua arah. Lanjutkan integrasi ke gim, uji visual dan HTML.
+- Mesin perjalanan keluar, kembali dan pulang pergi serta logika palang lulus empat tes 3K. Uji mencakup urutan stasiun, enam pintu, kendali manual dan 78 palang dalam dua arah.
 
-- Integrasi 3K • Build dan 92 tes lulus termasuk verifikasi sinyal alarm 610/820 Hz di OfflineAudioContext. BATARA=1 di Chromium PC lulus. Jalan kaki ke ruang tunggu dan kembali di ketiga stasiun, perjalanan PP otomatis dari Purwosari dengan perpindahan kabin di Wonogiri, kamera pintu, lampu dan palang sudah diperiksa. Uji memakai jam simulasi dipercepat antarstasiun. Lanjutkan uji sentuh offline dan regresi, kemudian terbitkan HTML dan galeri. Jangan mengklaim geometri setiap detail atau palang identik di lapangan.
+- Integrasi 3K • Build dan 92 tes lulus termasuk verifikasi sinyal alarm 610/820 Hz di OfflineAudioContext. BATARA=1 di Chromium PC lulus. Jalan kaki ke ruang tunggu dan kembali di ketiga stasiun, perjalanan PP otomatis dari Purwosari dengan perpindahan kabin di Wonogiri, kamera pintu, lampu dan palang sudah diperiksa. Uji memakai jam simulasi dipercepat antarstasiun. Jangan mengklaim geometri setiap detail atau palang identik di lapangan.
 
 - Penyempurnaan 3K • Marka berhenti, jarak aman untuk kendaraan panjang, sawah, pepohonan, penunjuk di radar dan kamera peron. Sebanyak 93 tes lulus. BATARA=1 mencakup interaksi X untuk menunggu dan naik di Sukoharjo. TRANSFER=1 dan WONOGIRI=1 juga lulus, termasuk pemeriksaan 5 halte, 20 tangga, 60 posisi pintu dan 106.050 pemeriksaan kendaraan di koridor jalan.
+
+- Rilis 3K • HTML dari 1ea97bc cocok dengan dist menurut cmp. Seluruh 54 aset cocok dengan sumber. Regenerasi batara.py dengan Shapely 2 dari ekstrak lokal menghasilkan src/batara-data.json yang identik. Geometri 35 ruas OSM dari Sangkrah hingga ujung rel di Wonogiri sepanjang 31,81 km termasuk jalur setelah peron. Jarak antarterminal dalam gim 36,63 km sekali jalan. Segmen lama Solo mengikuti peta gim. Bangunan dan fasilitas adalah interpretasi. Sebanyak 78 titik perlintasan terhubung jalan memakai palang simulasi, status palang sebenarnya belum diverifikasi.
+- Reproduksi • npm run build lalu OFFLINE=1 node --test *.test.mjs. Dengan server hidup jalankan BATARA=1 TEST_DPR=.86 SHOTS=screenshots/k3 node journey.mjs, TRANSFER=1 node journey.mjs serta WONOGIRI=1 node journey.mjs. OFFLINE=1 BATARA_ONLY=1 TEST_DPR=1 SHOTS=screenshots/k-touch node smoke.mjs lulus di Chromium tanpa jaringan via setContent. Uji layar sentuh 393 × 793 dan 793 × 393 mencakup arah, peron, peran masinis dan penumpang. Galeri docs/verifikasi/batara memuat 14 gambar PC dan 5 emulasi sentuh. Belum diuji di ponsel fisik.
+
+TITIK LANJUT SETELAH 3K
+- Prioritas roadmap berikutnya adalah Tahap 4 pekerjaan dan ekonomi sesuai arahan pemilik. Usulan awal adalah misi berbayar pengemudi becak dengan tarif, saldo dan penyimpanan lokal. Belum diimplementasikan sebagai bagian 3K. Pertahankan perjalanan bebas, layanan Lintas kota, Batara Kresna dua arah dan lima halte BST. Detail fasad dan verifikasi fasilitas perlintasan masih terbuka.
 
 TAHAP 3J • SUKOHARJO–NGUTER–WONOGIRI
 
@@ -677,7 +684,7 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 UNDUHAN HTML OFFLINE PC DAN PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari bd97de4 (20.414.815 byte) dengan Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 1ea97bc (20.607.096 byte) dengan Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - Riwayat versi sebelum Tahap 3 • Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
@@ -802,7 +809,7 @@ TAHAP 2.5 — REALISME VISUAL JALAN SLAMET RIYADI (2.5A–2.5M TERUJI DI CHROMIU
 - 2.5H–2.5M • Detail vegetasi, permukaan, toko, pencahayaan, kendaraan, warga dan cuaca selesai untuk pengujian Chromium. Lihat bagian 7 dan docs/visual/.
 - Gunakan foto publik sebagai referensi visual. Etalase adalah ilustrasi orisinal. Belum ada verifikasi satu per satu terhadap kondisi setiap toko di lapangan.
 
-TAHAP 3 — PERLUASAN PETA (AKTIF)
+TAHAP 3 — PERLUASAN PETA (PROTOTIPE 3A–3K TERUJI DI CHROMIUM)
 
 - Stasiun Purwosari • 3A, prototipe dapat dimainkan dari peta dan menu kereta.
 - Stasiun Solo Kota • 3B, prototipe selesai di Chromium PC.
@@ -814,7 +821,7 @@ TAHAP 3 — PERLUASAN PETA (AKTIF)
 - Kawasan Kartasura • 3H, jaringan, empat tujuan dan HTML offline teruji di Chromium.
 - Koridor Sukoharjo • 3I, jaringan Gading–Sukoharjo, empat tujuan dan HTML offline teruji di Chromium.
 - Sukoharjo–Nguter–Wonogiri • 3J, jaringan, empat tujuan dan HTML offline teruji di Chromium.
-- 3K • Batara Kresna ke Wonogiri, sedang dikerjakan.
+- 3K • Batara Kresna Purwosari–Wonogiri pulang pergi, tiga stasiun baru, palang, alarm dan HTML offline teruji di Chromium.
 
 TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI
 
@@ -959,7 +966,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TAHAP 3K dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Lanjutkan Tahap 3 sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TAHAP 3K dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Baca TITIK LANJUT SETELAH 3K dan lanjutkan sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 
