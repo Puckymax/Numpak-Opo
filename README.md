@@ -12,7 +12,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6F • Ngarsopuro–Teuku Umar
 
-[Galeri, arah jalan dan hasil uji](docs/verifikasi/koridor-6f) · [Antrean dua simpang](docs/verifikasi/koridor-6f/padat.jpg)
+[Galeri, arah jalan dan hasil uji](docs/verifikasi/koridor-6f) · [Antrean dua simpang](docs/verifikasi/koridor-6f/padat.jpg) · [Batara melintas](docs/verifikasi/koridor-6f/batara.jpg) · [Hujan malam](docs/verifikasi/koridor-6f/malam.jpg)
 
 ![Antrean belok kanan dari Gatot Subroto](docs/verifikasi/koridor-6f/gatot.jpg)
 

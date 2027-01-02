@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 3c03897 • Integrasi gim 6F, uji antrean dua simpang dan verifikasi arah jalan.
 - 1bf3a0e • Fondasi 6F dan pengamanan rel dari selatan.
 - db56a78 • Rilis 6E dan awal pengembangan 6F.
 - 9f35c80 • Sumber HTML 6E, perincian sudut trotoar, uji lintasan roda dan pengukuran CPU. Commit rilis HTML menyusul di riwayat main. Cocokkan git log dengan git ls-remote.
@@ -699,7 +700,7 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 TITIK LANJUT 6F • NGARSOPURO–TEUKU UMAR
 - GraphML OSMnx Surakarta 5 Februari 2026 di README.md, bagian 3F. Simpul 821431266 dan 5566209568. Jalan Diponegoro 57952128 dua arah. Gatot Subroto 151233612 dan 1367621967 masuk dari selatan, Slamet Riyadi 1372974655 ke timur, Teuku Umar 542223420 keluar ke utara. Pemeriksaan OSM terkini ditolak HTTP 403. Larangan belok terkini dan waktu sinyal belum terverifikasi. Pertahankan arus balik gim.
 - Fondasi • node --test corridor.test.mjs lulus lima tes. Jalur kanan memakai lampu bergantian, perlindungan rel dan lajur terpisah. Hilir dapat memperpanjang hijau hingga tujuh detik. Integrasi di main.js, signals.js, activity.js, explore.js dan world.js selesai. check_corridor.py memeriksa tujuh ruas GraphML. Delapan tes koridor, 218 tes total termasuk audio, lulus.
-- SOLAR=corridor selama 240 detik • Enam masuk dari utara, empat dari selatan dan dua keluar ke Teuku Umar. Hijau diperpanjang sampai 4,816 detik. SOLAR=spillback menahan BST selama antrean, lajur dalam tetap mengalir dan 24 dari 24 kendaraan lolos setelah hambatan diangkat. Jarak minimum 1,10 m. Ukuran CPU terisolasi naik 2,64 µs per langkah. Lihat docs/verifikasi/koridor-6f. Lanjutkan galeri, regresi HTML dan uji bayangan. Unduhan masih 6E.
+- SOLAR=corridor selama 240 detik • Enam masuk dari utara, empat dari selatan dan dua keluar ke Teuku Umar. Hijau diperpanjang sampai 4,816 detik. SOLAR=spillback menahan BST selama antrean, lajur dalam tetap mengalir dan 24 dari 24 kendaraan lolos setelah hambatan diangkat. Jarak minimum 1,10 m. Ukuran CPU terisolasi naik 2,64 µs per langkah. Lihat docs/verifikasi/koridor-6f. Tujuh gambar ditinjau dan disimpan. MOBILE_METRICS=1 TEST_DPR=.5 lulus tiga kamera dengan 242 panggilan dan 252.757 segitiga untuk bayangan pada profil Ultra ponsel. Lanjutkan regresi HTML serta pengecekan ulang skenario 6E. Unduhan masih 6E.
 
 TITIK LANJUT 6E • SIMPANG NGARSOPURO
 - Simulasi satu arus Jl. Diponegoro dari utara belok kiri menuju Gladag. Geometri dari assets/solo.json © kontributor OSM, simpul [211.8, 21.3]. Ekstrak gim tidak menyimpan oneway. Akses OSM terkini ditolak HTTP 403. Arah, fase dan durasi adalah simulasi.
