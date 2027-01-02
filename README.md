@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 5D • Cuaca dinamis
+
+Model simulasi untuk lima kondisi dari cerah hingga hujan deras sudah diuji. Awan terbentuk sebelum hujan dan permukaan jalan mengering bertahap. Integrasi visual dan kontrol sedang dikerjakan. Unduhan masih versi 5C.
+
 ## Tahap 5C • Lalu lintas
 
 **Rilis 5C teruji di Chromium** • 164 tes otomatis termasuk audio, empat tingkat grafis, rotasi sentuh dan regresi umum HTML tanpa jaringan sudah diperiksa. Lihat [45 gambar dan pengukuran](docs/verifikasi/lalu-lintas-5c). Berkas 20.817.976 byte identik dengan build. Seluruh 54 aset, termasuk 47 MP3, serta lima font telah diverifikasi. Uji sentuh memakai emulasi. Pembukaan langsung lewat `file://` diblokir Chromium Cloud dan iPhone fisik belum diuji. [Unduh rilis 5B sebelumnya](https://github.com/Puckymax/Numpak-Opo/raw/0dd6a3891db7992858b8e910f29ef8d876ee3c37/docs/Numpak-Opo.html).
@@ -831,7 +835,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan Tahap 5D** • Tambahkan cuaca mendung dan transisi cerah, mendung serta hujan. Pertahankan kontrol manual, jam visual, respons lampu dan pantulan jalan basah.
+**Tahap 5D** • Tambahkan cuaca mendung dan transisi cerah, mendung serta hujan. Pertahankan kontrol manual, jam visual, respons lampu dan pantulan jalan basah.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
