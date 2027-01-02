@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 4F • Pemadam kebakaran
+
+Fondasi tiga panggilan simulasi telah diuji. Setelah berhenti di lokasi, petugas memadamkan api dan mengevakuasi semua warga. Gaji mencakup tugas, penyelamatan, bonus respons dan bonus waktu penyelesaian. Antarmuka serta HTML 4F masih dalam pengerjaan.
+
 ## Tahap 4E • Kurir
 
 Tekan **4 → Kurir** atau ketuk **Pekerjaan → Kurir**. Pilih rute, periksa urutan alamat, lalu pilih **Mulai kirim**. Motor Matic dengan boks oranye siap di dekat toko.
@@ -684,7 +688,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 4F** • Pemadam kebakaran setelah pekerjaan kurir.
+**Usulan 4G** • Operator alat berat setelah pemadam kebakaran.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
