@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 const build = readFileSync('dist/Numpak-Opo.html')
 if (process.argv[2]) assert(readFileSync(process.argv[2]).equals(build), 'HTML berbeda dari hasil build')
 const html = build.toString('utf8')
+assert(html.includes(readFileSync('assets/CREDITS.txt', 'utf8')), 'Kredit dan lisensi tidak lengkap')
 const assets = JSON.parse(html.split('window.localAssets=')[1].split(';\n')[0])
 const clips = readdirSync('assets/sfx').filter((name) => name.endsWith('.mp3'))
 const expected = ['gt.glb', 'etalase.webp', 'ruko.webp', 'trembesi.webp', 'solo.json', 'road.jpg', 'sky.jpg']

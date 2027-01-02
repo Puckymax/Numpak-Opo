@@ -19,6 +19,8 @@ Tekan **3** lalu **C** di Sport GT untuk mendengar hujan di dalam kabin. Suara l
 
 [Dengarkan demo stereo 29 detik](https://raw.githubusercontent.com/Puckymax/Numpak-Opo/main/docs/verifikasi/suara-5e/demo.mp3) · [Panduan, gambar dan hasil uji](docs/verifikasi/suara-5e)
 
+Uji web dan HTML tanpa jaringan di Chromium mengonfirmasi pemutaran rekaman di Pasar Gede, Solo Balapan dan Sport GT saat hujan. Uji klakson 12 moda lulus setelah penyesuaian [bilah kontrol 320 piksel](docs/verifikasi/suara-5e/kontrol-320.jpg). Penilaian dengan speaker atau headphone fisik masih diperlukan.
+
 ## Tahap 5D • Cuaca dinamis
 
 Tekan **6**, pilih **Jeda → Atur cuaca** atau tahan ikon cuaca selama setengah detik. Pilih **Cerah**, **Berawan**, **Mendung**, **Gerimis**, **Hujan deras** atau **Otomatis**, lalu tekan **Terapkan**.

@@ -40,6 +40,50 @@ try {
       )
       const rate = 44100
       const files = Object.keys(assets).map((k) => k.slice(4, -4))
+      // Pause while fetch/decode is outstanding. Resume immediately in a
+      // different place. No old market source may start after the pause.
+      const pending = new OfflineAudioContext(2, rate, rate)
+      const requested = []
+      const running = []
+      const mixer = soundscape(
+        (k) => {
+          requested.push(k)
+          return assets[k]
+        },
+        (n) => {
+          throw Error(n)
+        },
+        pending,
+      )
+      const original = pending.createBufferSource.bind(pending)
+      pending.createBufferSource = () => {
+        const source = original()
+        running.push(source)
+        return source
+      }
+      const market = sequence[1][1]
+      const night = sequence.at(-2)[1]
+      mixer.environment(market)
+      if (requested.length) throw Error('Memuat suara saat nonaktif')
+      mixer.enable(true)
+      mixer.update('foot', 0, 0, false, false)
+      mixer.environment(market)
+      mixer.silence()
+      mixer.update('foot', 0, 0, false, false)
+      mixer.environment(night)
+      const ids = requested.map((k) => k.slice(4, -4))
+      const loaded = await mixer.preload(ids)
+      const playing = running.map((s) => ids[loaded.findIndex((c) => c.buffer === s.buffer)])
+      if (
+        playing.sort().join() !==
+        night.layers
+          .map((l) => l.name)
+          .sort()
+          .join()
+      )
+        throw Error(playing.join())
+      if (new Set(ids).size !== ids.length) throw Error('Memuat klip berulang kali')
+      await pending.startRendering()
       async function render(states, duration) {
         const ctx = new OfflineAudioContext(2, rate * duration, rate)
         const errors = []

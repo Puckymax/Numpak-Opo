@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- e453e81 • Suara terintegrasi dengan peta, waktu, cuaca, kendaraan dan kamera. Demo stereo dan lima gambar.
 - 1c66967 • Sebelas potongan CC0, pemutar lingkungan stereo dan uji 58 MP3.
 - 3090961 • Rilis HTML offline 5D.
 - caeb83a • Sumber HTML 5D, panel cuaca dan pengujian PC, sentuh dan Full HD. Lihat git log untuk hash rilis.
@@ -675,7 +676,8 @@ TITIK LANJUT 5E • SUARA LINGKUNGAN NYATA
 - Sebelas potongan CC0 tercatat di assets/CREDITS.txt. Rekaman dari luar Solo mewakili suasana setempat. Desis roda dan percikan memadukan suara kendaraan lewat dan air. src/ambience.mjs mengatur lapisan, src/sfx.mjs memuat sesuai kebutuhan.
 - Pemutar diuji terpisah. OFFLINE=1 node --test *.test.mjs lulus 173 tes. node audio.test.mjs web dan offline memicu 58 MP3. Setelah integrasi, 176 tes otomatis termasuk render stereo lulus.
 - Tersedia demo 29 detik, gambar dan cara uji di docs/verifikasi/suara-5e. V atau tombol audio mengaktifkan suara. Enam pasar dan enam stasiun memakai titik peta, arah kamera dan jarak. Suara lalu lintas mengikuti jalan dan kendaraan. Cuaca, waktu dan kabin mengubah campuran. Tekstur genangan Jl. Slamet Riyadi dibaca dari salinan 64 KiB di RAM, tanpa membaca GPU.
-- AMBIENCE_ONLY lulus web dan uji awal offline. Regresi umum offline lulus. Perbaiki lebar kontrol 320 px pada HORNS_ONLY dan ulangi sebelum menerbitkan HTML.
+- AMBIENCE_ONLY lulus web dan offline, termasuk transisi dari hujan deras ke gerimis. HORNS_ONLY offline lulus 12 moda dan sepuluh lebar layar setelah penyesuaian bilah kontrol 320 piksel. Uji pemutar saat jeda dan dekode bersamaan lulus. verify-offline.mjs kini juga membandingkan seluruh kredit lisensi dengan sumber.
+- Sebelum rilis ulangi regresi umum offline pada build terakhir dan bandingkan HTML di docs dengan dist.
 
 TITIK LANJUT 5D • CUACA DINAMIS
 - src/forecast.mjs mengatur lima kondisi, perpindahan manual, siklus otomatis dan air di permukaan. Gunakan detik permainan aktif, terpisah dari laju matahari dan kalender misi. Build dan OFFLINE=1 node --test *.test.mjs lulus 169 tes termasuk audio. SOLAR=front menguji sebelas sudut dan kondisi di Ngarsopuro. Kamera dan lalu lintas diatur oleh penguji untuk perbandingan. Uji WEATHER dan STORM lulus. Lihat docs/verifikasi/cuaca-5d.
@@ -1041,7 +1043,7 @@ TAHAP 5 — WAKTU, CUACA DAN PENCAHAYAAN
 5B • Lampu jalan, toko dan bangunan otomatis serta HTML offline teruji di Chromium.
 5C • Lampu depan dan belakang NPC, rem, sein dan pantulan aspal basah. Regresi dan HTML offline teruji di Chromium.
 5D • Cuaca dinamis, panel PC dan sentuh serta HTML offline teruji di Chromium.
-5E • Suara lingkungan terintegrasi di gim, regresi sentuh dan rilis HTML dalam pengerjaan.
+5E • Suara lingkungan terintegrasi di gim, kontrol sentuh teruji, rilis HTML dalam pengerjaan.
 
 - Siklus pagi, siang, sore dan malam.
 - Matahari dinamis.

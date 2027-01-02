@@ -933,6 +933,10 @@ async function run() {
         })
       })
       assert(fits, 'header width ' + width)
+      if (width === 320) {
+        await step()
+        await shot('kontrol-320')
+      }
     }
     await step()
     await honk('gt')

@@ -2125,6 +2125,11 @@ dialog:has(.solarPanel) h2 { font-size:26px; }
   .solarMarks div { font-size:13px; gap:4px; }
   .solarPanel p { font-size:13px; }
 }
+/* Leave room for all nine controls, including the clock and both audio buttons. */
+@media (max-width: 340px) {
+  header { left: 6px; right: 6px; }
+  nav { gap: 2px; }
+}
 @media(max-height:610px) {
   #horizon { height:75px; }
   dialog:has(.solarPanel) { padding:10px 13px; max-height:96dvh; }
