@@ -18,7 +18,7 @@ const scooter = `<svg viewBox="0 0 200 105" aria-hidden="true">
 
 const route = (job) => `${job.from} <b>→</b> ${job.end}`
 
-export function ojekBoard({ ride, dialog, close, begin, cancel, back }) {
+export function ojekBoard({ ride, bikeName, dialog, close, begin, cancel, back }) {
   const $ = (selector) => document.querySelector(selector)
   function show(title, body) {
     dialog(title, `<section class="jobs ojek">${body}</section>`)
@@ -28,7 +28,7 @@ export function ojekBoard({ ride, dialog, close, begin, cancel, back }) {
     show(
       'Ojek online',
       `<div class="walletCard"><small>SLAMET RIYADI</small>
-      <strong>${ride.jobs.length} order</strong><span>Motor Matic · Solo</span>${scooter}</div>
+      <strong>${ride.jobs.length} order</strong><span>${bikeName()} · Solo</span>${scooter}</div>
       <p>Pilih order untuk berangkat. Jemput di tanda toska, lalu antar ke tanda kuning. Berhenti dalam jarak 8 m dan tekan B atau ketuk kartu perjalanan.</p>
       <div class="offers">${ride.jobs
         .map(

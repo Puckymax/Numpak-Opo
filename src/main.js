@@ -206,8 +206,11 @@ async function main() {
   const motorJob = () => courier.current ? courier : ojek.current ? ojek : null
   const orderStatus = () => courier.current ? parcels.status() : orders.status()
   const showOrderMarker = orderMarker(scene, ojek, courier)
-  const showCourier = courierView(scene, vehicles[1].parts.rider, world, courier, soft)
-  const showOjek = ojekView(scene, vehicles[1].parts.rider, world.mainAt, ojek, soft)
+  // Keep one passenger and one cargo set. Parenting under the active rider
+  // makes them lean with that bike and hides them in first-person view.
+  const motorSeat = new T.Group()
+  const showCourier = courierView(scene, motorSeat, world, courier, soft)
+  const showOjek = ojekView(scene, motorSeat, world.mainAt, ojek, soft)
   const showStands = stands(scene, trips, vehicles[9].parts.cab, soft)
   const train = bataraKresna(scene, network, world.lights.crossings, soft)
   const line = train.motion
@@ -518,6 +521,7 @@ async function main() {
       if (typeof result === 'string') return toast(result)
       $('#fare').hidden = true
       updateWallet()
+      motorSeat.removeFromParent()
       return ride === courier ? parcels.receipt(result) : jobs.receipt()
     }
     if (id !== 9) return
@@ -1027,24 +1031,31 @@ async function main() {
     $('#work b').textContent = rupiah(trips.account.data.balance)
     $('#work').classList.toggle('rewardReady',available(trips.account.daily)>0)
   }
+  const jobBike = () => (trips.account.garage.active ?? id) === 12 ? 12 : 1
   const motorControls = ride => ({
+    bikeName: () => fleet[jobBike()][0],
     ride, dialog, close, back: () => jobs.board(),
     begin(job) {
       if (trips.current || motorJob() || bus.role || line.role || foot.taxi || foot.transition) return
+      const bike = jobBike()
+      const [, , , half, width] = fleet[bike]
       const berth = [45, 52, 38, 60, 31, 68, 25].map(dx => world.mainAt(job.X - dx, -2.05))
-        .find(([u,v,a,b]) => !clipsShelter(u,v,Math.atan2(-a,-b),1) && !world.blocked(u,v,.38) &&
-          !world.lights.crossings.some(c => c.blocks(u,v,1.35)) &&
+        .find(([u,v,a,b]) => !clipsShelter(u,v,Math.atan2(-a,-b),bike) && !world.blocked(u,v,width) &&
+          !world.lights.crossings.some(c => c.blocks(u,v,half)) &&
           !innerOccupied(traffic, u - 2.05 * b, 2.4, 2.3))
       close()
       if (!berth) return toast('Jalan padat • Coba lagi setelah jalan kosong')
-      select(1)
+      if (!ride.start(job)) return
+      select(bike)
       spawn(...berth)
-      ride.start(job)
+      motorSeat.position.set(0, bike === 12 ? .045 : 0, bike === 12 ? .035 : 0)
+      player.parts.rider.add(motorSeat)
       $('#fare').hidden = false
       toast(ride === courier ? 'Ambil paket • ' + job.from : 'Jemput ' + job.passenger + ' • ' + job.from)
     },
     cancel() {
       ride.cancel()
+      motorSeat.removeFromParent()
       $('#fare').hidden = true
       $('#fare').classList.remove('pickup')
       close()

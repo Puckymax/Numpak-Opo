@@ -20,7 +20,7 @@ const parcels = `<svg viewBox="0 0 200 100" aria-hidden="true">
 
 const terms = `<details><summary>Tarif dan kondisi paket</summary><p>Rp5.000 + Rp500 per 50 m, dibulatkan ke atas. Bonus Rp2.000 per paket utuh. Benturan mulai 2 m/s mengurangi kondisi paket di boks sebesar 20 poin, maksimal sekali tiap 2 detik. Bonus mengikuti kondisi saat diserahkan. Bayaran masuk setelah alamat terakhir.</p></details>`
 
-export function courierBoard({ ride, dialog, close, begin, cancel, back, account, history }) {
+export function courierBoard({ ride, bikeName, dialog, close, begin, cancel, back, account, history }) {
   const $ = (s) => document.querySelector(s)
   function show(title, body) {
     dialog(title, `<section class="jobs courier">${body}</section>`)
@@ -32,7 +32,7 @@ export function courierBoard({ ride, dialog, close, begin, cancel, back, account
   function list() {
     show(
       'Kurir paket',
-      `${banner('Pilih rute', 'Motor Matic · Solo')}
+      `${banner('Pilih rute', bikeName() + ' · Solo')}
       <p>Ambil semua paket di satu toko. Antar sesuai urutan untuk menerima tarif dan bonus kondisi.</p>
       <div class="offers">${ride.jobs
         .map(

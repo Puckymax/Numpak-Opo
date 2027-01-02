@@ -1,6 +1,6 @@
 # Numpak Opo? • Solo
 
-Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
+Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor bebek, matic, motor balap, Motor Mberr, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
 **[Unduh HTML offline Numpak Opo? • Audit akhir Tahap 6](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,52 MB, versi gim dari [`f5320cc`](https://github.com/Puckymax/Numpak-Opo/commit/f5320ccb547cfcc56b38697842bd5c8321446e1a)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
@@ -16,9 +16,11 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Panel analog dan indikator HUD menunjukkan N saat berhenti, R saat mundur dan gigi 1–4 saat maju. Perpindahan otomatis terjadi pada 21, 40 dan 63 km/jam mengikuti putaran audio. [Lihat panel saat melaju](docs/verifikasi/bebek-7a/gas.jpg).
 
+**Untuk bekerja**, aktifkan Motor Bebek di mode bebas atau garasi pribadi, lalu tekan **4 → Ojek online** atau **4 → Kurir**. Kartu pekerjaan menampilkan nama motor. Penumpang naik saat dijemput. Saat mengantar paket, boks mengikuti motor dan jumlah paket berkurang di tiap alamat. Tangki dinas tersedia walau tangki pribadi kosong. Setelah pekerjaan selesai atau dibatalkan, indikator kembali ke tangki pribadi.
+
 ![Motor Bebek di studio](docs/verifikasi/bebek-7a/depan.jpg)
 
-[Galeri pengujian Chromium](docs/verifikasi/bebek-7a) • Integrasi pekerjaan dan rilis HTML masih dalam pengerjaan. Tautan unduh di atas masih berisi audit Tahap 6.
+[Galeri pengujian Chromium](docs/verifikasi/bebek-7a) • Pengujian rilis HTML sedang berjalan. Tautan unduh di atas masih berisi audit Tahap 6.
 
 Suara mesin memakai dua cuplikan [rekaman motor satu silinder oleh richwise](https://freesound.org/s/361407/) berlisensi CC0. Gim mencampur putaran rendah dan tinggi sesuai bukaan gas dan empat gigi simulasi. Model kendaraan dalam rekaman belum teridentifikasi. Klakson memakai rekaman Motor Matic. Lihat [kredit audio](assets/CREDITS.txt).
 
@@ -136,7 +138,7 @@ Peta **M → SPBU Manahan** membawa kendaraan ke jalur 01 di dekat Jl. Mayor Jen
 
 **Di perjalanan** • Tekan **7** untuk melihat tangki dan perkiraan jangkauan. Pada 10% muncul peringatan. Saat kosong, kendaraan meluncur hingga berhenti. Rem dan buka menu BBM untuk meminta bantuan gratis 0,5 L atau 2 L untuk kendaraan berat. BBM kendaraan dinas ditanggung pemberi kerja. Sepeda, skateboard dan becak tidak memakai BBM.
 
-Sembilan kendaraan bermotor memiliki tangki masing-masing. Isi awal tangki 60%. Harga dan kapasitas merupakan simulasi. Data tangki dan biaya BBM memakai bagian `fuel` opsional di dompet v5. Jalankan `node --test fuel.test.mjs` untuk memeriksa transaksi, konsumsi dan bantuan darurat.
+Sepuluh kendaraan bermotor memiliki tangki masing-masing. Isi awal tangki 60%. Harga dan kapasitas merupakan simulasi. Data tangki dan biaya BBM memakai bagian `fuel` opsional di dompet v5. Jalankan `node --test fuel.test.mjs` untuk memeriksa transaksi, konsumsi dan bantuan darurat.
 
 Konsumsi mengikuti laju, akselerasi dan muatan. Untuk excavator, gerak rantai dan kerja hidraulik dihitung per waktu. Kendaraan yang diam tanpa aktivitas tidak memakai BBM. Pengisian dipercepat untuk gim. Selang dan nosel tersambung selama transaksi. Layar dispenser di jalur 01 mengikuti volume dan biaya. Antrean motor jalur 02 merupakan dekorasi statis.
 
@@ -144,6 +146,7 @@ Konsumsi mengikuti laju, akselerasi dan muatan. Untuk excavator, gerak rantai da
 | --- | --- | --- |
 | Sport GT, Motor Balap, Motor Mberr | 65, 17, 7 L | Bensin 92 / 98 |
 | Motor Matic | 5 L | Bensin 90 / 92 |
+| Motor Bebek | 4,2 L | Bensin 90 / 92 |
 | Excavator, Damkar, Truk Tangki | 300, 160, 180 L | Solar / Diesel 51 |
 | Truk Boks, Truk Bak | 120, 140 L | Solar / Diesel 51 |
 
@@ -289,9 +292,10 @@ Buka **G** atau ketuk **Garasi**. Ada tiga pilihan.
 | Sepeda | Gratis | Truk Bak | Rp460.000 |
 | Skateboard | Rp25.000 | Truk Tangki | Rp540.000 |
 | Becak Solo | Rp60.000 | Motor Balap | Rp650.000 |
-| Motor Matic | Rp125.000 | Damkar | Rp850.000 |
-| Motor Mberr | Rp285.000 | Excavator | Rp980.000 |
-| Truk Boks | Rp390.000 | Sport GT | Rp1.250.000 |
+| Motor Bebek | Rp95.000 | Damkar | Rp850.000 |
+| Motor Matic | Rp125.000 | Excavator | Rp980.000 |
+| Motor Mberr | Rp285.000 | Sport GT | Rp1.250.000 |
+| Truk Boks | Rp390.000 | | |
 
 Gunakan browser dan alamat gim yang sama untuk melanjutkan simpanan lokal. Jika penyimpanan diblokir, perubahan hanya berlaku selama sesi berjalan. Semua harga dan spesifikasi merupakan nilai permainan.
 
@@ -383,7 +387,7 @@ Di luar gaji pokok, kamu mendapat Rp10.000 per warga, Rp12.000 jika turun tepat 
 
 ## Tahap 4E • Kurir
 
-Tekan **4 → Kurir** atau ketuk **Pekerjaan → Kurir**. Pilih rute, periksa urutan alamat, lalu pilih **Mulai kirim**. Motor Matic dengan boks oranye siap di dekat toko.
+Tekan **4 → Kurir** atau ketuk **Pekerjaan → Kurir**. Pilih rute, periksa urutan alamat, lalu pilih **Mulai kirim**. Boks oranye terpasang pada Motor Bebek jika aktif. Untuk kendaraan lain, kamu mendapat pinjaman Motor Matic.
 
 1. Ikuti garis toska menuju toko. Berhenti dalam radius 8 m dan tekan **B** atau ketuk **Ambil** untuk memuat semua paket.
 2. Ikuti garis kuning ke alamat aktif. Berhenti dan tekan **B** atau ketuk **Antar** di tiap alamat. Jumlah paket di motor berkurang setelah serah terima.
@@ -407,7 +411,7 @@ Seluruh 124 tes otomatis lulus, termasuk audio offline. Uji web dan HTML tanpa j
 
 ## Tahap 4D • Ojek online
 
-Tekan **4 → Ojek online** atau ketuk **Pekerjaan → Ojek online**. Pilih salah satu dari lima order di Jl. Slamet Riyadi. Motor Matic siap di dekat lokasi jemput. Tarif tetap Rp7.500–Rp16.500 berlaku dalam gim dan semua order dapat dimainkan tanpa internet.
+Tekan **4 → Ojek online** atau ketuk **Pekerjaan → Ojek online**. Pilih salah satu dari lima order di Jl. Slamet Riyadi. Motor Bebek yang aktif ikut ke lokasi jemput. Untuk kendaraan lain, kamu mendapat pinjaman Motor Matic. Tarif tetap Rp7.500–Rp16.500 berlaku dalam gim dan semua order dapat dimainkan tanpa internet.
 
 1. Ikuti garis toska di peta mini. Berhenti dalam radius 8 m dari lingkaran jemput lalu tekan **B** atau ketuk **Jemput**.
 2. Setelah penumpang naik, ikuti garis kuning. Berhenti di tujuan dan tekan **B** atau ketuk **Antar**. Penilaian dimulai sejak penumpang naik. Benturan dan memutar lebih dari 35% menurunkan nilai. Tip Rp2.000 untuk lima bintang dan Rp1.000 untuk empat.
