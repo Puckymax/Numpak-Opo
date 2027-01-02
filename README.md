@@ -12,7 +12,13 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 4G • Operator alat berat
 
-Aturan kontrak dan dompet sudah tersedia di kode sumber. Integrasi lokasi dan kontrol sedang dikerjakan. HTML offline masih di 4F.
+Buka **Pekerjaan** dengan tombol **4** atau ketuk ikon dompet. Pilih **Alat berat → lokasi → Mulai kerja**. Excavator langsung berada di lokasi simulasi dan rantainya terkunci selama kontrak. Ikuti tombol kuning di layar.
+
+1. Tahan **Q** untuk memutar kabin ke kiri atau **E** ke kanan sampai lengan mengarah ke tumpukan. Di Solo Baru, tumpukannya di kanan.
+2. Tahan **K** untuk menurunkan lengan. Tekan **B** sekali saat petunjuk **Gali material** muncul.
+3. Tahan **J** untuk mengangkat muatan. Putar ke bak biru dengan **E** atau **Q**, lalu tekan **B** sekali untuk menuang. Ulangi sampai target terpenuhi.
+
+Tekan **C** atau ketuk ikon kamera untuk beralih ke pandangan atas. Tekan **4** atau ketuk panel lokasi untuk memeriksa target, melanjutkan, atau membatalkan. Setelah kontrak selesai atau dibatalkan, kamu bisa mengemudikan excavator kembali. Penggalian hanya berlaku pada tumpukan kontrak. Permukaan peta tetap sama.
 
 | Lokasi simulasi | Material | Muatan | Upah dasar | Target waktu | Maksimum |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -20,7 +26,9 @@ Aturan kontrak dan dompet sudah tersedia di kode sumber. Integrasi lokasi dan ko
 | Solo Baru | Tanah merah | 3 | Rp55.000 | 55 dtk | Rp90.000 |
 | Nguter | Kerikil | 4 | Rp70.000 | 70 dtk | Rp110.000 |
 
-Dompet menerima upah setelah tuangan terakhir. Setiap muatan bernilai Rp5.000 di atas upah dasar. Selesai tepat waktu dan memakai B tanpa salah masing-masing memberi Rp10.000 dan satu bintang tambahan dari tiga bintang dasar. Pembatalan tidak menghasilkan upah.
+Dompet menerima upah setelah tuangan terakhir. Setiap muatan bernilai Rp5.000 di atas upah dasar. Selesai tepat waktu dan memakai B tanpa salah masing-masing memberi Rp10.000 dan satu bintang tambahan dari tiga bintang dasar. Pembatalan tidak menghasilkan upah. Dompet menyimpan transaksi selesai secara lokal. Gunakan versi 4G atau lebih baru untuk membaca transaksi operator.
+
+Versi sumber sudah bisa dimainkan. HTML unduhan masih di 4F sambil menunggu verifikasi akhir.
 
 ## Tahap 4F • Pemadam kebakaran
 
@@ -716,7 +724,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**4G** • Operator alat berat sedang dikerjakan. Usulan 4H adalah pengiriman barang.
+**Usulan 4H** • Pengiriman barang setelah kontrak operator alat berat.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
@@ -829,12 +837,12 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | H | Beralih peran di bus atau kereta, atau nyalakan sirene damkar |
 | E | Turun atau pesan turun dari angkutan umum |
 | N | Pilih stasiun dan peran di Batara Kresna |
-| 4 | Becak, sopir BST, masinis, ojek, kurir dan dompet bersama |
-| B | Jemput atau antar penumpang becak dan ojek, ambil atau antar paket kurir |
+| 4 | Becak, sopir BST, masinis, ojek, kurir, damkar, operator alat berat dan dompet bersama |
+| B | Jemput atau antar penumpang, ambil atau antar paket, semprot air damkar, gali atau tuang material |
 | T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari sepuluh kendaraan |
 | M | Peta, pilih ruas, stasiun, stadion, Keraton, alun-alun atau Pasar Gede |
-| C | Kamera kejar, pengemudi, sinematik dan bebas |
+| C | Kamera kejar, pengemudi, sinematik dan bebas. Saat kontrak excavator, beralih antara sudut belakang dan atas |
 | Seret dan gulir | Putar kamera dan atur jarak |
 | I J K L dan U O | Bergerak dan mengatur tinggi kamera bebas |
 | Q E dan J K | Putar kabin dan gerakkan lengan excavator di luar kamera bebas |
@@ -848,7 +856,7 @@ Perangkat sentuh memiliki tombol kemudi dan pedal. Disarankan memakai browser de
 
 ## Batas prototipe
 
-Area pusat berukuran sekitar 2,31 × 1,65 km, ditambah koridor barat 1,73 × 0,90 km, timur 0,90 × 0,64 km dan utara 2,07 × 1,08 km. Perluasan ke Manahan, Keraton dan Pasar Gede menambah kawasan di barat laut, selatan dan timur. Peta belum mencakup seluruh Solo. Tabrakan, gerak kendaraan, interior selain Sport GT dan lalu lintas masih sederhana. Model selain Sport GT dibangun secara prosedural. Kendaraan NPC di jalan masih beroperasi di koridor lama Slamet Riyadi. Sebagian properti jalan belum memiliki deteksi benturan. Excavator dapat memutar kabin dan mengangkat lengan, belum memindahkan tanah. Crane, Unic crane dan buldoser belum tersedia.
+Area pusat berukuran sekitar 2,31 × 1,65 km, ditambah koridor barat 1,73 × 0,90 km, timur 0,90 × 0,64 km dan utara 2,07 × 1,08 km. Perluasan ke Manahan, Keraton dan Pasar Gede menambah kawasan di barat laut, selatan dan timur. Peta belum mencakup seluruh Solo. Tabrakan, gerak kendaraan, interior selain Sport GT dan lalu lintas masih sederhana. Model selain Sport GT dibangun secara prosedural. Kendaraan NPC di jalan masih beroperasi di koridor lama Slamet Riyadi. Sebagian properti jalan belum memiliki deteksi benturan. Excavator dapat memindahkan material di tiga lokasi kontrak. Crane, Unic crane dan buldoser belum tersedia.
 
 ## Pengujian
 
@@ -856,6 +864,9 @@ Jalankan `npm test` setelah menjalankan server, atau `OFFLINE=1 npm test` untuk 
 
 Perintah tambahan untuk perpindahan moda dan kontrol sentuh setelah build:
 
+    OPERATOR=1 SHOTS=screenshots/operator node journey.mjs
+    OPERATOR=1 OPERATOR_TOUCH=1 SHOTS=screenshots/operator-sentuh node journey.mjs
+    OFFLINE=1 OPERATOR_ONLY=1 SHOTS=screenshots/operator-offline node smoke.mjs
     SHOTS=screenshots/journey node journey.mjs
     SHELTERS=1 SHOTS=screenshots/halte node journey.mjs
     DOORS=1 SHOTS=screenshots/doors node journey.mjs

@@ -1731,7 +1731,6 @@ dialog:has(.bstJob) .heading { margin-bottom: 14px; }
 #hose.active { background:#e0f8ff; }
 #hose:disabled { background:#233443; color:#c9dce5; border-color:#586e80; }
 @media (max-width:530px) {
-  #jobFire { grid-column:1/-1; }
   .fireJob .walletCard strong { font-size:20px; }
   .fireJob .walletCard span { font-size:13px; }
 }
@@ -1753,4 +1752,57 @@ dialog:has(.bstJob) .heading { margin-bottom: 14px; }
   .fireDuty.onFoot #footPad [data-key='shift'] {
     position:static; grid-row:1; grid-column:1; width:46px; font-size:14px;
   }
+}
+
+/* Operator alat berat */
+#jobOperator { background:#ffbf23; color:#172228; border-color:#ffdd73; }
+#jobOperator:disabled { opacity:.55; cursor:default; }
+.jobLinks:has(#jobOperator) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.operatorJob .walletCard { background:linear-gradient(110deg,#183133,#226056); border-color:#ffce6659; }
+.operatorJob .walletCard svg { width:43%; max-width:190px; }
+.operatorJob details { margin:15px 0; }
+.operatorJob summary, .operatorJob .walletCard small { color:#ffdc86; }
+.operatorJob h3.cabLabel { font-size:18px; }
+#operatorHud, #opHint, .operatorDuty :is(#left,#touch,#cluster,#hints,#interact,#work,#garage,#rail,#bus,#horn) { display:none; }
+.operatorDuty #operatorHud {
+  display:grid; position:fixed; top:calc(var(--pad) + 66px); left:var(--pad);
+  padding:12px 16px; height:auto; justify-items:start; text-align:left; gap:5px;
+  background:#122225ed; border-left:4px solid var(--y); font:17px B;
+}
+#operatorHud strong { font:20px C; }
+#operatorHud span { color:var(--y); }
+#operatorHud time { font:15px B; color:#c9dbdf; font-variant-numeric:tabular-nums; }
+#operatorHud time.late { color:#ffa894; }
+.operatorDuty #opHint {
+  display:block; position:fixed; left:50%; transform:translateX(-50%); bottom:105px;
+  width:max-content; max-width:98vw; font:18px B; border-radius:20px;
+  padding:7px 18px; background:#122225eb; border:1px solid #ffffff42;
+}
+.operatorDuty #extra { display:flex; top:auto; bottom:24px; gap:7px; }
+.operatorDuty #extra button {
+  display:flex; min-width:0; width:min(17vw,90px); height:68px;
+  padding:0; flex-direction:column; font:16px B; gap:4px;
+  background:#15242af5; touch-action:none;
+}
+.operatorDuty #extra kbd { margin:0; font:15px H; padding:2px 6px; }
+.operatorDuty #extra button.next { color:#172228; background:var(--y); }
+.operatorDuty #extra .next kbd { background:#19272e; }
+.operatorDuty #extra button:active { box-shadow:inset 0 0 0 3px white; }
+@media (max-width:600px) {
+  .jobLinks:has(#jobOperator) { grid-template-columns:1fr 1fr; }
+  .operatorJob .walletCard strong { font-size:20px; }
+  .operatorJob .walletCard span { font-size:13px; }
+  .operatorDuty #extra { gap:4px; bottom:16px; }
+  .operatorDuty #extra button { font-size:14px; height:60px; }
+  .operatorDuty #opHint { font-size:15px; bottom:86px; }
+}
+@media (max-width:760px), (max-height:490px) {
+  .operatorDuty #operatorHud { top:64px; left:10px; padding:6px 10px; font-size:15px; gap:2px; }
+  #operatorHud strong { font-size:16px; }
+  #operatorHud time { font-size:13px; }
+}
+@media (max-height:490px) {
+  .operatorDuty #extra { bottom:7px; }
+  .operatorDuty #extra button { height:46px; font-size:14px; gap:0; }
+  .operatorDuty #opHint { bottom:59px; font-size:14px; padding:4px 10px; }
 }

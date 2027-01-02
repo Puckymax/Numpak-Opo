@@ -761,6 +761,8 @@ export function excavator(g, parts, tools) {
     pin(parent, steelTrack, 0, y, z, 0.635, 0.043, 6)
   }
   // Fabricated open bucket. The shell follows a rolled back and a cutting lip.
+  const bucket = (parts.bucket = put(stick, new T.Group(), 0, -3, -0.56))
+  const shellRoot = put(bucket, new T.Group(), 0, 3, 0.56)
   const shell = [
     [-0.49, -2.919],
     [-0.864, -2.932],
@@ -772,7 +774,7 @@ export function excavator(g, parts, tools) {
     [-0.191, -3.957],
   ]
   profile(
-    stick,
+    shellRoot,
     steelTrack,
     0,
     1.298,
@@ -786,10 +788,10 @@ export function excavator(g, parts, tools) {
     0.005,
   )
   for (const s of sides)
-    profile(stick, graphite, s * 0.632, 0.06, [...shell, [-0.326, -3.658], [-0.502, -3.306]], 0.018)
+    profile(shellRoot, graphite, s * 0.632, 0.06, [...shell, [-0.326, -3.658], [-0.502, -3.306]], 0.018)
   for (let i = -2; i <= 2; i++) {
     profile(
-      stick,
+      shellRoot,
       steel,
       i * 0.273,
       0.135,
@@ -802,9 +804,9 @@ export function excavator(g, parts, tools) {
       ],
       0.009,
     )
-    pin(stick, black, i * 0.273, -3.928, -0.243, 0.162, 0.026, 8)
+    pin(shellRoot, black, i * 0.273, -3.928, -0.243, 0.162, 0.026, 8)
   }
-  for (const group of [stick, boom, base]) batch(group)
+  for (const group of [shellRoot, stick, boom, base]) batch(group)
   // Leave the instanced shoes outside the rigid chassis batch.
   g.remove(links, cleats)
   batch(g)

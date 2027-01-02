@@ -1,3 +1,6 @@
+import { operatorService } from './operator.mjs'
+import { operatorBoard, operatorHud } from './operator-job'
+import { operatorView } from './operator-view'
 import { fireService } from './fire.mjs'
 import { fireBoard, fireHud } from './fire-job'
 import { fireView } from './fire-view'
@@ -258,6 +261,8 @@ async function main() {
   const foot = explore(scene, world, train, traffic, trips, soft)
   const fire = fireService(world.mainAt, trips.account, (u,v) =>
     !world.blocked(u,v,.6) && !world.furniture.blocked(u,v,.6))
+  const operator = operatorService(trips.account)
+  const showOperator = operatorView(scene, vehicles[5].parts)
   const showFire = fireView(scene, fire, foot, soft)
   function fireBlocked() {
     if (fire.current?.phase !== 'fire' || fire.current.refilling || !foot.parked) return false
@@ -327,6 +332,7 @@ async function main() {
     toast('Peron ' + p.station.name + ' • X untuk berinteraksi')
   }
   function interact() {
+    if (operator.current) return earthworks.status()
     if (fire.current) return fireAction()
     if (motorJob()) return orderStatus()
     if (foot.transition) return
@@ -392,6 +398,10 @@ async function main() {
   }
   $('#interact').onclick = interact
   function serve() {
+    if (operator.current) {
+      if (!operator.current.motion && !operator.action()) toast('Belum siap • Ikuti tombol kuning')
+      return
+    }
     if (foot.active || foot.taxi || line.role || bus.role || modal.open) return
     const ride = motorJob()
     if (ride) {
@@ -484,11 +494,21 @@ async function main() {
     el = 0.24
     $('#current').innerHTML = fleet[i][0] + ' <i data-lucide="chevron-up"></i>'
     icons()
-    $('#extra').innerHTML =
-      id === 5
-        ? '<button data-key="q">Q ↶</button><button data-key="e">E ↷</button><button data-key="j">J ↑</button><button data-key="k">K ↓</button>'
-        : ''
-    if (id === 5) toast('Q / E putar kabin • J / K angkat dan turunkan lengan')
+    excavatorControls()
+    if (id === 5 && !operator.current) toast('Q / E putar kabin • J / K angkat dan turunkan lengan')
+  }
+  function excavatorControls() {
+    const extra = $('#extra')
+    if (id !== 5) extra.innerHTML = ''
+    else if (operator.current) {
+      const labels = ['Kiri', 'Kanan', 'Angkat', 'Turun']
+      extra.innerHTML = ['q', 'e', 'j', 'k'].map((k, i) =>
+        '<button data-key="' + k + '"><kbd>' + k.toUpperCase() + '</kbd>' + labels[i] + '</button>'
+      ).join('') + '<button id="opAction"><kbd>B</kbd><span>Gali</span></button>'
+      $('#opAction').onclick = serve
+    } else {
+      extra.innerHTML = '<button data-key="q">Q ↶</button><button data-key="e">E ↷</button><button data-key="j">J ↑</button><button data-key="k">K ↓</button>'
+    }
     bindPads()
   }
   function bindPads() {
@@ -943,7 +963,39 @@ async function main() {
     },
   })
   $('#fireHud').onclick = () => { if (fire.current && !foot.transition) brigade.status() }
+  function finishOperator() {
+    operator.cancel()
+    showOperator(null)
+    document.body.classList.remove('operatorDuty')
+    az = 0
+    el = 0.24
+    zoom = 1
+    excavatorControls()
+    $('#notice').style.opacity = 0
+  }
+  const earthworks = operatorBoard({
+    operator, account: trips.account, dialog, close, back: () => jobs.board(),
+    history: back => jobs.board(2, back),
+    begin(job) {
+      if (trips.current || motorJob() || fire.current || bus.role || line.role || foot.taxi || foot.transition) return
+      if (!operator.start(job)) return
+      close()
+      select(5)
+      spawn(job.x, job.z, 0, -1)
+      selectGuide(null)
+      $('#notice').style.opacity = 0
+      document.body.classList.add('operatorDuty')
+      operatorHud(operator.current, writeText)
+    },
+    cancel() {
+      finishOperator()
+      close()
+      toast('Kontrak dibatalkan • Tanpa upah')
+    },
+  })
+  $('#operatorHud').onclick = earthworks.status
   const jobs = jobBoard({
+    openOperator: earthworks.list,
     openFire: brigade.list,
     ojek, openOjek: orders.list, openCourier: parcels.list,
     trips, dialog, close, time: () => clock, openBST: () => paidBus.overview(),
@@ -967,6 +1019,7 @@ async function main() {
   })
   function workMenu() {
     if (foot.transition || foot.taxi || bus.role || line.role) return
+    if (operator.current) return earthworks.status()
     if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
     jobs.board()
@@ -1122,6 +1175,7 @@ async function main() {
     toast('Turun di halte ' + bus.current.name)
   }
   function busMenu() {
+    if (operator.current) return earthworks.status()
     if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
     if (bus.shift) return paidBus.overview()
@@ -1225,6 +1279,7 @@ async function main() {
   $('#holdPower').onclick = () => line.togglePower()
   $('#closeDoors').onclick = () => line.closeDoors()
   function trainMenu() {
+    if (operator.current) return earthworks.status()
     if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
     if (line.duty) return paidRail.overview()
@@ -1418,7 +1473,9 @@ async function main() {
     $('#resume').onclick = close
     $('#how').onclick = help
     if (fire.current || motorJob()) $('#reset').textContent = fire.current ? 'Tugas damkar' : 'Order aktif'
+    if (operator.current) $('#reset').textContent = 'Kontrak aktif'
     $('#reset').onclick = () => {
+      if (operator.current) return earthworks.status()
       if (fire.current) return brigade.status()
       if (motorJob()) return orderStatus()
       if (foot.taxi) interact()
@@ -1460,6 +1517,7 @@ async function main() {
     )
   }
   function bigmap() {
+    if (operator.current) return earthworks.status()
     if (fire.current) {
       const c=fire.current
       const target=fire.status(x,z,velocity)
@@ -1715,6 +1773,7 @@ async function main() {
     select(i)
   }
   function garage() {
+    if (operator.current) return earthworks.status()
     if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
     if (foot.transition) return
@@ -1854,6 +1913,7 @@ async function main() {
     $('#count').textContent = String(showIndex + 1).padStart(2, '0') + ' / ' + fleet.length
   }
   function inspect() {
+    if (operator.current) return earthworks.status()
     if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
     if (foot.transition) return
@@ -1906,6 +1966,12 @@ async function main() {
     renderer.render(studio, studioCam)
   }
   function camera() {
+    if (operator.current) {
+      az = 0
+      zoom = 1
+      el = el > .66 ? .24 : 1.19
+      return
+    }
     if (bus.role) return changeBusView((busView + 1) % busViews.length)
     if (foot.active || foot.taxi) {
       foot.first = !foot.first
@@ -1933,6 +1999,7 @@ async function main() {
     }
   }
   function reset() {
+    if (operator.current) return earthworks.status()
     if (fire.current) return brigade.status()
     if (motorJob()) return orderStatus()
     if (foot.taxi) return interact()
@@ -2092,6 +2159,14 @@ async function main() {
     if (player.parts.rider) player.parts.rider.visible = mode !== 1
     model.visible = mode !== 1 || id === 0 || id === 9 || motorcycle || truck
     driver.visible = mode === 1 && id !== 0 && id !== 9 && !motorcycle && !truck
+    if (operator.current) {
+      const pitch = clamp(el + .19, .28, 1.42)
+      const distance = Math.max(13.65, 7.65 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect)) * zoom
+      cam.position.set(x + sin(az) * cos(pitch) * distance, 1.36 + sin(pitch) * distance,
+        z - 1.8 + cos(az) * cos(pitch) * distance)
+      cam.lookAt(x, 1.36, z - 1.8)
+      return
+    }
     if (mode === 1) {
       if (id === 0) cam.position.set(x - sin(angle) * 0.4, 0.99, z - cos(angle) * 0.4)
       else if (id === 9)
@@ -2175,6 +2250,7 @@ async function main() {
       beam.position.set(x - sin(angle) * nose, id === 0 ? 0.64 : 0.94, z - cos(angle) * nose)
       beam.target.position.set(x - sin(angle) * (nose + 8), 0, z - cos(angle) * (nose + 8))
     }
+    if (operator.current) showOperator(operator.current)
     showFire(clock,cam,x,z)
     showStands(clock, cam)
     showOjek()
@@ -2234,6 +2310,13 @@ async function main() {
         input('d', 'a'),
         keys.shift,
       )
+    } else if (operator.current) {
+      const slip = operator.advance(dt, input('q', 'e'), input('j', 'k'))
+      if (slip) {
+        finishOperator()
+        updateWallet()
+        earthworks.receipt(slip)
+      }
     } else if (!foot.taxi && !bus.role) driveRoad(dt)
     if (fire.current) {
       const c=fire.current
@@ -2453,6 +2536,7 @@ async function main() {
     if (element.textContent !== String(value)) element.textContent = value
   }
   function hud(now) {
+    if (operator.current) operatorHud(operator.current, writeText)
     const speed = Math.round(Math.abs(velocity) * 3.6),
       ratio = speed / (bus.role ? 40 : line.role ? 48 : fleet[id][1])
     const onDuty = !!(bus.shift || line.duty)
@@ -2628,7 +2712,7 @@ async function main() {
     if ($('#siren').getAttribute('aria-pressed') !== String(siren)) $('#siren').setAttribute('aria-pressed', String(siren))
     if (sound && !document.hidden) {
       const source = bus.role ? 'bus' : line.role ? 'rail' : foot.active ? 'foot' : foot.taxi ? 9 : id
-      const throttle = !!(keys.w || foot.taxi || (id === 5 && (keys.j || keys.k || keys.q || keys.e)))
+      const throttle = !!(keys.w || foot.taxi || operator.current?.motion || (id === 5 && (keys.j || keys.k || keys.q || keys.e)))
       sounds.update(
         source,
         velocity,
