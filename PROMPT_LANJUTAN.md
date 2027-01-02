@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 4bc713f • Respons saat kuning dan hujan, pengujian Batara dan galeri 6E.
 - dcf660c • Integrasi simpang 6E dan uji gerak kendaraan, sein dan penyeberang.
 - ae16f6a • Fondasi simpang, logika antrean dan prioritas penyeberangan.
 - 3aef887 • Rilis SPBU dan HTML 6D, awal 6E.
@@ -697,7 +698,8 @@ TITIK LANJUT 6E • SIMPANG NGARSOPURO
 - src/junction.mjs dan src/crossings.mjs • Jalur belok menurut jarak, fase permintaan sesudah penyeberang, waktu pengosongan, ruang BST, rem dan sein. Tujuh tes baru lulus termasuk pelepasan bergilir delapan kendaraan.
 - Integrasi Chromium • SOLAR=junction SHOTS=screenshots/simpang node journey.mjs menguji lalu lintas normal. Pada uji pertama simulasi 240 detik tercatat 13 manuver masuk dan 24 kendaraan melewati titik X 224, jarak minimum antrean samping 1,40 m. Enam gambar ditinjau. RUSH=1 lulus dengan seluruh 24 kendaraan, jarak minimum 1,10 m tanpa konflik penyeberang. Ada delapan kendaraan yang bergantian masuk dari utara, dua pejalan kaki, tiang, zebra dan lampu tambahan dalam kelompok LED lama.
 - Perincian • Lampu kuning mempertimbangkan laju dan jarak henti di jalur utama. Aspal basah memengaruhi laju belok, akselerasi dan pengereman. Penambahan tiang, papan nama, marka dan penerangan sisi Diponegoro. SOLAR=junction lulus termasuk pemanggilan Batara ke Ngarsopuro dan 240 detik saat hujan. Delapan manuver masuk, 15 kendaraan melewati X 224, jarak antrean samping minimum 1,40 m. Tujuh gambar di docs/verifikasi/simpang-6e.
-- OFFLINE=1 node --test *.test.mjs lulus 209 tes termasuk audio. MOBILE_METRICS=1 TEST_DPR=.5 lulus pada tiga kamera, bayangan 239 panggilan dan 251.985 segitiga. Lanjutkan perincian sudut trotoar dan regresi HTML tanpa jaringan. Unduhan masih versi 6D.
+- OFFLINE=1 node --test *.test.mjs lulus 210 tes termasuk audio. MOBILE_METRICS=1 TEST_DPR=.5 lulus pada tiga kamera, bayangan 239 panggilan dan 251.985 segitiga. Sudut trotoar sudah dibulatkan. Sepuluh tes simpang mencakup pemeriksaan keempat roda setiap 2 cm sepanjang belokan. SOLAR=junction diulang dengan hasil sama. OFFLINE=1 AVENUE=1 TEST_DPR=.45 node smoke.mjs lulus, termasuk pintasan Zebra Cross dan layar tegak.
+- node junction-bench.mjs • Tambahan median waktu CPU 9,31 µs per langkah pada pengukuran terisolasi dengan delapan kendaraan tambahan. Lihat docs/verifikasi/simpang-6e. Lanjutkan pemeriksaan regresi umum dan penerbitan HTML. Unduhan masih versi 6D.
 
 TITIK LANJUT 6D • SPBU MANAHAN
 - Fondasi BBM di src/fuel.mjs dan src/economy.mjs. Tingkat tangki dalam ml per ID armada, harga simulasi per ml tetap. Validasi pengeluaran dari volume per jenis BBM. Pertahankan data v5 tanpa fuel dan cadangan lama. Tes dealer, warung, minimarket dan BBM lulus 23 pemeriksaan.

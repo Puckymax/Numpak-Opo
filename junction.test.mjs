@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import map from './assets/solo.json' with { type: 'json' }
-import { junction, arrive, advanceBranch, incoming, lane, mergeX, follow } from './src/junction.mjs'
+import { corner, junction, arrive, advanceBranch, incoming, lane, mergeX, follow } from './src/junction.mjs'
 import { makeCrossing } from './src/crossings.mjs'
 
 function road(X, s = 0) {
@@ -172,5 +172,29 @@ test('Aspal basah memperpanjang jarak pengereman dan memperlambat akselerasi', (
     const dry = follow(speed, 10, room, 0.016, 2, 0)
     const wet = follow(speed, 10, room, 0.016, 2, 1)
     assert(wet > 0 && wet < dry)
+  }
+})
+
+test('Keempat ban mobil tetap di aspal sepanjang sudut melengkung Diponegoro', () => {
+  const {
+    side: { path },
+  } = setup()
+  const [x, z, a, b] = incoming(0)
+  for (let d = -3; d < path.end + 3; d += 0.02) {
+    const [u, v, tx, tz] = path.at(d)
+    for (const axle of [-1.34, 1.34])
+      for (const wheel of [-0.98, 0.98]) {
+        const dx = u - x + axle * tx - wheel * tz,
+          dz = v - z + axle * tz + wheel * tx
+        const along = dx * a + dz * b,
+          across = dz * a - dx * b
+        const [p, q, c, e] = road(211.8)
+        const laneOffset = (z + dz - q) * c - (x + dx - p) * e
+        const apron =
+          along >= corner.d &&
+          across >= corner.s &&
+          Math.hypot(along - corner.d, across - corner.s) > corner.radius
+        assert(Math.abs(across) <= 4 || Math.abs(laneOffset) <= 7 || apron, 'Ban melewati trotoar di ' + d)
+      }
   }
 })

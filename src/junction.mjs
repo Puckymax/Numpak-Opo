@@ -10,6 +10,10 @@ export const lane = -5.35
 export const mergeX = 222
 export const incoming = (d, s = 0) => [x0 + a * d - b * s, z0 + b * d + a * s, a, b]
 
+// Rounded curb in the Diponegoro frame. The pavement is on the inside
+// of this radius. Its tangent ends overlap the two asphalt strips.
+export const corner = { d: -10.5, s: -7.94, radius: 3.96 }
+
 // Negative distance is upstream of the painted line. Intersect the two
 // lane tangents and sample a quarter turn by arc length, not by frame.
 export function turnPath(mainAt) {

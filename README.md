@@ -16,7 +16,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Kendaraan berbelok kiri di Ngarsopuro saat hujan](docs/verifikasi/simpang-6e/hujan.jpg)
 
-Versi pengembangan menambahkan mobil dan motor dari Jl. Diponegoro yang berbelok kiri ke Jl. Slamet Riyadi arah Gladag. Dari posisi awal, maju sekitar 50 meter sampai mendekati zebra cross. Perhatikan sein, kendaraan yang mulai bergerak bergiliran dan lampu simpang saat penyeberang selesai melintas. Untuk melihat dari samping, gunakan kamera bebas atau berjalan ke trotoar utara.
+Mobil dan motor dari Jl. Diponegoro berbelok kiri ke Jl. Slamet Riyadi arah Gladag. Dari posisi awal, maju sekitar 50 meter sampai mendekati zebra cross. Di luar perjalanan aktif, kamu juga bisa menekan **M → Zebra Cross** untuk langsung ke lokasi. Perhatikan sein, kendaraan yang mulai bergerak bergiliran dan lampu simpang saat penyeberang selesai melintas. Untuk melihat dari samping, gunakan kamera bebas atau berjalan ke trotoar utara.
 
 Lampu samping meminta giliran saat ada antrean. Kendaraan menunggu ruang keluar termasuk untuk BST. Arah arus dan pengaturan sinyal adalah simulasi berdasarkan geometri peta gim. Jalankan `SOLAR=junction SHOTS=screenshots/simpang node journey.mjs` dengan server aktif untuk mengulang pengujian.
 

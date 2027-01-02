@@ -1,4 +1,4 @@
-import { incoming } from './junction.mjs'
+import { corner, incoming } from './junction.mjs'
 import { buildStation } from './spbu-view'
 import { buildMarket } from './market-view'
 import { buildWarung } from './warung-view'
@@ -430,7 +430,8 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
         const south = n === 'Jl. Jenderal Gatot Subroto' && z < 40
         for (const side of [-1, 1]) {
           const from = sr && Math.abs(x - 211.8) < 0.1 ? 5 : 0
-          const to = sr && Math.abs(x + a * l - 211.8) < 0.1 ? l - 5 : approach || south ? l - 8 : l
+          const to = sr && Math.abs(x + a * l - 211.8) < 0.1 ? l - 5 :
+            approach ? l + corner.d : south ? l - 8 : l
           if (to > from)
             strip(x, z, a, b, from, side * (w / 2 - 0.38), to - from, 0.11, 0.028, 0xe4ded0, 'paint')
         }
@@ -1012,6 +1013,21 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
     const point = (d, s, y) => {
       const [x, z] = incoming(d, s)
       return [x, y, z]
+    }
+    const arc = (i, width, y) => {
+      const angle = i * PI / 24
+      const r = corner.radius - width
+      return point(corner.d + r * sin(angle), corner.s + r * cos(angle), y)
+    }
+    const apex = point(-6.47, -3.91, .016)
+    const uv = ([x,,z]) => [x / 32, z / 14]
+    for (let i = 0; i < 12; i++) {
+      const u = arc(i, 0, .016), v = arc(i + 1, 0, .016)
+      tri('avenueRoad', 0xa1a5a9, apex, u, v, [...uv(apex), ...uv(u), ...uv(v)])
+      const c = i % 2 ? 0x373735 : 0xdedbd0
+      quad('flat', c, arc(i, 0, .025), arc(i+1, 0, .025), arc(i+1, 0, .116), arc(i, 0, .116))
+      quad('flat', c, arc(i, 0, .116), arc(i+1, 0, .116), arc(i+1, .18, .116), arc(i, .18, .116))
+      quad('flat', c, arc(i, .18, .116), arc(i+1, .18, .116), arc(i+1, .18, .008), arc(i, .18, .008))
     }
     const sign = mat(
       'guideDiponegoro',
