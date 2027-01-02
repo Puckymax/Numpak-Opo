@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 6G](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,52 MB, versi gim dari [`f08be05`](https://github.com/Puckymax/Numpak-Opo/commit/f08be051a33a7aa98a5db072927d194f51fc7572)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 6H](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,52 MB, versi gim dari [`47e3d6e`](https://github.com/Puckymax/Numpak-Opo/commit/47e3d6e99ca94c03308aead4f523a11abcb80dc3)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -23,6 +23,8 @@ Tekan **M → Danar Hadi** dan biarkan kendaraan berhenti. Amati lalu lintas dar
 Uji awal ini berlaku di dua lajur ke timur pada satu ruas Jl. Slamet Riyadi. NPC memeriksa kedua arah sepanjang lajur tujuan, memperhitungkan ukuran kendaraan parkir dan menambah jarak aman saat hujan atau ketika BST mendekat dari belakang. Gerak setir mengikuti jarak yang ditempuh. Selama manuver, kendaraan di belakang menjaga ruang di kedua lajur. Setelah melewati hambatan, NPC meneruskan perjalanan di lajur baru.
 
 BST, becak dan kendaraan dari simpang tetap mengikuti jalur layanan masing-masing. NPC tidak memulai manuver di halte, zebra cross atau perlintasan rel. Antrean lampu merah dan pejalan kaki tidak memicu aksi menyalip.
+
+**Rilis 6H** • 232 tes otomatis lulus. Di Chromium, mobil menjaga jarak samping minimum 1,28 m dan motor 1,86 m dalam dua lintasan uji. Motor juga berhenti ketika pejalan kaki memasuki lajur tujuan. HTML mandiri lulus pengujian tanpa jaringan melalui Playwright. Akses langsung lewat `file://` diblokir di Chromium cloud. Pengujian iPhone 14 Pro fisik masih tertunda.
 
 ## Tahap 6G • Kepadatan lalu lintas
 
@@ -997,7 +999,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 6G selesai di Chromium** • Tahap 6H menguji pengemudi NPC saat berpindah lajur untuk melewati kendaraan berhenti. Mulai pada satu ruas lurus, di luar zebra cross dan area halte. Pertahankan jarak aman, sein, hak jalan BST dan perlindungan rel. Jalankan `node --test density.test.mjs corridor.test.mjs junction.test.mjs` untuk memeriksa prioritas kereta, pemisahan arus, antrean per lajur dan perpanjangan lampu hijau.
+**Usulan 6I** • Uji NPC kembali ke lajur asal setelah melewati hambatan di Danar Hadi. Pastikan ada ruang untuk seluruh badan kendaraan dan batalkan rencana kembali bila celah menyempit atau kendaraan mendekati zebra cross. Ulangi [pengujian 6H](docs/verifikasi/lajur-6h) sebelum memperluas perilaku ini ke ruas lain.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
