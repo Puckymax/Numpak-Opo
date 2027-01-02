@@ -17,7 +17,7 @@ function balapanVisit(x, z) {
 // Bearings point to a boarding location. They are not a route or a crossing signal.
 export function transferGuide({ stops, waitingPoints, berthFree, ranks, mainAt, platforms }) {
   const departures = stops.slice(0, -1)
-  const origins = platforms.slice(0, -1)
+  const origins = platforms.at(-1)?.station?.outline ? platforms : platforms.slice(0,-1)
   return function guide(mode, x, z, yaw, here) {
     if (!mode) return null
     let at,

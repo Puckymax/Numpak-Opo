@@ -1,3 +1,4 @@
+import batara from './batara-data.json'
 import { wonogiriView, projectWonogiri, wonogiriStops } from './wonogiri-layout.mjs'
 import { southView, southPin, southStops } from './sukoharjo-layout.mjs'
 
@@ -26,7 +27,7 @@ export function drawSouth(c, data, footprint, playerX, playerZ, angle, wonogiri)
     c.stroke()
   }
   lines(area.rivers, '#4889a5', 21)
-  const streets = [...(wonogiri ? data.sukoharjo : data.keraton).roads, ...area.roads]
+  const streets = [...(wonogiri ? data.sukoharjo : data.keraton).roads, ...area.roads,...batara.roads]
   lines(
     streets.map((r) => r[2]),
     '#50616c',
@@ -37,6 +38,13 @@ export function drawSouth(c, data, footprint, playerX, playerZ, angle, wonogiri)
     '#acc0c6',
     13,
   )
+  lines([batara.route], '#ff816b', 21)
+  for(const {outline} of batara.stations){
+    c.fillStyle='#fff4cb'
+    c.beginPath()
+    c.arc(...outline[0],wonogiri?79:53,0,Math.PI*2)
+    c.fill()
+  }
   lines([area.spine], '#ffbf32', 33)
   c.restore()
   const text = (t, u, v, size, ink = '#f3f5f0') => {

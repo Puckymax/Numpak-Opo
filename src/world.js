@@ -1,3 +1,5 @@
+import { southernRail } from './batara-south'
+import batara from './batara-data.json'
 import { wonogiri } from './wonogiri'
 import { wonogiriStrips } from './wonogiri-layout.mjs'
 import { sukoharjo } from './sukoharjo'
@@ -118,7 +120,7 @@ function facade(style) {
   )
 }
 // Static city geometry is batched by material and culled in local blocks.
-export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
+export function makeCity(scene, data, asphalt, shops, foliage, interiors, network) {
   const mats = {},
     cells = new Map(),
     roads = [],
@@ -354,9 +356,9 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   mat('palaceGrass')
   // A tiled ground plane, including a verge outside each clipping edge.
   // The first 350 metres already have paving under Gading.
-  const groundStrips = [...southStrips, ...wonogiriStrips]
+  const groundStrips = [...southStrips, ...wonogiriStrips, ...batara.bounds]
   for (let x = -1100; x <= 13400; x += 100)
-    for (let z = 1500; z < 28400; z += 100) {
+    for (let z = 500; z < 28400; z += 100) {
       if (!groundStrips.some(([l,t,r,b]) => x >= l-400 && x < r+400 && z >= t-400 && z < b+400)) continue
       const plain = z > 19600 && z < 20700 && x >= 6900 && x < 8000
       strip(x,z,1,0,0,0,100.04,100.04,plain ? -.29 : -.042,0x899b55,'palaceGrass')
@@ -623,7 +625,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   shopsOnLots(data.sukoharjo.buildings)
   shopsOnLots(data.wonogiri.buildings)
   // Preserve the surveyed footprints. Four-sided houses get tiled roofs.
-  for (const [h, id, p] of [...data.kartasura.nearby, ...data.sukoharjo.nearby,...data.wonogiri.nearby]) {
+  for (const [h, id, p] of [...data.kartasura.nearby, ...data.sukoharjo.nearby,...data.wonogiri.nearby, ...batara.nearby]) {
     const xs = p.map(q=>q[0]), zs = p.map(q=>q[1])
     colliders.push({p,x:Math.min(...xs),u:Math.max(...xs),z:Math.min(...zs),v:Math.max(...zs)})
     const roof = [0xa65c3c,0x87412c,0xa04729,0x8f7566,0xbf6945][id%5]
@@ -1197,6 +1199,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   const kartasuraSignals = kartasura(data.kartasura, districtKit)
   sukoharjo(data.sukoharjo, districtKit)
   wonogiri(data.wonogiri, districtKit)
+  southernRail(network, { ...districtKit, along })
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []

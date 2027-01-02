@@ -192,7 +192,8 @@ export function soundscape(asset, onError, context = new AudioContext()) {
     master.gain.setTargetAtTime(0, context.currentTime, 0.012)
     reset()
   }
-  function update(id, speed, ratio, throttle, siren, phase, distance = 0) {
+  let bellAt = 0, high = false
+  function update(id, speed, ratio, throttle, siren, phase, distance = 0, crossing = 0) {
     if (!enabled) return
     const now = context.currentTime
     master.gain.setTargetAtTime(0.85, now, 0.04)
@@ -214,6 +215,19 @@ export function soundscape(asset, onError, context = new AudioContext()) {
       if (phase === 'Pintu membuka') once('open', 0.42)
       if (phase === 'Pintu menutup') once('close', 0.42)
       door = phase
+    }
+    // A short alternating warning tone, mixed through the normal mute and pause controls.
+    if (crossing > 0 && now >= bellAt) {
+      const tone = context.createOscillator(), gain = context.createGain()
+      tone.frequency.value = high ? 820 : 610
+      high = !high
+      gain.gain.setValueAtTime(0,now)
+      gain.gain.linearRampToValueAtTime(.18*crossing,now+.018)
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.38)
+      tone.connect(gain).connect(master)
+      tone.start(now)
+      tone.stop(now+.4)
+      bellAt=now+.4
     }
     const wanted = layers(id, speed, ratio, throttle, siren)
     for (const [name, item] of looping) {

@@ -12,9 +12,17 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 3K • Batara Kresna
 
+**N → Ke Wonogiri** memilih Purwosari → Solo Kota → Sukoharjo → Pasarnguter → Wonogiri, sekitar 36,63 km sekali jalan. **Ke Purwosari** menempuh arah sebaliknya. Pilih **Pulang pergi** di stasiun pertama lalu **Naik sebagai penumpang** atau **Jadi masinis**. Setelah 12 detik di ujung lintasan, kabin aktif berpindah. Masinis tetap perlu menahan **W** atau **Maju**. Tekan **E** untuk turun atau memesan pemberhentian. Untuk layanan lama, pilih **Lintas kota**.
+
+Pilih stasiun dan **Jalan kaki di peron**. Turun melalui tangga di ujung peron menuju ruang tunggu. Di Wonogiri, ruang tunggu ada di seberang rel. Perhatikan kereta sebelum menyeberang. Gunakan **X** di dekat pintu untuk menunggu atau naik. Di perlintasan, tunggu lampu merah padam dan palang naik. Aktifkan suara dengan **V** untuk mendengar alarm.
+
+Bangunan, akses, peron dan jembatan merupakan interpretasi visual. Jadwal, durasi, palang otomatis dan bunyi alarm disimulasikan. Segmen lama di Solo mengikuti penyesuaian peta gim. Dua arah memakai rel dan peron yang sama. Infrastruktur persinyalan lapangan belum diverifikasi.
+
 Data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. [Rel](batara.overpassql) dan [akses jalan](batara-roads.overpassql) diambil lewat Overpass. Jalankan `python batara.py` dengan Shapely 2 setelah `wonogiri.py` untuk mengolah kedua ekstrak `batara*-osm.json.gz`. Dari ujung rel lama di Sangkrah sampai ujung rel di selatan Wonogiri, 35 ruas tersambung melalui ID simpul OSM sepanjang 31,81 km. Jarak ini mencakup rel di luar titik berhenti. Dua penanda perlintasan tanpa jalan penghubung dikecualikan.
 
 Simulasi jarak dan pengereman diuji dengan `node --test batara.test.mjs`. Kereta berbalik dengan bertukar kabin di ujung lintasan. Sisi peron dan urutan fisik ketiga gerbong tetap sama.
+
+Uji 3K dengan `BATARA=1 TEST_DPR=.82 SHOTS=screenshots/batara node journey.mjs` setelah build dan menjalankan server. Uji waktu simulasi memakai langkah dipercepat di antara stasiun. Untuk berkas mandiri, gunakan `OFFLINE=1 BATARA_ONLY=1 SHOTS=screenshots/rail-touch node smoke.mjs`.
 
 ## Tahap 3J • Sukoharjo–Nguter–Wonogiri
 
@@ -530,7 +538,7 @@ Tekan **N** atau ketuk ikon kereta di bagian atas. Pilih stasiun awal, lalu **Na
 
 **Purwosari → Sriwedari → Danar Hadi → Ngarsopuro → Pasar Pon → Gladag → Solo Kota**
 
-Purwosari dan Solo Kota terinspirasi stasiun nyata. Lima perhentian di antaranya fiktif. Kereta berjalan satu arah ke Solo Kota. Peta baru mencakup sebagian lintasan Solo–Wonogiri. Nama stasiun, model kereta dan waktu perjalanan merupakan interpretasi untuk gim.
+Purwosari dan Solo Kota terinspirasi stasiun nyata. Lima perhentian di antaranya fiktif. Layanan Lintas kota berjalan satu arah ke Solo Kota. Layanan antarkota melewati lima perhentian fiktif tanpa berhenti. Nama stasiun, model kereta dan waktu perjalanan merupakan interpretasi untuk gim.
 
 ![Panel instrumen dan pandangan ke Slamet Riyadi dari kabin masinis](docs/batara-kabin.jpg)
 
@@ -557,11 +565,11 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Prioritas peta setelah 3J** • Cocokkan geometri rel dan perlintasan Batara Kresna dengan OSM dari Solo Kota ke Sukoharjo, Pasarnguter dan Wonogiri. Periksa lokasi stasiun dan akses peron secara terpisah. Pertahankan layanan tujuh pemberhentian selama pemeriksaan.
+**Sesudah 3K** • Prioritas roadmap berikutnya adalah pekerjaan dan ekonomi di Tahap 4.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.
-3. **Perluasan jalur kereta.** Verifikasi geometri rel dan letak stasiun Purwosari–Solo Kota, tambahkan perjalanan balik, lalu perluas bertahap menuju Wonogiri. Uji PC menjadi prioritas. Pengukuran iPhone dijadwalkan terpisah.
+3. **Kereta.** Perbaiki detail fasad tiap stasiun, keberadaan palang di lapangan dan lingkungan sekitar jalur. Periksa performa di ponsel fisik.
 4. **Misi dan progres tersimpan.** Beri pemain pilihan pekerjaan antarmoda, tarif, penilaian ketepatan waktu dan penyimpanan lokal. Tambahkan pergantian waktu, lampu malam dan hujan setelah performa stabil.
 
 ## Pertokoan dan trotoar

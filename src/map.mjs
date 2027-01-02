@@ -1,3 +1,4 @@
+import batara from './batara-data.json' with { type: 'json' }
 import { wonogiriStrips } from './wonogiri-layout.mjs'
 import { southStrips } from './sukoharjo-layout.mjs'
 import { kartasuraShortcut } from './kartasura-layout.mjs'
@@ -17,6 +18,7 @@ export const footprint = [
   [0, -880, 2110, 870],
   [0, 230, 1210, 1800], // Keraton and Gading
   ...corridor,
+  ...batara.bounds,
   // Span only the common width, so position margins remain at outside corners.
   [0, 1700, 1130, 1900],
   ...corridor.slice(1).map(([left, z, right], i) =>

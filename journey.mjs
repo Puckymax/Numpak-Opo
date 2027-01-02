@@ -17,7 +17,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true })
 const control = `
 
   window.journey={
-    sun,showCabs,heritagePoint,pasarPoint,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
+    network,sun,showCabs,heritagePoint,pasarPoint,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     activity,traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     approachShelter(stop,i,deg){
@@ -200,8 +200,8 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI,
-    deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN ? Number(process.env.TEST_DPR || 1) : 1,
+    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
+    deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
   p.on('pageerror', (e) => {
@@ -265,6 +265,105 @@ try {
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
     assert.deepEqual(errors, [])
+  } else if (process.env.BATARA) {
+    const step=t=>p.evaluate(t=>journey.step(t),t)
+    const click=selector=>p.locator(selector).click()
+    const shot=async(name,view)=>{
+      console.log(name)
+      if(!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name)))return
+      await p.evaluate(view=>{
+        const {world,cam,foot,train,network}=journey
+        if(view){
+          const at=(d,h,s)=>{const [x,z]=train.platforms[view.index].at(d,s);return [x,h,z]}
+          const [x,y,z]=at(...view.camera)
+          cam.position.set(x,y,z)
+          cam.lookAt(...at(...view.target))
+          world.show(x,z)
+        }
+        journey.render()
+      },view)
+      await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:93})
+    }
+    for(const [i,name] of ['sukoharjo','pasarnguter','wonogiri'].entries()){
+      await p.keyboard.press('n')
+      await click('[data-line=out]')
+      await click('[data-stop="'+(i+2)+'"]')
+      await click('#visitPlatform')
+      const state=await step(.2)
+      assert(state.walking && state.deck,JSON.stringify(state))
+      const side=i===2?-1:1,index=7+i
+      await shot(name,{index,camera:[25.5+side*12,4.6,side*34],target:[25.5,2.5,side*13]})
+      await step(.12)
+      await shot(name+'-peron')
+      const walk=(d,s)=>p.evaluate(([index,d,s])=>journey.walk(journey.train.platforms[index].at(d,s)),[index,d,s])
+      await walk(-4,2.65)
+      await walk(-4,side*6.7)
+      await walk(25.5,side*6.7)
+      await walk(25.5,side*13)
+      await shot(name+'-ruang')
+      await walk(25.5,side*6.7)
+      await walk(-4,side*6.7)
+      await walk(-4,2.65)
+      assert((await walk(2.52,2.65)).deck)
+    }
+    await p.keyboard.press('n')
+    await click('[data-line=out]')
+    await click('#returnTrip')
+    await shot('rute')
+    await click('#ride')
+    await step(1.4)
+    assert(await p.evaluate(()=>journey.line.willReturn))
+    // Accelerate only the service clock between stops, without skipping any exchange.
+    for(const [i,name] of ['Solo Kota','Sukoharjo','Pasarnguter','Wonogiri','Pasarnguter','Sukoharjo','Solo Kota','Purwosari'].entries()){
+      const result=await p.evaluate(()=>{
+        const {line}=journey, prev=line.current
+        for(let i=0;i<15000;i++){
+          line.advance(.1,0,0,0)
+          journey.world.lights.update(.1,[],0,0,null)
+          if(line.current && line.current!==prev) return journey.step(2.7)
+        }
+        return journey.state
+      })
+      console.log(result.station)
+      assert.equal(result.station,name)
+      if(i===0){
+        // Approach the first road crossing south of Sangkrah at line speed.
+        await p.evaluate(()=>{
+          const {line,network}=journey
+          const gate=network.gates.find(g=>g.s>line.front+350 && g.width>=5)
+          for(let k=0;k<9000 && gate.s-line.nose>22;k++){
+            line.advance(.1,0,0,0)
+            gate.update(.1,line)
+          }
+          if(!gate.warning || gate.amount!==1)throw Error('Palang belum tertutup')
+          journey.step(.1)
+          const {cam,world}=journey
+          cam.position.set(gate.x+gate.a*14,2.36,gate.z+gate.b*14)
+          cam.lookAt(gate.x,1.5,gate.z)
+          world.show(gate.x,gate.z)
+        })
+        await shot('palang')
+      }
+      if(i===1){
+        await p.keyboard.press('c')
+        await step(.1)
+        await shot('kereta')
+        await p.keyboard.press('c')
+        await step(1)
+        await shot('pintu')
+      }
+      if(i===3){
+        await step(10)
+        await p.keyboard.press('h')
+        await step(1)
+        assert.equal(await p.evaluate(()=>journey.line.direction),-1)
+        await shot('kabin-balik')
+        await p.keyboard.press('h')
+      }
+    }
+    await p.keyboard.press('e')
+    assert((await step(.3)).walking)
+    assert.deepEqual(errors,[])
   } else if (process.env.SUKOHARJO || process.env.WONOGIRI) {
     const wonogiri = !!process.env.WONOGIRI
     const shot = async name => {
@@ -1155,7 +1254,7 @@ try {
     await walk(0,8.82)
     await walk(-29.5,8.82)
     const access = await p.evaluate(() => {
-      const j = journey, platform = j.train.platforms.at(-1)
+      const j = journey, platform = j.train.platforms[6]
       j.walk(platform.at(-4))
       j.walk(platform.at(j.firstDoor))
       return j.state
@@ -1179,7 +1278,7 @@ try {
     assert.equal(arrival.station, 'Solo Kota')
     assert(arrival.walking && arrival.deck)
     await shot('tiba')
-    await p.evaluate(() => journey.walk(journey.train.platforms.at(-1).at(-4)))
+    await p.evaluate(() => journey.walk(journey.train.platforms[6].at(-4)))
     await walk(-29.5,8.82)
     await walk(-17,8.82)
     await shot('sisi-rel')

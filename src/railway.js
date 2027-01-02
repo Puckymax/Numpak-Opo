@@ -162,7 +162,7 @@ export function instrumentPanel(g) {
     lever.rotation.x = -motion.traction * 0.47
     const kph = Math.round(motion.speed * 3.6)
     const meters = Math.ceil(motion.remaining)
-    const key = [kph, meters, motion.phase, motion.next?.name].join()
+    const key = [kph, meters, motion.phase, motion.next?.name, motion.destination.name].join()
     if (last === key) return
     last = key
     const c = face.image.getContext('2d')
@@ -182,7 +182,7 @@ export function instrumentPanel(g) {
     c.textAlign = 'left'
     c.fillStyle = '#ffcf51'
     c.font = 'bold 44px Arial'
-    c.fillText(motion.next?.name.toUpperCase() ?? 'SOLO KOTA', 291, 76, 460)
+    c.fillText((motion.next ?? motion.destination).name.toUpperCase(), 291, 76, 460)
     c.fillStyle = '#f6f6ed'
     c.font = 'bold 40px Arial'
     c.fillText(meters + ' m', 291, 141)
@@ -307,7 +307,7 @@ export function stationBuildings(scene, platforms) {
     const [x, z] = at(trainLength * 0.5, 0)
     g.position.set(x, 0, z)
     g.rotation.y = heading
-    const kota = stop.name === 'Solo Kota'
+    const kota = stop.name === 'Solo Kota' || !!stop.outline
     const deck = kota ? 0xbab6ac : 0xd2bb98
     const frame = kota ? 0x435058 : teal
     box(g, 0x665e52, 3.39, 0.487, 0, 3.62, 1, 52)
@@ -320,6 +320,16 @@ export function stationBuildings(scene, platforms) {
     for (const s of sides)
       for (let j = 0; j < 7; j++)
         box(g, deck, 3.42, (7 - j) * 0.075, s * (26.16 + j * 0.345), 3.24, (7 - j) * 0.15, 0.347)
+    if(stop.outline){
+      const hallSide = stop.name==='Wonogiri' ? -1 : 1
+      const centre = hallSide*(stop.name==='Pasarnguter'?14:13)
+      for(const sign of [-1,1]){
+        const guest = commuter(g, shirts[(i+(sign+1))%6], true)
+        guest.body.position.set(centre,.035,sign*2.74)
+        guest.body.rotation.y = sign===1 ? 0 : Math.PI
+        bake(g,guest.body)
+      }
+    }
     // An open-air section opposite the arch keeps the historic entrance visible.
     // The deck, stairs and door positions are unchanged.
     const open = stop.name === 'Sriwedari'

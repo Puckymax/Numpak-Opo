@@ -124,6 +124,42 @@ async function run() {
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
+  if(process.env.BATARA_ONLY){
+    const press=async selector=>{
+      await p.locator(selector).scrollIntoViewIfNeeded()
+      await tap(selector)
+    }
+    await resize(393,793)
+    await step()
+    await press('#rail')
+    await press('[data-line=out]')
+    await press('#returnTrip')
+    assert.equal(await p.getAttribute('#returnTrip','aria-pressed'),'true')
+    await shot('rute-potret')
+    await press('[data-stop="2"]')
+    await press('#visitPlatform')
+    await step()
+    assert.match(await p.innerText('#footTitle'),/Sukoharjo/)
+    await shot('peron-potret')
+    await resize(793,393)
+    await step()
+    await press('#rail')
+    await press('[data-line=back]')
+    await shot('rute-lanskap')
+    await press('#drive')
+    await step()
+    assert.equal(await p.innerText('#station'),'Wonogiri')
+    assert.match(await p.innerText('#boarding'),/Pasarnguter/)
+    assert.match(await p.innerText('#duty'),/MASINIS/)
+    await shot('masinis-lanskap')
+    await press('#switchDuty')
+    await resize(393,793)
+    await step()
+    assert.match(await p.innerText('#duty'),/PENUMPANG/)
+    await shot('penumpang-potret')
+    assert.deepEqual(errors,[])
+    return
+  }
   if (process.env.WONOGIRI_ONLY || process.env.KARTASURA_ONLY || process.env.SUKOHARJO_ONLY) {
     const stops = process.env.WONOGIRI_ONLY ? wonogiriStops : process.env.SUKOHARJO_ONLY ? southStops : kartasuraStops
     for (const [w,h,label] of [[393,793,'potret'],[793,393,'lanskap']]) {

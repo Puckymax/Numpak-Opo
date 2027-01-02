@@ -1,3 +1,5 @@
+import { prepareRail, crossingVisuals } from './batara-south'
+import batara from './batara-data.json'
 import { wonogiriPoint, wonogiriStops, wonogiriShortcut, wonogiriArea } from './wonogiri-layout.mjs'
 import { southPoint, southStops, southShortcut, southArea } from './sukoharjo-layout.mjs'
 import { drawSouth } from './sukoharjo-map'
@@ -144,7 +146,9 @@ async function main() {
   const shadowMode = sunlight(renderer, sun, quality.shadow, quality.mobile)
   const pipeline = lighting(renderer, scene, cam, quality)
   data.roads.push(...data.west.roads, ...data.east.roads, ...data.north.roads, ...data.manahan.roads, ...data.keraton.roads, ...data.pasarGede.roads, ...data.heritage.roads, ...data.kartasura.roads, ...data.sukoharjo.roads, ...data.wonogiri.roads)
-  const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
+  const network = prepareRail(data)
+  const world = makeCity(scene, data, asphalt, shops, foliage, interiors, network)
+  const showGates = crossingVisuals(scene, network.gates)
   const multisample = pipeline.effects ? pipeline.samples > 0 : gl.getContextAttributes().antialias
   for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = multisample
   const showCabs = palaceCabs(scene, world, soft)
@@ -152,12 +156,11 @@ async function main() {
   const vehicles = fleet.map((_, i) => vehicle(i, undefined, false, gt.scene))
   const trips = service(world.mainAt)
   const showStands = stands(scene, trips, vehicles[9].parts.cab, soft)
-  const train = bataraKresna(scene, data.rails[0], world.lights.crossings, soft)
+  const train = bataraKresna(scene, network, world.lights.crossings, soft)
   const line = train.motion
   const views = ['Kabin', 'Gerbong', 'Luar', 'Pintu', 'Jendela']
   let railView = 0,
-    requestedStop = false,
-    origin
+    requestedStop = false
   let id = 0,
     player,
     model,
@@ -333,7 +336,7 @@ async function main() {
       case 'terminal':
         return trainMenu()
       case 'wait':
-        line.waitAt(action.station)
+        line.waitAt(action.station, action.key)
         return toast('Menunggu kedatangan Batara Kresna')
       case 'train':
         if (line.boardAt(action.station)) rideTrain(action.door)
@@ -625,6 +628,7 @@ async function main() {
     c.setLineDash(full ? [14, 9] : [4, 5])
     c.beginPath()
     for (let p of data.rails) trace(c, p)
+    trace(c, batara.route)
     c.stroke()
     c.setLineDash([])
   }
@@ -1016,37 +1020,61 @@ async function main() {
       }
       return
     }
-    const starts = line.stations.slice(0, -1)
-    const nearest = starts.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a))
-    dialog(
-      'Batara Kresna',
-      `
-      <div class="railIntro">LINTAS KOTA &nbsp; / &nbsp; PURWOSARI &nbsp; → &nbsp; SOLO KOTA</div>
-      <p>Pilih stasiun awal untuk langsung naik. Dari Purwosari, kereta melewati lima perhentian simulasi di Jl. Slamet Riyadi dan berakhir di Solo Kota, Sangkrah.</p>
-      <div class="route">${line.stations.map((p, i) => '<button data-stop="' + i + '" aria-pressed="' + (p === nearest) + '">' + p.name + '</button>').join('')}</div>
-      <button id="visitPlatform">Jalan kaki di peron</button>
-      <div class="roles">
-      <button id="ride"><strong>Naik sebagai penumpang</strong><small>Perjalanan otomatis • C ganti kamera</small></button>
-      <button class="yellow" id="drive"><strong>Jadi masinis</strong><small>W maju • S rem • Spasi rem darurat</small></button>
+    const nearest = foot.platform(x,z).station
+    let key = train.preferredLine && line.plans[train.preferredLine].includes(nearest) ? train.preferredLine
+      : nearest === line.plans.out.at(-1) ? 'back' : nearest.outline ? 'out' : 'city'
+    let start, stops
+    dialog('Batara Kresna', `
+      <div class="route trainLines">
+        <button data-line="city">Lintas kota</button>
+        <button data-line="out">Ke Wonogiri</button>
+        <button data-line="back">Ke Purwosari</button>
       </div>
-      <p>Tekan E untuk turun di peron atau meminta berhenti di stasiun berikutnya.${trips.ride ? ' Naik kereta membatalkan perjalanan becak.' : ''}</p>`,
-    )
-    let start = starts.indexOf(nearest)
-    const buttons = document.querySelectorAll('[data-stop]')
-    for (const b of buttons)
-      b.onclick = () => {
-        start = Number(b.dataset.stop)
-        const terminal = start === starts.length
-        $('#ride').disabled = $('#drive').disabled = terminal
-        $('#visitPlatform').textContent = terminal ? 'Solo Kota • Peron akhir · Jalan kaki' : 'Jalan kaki di peron'
-        for (const option of buttons) option.setAttribute('aria-pressed', option === b)
-      }
+      <div class="railIntro" id="itinerary"></div>
+      <div class="route" id="railStops"></div>
+      <div class="row"><button id="visitPlatform">Jalan kaki di peron</button>
+      <button id="returnTrip" aria-pressed="false">Pulang pergi</button></div>
+      <div class="roles">
+        <button id="ride"><strong>Naik sebagai penumpang</strong><small>Otomatis • C ganti kamera</small></button>
+        <button class="yellow" id="drive"><strong>Jadi masinis</strong><small>W maju • S rem • Spasi rem darurat</small></button>
+      </div>
+      <p id="railHint"></p>
+      <p>Tekan E untuk turun atau meminta berhenti di stasiun berikutnya.${trips.ride ? ' Naik kereta membatalkan perjalanan becak.' : ''}</p>`)
+    const round = $('#returnTrip')
+    function choose(i) {
+      start = i
+      const terminal = i === stops.length-1
+      $('#drive').disabled = $('#ride').disabled = terminal
+      round.hidden = key === 'city' || i !== 0
+      round.setAttribute('aria-pressed','false')
+      $('#railHint').textContent = terminal ? 'Stasiun akhir. Pilih arah lain untuk berangkat.'
+        : key==='city' ? 'Lima perhentian antara Purwosari dan Solo Kota merupakan simulasi.'
+        : round.hidden ? 'Untuk pulang pergi, mulai dari stasiun pertama.' : 'Pulang pergi mengganti kabin di stasiun akhir setelah 12 detik.'
+      for (const button of document.querySelectorAll('[data-stop]'))
+        button.setAttribute('aria-pressed', String(Number(button.dataset.stop) === i))
+    }
+    function route(name, initial=false) {
+      key = name
+      stops = line.plans[key]
+      for (const button of document.querySelectorAll('[data-line]'))
+        button.setAttribute('aria-pressed',String(button.dataset.line===key))
+      const km = (Math.abs(stops.at(-1).s-stops[0].s)/1000).toFixed(2).replace('.',',')
+      $('#itinerary').textContent = stops[0].name+' → '+stops.at(-1).name+'  •  '+km+' km'
+      $('#railStops').innerHTML = stops.map((p,i)=>'<button data-stop="'+i+'">'+p.name+'</button>').join('')
+      for(const button of document.querySelectorAll('[data-stop]')) button.onclick=()=>choose(Number(button.dataset.stop))
+      choose(initial ? Math.max(0,stops.indexOf(nearest)) : 0)
+    }
+    for(const button of document.querySelectorAll('[data-line]')) button.onclick=()=>route(button.dataset.line)
+    round.onclick=()=>round.setAttribute('aria-pressed',String(round.getAttribute('aria-pressed')!=='true'))
+    route(key,true)
     $('#visitPlatform').onclick = () => {
+      train.preferredLine = key
       close()
-      goPlatform(start)
+      goPlatform(train.platforms.findIndex(p=>p.station===stops[start]))
     }
     function board(mode) {
-      if (!line.board(start, mode)) return
+      if (!line.board(start,mode,key,round.getAttribute('aria-pressed')==='true')) return
+      train.preferredLine = key
       close()
       rideTrain(firstDoor)
     }
@@ -1059,7 +1087,6 @@ async function main() {
     foot.first = false
     keys = {}
     boardedDoor = door
-    origin = line.current
     requestedStop = false
     motionView(line.role === 'driver' ? 0 : 1)
     velocity = 0
@@ -1093,6 +1120,7 @@ async function main() {
       return
     }
     const p = train.platforms.find((p) => p.station === line.current)
+    train.preferredLine = line.route
     onFoot(...p.at(boardedDoor), p.heading + PI / 2)
     toast('Turun di ' + line.current.name)
   }
@@ -1853,6 +1881,7 @@ async function main() {
     if (!line.role && !bus.role && !foot.active && !foot.taxi) roadView(dt)
     foot.draw(cam, x, z, angle, (foot.taxi ? angle : heading) + az, el, zoom, velocity, clock)
     train.draw(cam, railView, az, el, zoom)
+    showGates(cam.position.x,cam.position.z,clock)
     coach.draw(bus, cam, busView, az, el, zoom)
     if (bus.role && busView === 2) {
       followBus(cam.position, x, 1.55, z, clock, 4.9, foot.parked)
@@ -1894,6 +1923,7 @@ async function main() {
     const platform = foot.active ? foot.platform(x, z).sample(x, z) : null
     const control = keys[' '] ? -2 : keys.s ? -1 : keys.w ? 1 : 0
     line.advance(dt, x, z, person ? 0.29 : r, control, platform?.deck ? platform.station : null)
+    for (const gate of network.gates) gate.update(dt,line)
     world.lights.update(
       dt,
       traffic,
@@ -1969,6 +1999,7 @@ async function main() {
       (world.blocked(u, v, r) ||
         foot.platform(u, v).sample(u, v).height > 0 ||
         (train.motion.blocks(u, v, r) && !train.motion.blocks(x, z, r)) ||
+        network.gates.some(g=>g.blocks(u,v,r) && !g.blocks(x,z,r)) ||
         world.lights.crossings.some((c) => c.blocks(u, v, base) && !c.blocks(x, z, base)) ||
         traffic.some(({ g, parts, returnIn }) => {
           if (returnIn) return false
@@ -2183,7 +2214,7 @@ async function main() {
         : manual
           ? 'W maju  ·  S rem  ·  Spasi darurat'
           : 'Perjalanan otomatis')
-      $('#railProgress').value = (line.front - origin.s) / (line.stations.at(-1).s - origin.s)
+      $('#railProgress').value = line.progress
       writeText('#switchDuty', manual ? 'Jadi penumpang' : 'Jadi masinis')
       writeText('#alight', requestedStop ? 'Batal turun' : line.current ? 'Turun' : 'Pesan turun')
     }
@@ -2220,7 +2251,7 @@ async function main() {
       writeText('#road', bus.role
         ? 'BST 01 • Gladag'
         : line.role
-          ? 'Lintas Solo • Solo Kota'
+          ? 'Batara Kresna • ' + line.destination.name
           : Math.hypot(x - 156, z + 1421) < 32 ? 'Stasiun Solo Balapan'
           : inStadium(x, z) ? 'Stadion Manahan'
           : kartasuraArea(x,z)?.name || southArea(x,z)?.name || wonogiriArea(x,z)?.name || (inHeritage(x,z) ? 'The Heritage Palace'
@@ -2244,6 +2275,7 @@ async function main() {
         siren,
         bus.role ? bus.phase : line.phase,
         foot.stepDistance,
+        network.gates.reduce((max,g)=>g.warning ? Math.max(max,1-Math.hypot(g.x-x,g.z-z)/100) : max,0),
       )
     }
     foot.stepDistance = 0

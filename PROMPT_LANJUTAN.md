@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Prototipe 3G The Heritage Palace dan HTML offline lulus uji Chromium. Tahap 3H Kawasan Kartasura dan HTML offline lulus uji Chromium. Tahap 3I koridor Sukoharjo dan HTML offline lulus uji Chromium. Tahap 3J Sukoharjo–Nguter–Wonogiri dan HTML offline lulus uji Chromium. Tahap 3K Batara Kresna aktif, lihat bagian 7. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3J di bagian 7.
+Titik simpan terbaru • TAHAP 3 AKTIF. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Prototipe 3G The Heritage Palace dan HTML offline lulus uji Chromium. Tahap 3H Kawasan Kartasura dan HTML offline lulus uji Chromium. Tahap 3I koridor Sukoharjo dan HTML offline lulus uji Chromium. Tahap 3J Sukoharjo–Nguter–Wonogiri dan HTML offline lulus uji Chromium. Tahap 3K Batara Kresna aktif, lihat bagian 7. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3K di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 8bbac19 • Simulasi perjalanan pulang pergi dan logika palang.
 - 375c3da • Ekstrak lintasan, jalan dan tes geometri 3K.
 - 591a563 • Rilis HTML 3J, awal pekerjaan 3K.
 - bd97de4 • Sumber gim 3J, galeri PC, kamera potret dan perbaikan lingkungan.
@@ -306,7 +307,7 @@ Fitur yang tersedia:
 - Panel instrumen kecepatan dan jarak.
 - Pintu geser otomatis.
 - Penumpang NPC naik dan turun.
-- Tujuh peron stasiun.
+- Sepuluh peron termasuk tiga peron baru 3K.
 - Mode penumpang otomatis.
 - Mode masinis manual.
 - Bantuan pengereman.
@@ -325,7 +326,7 @@ Purwosari
 
 Purwosari dan Solo Kota terinspirasi stasiun nyata. Lima perhentian di antaranya fiktif.
 
-Rute sebenarnya menuju Wonogiri belum dikembangkan sepenuhnya.
+Sejak 3K, menu N juga menawarkan Purwosari ↔ Solo Kota ↔ Sukoharjo ↔ Pasarnguter ↔ Wonogiri, dengan pilihan pulang pergi di stasiun pertama.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 6. PEKERJAAN TERAKHIR YANG BARU DISIMPAN
@@ -577,6 +578,8 @@ TAHAP 3K • BATARA KRESNA
 
 - Mesin perjalanan keluar, kembali dan pulang pergi serta logika palang lulus empat tes 3K. Uji mencakup urutan stasiun, enam pintu, kendali manual dan 78 palang dalam dua arah. Lanjutkan integrasi ke gim, uji visual dan HTML.
 
+- Integrasi 3K • Build dan 92 tes lulus termasuk verifikasi sinyal alarm 610/820 Hz di OfflineAudioContext. BATARA=1 di Chromium PC lulus. Jalan kaki ke ruang tunggu dan kembali di ketiga stasiun, perjalanan PP otomatis dari Purwosari dengan perpindahan kabin di Wonogiri, kamera pintu, lampu dan palang sudah diperiksa. Uji memakai jam simulasi dipercepat antarstasiun. Lanjutkan uji sentuh offline dan regresi, kemudian terbitkan HTML dan galeri. Jangan mengklaim geometri setiap detail atau palang identik di lapangan.
+
 TAHAP 3J • SUKOHARJO–NGUTER–WONOGIRI
 
 - Jaringan • Overpass HTTP 200. Jalankan wonogiri.py setelah sukoharjo.py dengan Shapely 2. Ekstrak lokal, kueri dan cakupan ada di README. Regenerasi 3I melalui corridor.py identik. Sembilan bidang memuat 2.939 ruas, 1.842 tapak sekitar dan 2.967 bidang simulasi. Jalur 638 titik dimulai di ujung lintasan 3I (2243, 12416), melewati bundaran, sambungan (2707,1, 12900), Nguter dan jembatan (7450,4, 20222,7) hingga Jl. Pemuda (11659,3, 26981,2). Ikuti jalan raya utama sepanjang 19,30 km lewat sembilan ruas jembatan. Peta ketiga menghadap tenggara di kanan. Pertahankan lima halte BST dan tujuh pemberhentian Batara Kresna.
@@ -585,7 +588,7 @@ TAHAP 3J • SUKOHARJO–NGUTER–WONOGIRI
 - Galeri • 27 gambar PC di docs/verifikasi/wonogiri. Enam papan arah dan tepian sungai di jembatan utama. Lebar air dan sawah merupakan perkiraan visual. Kamera diatur agar tulisan Pasar Wonogiri muat pada layar tegak. Pembuatan ulang data 3I dan 3J dari ekstrak lokal identik. Setelah penyesuaian, 88 tes serta perjalanan PC 3J lulus.
 - Regresi • TRANSFER dan seluruh kunjungan 3A–3I lulus di Chromium. Versi web lulus 87 tes dan 39 gambar. Uji sentuh awal lulus dalam dua orientasi.
 - Rilis 3J • HTML offline dari bd97de4 identik dengan dist menurut cmp. Sebanyak 54 aset tertanam sesuai dengan sumber, termasuk 47 MP3 dan data peta. OFFLINE=1 TEST_DPR=.45 npm test lulus 87 tes dan uji permainan dengan 39 gambar. OFFLINE=1 WONOGIRI_ONLY=1 SHOTS=screenshots/wg-finaltouch node smoke.mjs lulus di Chromium. Isi HTML diuji lewat setContent tanpa jaringan. Turun dan kembali ke kendaraan di keempat lokasi lulus di 393 × 793 dan 793 × 393 setelah perbaikan kamera. Galeri docs/verifikasi/wonogiri berisi total 37 gambar. Ponsel fisik belum diuji.
-- TITIK LANJUT SETELAH 3J • Sesuai arahan pemilik, lanjutkan Tahap 3. Usulan prioritas berikutnya adalah verifikasi geometri rel dan perlintasan dari Solo Kota ke Sukoharjo, Pasarnguter dan Wonogiri. Periksa letak stasiun dan akses peron di OSM. Jaga layanan simulasi tujuh pemberhentian serta lima halte BST sampai lintasan baru selesai dan teruji. Terminal Giri Adipura baru untuk kunjungan. Belum ada rute bus antarkota atau kereta baru di 3J.
+- Catatan akhir 3J • Sesuai arahan pemilik, lanjutkan Tahap 3. Usulan prioritas berikutnya adalah verifikasi geometri rel dan perlintasan dari Solo Kota ke Sukoharjo, Pasarnguter dan Wonogiri. Periksa letak stasiun dan akses peron di OSM. Jaga layanan simulasi tujuh pemberhentian serta lima halte BST sampai lintasan baru selesai dan teruji. Terminal Giri Adipura baru untuk kunjungan. Belum ada rute bus antarkota atau kereta baru di 3J.
 
 TAHAP 3I • KORIDOR SUKOHARJO
 

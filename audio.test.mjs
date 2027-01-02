@@ -26,6 +26,22 @@ try {
       const { soundscape, hornClip } = await import(
         'data:text/javascript;charset=utf-8,' + encodeURIComponent(code)
       )
+      // Render the actual approach warning without engine audio or a sound card.
+      const bell = new OfflineAudioContext(1, 44100, 44100)
+      const warning = soundscape(()=>'',()=>{},bell)
+      warning.enable(true)
+      warning.update('foot',0,0,false,false,null,0,1)
+      bell.suspend(.45).then(()=>{
+        warning.update('foot',0,0,false,false,null,0,1)
+        return bell.resume()
+      })
+      const samples = (await bell.startRendering()).getChannelData(0)
+      for (const [start,hz] of [[.03,610],[.48,820]]){
+        let count=0
+        for(let i=Math.floor(start*44100);i<Math.floor((start+.1)*44100);i++)
+          if(samples[i]<0 && samples[i+1]>=0)count++
+        if(Math.abs(count*10-hz)>20)throw Error('Frekuensi alarm '+count*10)
+      }
       const errors = [],
         states = []
       for (let id = 0; id < 10; id++) {

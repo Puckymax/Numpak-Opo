@@ -1335,3 +1335,8 @@ nav button { transition-property: color, background, transform; }
 @media (max-width: 520px) {
   .map-regions button { height: 48px; font-size: 13px; line-height: 1.05; }
 }
+.trainLines { margin: 8px 0 18px; justify-content: center; }
+.trainLines button { flex: 1 1 110px; }
+#returnTrip[aria-pressed="true"] { background: #ffcc28; color: #15232b; }
+#returnTrip[aria-pressed="true"]::before { content: '✓ '; }
+#railStops { margin: 14px 0; }

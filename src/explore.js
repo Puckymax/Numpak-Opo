@@ -168,8 +168,12 @@ export function explore(scene, world, train, traffic, trips, soft) {
     const p = platform(x, z),
       s = p.sample(x, z)
     if (s.deck) {
-      if (s.station === line.stations.at(-1))
+      const key = line.plans[train.preferredLine]?.includes(s.station) ? train.preferredLine
+        : line.stations.includes(s.station) ? line.route : s.station === line.plans.back[0] ? 'back'
+        : s.station.outline ? 'out' : 'city'
+      if (s.station === line.plans[key].at(-1))
         return { label: 'Pilih peron keberangkatan', type: 'terminal' }
+      if (key !== line.route) return {label: 'Tunggu • ' + line.plans[key].at(-1).name, type:'wait', station:s.station, key}
       if (line.current === s.station && line.closing) return { label: 'Kereta berangkat…' }
       if (line.current !== s.station) {
         if (line.next === s.station && line.remaining < 60)

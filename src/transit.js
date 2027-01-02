@@ -5,7 +5,7 @@ import { platformAt } from './foot.mjs'
 import { carriage, cabFront, instrumentPanel, stationBuildings, passengers } from './railway'
 import * as T from 'three'
 import { batchTransit as batch, modelling, vehicle } from './vehicles'
-import { coachPitch, track, trainMotion, stationsOn } from './transit-sim.mjs'
+import { coachPitch, trainMotion } from './transit-sim.mjs'
 
 const { put, box, egg, rod, label, blob } = modelling
 
@@ -154,7 +154,9 @@ export function coach(index) {
   const cab = index !== 1
   box(g, iron, 0, 0.932, 0, 2.46, 0.34, 16.38, 0.08)
   const doors = carriage(g, index)
-  const cabin = index === 0 ? instrumentPanel(g) : null
+  const panel = index === 2 ? put(g, new T.Group(),0,0,0) : g
+  if(index===2) panel.rotation.y=Math.PI
+  const cabin = cab ? instrumentPanel(panel) : null
   const exchange = passengers(g, index)
   box(g, 0xa3adb0, 0, 3.613, 0, 2.74, 0.39, 16.38, 0.192)
   box(g, 0x313739, 0, 0.634, 0, 1.97, 0.593, 6.4, 0.075)
@@ -174,7 +176,7 @@ export function coach(index) {
     cabFront(g, end)
     const signFront = label(
       g,
-      index === 0 ? 'SOLO  ›  WONOGIRI' : 'BATARA KRESNA',
+      index === 0 ? 'SOLO  ›  WONOGIRI' : 'WONOGIRI  ›  SOLO',
       0,
       3.145,
       end * 1.023,
@@ -221,11 +223,10 @@ export function coach(index) {
   return { g, bogies, doors, exchange, cabin }
 }
 
-export function bataraKresna(scene, points, crossings, soft) {
-  const rail = track(points)
-  const stations = stationsOn(rail)
+export function bataraKresna(scene, network, crossings, soft) {
+  const {rail, stations, plans} = network
   const platforms = stations.map((station) => platformAt(rail, station))
-  const motion = trainMotion(rail, crossings, rail.project(112, 0).s, stations)
+  const motion = trainMotion(rail, crossings, rail.project(112, 0).s, plans.city, network)
   const showStations = stationBuildings(scene, platforms)
   const coaches = [0, 1, 2].map(coach)
   for (const { g, bogies } of coaches)
@@ -239,7 +240,8 @@ export function bataraKresna(scene, points, crossings, soft) {
     obj.visible = obj.position.distanceTo(cam.position) < 290
   }
   function camera(cam, view, az, el, zoom) {
-    const coach = coaches[0].g
+    const reverse = motion.direction < 0
+    const coach = coaches[reverse ? 2 : 0].g
     const angle = coach.rotation.y
     if (view === 2) {
       // Road side view looks through the train towards the platform.
@@ -255,6 +257,11 @@ export function bataraKresna(scene, points, crossings, soft) {
         [-1.138, 2.486, -5.705, -1.433, -0.128],
         [-0.995, 2.401, -1.332, Math.PI * 0.398, -0.078],
       ][view]
+      if (reverse && view === 0) {
+        cam.position.set(-x,y,-z).applyQuaternion(coach.quaternion).add(coach.position)
+        cam.rotation.set(pitch-el, angle+Math.PI+yaw+az, 0, 'YXZ')
+        return
+      }
       cam.position.set(x, y, z).applyQuaternion(coach.quaternion).add(coach.position)
       cam.rotation.set(pitch - el, angle + yaw + az, 0, 'YXZ')
     }
@@ -264,10 +271,10 @@ export function bataraKresna(scene, points, crossings, soft) {
     cabins: coaches.map(({ g }) => g),
     platforms,
     onTrack: (x, z, r) => rail.project(x, z).distance < 1.5 + r,
-    position: () => rail.at(motion.front - coachPitch / 2),
+    position: () => rail.at(motion.nose - motion.direction * coachPitch / 2),
     heading() {
       const [x, z] = this.position()
-      const [u, v] = rail.at(motion.front)
+      const [u, v] = rail.at(motion.nose)
       return Math.atan2(x - u, z - v)
     },
     draw(cam, view, az, el, zoom) {
