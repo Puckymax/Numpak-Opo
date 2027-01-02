@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 4F](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,70 MB, versi gim dari [`27dbea2`](https://github.com/Puckymax/Numpak-Opo/commit/27dbea268bbe411b94d500d830740805aca6045a)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 4G](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,72 MB, versi gim dari [`70c5236`](https://github.com/Puckymax/Numpak-Opo/commit/70c5236289e900e8dbdad195f4e939f508804c12)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -28,7 +28,9 @@ Tekan **C** atau ketuk ikon kamera untuk beralih ke pandangan atas. Tekan **4** 
 
 Dompet menerima upah setelah tuangan terakhir. Setiap muatan bernilai Rp5.000 di atas upah dasar. Selesai tepat waktu dan memakai B tanpa salah masing-masing memberi Rp10.000 dan satu bintang tambahan dari tiga bintang dasar. Pembatalan tidak menghasilkan upah. Dompet menyimpan transaksi selesai secara lokal. Gunakan versi 4G atau lebih baru untuk membaca transaksi operator.
 
-Versi sumber sudah bisa dimainkan. HTML unduhan masih di 4F sambil menunggu verifikasi akhir.
+**[Galeri dan hasil uji 4G](docs/verifikasi/operator-4g)** • Di Chromium PC, sembilan muatan menghasilkan Rp270.000 dan tiga transaksi bintang lima. Emulasi sentuh Kartasura menghasilkan Rp70.000. HTML mandiri diuji tanpa jaringan pada empat ukuran layar. Pengujian fisik iPhone masih tertunda.
+
+![Excavator menuang pasir di Kartasura](docs/verifikasi/operator-4g/tuang.jpg)
 
 ## Tahap 4F • Pemadam kebakaran
 
@@ -46,7 +48,7 @@ Tekan **4 → Pemadam kebakaran** atau buka menu **Pekerjaan** di layar sentuh. 
 
 Di luar gaji pokok, kamu mendapat Rp10.000 per warga, Rp12.000 jika turun tepat waktu dan Rp6.000 jika selesai selambatnya 60 detik setelah target respons. Pastikan memakai versi 4F atau lebih baru untuk membaca transaksi damkar.
 
-**[Galeri dan hasil uji 4F](docs/verifikasi/damkar-4f)** • Tiga panggilan di Chromium menghasilkan Rp245.000 untuk lima warga selamat. Uji sentuh Gladag memakai emulasi Chromium. HTML offline identik dengan build 20.697.406 byte.
+**[Galeri dan hasil uji 4F](docs/verifikasi/damkar-4f)** • Tiga panggilan di Chromium menghasilkan Rp245.000 untuk lima warga selamat. Uji sentuh Gladag memakai emulasi Chromium. Rilis 4F saat itu berukuran 20.697.406 byte.
 
 ![Petugas menyemprot api di Sriwedari](docs/verifikasi/damkar-4f/selang.jpg)
 
