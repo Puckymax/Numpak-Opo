@@ -28,7 +28,9 @@ Tekan **4 → Kurir** atau ketuk **Pekerjaan → Kurir**. Pilih rute, periksa ur
 
 Tarif gim Rp5.000 ditambah Rp500 per 50 m jarak rute yang dibulatkan ke atas. Bonus Rp2.000 per paket utuh berkurang Rp400 untuk setiap penurunan kondisi sebesar 20 poin akibat benturan mulai 2 m/s, maksimal sekali tiap dua detik. Paket yang telah diterima tidak terkena benturan berikutnya. Jarak mengikuti lajur pengiriman di Jl. Slamet Riyadi. Kilat Solo, pesanan dan tarif adalah simulasi.
 
-Gameplay teruji di Chromium. Salinan HTML di GitHub masih versi 4D sampai verifikasi akhir.
+**[Galeri dan hasil uji 4E](docs/verifikasi/kurir-4e)** • Empat rute dengan delapan paket utuh menghasilkan Rp63.500 dalam uji Chromium PC. Uji terpisah dengan mobil berhenti di lajur mengonfirmasi bahwa benturan hanya menurunkan kondisi muatan yang masih dibawa.
+
+![Motor Matic Kilat Solo membawa tiga paket buku dari Gramedia](docs/verifikasi/kurir-4e/muatan.jpg)
 
 ## Tahap 4D • Ojek online
 

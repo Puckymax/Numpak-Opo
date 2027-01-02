@@ -50,17 +50,19 @@ function rack(g) {
 export function courierView(scene, rider, world, ride, soft) {
   const cargo = put(rider, new T.Group(), 0, 0, 0)
   rack(cargo)
-  const boxes = [0, -0.178, 0.178].map((x) => {
-    const g = put(cargo, parcel(), x, 1.445, 0.64)
+  const sample = parcel()
+  const boxes = Array.from({ length: 3 }, () => {
+    const g = put(cargo, sample.clone(), 0, 1.445, 0.64)
     box(g, ink, 0, 0, -0.06, 0.153, 0.155, 0.019)
     return g
   })
   const { g: customer, wave } = passenger(0xe85e20, false)
   const stack = put(customer, new T.Group(), -0.45, 0, 0)
-  for (let i = 0; i < 3; i++) put(stack, parcel(), 0, 0.12 + 0.237 * i, 0).scale.set(2, 0.16 / 0.1, 1.15)
+  for (let i = 0; i < 3; i++) put(stack, sample.clone(), 0, 0.12 + 0.237 * i, 0).scale.set(2, 1.6, 1.15)
   scene.add(customer)
   if (soft) for (const group of [cargo, customer]) group.traverse((o) => (o.castShadow = false))
-  let last
+  let last,
+    placed = false
   return (time, cam) => {
     const job = ride.current
     cargo.visible = !!job
@@ -73,18 +75,23 @@ export function courierView(scene, rider, world, ride, soft) {
     if (stop !== last) {
       last = stop
       const remaining = ride.onboard ? job.drops.length - ride.index + 1 : 0
-      boxes.forEach((box, i) => (box.visible = i < remaining))
+      boxes.forEach((box, i) => {
+        box.visible = i < remaining
+        box.position.x = (i - (remaining - 1) / 2) * 0.178
+      })
       stack.visible = !ride.onboard
       stack.children.forEach((box, i) => (box.visible = i < job.drops.length))
-      for (const dx of [-3, 3, -1, 1, -5, 5]) {
+      placed = false
+      for (const dx of [-3, 3, -1, 1, -5, 5, -7, 7]) {
         const [x, z, a, b] = world.mainAt(stop.X + dx, -7.95)
-        if (world.blocked(x, z, 0.5)) continue
+        if (world.blocked(x, z, 0.55) || world.furniture.blocked(x, z, 0.55)) continue
+        placed = true
         customer.position.set(x, 0.035, z)
         customer.rotation.y = Math.atan2(b, -a) + 0.35
         break
       }
     }
-    customer.visible = customer.position.distanceTo(cam.position) < 95
+    customer.visible = placed && customer.position.distanceTo(cam.position) < 95
     if (customer.visible) wave.rotation.z = 0.34 * Math.sin(time * 4)
   }
 }

@@ -11,6 +11,11 @@ export async function courierJourney(p, shots, touch) {
   const drive = () => p.evaluate(() => journey.cycleJob())
   const shot = async (name) => {
     if (!shots) return
+    if (name === 'tiba' || name === 'ambil') {
+      await p.waitForFunction(() => document.querySelector('#notice').style.opacity === '0', undefined, {
+        polling: 100,
+      })
+    }
     await p.evaluate(() => journey.render())
     await p.screenshot({ path: shots + '/' + name + '.jpg', quality: 94, animations: 'disabled' })
   }
@@ -158,4 +163,35 @@ export async function courierJourney(p, shots, touch) {
   await p.waitForFunction(() => !!window.journey?.step, undefined, { polling: 200 })
   assert.deepEqual(await account(), saved)
   console.log('Saldo pulih', saved.balance)
+  if (!touch) {
+    // Stop one traffic car in our lane after the first successful hand-off.
+    await work()
+    await click('#jobCourier')
+    await choose(1)
+    for (let i = 0; i < 2; i++) {
+      await drive()
+      await serve()
+      await step()
+    }
+    const first = await p.evaluate(() => journey.courier.delivered)
+    await p.evaluate(() => {
+      Object.assign(journey.traffic[0], { X: journey.state.x + 6, offset: -2.05, spd: 0 })
+      journey.step(0.1)
+    })
+    await p.keyboard.down('w')
+    await p.evaluate(() => journey.step(1.35))
+    await p.keyboard.up('w')
+    await p.keyboard.down('Space')
+    await p.evaluate(() => journey.step(0.4))
+    await p.keyboard.up('Space')
+    assert.deepEqual(await p.evaluate(() => journey.courier.delivered), first)
+    assert.equal(await p.evaluate(() => journey.courier.condition), first[0] - 20)
+    await shot('benturan')
+    await work()
+    await shot('kondisi')
+    await click('#routeBack')
+    await click('#abortRoute')
+    assert.deepEqual(await account(), saved)
+    console.log('Kondisi sesudah benturan dan pembatalan OK')
+  }
 }

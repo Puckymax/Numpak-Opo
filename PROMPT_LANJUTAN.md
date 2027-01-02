@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- d2028b6 • Menu kurir, boks motor, daftar alamat dan uji PC serta sentuh.
 - 3caae22 • Rute, kondisi muatan dan pembayaran kurir.
 - f2e2521 • Rilis HTML 4D, ojek online.
 - 50f66e2 • Sumber HTML 4D dengan perbaikan kamera dan galeri. Periksa git log untuk hash rilis.
@@ -617,7 +618,8 @@ TITIK LANJUT 4D • OJEK ONLINE
 TITIK LANJUT 4E • KURIR
 - src/courier.mjs berisi empat rute simulasi dari Sekutu, Kayu Manis, Sami Luwes dan Gramedia dengan satu sampai tiga penerima. Koordinat toko diproyeksikan dari fasad src/corridor.js ke lajur -2,05 m. Jarak dihitung setiap 5 m, dibulatkan per ruas. Pertahankan ID, jarak dan tarif plan 1 untuk kuitansi lama.
 - Build dan OFFLINE=1 node --test *.test.mjs lulus 124 tes. Bayar satu kali sesudah penyerahan terakhir. Benturan mulai 2 m/s berselang minimal dua detik mengurangi kondisi muatan tersisa sebesar 20 poin. Pembatalan tidak dibayar. Menu 4 → Kurir, B atau ketuk Ambil / Antar, M untuk peta, 4 untuk memeriksa progres. Boks dan paket mengikuti motor.
-- COURIER=1 node journey.mjs lulus keempat rute. Saldo Rp65.000 menjadi Rp128.500, pulih sesudah muat ulang. COURIER=1 COURIER_TOUCH=1 node journey.mjs lulus tiga alamat dari Gramedia, +Rp21.000. Kontrol arah disimulasikan. Regresi OJEK, JOBS, SHIFT, DUTY, BATARA dan TRANSFER lulus. OFFLINE=1 COURIER_ONLY=1 node smoke.mjs lulus empat ukuran layar. Berikutnya pemeriksaan galeri dan rilis HTML. Ikuti arahan pemilik dan baca bagian 8. Pertahankan riwayat campuran, validasi tarif lama dan satu pembayaran per tugas. Uji OJEK, JOBS, SHIFT, DUTY, BATARA serta TRANSFER saat mengubah ekonomi atau moda. Verifikasi iPhone fisik masih ditunda.
+- COURIER=1 node journey.mjs lulus keempat rute. Saldo Rp65.000 menjadi Rp128.500, pulih sesudah muat ulang. COURIER=1 COURIER_TOUCH=1 node journey.mjs lulus tiga alamat dari Gramedia, +Rp21.000. Kontrol arah disimulasikan. Regresi OJEK, JOBS, SHIFT, DUTY, BATARA dan TRANSFER lulus. OFFLINE=1 COURIER_ONLY=1 node smoke.mjs lulus empat ukuran layar. Lihat docs/verifikasi/kurir-4e.
+- Pemeriksaan tambahan • Paket yang diterima Pasar Pon tetap 100% dan muatan kedua turun menjadi 80% sesudah menabrak mobil uji. Membatalkan sesudah benturan tidak mengubah saldo. Tes dompet membaca lima jenis transaksi bersama. Berikutnya rilis HTML. Ikuti arahan pemilik dan baca bagian 8. Pertahankan riwayat campuran, validasi tarif lama dan satu pembayaran per tugas. Uji OJEK, JOBS, SHIFT, DUTY, BATARA serta TRANSFER saat mengubah ekonomi atau moda. Verifikasi iPhone fisik masih ditunda.
 
 TAHAP 4B • SHIFT SOPIR BATIK SOLO TRANS
 - Fondasi 4B • src/shift.mjs menghitung pendapatan dan penilaian. src/economy.mjs menyalin numpak-opo:dompet:v1 ke numpak-opo:dompet:v2 satu kali. Jangan menghapus data v1 atau mengubah urutan pekerjaan becak. Build dan 17 tes ekonomi serta BST lulus saat fondasi dibuat.

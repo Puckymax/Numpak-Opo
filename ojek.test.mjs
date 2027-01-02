@@ -1,3 +1,4 @@
+import { courierService } from './src/courier.mjs'
 import { railPay } from './src/rail-duty.mjs'
 import { shiftPay } from './src/shift.mjs'
 import test from 'node:test'
@@ -84,13 +85,16 @@ test('mixed receipts persist and invalid ojek saves remain untouched', () => {
     emergency: 0,
     ...railPay('city', 503),
   })
+  const delivery = courierService(road, trips.account)
+  delivery.start(delivery.jobs[3])
+  for (const point of delivery.current.stops) stop(delivery, point.at)
   const job = ride.jobs[2]
   ride.start(job)
   stop(ride, job.start)
   const item = stop(ride, job.finish)
   assert.deepEqual(
     reload().account.data.history.map((i) => i.kind),
-    ['ojek', 'rail', 'bst', 'becak'],
+    ['ojek', 'courier', 'rail', 'bst', 'becak'],
   )
   for (const change of [
     { job: 50 },
