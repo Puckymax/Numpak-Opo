@@ -1593,7 +1593,9 @@ dialog:has(.bstJob) .heading { margin-bottom: 14px; }
 /* Dinas masinis Batara Kresna */
 .jobLinks { display:flex; gap:8px; }
 .jobLinks button { flex:1; }
-#closeDoors[hidden] { display:none; }
+#holdPower[hidden], #closeDoors[hidden] { display:none; }
+#holdPower[aria-pressed="true"] { background:#72ecd3; color:#102b35; }
+#holdPower:disabled { opacity:.65; }
 #closeDoors { background:#72ecd3; color:#102b35; }
 #closeDoors:disabled { background:#1b2837; color:#b5bdc4; }
 #cancelDuty, #endDuty { color:#ffb29a; }
@@ -1627,8 +1629,8 @@ dialog:has(.bstJob) .heading { margin-bottom: 14px; }
   .railJob .shiftStats strong { font-size:15px; }
   .railJob .shiftInfo p { font-size:12px; }
   #railJob span { font-size:11px; }
-  #railControls:has(#closeDoors:not([hidden])) { gap:3px; }
-  #railControls:has(#closeDoors:not([hidden])) button { padding:0 5px; }
+  #railControls:has(:is(#closeDoors,#holdPower):not([hidden])) { gap:3px; }
+  #railControls:has(:is(#closeDoors,#holdPower):not([hidden])) button { padding:0 5px; }
 }
 @media (max-width:365px), (max-height:355px) and (min-width:550px) {
   dialog:has(.railJob .shiftRoute) { padding:9px; max-height:96dvh; }

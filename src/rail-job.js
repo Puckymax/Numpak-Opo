@@ -72,7 +72,7 @@ export function railJob({ line, trips, dialog, close, start, leave, history }) {
       <div class="shiftInfo">
         ${!duty && c.route !== 'city' ? `<div class="route dutyRoutes">${pick(c.route, 'Sekali jalan', !c.round)}${pick(c.route + 'PP', 'Pulang pergi', !!c.round)}</div>` : ''}
         ${duty ? `<p><b>★ ${pay.stars} / 5</b> · ${duty.arrivals} dari ${c.legs} ruas · ${duty.emergency} rem darurat</p>` : ''}
-        <p>Tunggu penumpang naik. Tekan <b>K / Tutup pintu</b> di setiap stasiun, lalu tahan <b>W / Maju</b>. Kereta mengerem otomatis di peron.</p>
+        <p>Setelah penumpang naik, tekan <b>K / Tutup pintu</b> lalu tahan <b>W / Maju</b>. <b>L / Kunci Maju</b> lepas saat mengerem atau tiba.</p>
         ${c.round ? '<p>Balik arah setelah 12 detik. Gaji saat kembali ke asal.</p>' : ''}
         ${busy ? '<p class="shiftWarning">Selesaikan pekerjaan becak terlebih dahulu.</p>' : ''}
         <button id="dutyGo" class="yellow shiftAction" ${busy ? 'disabled' : ''}>${duty ? 'Lanjutkan dinas' : 'Mulai dari ' + stops[0].name}</button>

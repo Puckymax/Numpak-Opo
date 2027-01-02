@@ -14,7 +14,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Tekan **4 → Masinis** atau **N → Dinas masinis**. Pilih arah dan jenis perjalanan. Dinas selalu dimulai dari stasiun pertama pada rute yang dipilih. Selesaikan pekerjaan becak lebih dulu.
 
-Tunggu delapan detik sampai penumpang naik. Tekan **K** atau ketuk **Tutup pintu**, lalu tahan **W / Maju**. Pintu memerlukan satu detik untuk menutup. Kereta berhenti otomatis di peron. Ulangi di setiap keberangkatan. Untuk pulang pergi, kabin aktif berganti setelah 12 detik di ujung lintasan. Tunggu sampai tombol pintu aktif kembali.
+Tunggu delapan detik sampai penumpang naik. Tekan **K** atau ketuk **Tutup pintu**, lalu tahan **W / Maju**. Pintu memerlukan satu detik untuk menutup. Setelah kereta bergerak, tekan **L / Kunci Maju** untuk melepas tombol Maju di ruas panjang. Tekan L lagi untuk melepas kunci. Mengerem, tiba di peron, membatalkan dinas atau berpindah jendela juga melepasnya. Kereta berhenti otomatis di peron. Ulangi di setiap keberangkatan. Untuk pulang pergi, kabin aktif berganti setelah 12 detik di ujung lintasan. Tunggu sampai tombol pintu aktif kembali.
 
 Tekan **N** atau ketuk **Dinas** untuk memeriksa waktu, ruas yang selesai dan perkiraan gaji. **H**, **E** dan **X** juga membuka status. Untuk beralih peran atau turun lebih awal, batalkan dinas dan konfirmasi. Pembatalan atau memuat ulang halaman saat dinas berlangsung tidak menghasilkan gaji.
 

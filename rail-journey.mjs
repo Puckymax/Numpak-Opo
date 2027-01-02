@@ -109,6 +109,11 @@ export async function railJourney(p, shots, touch) {
     assert.equal(await p.evaluate(() => journey.line.speed), 0)
     assert(await p.locator('#closeDoors').isDisabled())
     await step(10)
+    await throttle(false)
+    if (touch) await click('#holdPower')
+    else await p.keyboard.press('l')
+    await step(.1)
+    assert.equal(await p.getAttribute('#holdPower','aria-pressed'),'true')
     if (i === 0) {
       await shot('kabin')
       if (!touch) {
@@ -119,7 +124,7 @@ export async function railJourney(p, shots, touch) {
       }
     }
     const stop = await p.evaluate(() => journey.nextPlatform())
-    await throttle(false)
+    assert.equal(await p.evaluate(()=>journey.line.powerHeld),false)
     assert.equal(stop.station, name)
     assert.deepEqual(await account(), saved)
     console.log(i + 1, name)

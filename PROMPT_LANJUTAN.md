@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- f216442 • Menu dinas, kontrol pintu, laporan dan uji masinis PC serta sentuh.
 - febbbfb • Fondasi 4C, pintu dan ekonomi lima pilihan dinas.
 - 89fa93e • Rilis HTML 4B dan titik awal 4C.
 - b5b81a5 • Sumber gim rilis HTML 4B, laporan gaji ringkas dan galeri. Lihat git log untuk hash rilis.
@@ -595,6 +596,9 @@ TITIK LANJUT 4C • TUGAS MASINIS BATARA KRESNA
 - Build dan 56 tes lulus melalui node --test batara.test.mjs economy.test.mjs transit.test.mjs.
 - Integrasi • 4 → Masinis atau N → Dinas masinis. K untuk menutup pintu, W untuk berangkat. N, H, E dan X membuka status. Pembatalan butuh konfirmasi. Menu bebas tetap terpisah. Tombol PP disembunyikan di Lintas kota dan di luar stasiun pertama.
 - Uji • DUTY=1 node journey.mjs dari Purwosari ke Solo Kota lulus di Chromium. Gaji Rp90.000 sekali, saldo contoh dari Rp65.000 menjadi Rp155.000 dan pulih sesudah muat ulang. Riwayat berisi masinis, BST dan becak. Dinas terkunci bila pekerjaan becak aktif. Sebanyak 116 tes otomatis lulus termasuk audio. Rilis HTML masih 4B. DUTY=1 DUTY_TOUCH=1 node journey.mjs juga lulus, PP dari Purwosari kembali ke asal, delapan ruas, Rp500.000 sekali. Jam simulasi dipercepat di antara stasiun. Selesaikan regresi dan rilis HTML.
+
+- Simpan sebelum pergantian akun • L / Kunci Maju untuk ruas panjang. Kunci hanya tersedia setelah kereta bergerak dan lepas saat rem, tiba, batal atau kehilangan fokus. OFFLINE=1 node --test *.test.mjs lulus 117 tes. Regresi becak, BST, Batara bebas dan transfer lulus. Petunjuk menu diringkas agar muat di 1184 × 708.
+- Jika sesi terputus di sini, mulai dari main terbaru. Jalankan npm run build dan npm start. Ulangi DUTY=1 node journey.mjs dan DUTY=1 DUTY_TOUCH=1 node journey.mjs dengan Kunci Maju serta OFFLINE=1 DUTY_ONLY=1 node smoke.mjs. Gunakan SHOTS untuk galeri. Tinjau gambar, verifikasi HTML dengan verify-offline.mjs dan cmp, lalu perbarui docs/Numpak-Opo.html, README, prompt dan roadmap. Jangan mulai 4D sebelum 4C dirilis.
 
 TAHAP 4B • SHIFT SOPIR BATIK SOLO TRANS
 - Fondasi 4B • src/shift.mjs menghitung pendapatan dan penilaian. src/economy.mjs menyalin numpak-opo:dompet:v1 ke numpak-opo:dompet:v2 satu kali. Jangan menghapus data v1 atau mengubah urutan pekerjaan becak. Build dan 17 tes ekonomi serta BST lulus saat fondasi dibuat.

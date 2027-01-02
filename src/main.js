@@ -1080,6 +1080,7 @@ async function main() {
       rideTrain(firstDoor)
     },
   })
+  $('#holdPower').onclick = () => line.togglePower()
   $('#closeDoors').onclick = () => line.closeDoors()
   function trainMenu() {
     if (line.duty) return paidRail.overview()
@@ -1823,6 +1824,7 @@ async function main() {
         c: camera,
         n: trainMenu,
         k: () => line.closeDoors(),
+        l: () => line.togglePower(),
         e: alight,
         h: changeDuty,
         p: pause,
@@ -1852,6 +1854,7 @@ async function main() {
   onkeyup = (e) => (keys[key(e)] = 0)
   onblur = () => {
     keys = {}
+    line.releasePower()
     drag = false
   }
   game.onpointerdown = (e) => {
@@ -2258,8 +2261,20 @@ async function main() {
       $('#alight').hidden = onDuty
     }
     const doors = $('#closeDoors')
-    if (doors.hidden === !!line.duty) doors.hidden = !line.duty
-    if (line.duty && doors.disabled === line.readyToClose) doors.disabled = !line.readyToClose
+    const power = $('#holdPower')
+    const atPlatform = !!(line.duty && line.current)
+    const enRoute = !!(line.duty && !line.current)
+    if (doors.hidden === atPlatform) doors.hidden = !atPlatform
+    if (power.hidden === enRoute) power.hidden = !enRoute
+    if (atPlatform && doors.disabled === line.readyToClose) doors.disabled = !line.readyToClose
+    if (enRoute) {
+      const disabled = !line.powerHeld && !line.speed
+      if (power.disabled !== disabled) power.disabled = disabled
+      if (power.getAttribute('aria-pressed') !== String(line.powerHeld)) {
+        power.setAttribute('aria-pressed', String(line.powerHeld))
+        writeText('#holdPower', line.powerHeld ? 'Lepas' : 'Kunci Maju')
+      }
+    }
     if (bus.role) {
       const manual = bus.role === 'driver'
       document.body.classList.toggle('manualRail', manual)
@@ -2338,7 +2353,10 @@ async function main() {
       writeText('#boarding', line.current
         ? line.phase + (line.next ? '  ·  Lanjut ke ' + line.next.name : '')
         : manual
-          ? (duty && !line.speed ? 'Pintu tertutup · Tahan W / Maju' : 'W maju  ·  S rem  ·  Spasi darurat')
+          ? duty
+            ? line.powerHeld ? 'Maju terkunci · L / Rem untuk lepas'
+              : line.speed ? 'L kunci maju · S rem · Spasi darurat' : 'Pintu tertutup · Tahan W / Maju'
+            : 'W maju  ·  S rem  ·  Spasi darurat'
           : 'Perjalanan otomatis')
       $('#railProgress').value = line.progress
       writeText('#switchDuty', duty ? 'Dinas · N' : manual ? 'Jadi penumpang' : 'Jadi masinis')

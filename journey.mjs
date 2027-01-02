@@ -25,7 +25,7 @@ const control = `
     trips,
     // Same manual key state and railway logic as the game, with accelerated travel between platforms.
     nextPlatform(){
-      if (!keys.w || line.current) throw Error('Kereta belum berangkat')
+      if ((!keys.w && !line.powerHeld) || line.current) throw Error('Kereta belum berangkat')
       for (let i=0; i<16000 && !line.current; i++) {
         line.advance(.1,x,z,0,keys.w ? 1 : 0)
         for(const gate of network.gates) gate.update(.1,line)

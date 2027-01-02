@@ -184,7 +184,7 @@ export function bataraNetwork(points, extension) {
 export const exchangeTime = 8
 export function trainMotion(rail, crossings, initial, city = [], network) {
   const plans = network?.plans ?? { city }
-  let duty = null, closeRequested = false
+  let duty = null, closeRequested = false, powerHeld = false
   let stations = city, route = 'city', direction = 1, returning = false, start = city[0]
   function use(key) {
     stations = plans[key]
@@ -207,6 +207,7 @@ export function trainMotion(rail, crossings, initial, city = [], network) {
     return { c, s: rail.project(x, z).s }
   })
   function arrive(station) {
+    powerHeld = false
     duty?.arrive()
     front = station.s
     speed = traction = dwell = closing = 0
@@ -227,9 +228,17 @@ export function trainMotion(rail, crossings, initial, city = [], network) {
     cancelDuty() {
       if (!duty) return false
       duty = null
+      powerHeld = false
       closeRequested = false
       return true
     },
+    get powerHeld() { return powerHeld },
+    togglePower() {
+      if (!duty || current || (!powerHeld && speed === 0)) return false
+      powerHeld = !powerHeld
+      return true
+    },
+    releasePower() { powerHeld = false },
     get readyToClose() { return !!(duty && current && next && dwell >= exchangeTime && !closing && !closeRequested) },
     closeDoors() {
       if (!this.readyToClose) return false
@@ -343,7 +352,9 @@ export function trainMotion(rail, crossings, initial, city = [], network) {
       return p.distance < r + 1.48 && p.s > front - trainLength - r && p.s < front + r
     },
     advance(dt, x, z, r, control = 0, waitingAt = null) {
-      if (duty && (next || returning || !current || dwell < 4.5)) duty.update(dt,speed,control)
+      if (control < 0) powerHeld = false
+      if (powerHeld) control = 1
+      if (duty && (next || returning || !current || dwell < 4.5)) duty.update(dt, speed, control)
       let room = next ? (next.s - front) * direction : Infinity
       if (!role) {
         const player = rail.project(x, z)
