@@ -1,6 +1,6 @@
 // A playable interpretation of Purwosari. Local +z faces the street.
 // Keep the middle passage and both ends clear all the way to the platform.
-export function purwosari({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture }) {
+export function purwosari({ lamp, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture }) {
   const point = (x, y, z) => [x - 2640, y, z - 922]
   const cream = 0xfff6dd,
     trim = 0xe2d8bf,
@@ -213,6 +213,7 @@ export function purwosari({ quad, tri, bar, strip, mat, texture, tree, flag, col
     beam([sign * 1.7, 4.4, 4.6], [sign * 1.7, 5.18, 4.6], 0.035, iron)
   }
   face(0, 3.75, 4.6, 4.6, 0.76, 0xffffff, 'stationGuide')
+  for (const x of [-12, -5, 5, 12]) lamp(point(x, 0.3, 3), 'wash')
   paving(0, 0, 57, 44, 0.014, 0xfff1dc, 'pavers')
   paving(0, -7, 6, 26, 0.017, 0xeaeae7, 'walk')
   paving(0, -3, 0.45, 38, 0.023, 0xe7a331, 'paint')

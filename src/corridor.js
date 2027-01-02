@@ -34,7 +34,7 @@ const places = {
 export function frontage(p) {
   return places[p[0].map(Math.round).join(',')]
 }
-export function corridor({ mat, texture, quad, bar, mainAt, tri, interiors }) {
+export function corridor({ lamp, mat, texture, quad, bar, mainAt, tri, interiors }) {
   const cream = 0xeee5d0,
     iron = 0x282e2c,
     white = 0xffffff,
@@ -162,6 +162,7 @@ export function corridor({ mat, texture, quad, bar, mainAt, tri, interiors }) {
           }
         }
         line([middle, base - 0.18, 0.96], [middle, base - 0.398, 0.96], 0.012, iron)
+        lamp(pt(middle, base - 0.47, 0.96), kind === 'market' ? 'market' : 'shop')
         block(middle - 0.332, middle + 0.332, base - 0.468, base - 0.392, 0.9, 1.026, 0xffe8ae)
       }
       if (h > base + 2 && !historic) {

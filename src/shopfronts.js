@@ -1,6 +1,6 @@
 // Detail the shop atlas in world units. The openings and signs in the source
 // tiles remain visible between the posts and below the projecting canopies.
-export function shopfronts({ quad, bar, mat, texture, tri }) {
+export function shopfronts({ lamp, quad, bar, mat, texture, tri }) {
   mat(
     'threshold',
     texture(512, 128, (c) => {
@@ -196,6 +196,7 @@ export function shopfronts({ quad, bar, mat, texture, tri }) {
       const x = lo + width * f
       post(x, top - 0.32, top, 0.94, 0.014, iron)
       post(x, top - 0.39, top - 0.3, 0.94, 0.136, iron)
+      lamp(pt(x, top - 0.45, 0.94), 'bulb')
       post(x, top - 0.46, top - 0.39, 0.94, 0.083, 0xffdd94)
     }
     if (index === 0 || index === 14) {

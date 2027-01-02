@@ -69,6 +69,7 @@ export function courtyard(local, kit) {
         for (let j = 0; j < 6; j++) beam(arm(j / 6), arm((j + 1) / 6), 0.047, dark)
         beam([x, 2.16, z], [X, 2.81, Z], 0.043, dark)
       }
+      kit.lamp(local.point(X, y + 0.31, Z), 'lantern')
       turn(X, Z, 6, [
         [y, 0.035],
         [y + 0.11, 0.15, dark],

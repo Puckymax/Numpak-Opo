@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 5B • Lampu malam Kota Solo
+
+Tekan **5 → Malam** dan terapkan pilihan jam. Coba juga senja dengan laju **120×**. Lampu di Slamet Riyadi, City Walk, Keraton, Pasar Gede, Manahan, The Heritage Palace dan sejumlah stasiun mengikuti ketinggian matahari. Saat hujan lampu mulai menyala lebih awal. Lampu etalase dan jendela meredup larut malam. Jadwal dan intensitas merupakan simulasi.
+
 ## Tahap 5A • Waktu dan matahari di Solo
 
 [Galeri 20 tampilan dan hasil uji 5A](docs/verifikasi/waktu-5a)

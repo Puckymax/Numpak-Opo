@@ -1,3 +1,4 @@
+import { cityLights } from './city-lights'
 import { clockLabel } from './solar.mjs'
 import { timePanel } from './time-panel'
 import { catalog } from './dealer.mjs'
@@ -291,6 +292,7 @@ async function main() {
     quality.level < 2,
     [coach.g, ...train.cabins],
   )
+  world.illuminate = cityLights(scene, world, climate)
   const mist = roadMist(scene, quality.level < 2)
   const daylight = climate.daylight
   let displayedMinute = -1

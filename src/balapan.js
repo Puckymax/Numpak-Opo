@@ -192,6 +192,7 @@ export function balapan(north, kit) {
   block(0, 4.38, 4, 9.75, 0.42, 9, ivory)
   roof(0, 4, 10, 9.2, 5, 2.45, 0.8, 'staTiles', 0xffdeb6)
   block(0, 4.79, 8.62, 9.64, 0.2, 0.24, ivory)
+  for (const x of [-12, -5, 5, 12]) kit.lamp(point(x, 0.3, 3.3), 'wash')
   face(0, 4.9, 8.77, 9.3, 1.23, 0xffffff, 'sloName')
   face(0, 3.45, 1.9, 4.8, 0.77, 0xffffff, 'sloGate')
   face(8, 3.54, 2.13, 4.2, 0.75, 0xffffff, 'sloJpo')
@@ -199,6 +200,7 @@ export function balapan(north, kit) {
     for (let z = -2; z >= -23; z -= 4) {
       block(3.91 * s, 0, z, 0.28, 4.97, 0.4, silver)
       obstacle(3.91 * s, z, 0.28, 0.4, 4.97)
+      kit.lamp(point(3.35 * s, 4.84, z), 'hall')
       block(3.35 * s, 4.86, z, 0.32, 0.12, 2.6, 0xfff4bf)
       block(3.96 * s, 0.2, z, 0.12, 0.68, 4, 0x8b7562)
     }
@@ -234,6 +236,7 @@ export function balapan(north, kit) {
     }
     for (const x of [9, 23]) {
       beam([x * s, 0, 6], [x * s, 6.1, 6], 0.093, slate)
+      kit.lamp(point(x * s, 6, 6), 'road')
       block(x * s, 6.08, 6, 1, 0.14, 0.84, silver)
       obstacle(x * s, 6, 0.2, 0.2, 6)
     }

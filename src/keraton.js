@@ -218,6 +218,7 @@ export function keraton(kit) {
     sign('keraton', 'KARATON SURAKARTA HADININGRAT', '#11354a', '#ffdc83', 63)
     for (const side of [-1, 1]) {
       const x = 74 + side * 16
+      for (const dx of [-6, 0, 6]) kit.lamp(point(x + dx, 0.3, 38), 'wash')
       block(x, 0, 43, 18, 5.8, 6, ivory)
       solid(x, 43, 18, 6)
       limasan(x, 5.86, 43, 19, 8, 0x493d32)
@@ -346,6 +347,7 @@ export function keraton(kit) {
     beam([x, 0.55, z], [x, 4.5, z], 0.09, 0x133632)
     for (const y of [0.67, 1, 3.5, 4.46]) block(x, y, z, 0.28, 0.13, 0.28, gold)
     for (const s of [-1, 1]) {
+      kit.lamp(point(x + s * 0.74, 4.57, z), 'lantern')
       beam([x, 3.54, z], [x + s * 0.74, 4.3, z], 0.05, 0x163331)
       block(x + s * 0.74, 4.29, z, 0.39, 0.56, 0.39, 0xffeab2)
       block(x + s * 0.74, 4.85, z, 0.56, 0.12, 0.56, 0x163331)

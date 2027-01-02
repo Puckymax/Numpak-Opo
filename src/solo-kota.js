@@ -2,7 +2,7 @@ import { stationKit } from './station-kit'
 import { stationPoint, stationAxis, stationApronEdge } from './map.mjs'
 
 const [a, b] = stationAxis
-export function soloKota({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked }) {
+export function soloKota({ lamp, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked }) {
   const plaster = 0xfff9e9,
     shadow = 0xd9d5c9,
     iron = 0x30393c,
@@ -227,6 +227,7 @@ export function soloKota({ quad, tri, bar, strip, mat, texture, tree, flag, coll
     beam([s * 4, 3.86, 21.28], [s * 4, 4.26, 24.46], 0.033, steel)
   }
   block(0, 3, 17.26, 2.88, 1.39, 12.96, plaster)
+  for (const z of [13, 17, 21]) lamp(point(0, 2.94, z), 'hall')
   for (const z of [13, 17, 21]) block(0, 2.96, z, 1.15, 0.046, 0.24, 0xfffce8)
   block(0, 3.36, 23.79, 2.98, 0.7, 0.09, shadow)
   face(0, 3.38, 23.845, 2.94, 0.65, 0xffffff, 'staPlaque')

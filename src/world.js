@@ -121,6 +121,8 @@ function facade(style) {
 }
 // Static city geometry is batched by material and culled in local blocks.
 export function makeCity(scene, data, asphalt, shops, foliage, interiors, network) {
+  const fixtures = []
+  const lamp = ([x, y, z], kind) => fixtures.push({ x, y, z, kind })
   const mats = {},
     cells = new Map(),
     roads = [],
@@ -442,8 +444,8 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
     tri('shops', 0xffffff, R, S, P, [a + w, b + w, a, b + w, a, b])
   }
   const details = sideWalls({ mat, texture, quad, bar })
-  const dress = shopfronts({ quad, bar, mat, texture, tri })
-  const facadeAt = corridor({ mat, texture, quad, bar, mainAt, tri, interiors })
+  const dress = shopfronts({ lamp, quad, bar, mat, texture, tri })
+  const facadeAt = corridor({ lamp, mat, texture, quad, bar, mainAt, tri, interiors })
   for (const [height, name, p] of data.buildings) {
     const establishment = frontage(p)
     const [cx, cz] = p[0],
@@ -870,6 +872,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
   function pole(x, z, a, b, side) {
     furniture.circle(x, z, 0.18, 8)
     const tip = (d, s, y) => [x + a * d - b * s, y, z + b * d + a * s]
+    lamp(tip(0, -side * 3.05, 7.99), 'road')
     bar(tip(0, 0, 0), tip(0, 0, 8), 0.126, 0x313e3d)
     bar(tip(0, 0, 6.4), tip(0, -side * 1.3, 7.8), 0.07, 0x2a3739)
     bar(tip(0, 0, 7.8), tip(0, -side * 3.25, 8.2), 0.072, 0x283a3f)
@@ -1007,7 +1010,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
         bar(pt(i), pt(i + 1), 0.029, 0x221d21)
       }
   }
-  cityWalk({ mat, texture, place, close, stops, row })
+  cityWalk({ lamp, mat, texture, place, close, stops, row })
   const lights = signals(scene, junctions, mainAt, strip, bar)
   function guide(X, left, forward) {
     const [x, z, a, b] = mainAt(X),
@@ -1159,8 +1162,8 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
     colliders.push({ p, x: 252, z: -108, u: 268, v: -72 })
   }
   triwindu()
-  purwosari({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture })
-  soloKota({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked: parkBike })
+  purwosari({ lamp, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture })
+  soloKota({ lamp, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked: parkBike })
   // Western avenue, clear of junctions, the parallel railway and station access.
   const sideRoads = roads.filter((r) => r.x < -1100 && r.n !== 'Jl. Slamet Riyadi')
   for (let X = -2260; X < -1100; X += 4) {
@@ -1175,13 +1178,13 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
     if (X % 40 === -8) pole(...mainAt(X, -8), -1)
     if (X % 40 === -16) flag(...mainAt(X, -8))
   }
-  balapan(data.north, { quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture,
+  balapan(data.north, { lamp, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture,
     parked: parkBike, edges, fill, along })
-  manahan({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked: parkBike })
+  manahan({ lamp, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked: parkBike })
   placePalace = true
-  keraton({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture })
-  pasarGede({ quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked: parkBike })
-  heritage(data.heritage, { quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, edges, fill })
+  keraton({ lamp, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture })
+  pasarGede({ lamp, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, parked: parkBike })
+  heritage(data.heritage, { lamp, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, edges, fill })
   // Keep the crowns off the centre of each carriageway and leave junctions open.
   const westRoads = roads.filter(r => r.x < -2770)
   for (const { x, z, a, b, l, w } of westRoads) {
@@ -1195,7 +1198,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
       }
     }
   }
-  const districtKit = { mats, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, edges, fill, roads, nearest, parked: parkBike }
+  const districtKit = { lamp, mats, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, edges, fill, roads, nearest, parked: parkBike }
   const kartasuraSignals = kartasura(data.kartasura, districtKit)
   sukoharjo(data.sukoharjo, districtKit)
   wonogiri(data.wonogiri, districtKit)
@@ -1261,6 +1264,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
   }
   return {
     materials: mats,
+    fixtures,
     roadsideTrees,
     furniture,
     shelterBlocked: shelterParking(stops, mainAt, furniture, busStops),
@@ -1272,6 +1276,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
     benches,
     blocked,
     show(x, z, clock = 0) {
+      this.illuminate?.(x, z)
       if (x < -7800) kartasuraSignals(clock)
       showTrees(x, z)
       for (let c of chunks) c.group.visible = (c.x - x) ** 2 + (c.z - z) ** 2 < 345 ** 2

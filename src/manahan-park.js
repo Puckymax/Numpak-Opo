@@ -11,8 +11,9 @@ export function sportsPark(kit) {
   // As in the station kit, these blocks wind inward. Cast from the inner
   // face to avoid striped self-shadows on the planters and bench slats.
   kit.mat('parkBlock', null, { shadowSide: FrontSide })
-  const { block, solid, beam, ground, sign, face } = stationKit(at, a, b, kit, 'parkBlock')
+  const { point, block, solid, beam, ground, sign, face } = stationKit(at, a, b, kit, 'parkBlock')
   function lamp(x, z) {
+    kit.lamp(point(x, 6.96, z + 2), 'road')
     const foot = [x, 0, z]
     beam(foot, [x, 7, z], .11, steel)
     beam([x, 6.2, z], [x, 7.2, z + 1.9], .08, steel)

@@ -93,6 +93,7 @@ export function pasarGede(kit) {
   const { mat, texture, quad, tri, bar, furniture } = kit
   const local = stationKit(at, ...pasarAxis, kit)
   const { point: p, beam, block, solid, face, ground } = local
+  for (const x of [-16, -7, 0, 7, 16]) kit.lamp(p(x, 0.3, -37), 'wash')
   mat('pasarDial', texture(512, 512, clockDial))
   mat('pasarGlass', texture(240, 768, windowPane))
   mat('pasarName', texture(1536, 176, letters))

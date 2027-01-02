@@ -15,6 +15,7 @@ export function plaza(kit, local, roof) {
     beam([x, 0.66, z], [x, 5.91, z], 0.088, green)
     for (const y of [0.67, 0.8, 4.52, 5.24, 5.88]) block(x, y, z, 0.31, 0.09, 0.31, gold)
     for (const s of [-1, 1]) {
+      kit.lamp(p(x + s * 1.2, 4.78, z), 'lantern')
       const q = (d, y) => [x + d * s, y, z]
       for (const [a, b] of [
         [

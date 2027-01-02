@@ -236,6 +236,7 @@ function hall(kit, platform, i) {
     for (const x of [w / 2 + 3, 24]) {
       beam([s * x, 0, -5], [s * x, 5.4, -5], 0.096, iron)
       block(s * x, 5.4, -5, 0.92, 0.11, 0.72, blue)
+      kit.lamp(point(s * x, 5.29, -5), 'road')
       block(s * x, 5.31, -5, 0.78, 0.08, 0.61, 0xffebbe)
       kit.furniture.circle(...loc(s * x, -5), 0.13, 5.5)
     }
