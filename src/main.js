@@ -2449,7 +2449,7 @@ async function main() {
     showCourier(clock, cam)
     world.show(cam.position.x, cam.position.z, clock)
     showCabs(cam.position.x, cam.position.z)
-    activity(clock, cam.position.x, cam.position.z, quality.mobile ? cam : null)
+    activity(clock, cam.position.x, cam.position.z, cam)
     if (Math.hypot(sun.target.position.x - x, sun.target.position.z - z) > 14 || !sun.shadow.map) {
       sun.target.position.set(x, 0, z)
       sun.position.copy(sun.target.position).add(climate.direction)

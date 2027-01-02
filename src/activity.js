@@ -1,3 +1,5 @@
+import { counterPose } from './warung-poses.mjs'
+import { kawungShirts } from './kawung'
 import { nguter, pasarKota, terminalGiri, giriKrida } from './wonogiri-layout.mjs'
 import { mall, pasar as pasarSelatan, alun } from './sukoharjo-layout.mjs'
 import { pasar as pasarBarat, terminal, petilasan } from './kartasura-layout.mjs'
@@ -10,7 +12,7 @@ import { palaceAxis, palacePoint, balapanPoint, balapanAxis, stadiumPoint, stadi
 import { atPlatform } from './transit-sim.mjs'
 import * as T from 'three'
 
-// Tread, converse, serve or wait. All figures share two instanced geometries.
+// Tread, converse, serve or wait. Bodies, printed shirts and ground shadows share batches.
 // Person local X points forward, Y up and Z to the right.
 export function neighbourhood(scene, world) {
   const { mainAt, benches, stalls, stops } = world
@@ -19,11 +21,14 @@ export function neighbourhood(scene, world) {
     const id = people.length
     people.push({ id, X, S, job, yaw, speed, scale: 0.93 + 0.095 * (0.5 + 0.5 * Math.sin(id * 123)) })
   }
-  for (const X of stalls) {
-    add(X, -14.22, 'serve', Math.PI / 2)
-    add(X - 0.42, -12.1, 'talk', -1.28)
-    add(X + 0.61, -12, 'eat', -1.97)
+  for (const [i, X] of stalls.entries()) {
+    // Keep three IDs per cart. Customers stay out of both walking streams.
+    const pour = [0, 2, 4, 6].includes(i)
+    add(X, -14.05, pour ? 'stir' : 'pack', Math.PI / 2)
+    add(X - 0.64, -12.14, ['order', 'screen', 'sip'][i % 3], -1.19)
+    add(X + 0.66, -12.11, pour ? 'sip' : i % 2 ? 'taste' : 'order', -2.03)
   }
+  const atCounter = people.length
   for (const [X, S] of stops) {
     const yaw = (-Math.sign(S) * Math.PI) / 2
     add(X - 1, S, 'sit', yaw)
@@ -184,18 +189,37 @@ export function neighbourhood(scene, world) {
   const cloth = new T.MeshLambertMaterial()
   const closePeople = new T.InstancedMesh(new T.SphereGeometry(1, 10, 8), cloth, 2304)
   const farPeople = new T.InstancedMesh(new T.SphereGeometry(1, 6, 4), cloth, 2304)
+  const shirts = kawungShirts()
+  // Rounded, slightly tapered trouser legs instead of pinched joints.
+  // Six rings of eight vertices, shared by thighs and calves.
+  const trousers = new T.InstancedMesh(
+    new T.LatheGeometry(
+      [
+        [0, -1],
+        [0.96, -0.86],
+        [1, -0.53],
+        [0.86, 0.76],
+        [0.79, 0.92],
+        [0, 1],
+      ].map((p) => new T.Vector2(...p)),
+      8,
+    ),
+    cloth,
+    4 * 80,
+  )
+  world.peopleMaterials = [cloth, shirts.material]
   let sphere
   const shadows = new T.InstancedMesh(
     new T.CircleGeometry(1, 12),
     new T.MeshBasicMaterial({ color: 0x241b17, transparent: true, opacity: 0.34, depthWrite: false }),
     80,
   )
-  for (const mesh of [closePeople, farPeople, shadows]) {
+  for (const mesh of [closePeople, farPeople, shirts, trousers, shadows]) {
     mesh.frustumCulled = false
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     scene.add(mesh)
   }
-  closePeople.receiveShadow = farPeople.receiveShadow = true
+  closePeople.receiveShadow = farPeople.receiveShadow = shirts.receiveShadow = trousers.receiveShadow = true
   const col = new T.Color(),
     base = new T.Matrix4(),
     m = new T.Matrix4(),
@@ -223,6 +247,11 @@ export function neighbourhood(scene, world) {
       rot.setFromUnitVectors(axis, dir.normalize()),
     )
   }
+  function tote(x, y, z) {
+    for (const dx of [-0.093, 0.093]) limb(0x693e23, x, y, z, x + dx, y - 0.156, z, 0.012)
+    shape(0xd5a359, x, y - 0.26, z, 0.164, 0.177, 0.084)
+    shape(0x8b4d2b, x, y - 0.336, z, 0.154, 0.087, 0.081)
+  }
   const nearby = []
   world.nearPeople = (x, z, r) => nearby.some(([u, v]) => (u - x) ** 2 + (v - z) ** 2 < (r + 0.214) ** 2)
   const frustum = new T.Frustum()
@@ -231,43 +260,102 @@ export function neighbourhood(scene, world) {
   return (time, cx, cz, camera) => {
     if (camera) {
       camera.updateMatrixWorld()
-      frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+      frustum.setFromProjectionMatrix(
+        clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+      )
     }
     nearby.length = 0
-    closePeople.count = farPeople.count = shadows.count = 0
-    for (const { id, X, S, job, yaw, speed, scale: size, crossing, walker, balapan, manahan, palace, pasar, heritage, place, lane } of people) {
-      if (place ? Math.abs(cz-place.z)>240 : heritage ? cx > -6950 || cz > -1470 : pasar ? cx < 1150 || cz > 80 || cz < -260 : palace ? cz < 250 || cx < 380 || cx > 1220 : manahan ? cx > -1200 || cz > -1200 : balapan ? cz > -1290 : Math.abs(cx - X) > 124) continue
+    closePeople.count = farPeople.count = shadows.count = shirts.count = trousers.count = 0
+    for (const {
+      id,
+      X,
+      S,
+      job,
+      yaw,
+      speed,
+      scale: size,
+      crossing,
+      walker,
+      balapan,
+      manahan,
+      palace,
+      pasar,
+      heritage,
+      place,
+      lane,
+    } of people) {
+      if (
+        place
+          ? Math.abs(cz - place.z) > 240
+          : heritage
+            ? cx > -6950 || cz > -1470
+            : pasar
+              ? cx < 1150 || cz > 80 || cz < -260
+              : palace
+                ? cz < 250 || cx < 380 || cx > 1220
+                : manahan
+                  ? cx > -1200 || cz > -1200
+                  : balapan
+                    ? cz > -1290
+                    : Math.abs(cx - X) > 124
+      )
+        continue
       const run = job === 'run',
         sit = job === 'sit' || job === 'phone',
         talk = job === 'talk' || job === 'serve'
       const t = time * speed + (X === 155 || X === 162 || X === 181 || X === -734 ? 0 : id * 7)
       const travel = (t + 16) % 64
       const x0 = X + (speed ? (travel < 32 ? travel - 16 : 48 - travel) : 0)
-      if (!place && !heritage && !pasar && !palace && !manahan && !balapan && !walker && S > 0 && atPlatform(x0)) continue
-      const [x, z, a, b] = lane ? runnerAt(lane, X + time * speed)
-        : place && speed ? [...place.at(X,S+x0-X),-place.axis[1],place.axis[0]]
-        : place ? [...place.at(X,S),...place.axis]
-        : heritage && speed ? [...heritagePoint(X, S + x0 - X), -heritageAxis[1], heritageAxis[0]]
-        : heritage ? [...heritagePoint(X, S), ...heritageAxis]
-        : pasar && speed ? [...pasarPoint(X, S + x0 - X), -pasarAxis[1], pasarAxis[0]]
-        : pasar ? [...pasarPoint(X, S), ...pasarAxis]
-        : palace ? [...palacePoint(x0, S), ...palaceAxis]
-        : manahan ? [...stadiumPoint(x0, S), ...stadiumAxis]
-        : balapan ? [...balapanPoint(x0, S), ...balapanAxis]
-        : walker ? crossing.at(walker.d, walker.s) : mainAt(x0, S)
+      if (
+        !place &&
+        !heritage &&
+        !pasar &&
+        !palace &&
+        !manahan &&
+        !balapan &&
+        !walker &&
+        S > 0 &&
+        atPlatform(x0)
+      )
+        continue
+      const [x, z, a, b] = lane
+        ? runnerAt(lane, X + time * speed)
+        : place && speed
+          ? [...place.at(X, S + x0 - X), -place.axis[1], place.axis[0]]
+          : place
+            ? [...place.at(X, S), ...place.axis]
+            : heritage && speed
+              ? [...heritagePoint(X, S + x0 - X), -heritageAxis[1], heritageAxis[0]]
+              : heritage
+                ? [...heritagePoint(X, S), ...heritageAxis]
+                : pasar && speed
+                  ? [...pasarPoint(X, S + x0 - X), -pasarAxis[1], pasarAxis[0]]
+                  : pasar
+                    ? [...pasarPoint(X, S), ...pasarAxis]
+                    : palace
+                      ? [...palacePoint(x0, S), ...palaceAxis]
+                      : manahan
+                        ? [...stadiumPoint(x0, S), ...stadiumAxis]
+                        : balapan
+                          ? [...balapanPoint(x0, S), ...balapanAxis]
+                          : walker
+                            ? crossing.at(walker.d, walker.s)
+                            : mainAt(x0, S)
       const distance2 = (cx - x) ** 2 + (cz - z) ** 2
-      if (distance2 > 10000 || shadows.count >= shadows.instanceMatrix.count) continue
-      sphere = distance2 < 24 * 24 ? closePeople : farPeople
-      if (sphere.count > sphere.instanceMatrix.count - 60) continue
+      if (distance2 > 10000) continue
       if (!walker && Math.abs(x - cx) < 35) nearby.push([x, z])
+      if (shadows.count >= shadows.instanceMatrix.count) continue
+      sphere = distance2 < 16 * 16 ? closePeople : farPeople
+      if (sphere.count > sphere.instanceMatrix.count - 72) continue
       // Keep off-screen pedestrians in the proximity test, but skip posing them.
       if (camera) {
         bounds.center.set(x, 1, z)
         if (!frustum.intersectsSphere(bounds)) continue
       }
-      const turn = speed && !lane
-        ? Math.PI * (T.MathUtils.smoothstep(travel, 31.45, 32.55) + T.MathUtils.smoothstep(travel, 63, 64))
-        : 0
+      const turn =
+        speed && !lane
+          ? Math.PI * (T.MathUtils.smoothstep(travel, 31.45, 32.55) + T.MathUtils.smoothstep(travel, 63, 64))
+          : 0
       const theta = Math.atan2(b, a) + yaw + turn + (walker ? (walker.dir * Math.PI) / 2 : 0)
       const moving = speed || walker?.walking
       const phase = walker ? walker.s * 4.86 : t * (run ? 3.91 : 4.86),
@@ -283,11 +371,17 @@ export function neighbourhood(scene, world) {
       shadows.setMatrixAt(shadows.count++, m)
       const skin = [0xc48660, 0x9d5e3f, 0xd1a076, 0xb77551][id % 4],
         hair = [0x231d1b, 0x2e211a, 0x191819, 0x403329][id % 4]
-      const shirt = fabric[id % fabric.length],
+      const vendor = job === 'stir' || job === 'pack'
+      const batik = !run && !vendor && (id < atCounter ? id % 3 === 2 : id % 4 === 1)
+      const printed = batik && sphere === closePeople
+      const veil = [0xd9b79c, 0x923c51, 0x417675, 0xc68c4f, 0x495774][Math.floor(id / 5) % 5]
+      const shirt = batik
+          ? [0xc88e54, 0x79a9bb, 0xc56c54][Math.floor(id / 3) % 3]
+          : fabric[id % fabric.length],
         pants = [0x25272d, 0x313e50, 0x594838][id % 3],
         scarf = !run && id % 5 === 1
       const hip = sit ? 0.627 : 0.91 + (run ? 0.078 : 0.033) * swing * swing,
-        lean = run ? 0.13 : sit ? 0.062 : 0.026
+        lean = run ? 0.13 : vendor ? 0.075 + 0.014 * idle : sit ? 0.062 : 0.026
       const head = hip + 0.657 + 0.009 * idle - (job === 'phone' ? 0.035 : 0)
       const glance = (talk ? 0.032 : 0.01) * Math.sin(time * 1.7 + id)
       for (const side of [-1, 1]) {
@@ -298,41 +392,99 @@ export function neighbourhood(scene, world) {
         const knee = sit ? 0.433 : foot * 0.52 + lift * 0.235,
           ky = sit ? 0.562 : 0.481 + lift * 0.08
         const k = side * 0.101
+        const body = sphere
+        if (body === closePeople) sphere = trousers
         limb(pants, 0, hip, k, knee, ky, k, 0.102)
-        limb(pants, knee, ky, k, foot, level, k, 0.076)
+        limb(pants, knee, ky, k, foot, level, k, 0.085)
+        sphere = body
         shape(run ? 0xf6e8c4 : hair, foot + 0.053, level, k, 0.148, 0.071, 0.076)
         shape(0xcac1b3, foot + 0.054, level - 0.043, k, 0.139, 0.021, 0.072)
         const l = side * 0.199
-        const elbow = lean - step * 0.178 - (run ? 0.09 : 0),
-          ey = hip + 0.2
-        const hand = sit
-          ? job === 'phone'
-            ? 0.306
-            : 0.366
-          : talk
-            ? 0.255 + 0.072 * idle
-            : job === 'eat'
-              ? 0.239 - 0.124 * idle
-              : elbow + 0.084 - step * 0.145 + (run ? 0.184 : 0)
-        const hy = sit
-          ? hip + (job === 'phone' ? 0.35 : 0.18)
-          : talk
-            ? hip + 0.32 + 0.102 * idle
-            : job === 'eat'
-              ? hip + 0.389 + 0.204 * idle
-              : ey + (run ? 0.09 : -0.234) + 0.066 * step * step
+        const pose = id < atCounter ? counterPose(job, side, time, id) : null
+        const elbow = pose ? pose[0] * 0.46 : lean - step * 0.178 - (run ? 0.09 : 0),
+          ey = hip + (pose ? 0.16 + pose[1] * 0.27 : 0.2)
+        const hand = pose
+          ? pose[0]
+          : sit
+            ? job === 'phone'
+              ? 0.306
+              : 0.366
+            : talk
+              ? 0.255 + 0.072 * idle
+              : job === 'eat'
+                ? 0.239 - 0.124 * idle
+                : elbow + 0.084 - step * 0.145 + (run ? 0.184 : 0)
+        const hy = pose
+          ? hip + pose[1]
+          : sit
+            ? hip + (job === 'phone' ? 0.35 : 0.18)
+            : talk
+              ? hip + 0.32 + 0.102 * idle
+              : job === 'eat'
+                ? hip + 0.389 + 0.204 * idle
+                : ey + (run ? 0.09 : -0.234) + 0.066 * step * step
         limb(shirt, lean, hip + 0.485, l, elbow, ey, l * 1.19, 0.073)
-        limb(scarf ? shirt : skin, elbow, ey, l * 1.19, hand, hy, l * 0.76, 0.052)
-        shape(skin, hand, hy, l * 0.76, 0.059, 0.069, 0.052)
+        const hz = pose ? pose[2] : l * 0.76
+        limb(scarf ? shirt : skin, elbow, ey, l * 1.19, hand, hy, hz, 0.052)
+        shape(skin, hand, hy, hz, 0.059, 0.069, 0.052)
+        if (distance2 < 16 * 16) {
+          switch (pose?.[3]) {
+            case 'glass':
+              shape(0xc66a25, hand - 0.038, hy + 0.014, hz, 0.05, 0.087, 0.05)
+              shape(0xffedc7, hand - 0.038, hy + 0.09, hz, 0.056, 0.012, 0.056)
+              break
+            case 'skewer':
+              limb(0xedc288, hand + 0.02, hy - 0.064, hz, hand - 0.046, hy + 0.095, hz - 0.031, 0.008)
+              for (let k = 0; k < 3; k++)
+                shape(
+                  k === 1 ? 0x883d21 : 0xce7735,
+                  hand - 0.026 - 0.014 * k,
+                  hy + 0.042 + 0.031 * k,
+                  hz - 0.022,
+                  0.029,
+                  0.024,
+                  0.026,
+                )
+              break
+            case 'bag':
+              tote(hand, hy, hz)
+              break
+            case 'bowl':
+              shape(0xf7e5c7, hand, hy + 0.053, hz, 0.123, 0.065, 0.123)
+              shape(0xae632c, hand, hy + 0.096, hz, 0.106, 0.016, 0.106)
+              break
+            case 'parcel':
+              shape(0x697439, hand, hy + 0.031, hz, 0.077, 0.054, 0.066)
+              break
+            case 'spoon':
+              limb(0xc8bdb0, hand, hy + 0.051, hz + 0.067, hand, hip + 0.35, -0.07, 0.012)
+              break
+            case 'screen':
+              shape(0x192938, hand, hy + 0.061, hz, 0.019, 0.088, 0.051)
+              shape(0x90c9dc, hand - 0.015, hy + 0.066, hz, 0.009, 0.072, 0.044)
+              break
+          }
+          if (job === 'walk' && id % 4 === 3 && side === 1) tote(hand, hy, 0.304)
+        }
       }
       shape(pants, 0, hip, 0, 0.14, 0.129, 0.201)
-      limb(shirt, 0, hip + 0.054, 0, lean, hip + 0.454, 0, 0.177)
-      shape(shirt, lean * 0.5, hip + 0.28, 0, 0.161, 0.304, 0.213)
-      shape(shirt, lean, hip + 0.456, 0, 0.135, 0.099, 0.249)
+      if (printed) {
+        m.compose(
+          pos.set(0, hip, 0),
+          rot.setFromAxisAngle(dir.set(0, 0, 1), -lean * 2),
+          scale.set(0.171, 1, 0.218),
+        ).premultiply(base)
+        shirts.setMatrixAt(shirts.count, m)
+        shirts.setColorAt(shirts.count++, col.set(shirt))
+      } else {
+        limb(shirt, 0, hip + 0.054, 0, lean, hip + 0.454, 0, 0.177)
+        shape(shirt, lean * 0.5, hip + 0.28, 0, 0.161, 0.304, 0.213)
+        shape(shirt, lean, hip + 0.456, 0, 0.135, 0.099, 0.249)
+      }
       shape(skin, lean, hip + 0.529, 0, 0.079, 0.119, 0.083)
       shape(skin, lean + 0.037, head, 0, 0.117, 0.15, 0.116)
-      shape(scarf ? 0xd9b79c : hair, lean, head + 0.055, 0, 0.134, 0.127, 0.128)
-      if (scarf) shape(0xd9b79c, lean - 0.063, head - 0.061, 0, 0.115, 0.192, 0.165)
+      shape(scarf ? veil : hair, lean, head + 0.055, 0, 0.134, 0.127, 0.128)
+      if (scarf) shape(veil, lean - 0.063, head - 0.061, 0, 0.115, 0.192, 0.165)
       else if (run || id % 4 === 0) {
         shape(shirt, lean + 0.018, head + 0.11, 0, 0.154, 0.091, 0.139)
         shape(shirt, lean + 0.163, head + 0.082, 0, 0.114, 0.016, 0.132)
@@ -341,8 +493,8 @@ export function neighbourhood(scene, world) {
         if (!scarf && !run && id % 4 !== 0) {
           for (const s of [-1, 1]) shape(hair, lean + 0.045, head + 0.086, s * 0.069, 0.091, 0.068, 0.068)
         }
-        if (job === 'serve') {
-          shape(0x325e58, lean + 0.129, hip + 0.248, 0, 0.063, 0.23, 0.171)
+        if (vendor || job === 'serve') {
+          shape(vendor && id % 2 ? 0x884023 : 0x325e58, lean + 0.129, hip + 0.248, 0, 0.063, 0.23, 0.171)
           shape(0xe3c699, lean + 0.19, hip + 0.199, 0, 0.008, 0.049, 0.088)
         }
         // Small facial and clothing details only occupy instances near the camera.
@@ -360,7 +512,7 @@ export function neighbourhood(scene, world) {
           )
           shape(hair, lean + 0.141, head + 0.046, 0.046 * side, 0.01, 0.008, 0.028)
           if (!scarf) shape(skin, lean + 0.008, head - 0.024, side * 0.115, 0.032, 0.047, 0.023)
-          if (!run && id % 3 === 0) {
+          if (!run && !vendor && id % 3 === 0) {
             shape(0x242c34, lean + 0.146, head + 0.021, 0.052 * side, 0.022, 0.033, 0.052)
             limb(
               hair,
@@ -397,8 +549,8 @@ export function neighbourhood(scene, world) {
               )
           }
         }
-        if (scarf) shape(0xd9b79c, lean - 0.055, head - 0.192, 0, 0.147, 0.119, 0.219)
-        if (!run && id % 2 === 0) {
+        if (scarf) shape(veil, lean - 0.055, head - 0.192, 0, 0.147, 0.119, 0.219)
+        if (!run && !printed && id % 2 === 0) {
           shape(0x382e24, lean * 0.4, hip + 0.083, 0, 0.166, 0.039, 0.201)
           shape(0xc1ab78, lean * 0.4 + 0.164, hip + 0.083, 0, 0.017, 0.023, 0.038)
         }
@@ -414,8 +566,17 @@ export function neighbourhood(scene, world) {
           limb(0x6c4931, -0.113, hip + 0.481, 0.119 * side, 0.121, hip + 0.39, 0.14 * side, 0.019)
       }
     }
-    for (const mesh of [closePeople, farPeople, shadows]) mesh.instanceMatrix.needsUpdate = true
-    for (const group of [closePeople, farPeople])
-      if (group.instanceColor) group.instanceColor.needsUpdate = true
+    // Upload only the visible prefix. A paused frame can pose more than once
+    // before drawing, so replace any pending range rather than appending.
+    for (const mesh of [closePeople, farPeople, shirts, trousers, shadows]) {
+      mesh.visible = mesh.count > 0
+      if (!mesh.visible) continue
+      for (const buffer of [mesh.instanceMatrix, mesh.instanceColor]) {
+        if (!buffer) continue
+        buffer.clearUpdateRanges()
+        buffer.addUpdateRange(0, mesh.count * buffer.itemSize)
+        buffer.needsUpdate = true
+      }
+    }
   }
 }

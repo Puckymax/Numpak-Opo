@@ -16,9 +16,11 @@ Kode di main sudah memuat etalase berlapis, rak buku, pajangan kain batik, perle
 
 Sepuluh lapak di koridor menyajikan soto, serabi, es dawet, sate buntel, wedang, nasi kucing, timlo, nasi liwet, jadah bakar dan leker. Papan menu menggunakan satu tekstur bersama. Lampu gantung mengikuti jam lampu toko. Nama dan posisi lapak merupakan ilustrasi.
 
+Pedagang mengaduk isi mangkuk atau menyiapkan bungkusan. Pengunjung memesan, melihat ponsel, minum atau menikmati sate. Di dekat kamera, beberapa warga mengenakan kemeja bermotif kawung, kerudung atau membawa tas belanja. Lampu toko dan jalan juga menerangi warga saat malam. Semua motif dan gerak tambahan dibuat di kode.
+
 [Pratinjau Danar Hadi](docs/verifikasi/kota-6a/batik.jpg) · [Pratinjau toko buku](docs/verifikasi/kota-6a/buku.jpg) · [Galeri](docs/verifikasi/kota-6a)
 
-Jalankan `npm run build`, `npm start` dan di terminal lain `SOLAR=street QUALITY=high TEST_DPR=.62 SHOTS=screenshots/6a node journey.mjs`. Pratinjau ini memakai kamera uji. Tambahkan `STALLS=1` untuk memeriksa sepuluh lapak, pembeli, penyajian dan lampu malam. Variasi gerak warga dan pengujian akhir masih berjalan. Unduhan HTML tetap rilis 5E.
+Jalankan `npm run build`, `npm start` dan di terminal lain `SOLAR=street QUALITY=high TEST_DPR=.62 SHOTS=screenshots/6a node journey.mjs`. Pratinjau ini memakai kamera uji. Tambahkan `STALLS=1` untuk memeriksa sepuluh lapak, pembeli, penyajian dan lampu malam. Pengujian akhir profil ponsel dan bayangan masih berjalan. Unduhan HTML tetap rilis 5E.
 
 ## Tahap 5E • Suara lingkungan nyata
 

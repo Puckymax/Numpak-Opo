@@ -173,7 +173,11 @@ function patch(material, uniforms, code, key, facade) {
         '#include <begin_vertex>',
         `
       #include <begin_vertex>
-      cityPos=position;
+      #ifdef USE_INSTANCING
+        cityPos=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
+      #else
+        cityPos=position;
+      #endif
       planeSeed=dot(position.xz,normal.xz)*.037;
     `,
       )
@@ -212,6 +216,7 @@ export function cityLights(scene, world, climate) {
   const fixtures = halos(sources, levels, mist)
   scene.add(fixtures)
   const uniforms = { levels, cityOrigin: origin, cityField: { value: map } }
+  for (const material of world.peopleMaterials) patch(material, uniforms, spill, 'people')
   const surfaces = new Set([
     'asphalt',
     'canopy',

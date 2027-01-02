@@ -1,3 +1,4 @@
+import { counterPose } from './src/warung-poses.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { stalls, cart } from './src/angkringan.mjs'
@@ -69,5 +70,33 @@ test('Carts share one sign atlas, keep fittings within the awning and bound dist
     assert.equal(bulbs, 2)
     assert.equal(signs, 12)
     assert(far < 180 && near < 800, JSON.stringify({ i, near, far }))
+  }
+})
+
+test('Counter poses preserve a continuous wrist path and keep each prop in hand', () => {
+  const props = {
+    stir: 'spoon',
+    pack: 'parcel',
+    sip: 'glass',
+    taste: 'skewer',
+    order: null,
+    screen: 'screen',
+  }
+  for (const [action, prop] of Object.entries(props)) {
+    for (const side of [-1, 1]) {
+      let last = counterPose(action, side, 0, 9)
+      let low = Infinity,
+        high = -Infinity
+      for (let step = 1; step <= 800; step++) {
+        const hand = counterPose(action, side, step / 100, 9)
+        assert.equal(hand[3], side === 1 ? prop : last[3])
+        assert(Math.hypot(hand[0] - last[0], hand[1] - last[1], hand[2] - last[2]) < 0.005)
+        assert(Math.hypot(hand[0], hand[1] - 0.485, hand[2] - 0.2 * side) < 0.65)
+        low = Math.min(low, hand[1])
+        high = Math.max(high, hand[1])
+        last = hand
+      }
+      if (side === 1 && (action === 'sip' || action === 'taste')) assert(low < 0.31 && high > 0.52)
+    }
   }
 })

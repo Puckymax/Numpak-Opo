@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 5101ca2 • Sepuluh lapak dan pemeriksaan ruang pejalan kaki.
 - 158278d • Rilis HTML offline 5E. Lihat c1dd656 untuk fasad awal 6A.
 - be029a3 • Sumber HTML 5E, uji jeda, lebar kontrol 320 piksel dan verifikasi kredit. Lihat git log untuk hash rilis.
 - e453e81 • Suara terintegrasi dengan peta, waktu, cuaca, kendaraan dan kamera. Demo stereo dan lima gambar.
@@ -675,10 +676,11 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 - Verifikasi akhir 5B • OFFLINE=1 node --test *.test.mjs lulus 159 tes. OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs lulus termasuk tombol 5, sentuh, rotasi, pergantian hari dan muat ulang. HTML disajikan Playwright tanpa jaringan. Perangkat fisik dan file:// belum diuji. SOLAR=quick TEST_DPR=.5 dengan QUALITY=low, medium, high dan ultra lulus lagi. Pada posisi awal 587 panggilan render siang dan 588 malam. SwiftShader 592 × 354, bukan angka FPS. Lihat galeri 26 tampilan di docs/verifikasi/lampu-5b. OFFLINE=1 TEST_DPR=.45 npm test lulus 158 tes dan regresi umum HTML 5B, 39 gambar sudah ditinjau. Salinan HTML di origin/main cocok dengan dist menurut cmp.
 
 TITIK LANJUT 6A • FASAD DAN KEHIDUPAN KOTA
+- src/activity.js, kawung.js dan warung-poses.mjs • Enam gerak, kemeja, kerudung, tas belanja, cahaya lampu kota pada warga. Matriks dan warna diperbarui untuk bagian yang dipakai. Akses TRANSFER lulus. Uji pose tiap 0,01 detik selama delapan detik per tangan. Di c1dd656, MOBILE_METRICS=1 melebihi batas bayangan, mobil 309 panggilan dan 268.126 segitiga. Lanjutkan optimasi dan pengujian sebelum rilis.
 - src/angkringan.mjs dan src/world.js • 10 menu, 5 jenis sajian, tenda, lampu sesuai jam toko, detail kecil dalam batch fine. Tiga lapak yang bertumpang tindih dengan bangunan dipindah dari X -249, -107, 411 ke -221, -103, 405. Papan toko sisi seberang tetap. STALLS=1 SOLAR=street memeriksa ruang dan mengambil 14 gambar dengan SHOTS. Build dan 178 tes offline lulus. Acuan c1dd656 dengan METRICS=1 adalah Ngarsopuro 535 panggilan dan 472.637 segitiga, Crossing 500 dan 433.717.
 - Titik simpan atas permintaan pemilik sebelum limit akun. src/arcade.js, corridor.js dan etalase.js menambah ruang di balik kaca, rak buku, kain batik, mesin kopi dan ornamen. src/world.js memisahkan detail kecil per 32 m, radius pusat 52 m pada profil ponsel atau kualitas rendah dan sedang, 69 m pada PC tinggi dan ultra. Tapak dan tabrakan tetap.
 - Build dan 176 tes otomatis lulus pada iterasi awal. Kamera uji SOLAR=street QUALITY=high TEST_DPR=.62 SHOTS=screenshots/6a node journey.mjs. Lima gambar terbaru di docs/verifikasi/kota-6a. Sebelum perubahan pada 158278d, kamera batik 153 panggilan dan 113.714 segitiga, buku 155 dan 113.028, jalan 363 dan 283.997. METRICS=1 node journey.mjs sebelum perubahan memberi Ngarsopuro 532 dan 486.789, Crossing 498 dan 447.446. Angka tersebut bukan FPS perangkat fisik.
-- Lanjutkan 6A tanpa mengulang fasad. Gambar detail terbaru sudah ditinjau. Lanjutkan aktivitas serta pakaian warga di src/activity.js. Jaga jalur pejalan kaki dan akses BST. Ulangi METRICS, tes audio, regresi umum offline, kontrol sentuh dan tinjau gambar. HTML di docs masih 5E, terbitkan 6A sesudah pengujian dan perbarui dokumentasi.
+- Lanjutkan 6A tanpa mengulang fasad. Gambar detail terbaru sudah ditinjau. Gerak dan kostum warga sudah diimplementasikan. Jaga jalur pejalan kaki dan akses BST. Ulangi METRICS, tes audio, regresi umum offline, kontrol sentuh dan tinjau gambar. HTML di docs masih 5E, terbitkan 6A sesudah pengujian dan perbarui dokumentasi.
 
 TITIK LANJUT 5E • SUARA LINGKUNGAN NYATA
 - Sebelas potongan CC0 tercatat di assets/CREDITS.txt. Rekaman dari luar Solo mewakili suasana setempat. Desis roda dan percikan memadukan suara kendaraan lewat dan air. src/ambience.mjs mengatur lapisan, src/sfx.mjs memuat sesuai kebutuhan.
