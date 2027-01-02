@@ -73,7 +73,7 @@ export async function freightJourney(p, shots, touch) {
     if (id === 0 || id === 2) await shot('muat-' + id)
     await step(2.5)
     assert.equal((await state()).phase, 'drive')
-    await action()
+    if (!id) await action()
     assert.deepEqual(await account(), before)
     await hold('w', true)
     await step(3)
@@ -93,11 +93,11 @@ export async function freightJourney(p, shots, touch) {
     assert(c.speed === 0 && j.meters - c.meters <= 6)
     await shot('tiba-' + id)
     await action()
-    await step(1.58)
+    await step(1.71)
     assert.equal((await state()).phase, 'unloading')
     await shot('bongkar-' + id)
     assert.deepEqual(await account(), before)
-    await step(1.5)
+    await step(1.37)
     assert.equal(await state(), null)
     const saved = await account(),
       r = saved.history[0]

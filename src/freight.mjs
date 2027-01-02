@@ -160,7 +160,10 @@ export function freightService(account) {
     const accel = braking ? -(emergency ? 1.6 : 1) * spec.brake : gas ? spec.acc : -0.98
     const speed = clamp(c.speed + accel * dt, 0, spec.max)
     const meters = Math.min(job.meters, c.meters + speed * dt)
-    const side = clamp(c.side + steer * dt * Math.min(speed * 0.38, 1.65), -1.25, 1.25)
+    // Ease back toward the clear lane after lateral input. At a standstill
+    // the truck cannot slide sideways, even when a direction key is held.
+    const shift = dt * Math.min(speed * 0.38, 1.65)
+    const side = steer ? clamp(c.side + steer * shift, -1.25, 1.25) : c.side - clamp(c.side, -shift, shift)
     const pose = roadPose(job, meters, side)
     if (speed && blocked?.(...pose)) {
       impact(speed)

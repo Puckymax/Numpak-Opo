@@ -1,4 +1,4 @@
-import { hauls, loadTime, unloadTime, dynamics } from './freight.mjs'
+import { hauls, freightPay, loadTime, unloadTime, dynamics } from './freight.mjs'
 import { rupiah } from './economy.mjs'
 import { clockText } from './shift.mjs'
 
@@ -33,7 +33,7 @@ export function freightBoard({ service, account, dialog, close, begin, back, can
     show(
       'Pengiriman barang',
       `${banner('Pilih rute', '5 kontrak truk')}
- <div class="offers">${hauls.map((j) => `<button class="offer" data-haul="${j.id}"><span>${j.from} → ${j.to}<small>${truck(j)} · ${j.goods} · ${tons(j)}</small></span><span><small>${format(j.meters)}</small>≤ ${rupiah(j.base + 35000)} ›</span></button>`).join('')}</div>
+ <div class="offers">${hauls.map((j) => `<button class="offer" data-haul="${j.id}"><span>${j.from} → ${j.to}<small>${truck(j)} · ${j.goods} · ${tons(j)}</small></span><span><small>${format(j.meters)}</small>${rupiah(freightPay(j, 0, 0).total)} ›</span></button>`).join('')}</div>
  ${rates}<button class="shiftAction" id="haulBack">Semua pekerjaan</button>`,
     )
     $('#haulBack').onclick = back
@@ -97,13 +97,13 @@ export function freightHud(c, write) {
   const brake = left <= speed ** 2 / (2 * dynamics(job.tons).brake) + speed * 0.48 + 4
   const hint =
     phase === 'pickup'
-      ? 'B · Ketuk untuk memuat'
+      ? 'B · Muat barang'
       : phase === 'loading'
         ? 'Memuat · ' + Math.floor((elapsed / loadTime) * 100) + '%'
         : phase === 'unloading'
           ? 'Bongkar · ' + Math.floor((elapsed / unloadTime) * 100) + '%'
           : ready
-            ? 'B · Ketuk untuk bongkar'
+            ? 'B · Bongkar barang'
             : brake
               ? 'Rem sekarang · S / ▼'
               : speed < 0.1
@@ -114,6 +114,8 @@ export function freightHud(c, write) {
     phase === 'pickup' || phase === 'loading' ? 'Gudang ' + job.from : job.to + ' · ' + format(left),
   )
   write('#fare span', job.goods + ' · ' + (100 - c.damage) + '% · ' + clockText(c.time))
+  $('#fare').classList.toggle('late', c.time > job.limit)
+  $('#fare').style.setProperty('--delivery', (100 * meters) / job.meters + '%')
   write('#fare small', hint)
   $('#fare').classList.toggle('ready', ready)
   $('#fare').classList.toggle('braking', phase === 'drive' && brake && !ready)

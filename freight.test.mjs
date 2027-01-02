@@ -119,3 +119,16 @@ test('Invalid order, duration, condition or tariff cannot overwrite a valid wall
     assert.equal(db.getItem(walletKey), saved)
   }
 })
+
+test('Steering stays within a lane, returns to center on release and stops with the truck', () => {
+  const { service } = setup()
+  load(service, hauls[2])
+  service.advance(1, 0, 1)
+  assert.equal(service.current.side, 0)
+  for (let i = 0; i < 100; i++) service.advance(0.05, 1, 1)
+  assert.equal(service.current.side, 1.25)
+  for (let i = 0; i < 20; i++) service.advance(0.05, 1, 0)
+  assert.equal(service.current.side, 0)
+  for (let i = 0; i < 20; i++) service.advance(0.05, 1, -1)
+  assert.equal(service.current.side, -1.25)
+})

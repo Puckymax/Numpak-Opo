@@ -15,8 +15,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 Garasi **G** menyediakan Truk Boks dan Truk Bak untuk perjalanan bebas. Gunakan **T** untuk melihat model 360° dan **C** untuk berpindah ke kabin. Keduanya memakai rekaman mesin, roda dan klakson truk tangki yang sudah tersedia. Pengiriman tersedia di kode sumber. HTML unduhan masih di 4G.
 
 1. Pilih **4 → Pengiriman barang · Truk**, rute lalu **Ke gudang**. Tekan **B** atau ketuk panel pengiriman untuk memuat. Excavator otomatis mengisi bak pasir atau kerikil.
-2. Tahan **W / ▲** untuk maju dan **S / ▼** untuk mengerem. Selama kontrak, kemudi mengikuti jalur di radar. **A/D** atau panah samping menggeser posisi truk di jalur. Beban lebih berat memperlambat akselerasi dan memperpanjang pengereman.
+2. Tahan **W / ▲** untuk maju dan **S / ▼** untuk mengerem. Selama kontrak, kemudi mengikuti jalur di radar. **A/D** atau panah samping menggeser posisi truk hingga 1,25 m. Lepaskan untuk kembali ke tengah jalur. Beban lebih berat memperlambat akselerasi dan memperpanjang pengereman.
 3. Rem saat petunjuk muncul. Berhenti dalam 6 meter terakhir lalu tekan **B** atau ketuk panel untuk membongkar. Upah masuk sekali setelah bongkar selesai. **4** atau tombol Pekerjaan membuka status dan pembatalan tanpa bayaran.
+
+Saat bongkar muat, ikuti bilah progres di panel. Palet bergerak melalui pintu belakang truk boks. Bak truk terangkat untuk menumpahkan pasir atau kerikil di depot.
 
 Upah dasar ditambah Rp200 per persen kondisi dan Rp15.000 jika selesai tepat waktu. Benturan pada kecepatan mulai 2 m/dtk mengurangi kondisi 10 poin, mulai 7 m/dtk mengurangi 20 poin. Menabrak batas akhir gudang juga dapat merusak barang. Gunakan versi 4H atau lebih baru untuk membaca transaksi truk.
 
@@ -859,8 +861,8 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | H | Beralih peran di bus atau kereta, atau nyalakan sirene damkar |
 | E | Turun atau pesan turun dari angkutan umum |
 | N | Pilih stasiun dan peran di Batara Kresna |
-| 4 | Becak, sopir BST, masinis, ojek, kurir, damkar, operator alat berat dan dompet bersama |
-| B | Jemput atau antar penumpang, ambil atau antar paket, semprot air damkar, gali atau tuang material |
+| 4 | Becak, sopir BST, masinis, ojek, kurir, damkar, operator alat berat, pengiriman truk dan dompet bersama |
+| B | Jemput atau antar penumpang, ambil atau antar paket, semprot air damkar, gali atau tuang material, muat atau bongkar truk |
 | T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari 12 kendaraan |
 | M | Peta, pilih ruas, stasiun, stadion, Keraton, alun-alun atau Pasar Gede |

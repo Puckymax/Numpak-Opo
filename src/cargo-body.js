@@ -48,9 +48,48 @@ export function cargoBody(g, tipper, parts, { put, box, egg, label }) {
         rock,
       )
     }
-    parts.cargo = (level, open, id) => {
+    // The cascade shares the bulk material and disappears with the job.
+    const spill = group(g, 0, 0, 0)
+    const heap = group(spill, 0, 0, 5.48)
+    egg(heap, fill, 0, 0, 0, 1.72, 1.28, 1.49, new T.DodecahedronGeometry(1, 2))
+    for (let i = 0; i < 65; i++) {
+      const r = Math.sqrt(i / 65)
+      egg(
+        heap,
+        fill,
+        1.66 * r * Math.sin(i * 7),
+        1.21 * Math.sqrt(1 - r * r),
+        1.51 * r * Math.cos(i * 7),
+        0.19,
+        0.18,
+        0.17,
+        rock,
+      )
+    }
+    batch(heap)
+    const gravel = Array.from({ length: 55 }, () => egg(spill, fill, 0, 0, 0, 0.14, 0.15, 0.13, rock))
+    parts.cargo = (level, open, id, unloading = 0) => {
+      spill.visible = unloading > 0
+      if (spill.visible) {
+        const dumped = T.MathUtils.smoothstep(unloading, 0.25, 0.89)
+        heap.visible = dumped > 0
+        heap.scale.setScalar(Math.cbrt(dumped))
+        gravel.forEach((o, i) => {
+          const t = (unloading - 0.24 - i * 0.009) * 6.8
+          o.visible = t >= 0 && t < 1
+          if (o.visible) {
+            o.position.set(
+              0.94 * Math.sin(i * 12),
+              1.52 + 0.36 * Math.sin(i * 5) ** 2 - 1.91 * t * t,
+              3.82 + t * (1.36 + 0.42 * Math.cos(i)),
+            )
+            o.rotation.x = i + t * 9
+          }
+        })
+      }
       goods.visible = level > 0
-      goods.scale.y = level
+      goods.scale.y = unloading ? Math.sqrt(level) : level
+      goods.scale.z = unloading ? Math.sqrt(level) : 1
       fill.color.setHex(id === 2 ? 0xe3b36c : 0x83858a)
       bed.rotation.x = open * 0.52
       gate.rotation.x = -open * 1.13
@@ -72,19 +111,34 @@ export function cargoBody(g, tipper, parts, { put, box, egg, label }) {
       label(door, s < 0 ? 'SOLO' : 'KARGO', -s * 0.6, 1.56, 0.122, 0.95, 0.32, '#043e49')
       batch(door)
     }
-    for (const x of [-0.54, 0.54])
-      for (let i = 0; i < 4; i++)
+    // Slide rigid rows in one at a time on the tail lift. Reverse at delivery.
+    const pallets = Array.from({ length: 4 }, (_, i) => {
+      const row = group(goods, 0, 0, 0)
+      box(row, 0x806449, 0, 0.04, 0, 2.13, 0.08, 1.13)
+      for (const x of [-0.54, 0.54])
         for (let n = 0; n < 3; n++) {
-          const z = -4.2 + i * 1.16,
-            y = 0.37 + n * 0.74
-          box(goods, (i + n) % 2 ? 0xb8814f : 0xd4a26e, x, y, z, 1.04, 0.72, 1.13, 0.022)
-          box(goods, 0xf9d394, x, y, z, 0.12, 0.728, 1.145)
-          box(goods, 0xfff4dd, x + 0.24, y + 0.07, z + 0.57, 0.22, 0.145, 0.01)
+          const y = 0.44 + n * 0.72
+          box(row, (i + n) % 2 ? 0xb8814f : 0xd4a26e, x, y, 0, 1.04, 0.691, 1.13, 0.022)
+          box(row, 0xf9d394, x, y, 0, 0.12, 0.706, 1.145)
+          box(row, 0xfff4dd, x + 0.24, y + 0.07, 0.57, 0.22, 0.145, 0.01)
         }
+      batch(row)
+      return row
+    })
+    const lift = group(bed, 0, 0.08, 0)
+    box(lift, dark, 0, 0, 1.45, 2.23, 0.1, 2.92)
+    for (const side of [-1, 1]) box(lift, amber, side * 1.07, 0.054, 1.45, 0.075, 0.02, 2.9)
+    batch(lift)
     parts.cargo = (level, open) => {
+      lift.visible = open > 0
+      lift.rotation.x = ((1 - open) * Math.PI) / 2
+      lift.scale.z = open
       goods.visible = level > 0
-      goods.scale.z = level
-      goods.position.z = -4.83 * (1 - level)
+      pallets.forEach((row, i) => {
+        const t = level * 4 - i
+        row.visible = t > 0
+        row.position.z = T.MathUtils.lerp(2.15, -4.2 + i * 1.16, T.MathUtils.smoothstep(t, 0, 1))
+      })
       doors.forEach((door, i) => (door.rotation.y = (i ? 1 : -1) * open * 1.91))
     }
   }

@@ -55,7 +55,7 @@ function depot(scene, finish) {
     0,
   )
   cone.rotation.x = Math.PI
-  return { root, shed, marker }
+  return { root, shed, marker, paint }
 }
 function makeLoader(parent) {
   const { g, parts } = vehicle(5)
@@ -120,6 +120,8 @@ export function freightView(scene, vehicles) {
       finish ??= depot(scene, true)
       place(start, job, 0, job.id === 1 ? 1 : -1)
       place(finish, job, job.meters, -1)
+      finish.paint.position.z = 3
+      finish.paint.scale.z = 1.48
       loader ??= group(start.root)
       loader.visible = loose
       if (loose) animateLoader ??= makeLoader(loader)
@@ -138,6 +140,6 @@ export function freightView(scene, vehicles) {
     const level = (loose ? ease(t, 0.68, 0.87) : ease(t, 0.2, 0.82)) * (1 - ease(u, 0.22, 0.84))
     const cycle = loose ? u : loading ? t : u
     const open = ease(cycle, 0, loose ? 0.47 : 0.21) * (1 - ease(cycle, 0.79, 1))
-    vehicles[job.truck].parts.cargo(level, open, job.id)
+    vehicles[job.truck].parts.cargo(level, open, job.id, u)
   }
 }

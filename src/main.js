@@ -2232,11 +2232,13 @@ async function main() {
     driver.visible = mode === 1 && id !== 0 && id !== 9 && !motorcycle && !truck
     if (freight.current && mode === 0 && freight.current.phase !== 'drive') {
       const c = freight.current
-      const side = c.job.id === 1 ? -1 : 1
-      const yaw = angle + az + side * .56
+      const side = c.job.id === 1 && c.phase !== 'unloading' ? -1 : 1
+      const yaw = angle + az + side * (c.phase === 'unloading' ? .83 : .56)
       const dist = Math.max(13.8, 5.9 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect)) * zoom
       const pitch = clamp(el + .1, .12, 1.35)
-      const u = x - side * 1.8 * cos(angle), v = z + side * 1.8 * sin(angle)
+      const rear = c.phase === 'unloading' ? 1.45 : 0
+      const u = x - side * 1.8 * cos(angle) + rear * sin(angle)
+      const v = z + side * 1.8 * sin(angle) + rear * cos(angle)
       cam.position.set(u + sin(yaw) * dist * cos(pitch), 2 + dist * sin(pitch), v + cos(yaw) * dist * cos(pitch))
       cam.lookAt(u, 2, v)
       return
@@ -2474,7 +2476,7 @@ async function main() {
     const brake = c.speed < velocity || gas < 0 || keys[' ']
     velocity = c.speed
     if (mode === 0 && !drag && velocity > 1) az *= Math.exp(-dt*3)
-    animateRoad(dt, brake, velocity)
+    animateRoad(dt, brake)
   }
   function driveRoad(dt) {
     const [, max, acc, base, r] = fleet[id]
@@ -2526,9 +2528,9 @@ async function main() {
       x = u
       z = v
     }
-    animateRoad(dt, brake, speed)
+    animateRoad(dt, brake)
   }
-  function animateRoad(dt, brake, speed) {
+  function animateRoad(dt, brake) {
     player.wheels.forEach(
       (w) =>
         (w.rotation.x -=
