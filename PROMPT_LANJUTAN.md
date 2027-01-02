@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 4179c75 • Peta cahaya lokal, penerangan otomatis dan kelompok pijar 5B.
 - 2db7bf5 • Penutup regresi umum 5A dan kamera uji kota.
 - b2038e0 • Regresi jam dan dompet.
 - 5b7b9ab • HTML 5A dan galeri waktu.
@@ -650,7 +651,8 @@ TITIK LANJUT 4E • KURIR
 
 TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 - src/night.mjs dan src/city-lights.js mengatur cahaya menurut elevasi, hujan dan jam visual. Lampu mengikuti posisi model. Peta intensitas lokal empat kanal dan satu kelompok pijar, tanpa menambah sumber bayangan dinamis. Pertahankan seed dekorasi dan area tabrakan.
-- Build dan OFFLINE=1 node --test *.test.mjs lulus 159 tes. SOLAR=city SHOTS=screenshots/city5b node journey.mjs lulus di Chromium. Sebelas tampilan ditinjau. Perbaiki pantulan hujan, keterbacaan papan arah dan sorot bangunan. Uji empat tingkat grafis dan HTML offline sebelum rilis.
+- Build dan OFFLINE=1 node --test *.test.mjs lulus 159 tes. SOLAR=city SHOTS=screenshots/city5b node journey.mjs lulus di Chromium. Sebelas tampilan awal ditinjau.
+- Papan arah, pohon, sorot Keraton dan Balapan disesuaikan. Pantulan lampu memakai sudut pandang, kekasaran dan riak pada jalan dan trotoar basah. SOLAR=city lulus lagi dengan 13 gambar di docs/verifikasi/lampu-5b. Uji memastikan 966 pijar dalam satu kelompok, padam siang, menyala senja, toko dan rumah meredup dini hari. Pemain dan dompet tidak berubah. SOLAR=quick awal lulus Low hingga Ultra, satu panggilan render tambahan saat malam. Selesaikan verifikasi build akhir dan salin HTML sebelum rilis.
 
 TITIK LANJUT 5A • WAKTU DAN MATAHARI
 - src/solar.mjs • Jam visual terpisah dari jam pekerjaan dan kalender 4I, proyeksi +X timur dan +Z selatan sesuai batara.py. Deklinasi dan persamaan waktu pendekatan NOAA. Build dan OFFLINE=1 node --test *.test.mjs lulus 156 tes termasuk ekuinoks, kedua solstis, tahun kabisat, simpan dan jeda. Sumber perhitungan NOAA tercantum di README.

@@ -14,6 +14,12 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Tekan **5 → Malam** dan terapkan pilihan jam. Coba juga senja dengan laju **120×**. Lampu di Slamet Riyadi, City Walk, Keraton, Pasar Gede, Manahan, The Heritage Palace dan sejumlah stasiun mengikuti ketinggian matahari. Saat hujan lampu mulai menyala lebih awal. Lampu etalase dan jendela meredup larut malam. Jadwal dan intensitas merupakan simulasi.
 
+[Galeri malam dan cara menguji 5B](docs/verifikasi/lampu-5b) · [Pasar Gede](docs/verifikasi/lampu-5b/pasar-gede.jpg) · [Keraton](docs/verifikasi/lampu-5b/keraton.jpg) · [Hujan di Ngarsopuro](docs/verifikasi/lampu-5b/hujan-ngarsopuro.jpg)
+
+![Jalan Slamet Riyadi pukul 21.00](docs/verifikasi/lampu-5b/malam.jpg)
+
+Warna pantulan mengikuti sumber cahaya di sekitar permukaan basah. Arah pandang, kekasaran dan riak hujan memengaruhi bentuknya. Peta cahaya lokal dan satu kelompok pijar menggantikan kebutuhan menghitung ratusan lampu dinamis per permukaan. Bayangan tiap lampu tidak dihitung secara terpisah.
+
 ## Tahap 5A • Waktu dan matahari di Solo
 
 [Galeri 20 tampilan dan hasil uji 5A](docs/verifikasi/waktu-5a)
@@ -811,7 +817,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Usulan 5B** • Nyalakan lampu jalan, pertokoan dan bangunan secara bertahap saat senja. Periksa visibilitas malam dan beban render di tiap tingkat grafis.
+**Usulan 5C** • Perluas pencahayaan kendaraan pada malam hari, terutama lampu depan dan belakang kendaraan lalu lintas. Jaga keterbacaan lampu rem, sein dan sinyal persimpangan.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

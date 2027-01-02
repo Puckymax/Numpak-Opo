@@ -3,10 +3,10 @@ import { lightLevels, lightField, fieldSize } from './night.mjs'
 
 // Channel, pool radius (m), relative power and halo size (m).
 const types = {
-  road: [0, 23, 0.98, 2.8],
+  road: [0, 13, 0.98, 2.8],
   hall: [0, 8, 0.65, 1.2],
   lantern: [1, 12, 0.8, 2.1],
-  wash: [1, 9, 0.92, 0],
+  wash: [1, 9, 0.58, 0],
   bulb: [2, 5.2, 0.58, 0.62],
   shop: [2, 6.6, 0.85, 0.94],
   market: [3, 7, 0.95, 1.12],
@@ -66,6 +66,7 @@ function halos(sources, levels, mist) {
       }`,
   })
   const mesh = new T.Mesh(geometry, material)
+  mesh.name = 'Lampu Kota Solo'
   mesh.frustumCulled = false
   mesh.renderOrder = 3
   return mesh
@@ -73,14 +74,53 @@ function halos(sources, levels, mist) {
 
 const spill = `
   vec2 offset=cityPos.xz-cityOrigin;
-  float fade=1.-smoothstep(84.,124.,max(abs(offset.x),abs(offset.y)));
+  // Leave room for the 32 m cache shift. Fade in camera space so a
+  // recenter never changes the brightness of a lamp still in view.
+  vec2 eyeOffset=cameraPosition.xz-cityOrigin;
+  float fade=1.-smoothstep(64.,94.,length(offset-eyeOffset));
   if(fade>0. && cityPos.y<13.){
     vec4 energy=texture2D(cityField,offset/${fieldSize}.+.5);
-    vec3 street=energy.r*vec3(1.,.78,.51)+energy.g*vec3(1.,.53,.21);
+    vec3 street=sqrt(energy.r)*vec3(1.,.78,.51)+energy.g*vec3(1.,.53,.21);
     vec3 shop=energy.b*vec3(1.,.55,.24)+energy.a*vec3(.73,.88,1.);
     vec3 light=street*levels.x*(1.-smoothstep(4.,13.,cityPos.y))
               +shop*levels.y*(1.-smoothstep(1.5,4.5,cityPos.y));
-    outgoingLight+=diffuseColor.rgb*light*fade*1.25;
+    vec3 worldN=transpose(mat3(viewMatrix))*normal;
+    float response=.68+.57*max(worldN.y,0.);
+    outgoingLight+=diffuseColor.rgb*light*fade*response;
+  }
+`
+
+// Project the reflected view onto the typical lamp and awning heights.
+// The wet-surface shader has already perturbed the normal with rain ripples.
+// Sample only wet nearby ground and fade before the field cache boundary.
+const reflections = `
+  if(levels.w>0. && fade>0. && cameraPosition.y>cityPos.y){
+    vec3 incident=normalize(cityPos-cameraPosition);
+    vec3 ripple=transpose(mat3(viewMatrix))*normal;
+    vec3 mirror=normalize(mix(vec3(0.,1.,0.),ripple,.32));
+    vec3 ray=reflect(incident,mirror);
+    float gloss=1.-smoothstep(.08,.49,roughnessFactor);
+    float shine=levels.w*(.08+.92*gloss)*smoothstep(.025,.13,ray.y);
+    if(shine>.002){
+      vec2 slope=ray.xz/max(.05,ray.y);
+      vec3 spec=vec3(0.);
+      // Break up the reflected streak with fixed grain in road space.
+      float grain=fract(52.982*fract(dot(floor(cityPos.xz*24.),vec2(.06711,.00584))));
+      for(int i=0;i<4;i++){
+        float h=5.+1.5*(float(i)+grain);
+        vec2 hit=offset+slope*h;
+        float edge=1.-smoothstep(64.,94.,length(hit-eyeOffset));
+        vec2 energy=texture2D(cityField,hit/${fieldSize}.+.5).rg;
+        vec2 peak=pow(energy,vec2(10.,6.));
+        spec+=edge*(vec3(1.,.72,.38)*peak.x+vec3(1.,.42,.12)*peak.y);
+      }
+      vec2 shopHit=offset+slope*2.7;
+      vec2 retail=texture2D(cityField,shopHit/${fieldSize}.+.5).ba;
+      float shopEdge=1.-smoothstep(64.,94.,length(shopHit-eyeOffset));
+      vec3 signs=vec3(1.,.54,.23)*retail.x+vec3(.58,.84,1.)*retail.y;
+      float fresnel=.18+.82*pow(1.-clamp(dot(-incident,mirror),0.,1.),4.);
+      outgoingLight+=shine*fresnel*(spec*levels.x*1.65+signs*shopEdge*levels.y*.9);
+    }
   }
 `
 
@@ -90,7 +130,8 @@ const windows = `
   vec2 bay=vMapUv*vec2(2.,1.);
   vec2 px=fract(bay)*vec2(256.,512.);
   float seed=fract(dot(floor(bay),vec2(.75488,.56984))+planeSeed);
-  float lit=smoothstep(.44,.52,seed);
+  float threshold=.83-.39*levels.z;
+  float lit=smoothstep(threshold,threshold+.08,seed);
   float mask=step(abs(px.x-128.),frame.x)*step(5.,abs(px.x-128.))
             *step(frame.y,px.y)*step(px.y,frame.z)*step(5.,abs(px.y-frame.z+61.));
   vec3 tint=mix(vec3(1.,.5,.18),vec3(.76,.89,1.),smoothstep(.73,.97,seed));
@@ -172,9 +213,9 @@ export function cityLights(scene, world, climate) {
   scene.add(fixtures)
   const uniforms = { levels, cityOrigin: origin, cityField: { value: map } }
   const surfaces = new Set([
-    'avenueRoad',
     'asphalt',
-    'walk',
+    'canopy',
+    'trees',
     'paint',
     'kerb',
     'flat',
@@ -208,10 +249,24 @@ export function cityLights(scene, world, climate) {
     'pagelaran',
     'gladag',
     'gading',
+    'sunSeal',
     'westHall',
   ])
   for (const [key, material] of Object.entries(world.materials)) {
-    if (surfaces.has(key)) patch(material, uniforms, spill, 'pool')
+    if (key === 'avenueRoad' || key === 'walk') patch(material, uniforms, spill + reflections, 'wet')
+    else if (key.startsWith('guide'))
+      patch(material, uniforms, 'outgoingLight+=diffuseColor.rgb*levels.x*.43;', 'guide')
+    else if (key === 'pasarGlass')
+      patch(
+        material,
+        uniforms,
+        `
+        float glass=1.-smoothstep(.19,.29,diffuseColor.g);
+        outgoingLight+=vec3(1.,.52,.19)*glass*(.06+diffuseColor.g*1.2)*levels.x;
+      `,
+        'marketGlass',
+      )
+    else if (surfaces.has(key)) patch(material, uniforms, spill, 'pool')
     else if (/^b[0-5]$/.test(key)) {
       const frame = Number(key[1]) % 3 === 0 ? [117, 34, 500] : [77, 143, 409]
       patch(material, { ...uniforms, frame: { value: new T.Vector3(...frame) } }, windows, 'windows', true)

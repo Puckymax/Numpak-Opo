@@ -165,9 +165,24 @@ export async function cityViews(p, shots) {
     console.log(name, stats)
     if (shots) await p.screenshot({ path: shots + '/' + name + '.jpg', quality: 95 })
   }
+  const lights = () => p.evaluate(() => {
+    const batch = journey.scene.getObjectByName('Lampu Kota Solo')
+    const { x: street, y: shop, z: home } = batch.material.uniforms.levels.value
+    return { visible: batch.visible, street, shop, home, count: batch.geometry.instanceCount }
+  })
   await capture('siang', 720)
+  const day = await lights()
+  assert(!day.visible && day.count > 0 && !day.street && !day.shop && !day.home)
   await capture('senja', date.dusk + 8)
+  const dusk = await lights()
+  assert(dusk.visible && dusk.street > 0 && dusk.street < 1)
   await capture('malam', 1260)
+  const night = await lights()
+  assert(night.visible && night.street === 1 && night.home === 1 && night.shop === 1)
+  await capture('dini-hari', 60)
+  const late = await lights()
+  assert(late.street === night.street && late.shop < night.shop && late.home < night.home)
+  console.log('Lampu', { day, dusk, night, late })
   await p.addStyleTag({content:'body > :not(#game){visibility:hidden!important}'})
   await capture('slamet-riyadi', 1200, 'main', [171, -3, 2.1], [239, 0, 3.4])
   await capture('etalase', 1200, 'main', [166, -16, 1.67], [181, -24, 2.15])
@@ -177,6 +192,7 @@ export async function cityViews(p, shots) {
   await capture('balapan', 1200, 'balapanPoint', [18, 21, 2.6], [0, 2, 3.9])
   await capture('pasar-gede', 1200, 'pasarPoint', [2, -11, 2.7], [0, -40, 8])
   await p.keyboard.press('3')
+  await capture('hujan-ngarsopuro', 1200, 'main', [120, -3.8, 1.45], [163, 3, 2.8])
   await capture('hujan', 1200, 'main', [171, -3, 1.5], [239, 0, 3.4])
   assert.equal(await p.evaluate(() => journey.climate.moisture), 1)
   assert.deepEqual(await p.evaluate(() => [journey.state, journey.trips.account.data]), saved)

@@ -215,6 +215,7 @@ export function keraton(kit) {
     hall(21, 216, 58, 38)
     tower(51, 70)
     for (let i = 0; i < 14; i++) tree(...at(4 + i * 10, 183), 13 + Math.sin(i) * 3)
+    for (const x of [70, 78]) kit.lamp(point(x, 0.3, 38), 'wash')
     sign('keraton', 'KARATON SURAKARTA HADININGRAT', '#11354a', '#ffdc83', 63)
     for (const side of [-1, 1]) {
       const x = 74 + side * 16
