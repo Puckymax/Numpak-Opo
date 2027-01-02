@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- e3e96d8 • Uji pembelian, kendali sentuh, suspensi dan simpanan lintas motor.
 - dfb8ab4 • Galeri offline 16 moda dan foto Merapi 125.
 - f9c29bd • Model, panel digital, pengendara dan integrasi kendaraan 7B.
 - a888d2f • Enam rasio, campuran rekaman dan respons suspensi 7B.
@@ -732,7 +733,11 @@ TITIK LANJUT 7B • MOTOR TRAIL
 - Merapi 125, motor enduro dua tak orisinal, ID 13. Pondasi enam rasio, tarikan dan suspensi di src/trail-motion.mjs dan src/sfx.mjs. Tiga rekaman CR85 Olympia_94 704792 CC0 dari pustaka lokal, juga dipakai Motor Mberr. Klakson Motor Balap. OFFLINE=1 node --test trail.test.mjs bebek.test.mjs audio.test.mjs lulus 7 tes termasuk pemutaran 58 MP3 di Chromium.
 - Model src/trail.js, pengendara, panel digital, garasi, dealer Rp325.000, tangki 8 L RON 92/98. Tarikan per gigi, roda depan 21 dan belakang 18 inci serta suspensi responsif. Harga dan ID lama 0–12 dipertahankan. Ojek dan kurir tetap memakai pinjaman Matic saat Trail aktif.
 - MODELS=13 SHOTS=screenshots/7b/studio node fleet-studio.mjs lulus di Chromium. Dua gambar diperiksa di docs/armada. Studio terisolasi menghasilkan 37 panggilan gambar dan 66.572 segitiga. OFFLINE=1 node --test *.test.mjs lulus 257 tes pada integrasi awal.
-- Lanjutkan pengujian permainan, pembelian, SPBU, layar sentuh, galeri, regresi dan HTML mandiri. Unduhan masih 7A.
+- Galeri 7B • node gallery/build.mjs dan node gallery/check.mjs lulus. Berkas docs/armada/Galeri-Armada.html memuat 16 moda, 32 foto, 36 tombol, 29 rekaman unik. Empat ukuran layar diuji tanpa jaringan. Lihat docs/verifikasi/trail-7b.
+- TRAIL=pc dan TRAIL=touch node journey.mjs lulus. Setelah pembelian, perjalanan, pembatalan dan pengisian 1 L RON 92, muat ulang memulihkan saldo Rp57.000, BBM ID 12 sebanyak 2.220 ml dan ID 13 sebanyak 5.784 ml. Rem dan akselerasi menggerakkan suspensi. Pengambilan gambar dealer memakai renderStudio saat inspeksi.
+- OFFLINE=1 TRAIL_ONLY=1 node smoke.mjs lulus. HUD dan panel menunjukkan gigi 2 saat 37 km/jam. OFFLINE=1 TRAIL_ONLY=dealer lulus dengan empat ukuran dan pembelian sampai saldo nol. Lihat docs/verifikasi/trail-7b.
+- OFFLINE=1 TRAIL_ONLY=panel node smoke.mjs lulus setelah kamera potret disesuaikan. Gambar 320 × 568, 390 × 780 dan 780 × 390 ditinjau. OFFLINE=1 node --test *.test.mjs lulus 257 tes. SOLAR=audit-map, audit-park, audit-courier lulus. Uji fisik belum dilakukan.
+- Periksa regresi 6, HTML dan catatan rilis. Unduhan gim masih 7A.
 
 TITIK LANJUT 7A • MOTOR BEBEK
 - ID 12, gigi simulasi berpindah pada 21, 40 dan 63 km/jam. src/sfx.mjs mencampur cuplikan single0 dan single1 dari richwise 361407, CC0. Rekaman asli motor satu silinder tanpa konfirmasi model. Klakson memakai klakson-matic. node --test bebek.test.mjs audio.test.mjs lulus 3 tes, 58 MP3 diputar tanpa kesalahan. Model Laras 110, posisi pengendara, garasi, studio, dealer Rp95.000 dan BBM 4,2 L sudah terpasang. ID lama dipertahankan.
@@ -1359,7 +1364,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TITIK LANJUT 7A dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4J di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TITIK LANJUT 7B dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4J di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 

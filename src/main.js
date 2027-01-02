@@ -2635,8 +2635,10 @@ async function main() {
       else if (motorcycle) {
         cam.position.set(0, id === 13 ? 1.527 : 1.424, 0.184).applyQuaternion(model.quaternion).add(model.position)
       } else cam.position.set(x, h, z)
+      // Keep the digital cluster above the fuel button on short portrait screens.
+      const tilt = id === 13 && cam.aspect < 1 ? clamp(370 / innerHeight - .385, .055, .225) : 0
       cam.rotation.set(
-        (id === 9 ? 0.135 : motorcycle || truck ? -0.067 : id === 0 ? 0.067 : 0.11) - el * 0.62,
+        (id === 9 ? 0.135 : motorcycle || truck ? -0.067 : id === 0 ? 0.067 : 0.11) - el * 0.62 - tilt,
         angle + az,
         motorcycle ? model.rotation.z : 0,
         'YXZ',
