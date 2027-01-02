@@ -1,3 +1,4 @@
+import { lane as pumpLane, entry as pumpEntry } from './spbu.mjs'
 import { shopping } from './market-panel'
 import { orderMeal } from './warung-panel'
 import { weatherControls } from './weather-panel'
@@ -301,6 +302,7 @@ async function main() {
     [coach.g, ...train.cabins],
     world.warung,
     world.market,
+    world.spbu,
   )
   const illuminateCity = cityLights(scene, world, climate)
   const illuminateTraffic = npcOptics(scene, world, climate, traffic, cam, quality)
@@ -489,6 +491,7 @@ async function main() {
   // reach of the excavator arm separately from the tracks.
   function clipsShelter(u, v, yaw, i = id, swivel = vehicles[i].parts.base?.rotation.y) {
     const [, , , half, width] = fleet[i]
+    if (world.spbu.blocked(u,v,yaw,half,width)) return true
     if (world.market.near(u, v, 21)) {
       const n = Math.ceil(half / width)
       for (let j = -n; j <= n; j++) {
@@ -870,6 +873,12 @@ async function main() {
     for(const site of kartasuraStops) dot(site.at(0,0), '#ffdc82', full ? 33 : 4)
     dot(heritagePoint(...heritageArrival), '#ffdc82', full ? 23 : 4)
     dot(pasarPoint(...pasarArrival), '#ffdc82', full ? 16 : 4)
+    dot(world.spbu.at(0,0),'#ff4844',full?22:5)
+    if (!full && world.spbu.near(x,z,85)) {
+      c.font='bold 10px Arial'
+      c.fillStyle='#fff'
+      c.fillText('SPBU', world.spbu.x+7, world.spbu.z)
+    }
     dot(balapanPoint(0, 0), '#ffedd3', full ? 16 : 4)
     for (const platform of train.platforms) dot(platform.center, '#ffedd3', full ? 15 : 4)
     for (const stop of busStops) dot(waitingPoint(stop), '#f29843', full ? 10 : 4)
@@ -1669,6 +1678,16 @@ async function main() {
         '</div>',
     )
   }
+  function visitPump() {
+    close()
+    if (foot.active) select(id)
+    const s = world.spbu
+    spawn(...s.at(pumpLane,pumpEntry),s.b,-s.a)
+    el = .105
+    az = .19
+    zoom = id === 0 ? 1.32 : 1.1
+    toast('SPBU Manahan • Berhenti di jalur 01')
+  }
   function bigmap() {
     if (freight.current) return shipping.status()
     if (operator.current) return earthworks.status()
@@ -1701,7 +1720,7 @@ async function main() {
     if (line.role) return trainMenu()
     dialog(
       'Peta Solo',
-      '<canvas id="bigmap" width="' + overview.width / 4 + '" height="' + overview.height / 4 + '"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button class="yellow" id="goWarung">Warung Sari</button><button id="goMarket">Minimarket Laras</button><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
+      '<canvas id="bigmap" width="' + overview.width / 4 + '" height="' + overview.height / 4 + '"></canvas><div class="stations"><button id="purwosari" class="yellow">Stasiun Purwosari</button><button id="soloKota" class="yellow">Stasiun Solo Kota</button><button id="balapan" class="yellow">Stasiun Solo Balapan</button><button id="manahan" class="yellow">Stadion Manahan</button></div><p>Biru muda: rel Balapan • Merah: Batara Kresna • Krem: stasiun • Jingga: halte BST • Toska: pangkalan becak • Kuning: tujuan. Klik peta untuk pindah lokasi. Pindah lokasi membatalkan perjalanan aktif.</p><div class="row"><button>Sriwedari</button><button>Ngarsopuro</button><button>Gladag</button><button>Pasar Triwindu</button><button>Radya Pustaka</button><button>Danar Hadi</button><button>Pasar Pon</button><button>Zebra Cross</button><button>City Walk</button></div><div class="shortcuts"><button class="yellow" id="goWarung">Warung Sari</button><button id="goMarket">Minimarket Laras</button><button id="goSpbu">SPBU Manahan</button><button id="rank">Pangkalan becak Ngarsopuro</button><button id="platform">Peron terdekat</button><button id="returnCar">Kendaraan saya</button></div>',
     )
     $('#purwosari').onclick = () => {
       spawn(-2640, -898, 0, -1)
@@ -1811,6 +1830,7 @@ async function main() {
       close()
       goPlatform(index)
     }
+    $('#goSpbu').onclick = visitPump
     $('#goMarket').onclick = () => {
       close()
       onFoot(...world.market.at(0, -5), world.market.yaw)
@@ -2484,6 +2504,7 @@ async function main() {
     showOjek()
     showOrderMarker(clock, cam)
     showCourier(clock, cam)
+    world.spbu.show(cam.position.x,cam.position.z,climate.elevation)
     world.show(cam.position.x, cam.position.z, clock)
     showCabs(cam.position.x, cam.position.z)
     activity(clock, cam.position.x, cam.position.z, cam)

@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 1b9e1c8 • Fondasi konsumsi dan transaksi BBM.
 - 6c984be • Rilis Laras Mart 6C dan titik awal 6D.
 - ccf6a51 • Sumber HTML 6C, perincian Laras Mart, uji LOD dan HTML. Lihat git log untuk commit rilis.
 - 2b590c4 • Toko, kasir, pelanggan, antarmuka dan pengujian PC serta sentuh 6C.
@@ -686,7 +687,8 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 - Verifikasi akhir 5B • OFFLINE=1 node --test *.test.mjs lulus 159 tes. OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs lulus termasuk tombol 5, sentuh, rotasi, pergantian hari dan muat ulang. HTML disajikan Playwright tanpa jaringan. Perangkat fisik dan file:// belum diuji. SOLAR=quick TEST_DPR=.5 dengan QUALITY=low, medium, high dan ultra lulus lagi. Pada posisi awal 587 panggilan render siang dan 588 malam. SwiftShader 592 × 354, bukan angka FPS. Lihat galeri 26 tampilan di docs/verifikasi/lampu-5b. OFFLINE=1 TEST_DPR=.45 npm test lulus 158 tes dan regresi umum HTML 5B, 39 gambar sudah ditinjau. Salinan HTML di origin/main cocok dengan dist menurut cmp.
 
 TITIK LANJUT 6D • SPBU MANAHAN
-- Fondasi BBM di src/fuel.mjs dan src/economy.mjs. Tingkat tangki dalam ml per ID armada, harga simulasi per ml tetap. Validasi pengeluaran dari volume per jenis BBM. Pertahankan data v5 tanpa fuel dan cadangan lama. Tes dealer, warung, minimarket dan BBM lulus 23 pemeriksaan. Berikutnya model di tapak OSM way 329257083, kontrol, integrasi konsumsi, pengujian dan HTML.
+- Fondasi BBM di src/fuel.mjs dan src/economy.mjs. Tingkat tangki dalam ml per ID armada, harga simulasi per ml tetap. Validasi pengeluaran dari volume per jenis BBM. Pertahankan data v5 tanpa fuel dan cadangan lama. Tes dealer, warung, minimarket dan BBM lulus 23 pemeriksaan.
+- Model di tapak OSM way 329257083 (SPBU 44.571.21), penempatan perkiraan, jalur 01 di u = -1,55, akses peta dan kamera. Lihat src/spbu.mjs dan src/spbu-view.js. Build dan tes geometri lulus. Visual Chromium diperiksa siang dan malam. Berikutnya kontrol, integrasi konsumsi, pengujian dan HTML.
 
 TITIK LANJUT 6C • MINIMARKET
 - Fondasi v5 • src/groceries.mjs menetapkan sembilan SKU dan harga simulasi tetap. Jangan mengubah pasangan tersebut saat menambah produk. account.checkout memeriksa jumlah barang yang sudah dibayar dan saldo sebelum menulis groceries dan saldo sekaligus. Tidak mengubah meals, daily, riwayat atau garasi. Sembilan tes minimarket dan warung lulus.

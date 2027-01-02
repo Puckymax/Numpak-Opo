@@ -12,6 +12,8 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6D • SPBU Manahan
 
+Peta **M → SPBU Manahan** membawa kendaraan ke jalur 01 di dekat Jl. Mayor Jenderal MT. Haryono. Tapak mengikuti [OpenStreetMap way 329257083](https://www.openstreetmap.org/way/329257083) © kontributor OpenStreetMap. Arsitektur, tata pompa, petugas dan antrean motor merupakan interpretasi untuk gim.
+
 Fondasi BBM tersedia di kode sumber untuk sembilan kendaraan bermotor. Isi awal tangki 60%. Harga dan kapasitas merupakan simulasi. Data tangki dan biaya BBM memakai bagian `fuel` opsional di dompet v5. Jalankan `node --test fuel.test.mjs` untuk memeriksa transaksi, konsumsi dan bantuan darurat.
 
 ## Tahap 6C • Minimarket

@@ -190,6 +190,7 @@ export function neighbourhood(scene, world) {
   const market = world.market
   placeVisitor(market, 3.1, .71, 'serve', -Math.PI/2)
   for (const [i] of market.visitors.entries()) placeVisitor(market, i, 0, 'shopper')
+  for (const [u,d,theta] of world.spbu.staff) placeVisitor(world.spbu,u,d,'serve',theta)
   const fabric = [
     0xae4132, 0xe2b346, 0x497674, 0x263c55, 0xe2d5bb, 0x297d52, 0x842f3d, 0x35414c, 0x6286a2, 0xd17b41,
     0x51405c,
@@ -309,6 +310,7 @@ export function neighbourhood(scene, world) {
       )
         continue
       if (place === shop && !shop.near(cx, cz, 32)) continue
+      if (place === world.spbu && !place.near(cx,cz,62)) continue
       if (place === market && !market.near(cx, cz, 30)) continue
       const visit = job === 'shopper' ? market.visitors[X] : place === shop && job === 'walk' ? world.warung.visitor : null
       const run = job === 'run',
@@ -383,14 +385,15 @@ export function neighbourhood(scene, world) {
       const skin = [0xc48660, 0x9d5e3f, 0xd1a076, 0xb77551][id % 4],
         hair = [0x231d1b, 0x2e211a, 0x191819, 0x403329][id % 4]
       const vendor = job === 'stir' || job === 'pack'
-      const batik = !run && !vendor && (id < atCounter ? id % 3 === 2 : id % 4 === 1)
+      const uniform = place === world.spbu
+      const batik = !uniform && !run && !vendor && (id < atCounter ? id % 3 === 2 : id % 4 === 1)
       const printed = batik && sphere === closePeople
       const veil = [0xd9b79c, 0x923c51, 0x417675, 0xc68c4f, 0x495774][Math.floor(id / 5) % 5]
-      const shirt = batik
+      const shirt = uniform ? 0xdd1f26 : batik
           ? [0xc88e54, 0x79a9bb, 0xc56c54][Math.floor(id / 3) % 3]
           : fabric[id % fabric.length],
         pants = [0x25272d, 0x313e50, 0x594838][id % 3],
-        scarf = !run && id % 5 === 1
+        scarf = !uniform && !run && id % 5 === 1
       const hip = sit ? 0.627 : 0.91 + (run ? 0.078 : 0.033) * swing * swing,
         lean = run ? 0.13 : vendor ? 0.075 + 0.014 * idle : sit ? 0.062 : 0.026
       const head = hip + 0.657 + 0.009 * idle - (job === 'phone' ? 0.035 : 0)
@@ -498,7 +501,7 @@ export function neighbourhood(scene, world) {
       shape(skin, lean + 0.037, head, 0, 0.117, 0.15, 0.116)
       shape(scarf ? veil : hair, lean, head + 0.055, 0, 0.134, 0.127, 0.128)
       if (scarf) shape(veil, lean - 0.063, head - 0.061, 0, 0.115, 0.192, 0.165)
-      else if (run || id % 4 === 0) {
+      else if (uniform || run || id % 4 === 0) {
         shape(shirt, lean + 0.018, head + 0.11, 0, 0.154, 0.091, 0.139)
         shape(shirt, lean + 0.163, head + 0.082, 0, 0.114, 0.016, 0.132)
       }
@@ -506,7 +509,10 @@ export function neighbourhood(scene, world) {
         if (!scarf && !run && id % 4 !== 0) {
           for (const s of [-1, 1]) shape(hair, lean + 0.045, head + 0.086, s * 0.069, 0.091, 0.068, 0.068)
         }
-        if (vendor || job === 'serve') {
+        if (uniform) {
+          shape(0xe6e5da, lean+.146, hip+.34, 0,.035,.026,.2)
+          shape(0x2e3852, lean+.16, hip+.27, -.09,.022,.04,.053)
+        } else if (vendor || job === 'serve') {
           shape(vendor && id % 2 ? 0x884023 : 0x325e58, lean + 0.129, hip + 0.248, 0, 0.063, 0.23, 0.171)
           shape(0xe3c699, lean + 0.19, hip + 0.199, 0, 0.008, 0.049, 0.088)
         }

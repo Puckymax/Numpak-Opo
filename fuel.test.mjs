@@ -80,3 +80,18 @@ test('Tolak ledger rusak tanpa menimpa saldo', () => {
     assert.equal(store.get(walletKey), raw)
   }
 })
+
+import { lane, stationSite } from './src/spbu.mjs'
+test('Jalur 01 sejajar jalan, tolak pompa dari jalur sebelah dan arah terbalik',()=>{
+  const s=stationSite()
+  for(const [u,d] of [[lane,0],[lane,11.4],[4,0],[.5,6]]){
+    const [x,z]=s.at(u,d)
+    const [i,j]=s.local(x,z)
+    assert(Math.hypot(i-u,j-d)<1e-10)
+    assert.equal(s.bay(x,z,s.yaw)==='Isi BBM',d===0&&u===lane)
+    assert.notEqual(s.bay(x,z,s.yaw+Math.PI),'Isi BBM')
+  }
+  s.obstacles.push([1.75,0,.76,3.14])
+  assert(!s.blocked(...s.at(lane,0),s.yaw,4.3,1.31))
+  assert(s.blocked(...s.at(lane,0),s.yaw+1,4.3,1.31))
+})
