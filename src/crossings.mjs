@@ -26,7 +26,7 @@ export function makeCrossing(junction, mainAt, index, south = 8.1) {
     },
     update(dt, traffic, px, pz, radius) {
       elapsed += dt
-      const occupied = traffic.some((car) => !car.returnIn && Math.abs(car.X - X) / a < car.half + 1.8)
+      const occupied = traffic.some((car) => !car.branch && !car.returnIn && Math.abs(car.X - X) / a < car.half + 1.8)
       const dx = px - x,
         dz = pz - z
       const along = dx * a + dz * b,
@@ -46,7 +46,9 @@ export function makeCrossing(junction, mainAt, index, south = 8.1) {
         if (p.walking) p.s = p.dir * Math.min(limit, p.dir * p.s + dt * p.speed)
         if (p.dir * p.s < limit) done = false
       }
-      if (done && elapsed >= 35) {
+      const ready = done && elapsed >= 35
+      if (crossing.branch?.update(dt, ready && !hold, crossing.light, traffic, px, pz, radius)) return
+      if (ready && !(crossing.branch && hold)) {
         elapsed = 0
         for (const p of walkers) {
           p.dir *= -1
@@ -57,14 +59,15 @@ export function makeCrossing(junction, mainAt, index, south = 8.1) {
     // Drivers already beyond the stop line must clear the crossing.
     distance(car, room = Infinity) {
       const approach = (X - car.X) * Math.sign(car.spd)
-      const line = approach - (car.half + 3.6) * a
+      const line = approach - (car.half + 3.6) * a - (crossing.branch && car.spd < 0 ? 12 : 0)
       if (line < -0.001) return Infinity
       // Keep the rear bumper beyond the far edge, even on green. Both room
       // and approach are in map X units, while vehicle lengths are metres.
-      const exit = approach + (car.half + 2) * a
+      const exit = approach + (car.half + 2) * a + (crossing.branch && car.spd > 0 ? 16 : 0)
       return crossing.light || room < exit ? Math.max(0, line) : Infinity
     },
     blocks(px, pz, r) {
+      if (crossing.branch?.blocks(px, pz, r)) return true
       if (Math.abs(px - x) > 12) return false
       const dx = px - x,
         dz = pz - z

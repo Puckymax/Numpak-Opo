@@ -941,7 +941,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Setelah 6D** • Usulan 6E adalah persimpangan aktif di koridor Slamet Riyadi. Mulai dengan arus dari satu jalan samping, sein sebelum berbelok, prioritas penyeberang dan ruang berhenti untuk BST.
+**6E sedang dikembangkan** • Simpang Ngarsopuro dengan arus belok kiri dari Diponegoro. Jalankan `node --test junction.test.mjs` untuk menguji jalur, prioritas penyeberang, antrean, ruang BST dan fase sinyal.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

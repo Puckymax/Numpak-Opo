@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node --test fuel.test.mjs minimarket.test.mjs warung.test.mjs angkringan.test.mjs ambience.test.mjs forecast.test.mjs npc-lamps.test.mjs night.test.mjs solar.test.mjs dealer.test.mjs daily.test.mjs freight.test.mjs operator.test.mjs fire.test.mjs courier.test.mjs ojek.test.mjs economy.test.mjs batara.test.mjs performance.test.mjs camera.test.mjs exchange.test.mjs crossings.test.mjs riders.test.mjs transit.test.mjs foot.test.mjs bus.test.mjs ripples.test.mjs trembesi.test.mjs && node smoke.mjs",
+    "test": "node --test junction.test.mjs fuel.test.mjs minimarket.test.mjs warung.test.mjs angkringan.test.mjs ambience.test.mjs forecast.test.mjs npc-lamps.test.mjs night.test.mjs solar.test.mjs dealer.test.mjs daily.test.mjs freight.test.mjs operator.test.mjs fire.test.mjs courier.test.mjs ojek.test.mjs economy.test.mjs batara.test.mjs performance.test.mjs camera.test.mjs exchange.test.mjs crossings.test.mjs riders.test.mjs transit.test.mjs foot.test.mjs bus.test.mjs ripples.test.mjs trembesi.test.mjs && node smoke.mjs",
     "build": "node build.mjs",
     "start": "python3 -m http.server 3000 -b 0.0.0.0 -d dist"
   },
