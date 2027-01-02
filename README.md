@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 6I](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,52 MB, versi gim dari [`69dfd26`](https://github.com/Puckymax/Numpak-Opo/commit/69dfd260eeef0b92f8ad901c7283bf42bc5182eb)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 6J](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,52 MB, versi gim dari [`820b01c`](https://github.com/Puckymax/Numpak-Opo/commit/820b01cde5c24be20d9618d7e87d555d212f543b)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -23,6 +23,8 @@ Mobil dan motor NPC dapat menyalip lalu kembali di ruas kedua Jl. Slamet Riyadi 
 Coba saat bebas dari pekerjaan. Pilih pukul **08.00** di panel waktu (**5**), lalu buka **M → Jawa 4–Gambir Anom** dan biarkan kendaraan berhenti. Kamera menghadap ke arus yang datang dari belakang. Putar kamera untuk mengikuti kendaraan yang sudah lewat. Jika celah menutup atau ujung ruas terlalu dekat, pengemudi tetap di lajur baru.
 
 Saat berjalan kaki, pilih tujuan yang sama untuk mengamati jalan dari trotoar dengan kamera orang pertama. Tekan **C** untuk berganti kamera. Kendaraanmu tetap di tempat parkir. Saat berkendara, pintasan mencari ruang kosong di sekitar titik tujuan. Jika lajur penuh, coba lagi setelah arus bergerak.
+
+**Rilis 6J** • 249 tes otomatis lulus. Uji Chromium mencakup kedua ruas, pembatalan saat celah menutup, prioritas BST, pejalan kaki, antrean dan simpang saat hujan. Perjalanan dengan becak, kereta dan BST serta uji sepeda di City Walk juga lulus. HTML mandiri lulus pengujian tanpa jaringan dengan kontrol PC serta emulasi sentuh potret dan lanskap. Chromium Cloud memblokir pembukaan langsung melalui `file://`. Pengujian fisik iPhone 14 Pro masih tertunda.
 
 ## Tahap 6I • Kembali ke lajur asal
 
@@ -1027,7 +1029,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 6J** • Uji perpindahan lajur dan manuver kembali di ruas Jawa 4–Gambir Anom. Periksa geometri jalan, lokasi halte, penyeberangan dan simpang sebelum memilih ruas. Pertahankan perlindungan BST dan ulangi [pengujian 6H](docs/verifikasi/lajur-6h) serta [6I](docs/verifikasi/kembali-6i).
+**Setelah 6J** • Periksa perjalanan saat jam sibuk dengan misi aktif, kendaraan parkir dan pejalan kaki di kedua ruas. Bandingkan beban render dengan [hasil 6J](docs/verifikasi/jawa-6j) sebelum menambah armada Tahap 7.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

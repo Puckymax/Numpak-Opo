@@ -48,11 +48,14 @@ Jalankan `npm run build` lalu `npm start`. Jalankan perintah berikut di terminal
 
 ```sh
 OFFLINE=1 node --test *.test.mjs
+node journey.mjs
 SOLAR=jawa SHOTS=screenshots/6j/jawa node journey.mjs
 SOLAR=lanes SHOTS=screenshots/6j/danar node journey.mjs
 OFFLINE=1 JAWA_ONLY=1 TEST_DPR=1 SHOTS=screenshots/6j/touch node smoke.mjs
 OFFLINE=1 TEST_DPR=.42 SHOTS=screenshots/6j/mandiri node smoke.mjs
 node verify-offline.mjs docs/Numpak-Opo.html
 ```
+
+Pada tiga kamera, pengujian bayangan mencatat 242 panggilan dan 252.757 segitiga per kamera seperti pada 6I. Chromium memakai SwiftShader dengan profil Ultra dan ukuran render 196 × 396. Hasil ini tidak mengukur FPS perangkat fisik.
 
 Lihat juga [regresi koridor, simpang, kepadatan dan bayangan](../lajur-6h/#mengulang-pengujian) serta [pembanding Danar Hadi](../kembali-6i).

@@ -154,18 +154,24 @@ const control = `
     cycleInQueue(){
       // Same start and vehicle as M → City Walk with a car stopped just ahead.
       select(3)
-      spawn(...world.mainAt(264,-4.25))
+      const startPose=world.mainAt(264,-4.25)
+      spawn(...startPose)
       const car=traffic[0]
-      Object.assign(car,{X:266,offset:-4.25,spd:0})
+      // Start just outside the driveRoad collision radius. On the angled
+      // road X=266 puts the bicycle 28 cm inside the stopped car's collider.
+      const contact=fleet[3][4]+2.02
+      Object.assign(car,{X:264+(contact+.006)*startPose[2],offset:-4.25,spd:0})
       this.step(.1)
       const start=[x,z]
       keys={w:1}
+      const range=()=>Math.hypot(car.g.position.x-x,car.g.position.z-z)
+      const initial=range()
       this.step(.8)
       const stopped=Math.hypot(x-start[0],z-start[1])
       car.spd=7
       this.step(1.2)
       keys={}
-      return {stopped,travel:Math.hypot(x-start[0],z-start[1])}
+      return {contact,initial,stopped,travel:Math.hypot(x-start[0],z-start[1]),final:range()}
     },
     // Test driver only. Follow successive points via throttle, brake and
     // steering inputs, with a shorter look-ahead around the last roundabout.
@@ -2133,8 +2139,10 @@ try {
     assert((await p.evaluate(() => journey.walk(journey.train.platforms[4].at(2.52, 2.72), false))).deck)
     await shot('bst-platform')
     console.log('BST to rank and platform OK')
-    const { stopped, travel } = await p.evaluate(() => journey.cycleInQueue())
-    assert(stopped < 0.02 && travel > 1, JSON.stringify({ stopped, travel }))
+    const queue = await p.evaluate(() => journey.cycleInQueue())
+    console.log('City Walk', queue)
+    assert(queue.initial >= queue.contact && queue.initial < queue.contact + .02)
+    assert(queue.stopped < 0.02 && queue.travel > 1 && queue.final >= queue.contact)
     console.log('City Walk bicycle stops and starts again OK')
     assert.deepEqual(errors, [])
     console.log('journey OK')
