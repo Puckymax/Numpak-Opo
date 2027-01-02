@@ -19,6 +19,14 @@ const engines = {
 }
 const limit = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n))
 
+// Simulated four-speed centrifugal clutch. All callers supply m/s.
+export function bebekGear(speed) {
+  const kph = Math.abs(speed) * 3.6
+  return kph < .6 ? 0 : kph < 21 ? 1 : kph < 40 ? 2 : kph < 63 ? 3 : 4
+}
+
+const bebekBands = [0, 21, 40, 63, 105]
+
 // [clip name, gain, playback speed]. Interpolate adjacent takes as the engine revs.
 export function layers(id, speed, ratio, throttle, siren) {
   ratio = limit(ratio)
@@ -28,7 +36,17 @@ export function layers(id, speed, ratio, throttle, siren) {
   function add(name, gain, rate = 1) {
     if (gain > 0.001) mix.push([name, gain, rate])
   }
-  if (engines[id]) {
+  if (id === 12) {
+    // Blend the two CC0 single-cylinder takes in equal power. Keep a
+    // little idle under load, with a pitch drop after each upshift.
+    const gear = Math.max(1, bebekGear(speed))
+    const rev = limit(v * 3.6 / bebekBands[gear])
+    const load = throttle ? 1 : .48
+    const blend = limit((rev - .16) * load + (throttle ? .08 : 0), 0, .94)
+    add('single0', .44 * Math.sqrt(1 - blend), .88 + .59 * rev + .07 * load)
+    add('single1', .42 * Math.sqrt(blend), .72 + .63 * rev + .05 * load)
+    add('road', .115 * limit(v / 15), .81 + .4 * ratio)
+  } else if (engines[id]) {
     const [clips, points] = engines[id]
     const gear = id === 1 ? 0 : Math.min(5, Math.floor(ratio * 6))
     const rpm = limit(
@@ -93,7 +111,7 @@ export function prepareClip(buffer, oneShot) {
   return n / buffer.sampleRate
 }
 
-const horns = ['gt', 'matic', 'sport', 'sepeda', 'papan', 'exc', 'damkar', 'tangki', 'mberr', 'becak', 'tangki', 'tangki']
+const horns = ['gt', 'matic', 'sport', 'sepeda', 'papan', 'exc', 'damkar', 'tangki', 'mberr', 'becak', 'tangki', 'tangki', 'matic']
 export function hornClip(id) {
   const name = id === 'bus' ? 'bst' : id === 'rail' ? 'rel' : horns[id]
   return name && 'klakson-' + name

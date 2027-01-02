@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 7A • Motor Bebek
+
+Suara mesin memakai dua cuplikan [rekaman motor satu silinder oleh richwise](https://freesound.org/s/361407/) berlisensi CC0. Gim mencampur putaran rendah dan tinggi sesuai bukaan gas dan empat gigi simulasi. Model kendaraan dalam rekaman belum teridentifikasi. Klakson memakai rekaman Motor Matic. Lihat [kredit audio](assets/CREDITS.txt).
+
 ## Audit akhir Tahap 6
 
 [Galeri audit, hasil pengukuran dan cara mengulang uji](docs/verifikasi/audit-6)
@@ -1043,7 +1047,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 7 belum dimulai.** Usulan pertama adalah motor bebek dengan model, posisi pengendara dan rekaman mesin berlisensi. Pertahankan [uji jam sibuk Tahap 6](docs/verifikasi/audit-6) saat menambah armada.
+**Tahap 7A sedang dikerjakan.** Motor bebek dengan model, posisi pengendara dan rekaman mesin berlisensi. Pertahankan [uji jam sibuk Tahap 6](docs/verifikasi/audit-6) saat menambah armada.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

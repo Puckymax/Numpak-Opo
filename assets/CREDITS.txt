@@ -52,6 +52,9 @@ From https://github.com/Average-Alex/games/tree/5df411fbbbc4a064be8b3b9964b9802a
 r6-0 to r6-2 — Yamaha R6, bodhistone 855305
 cr85-0 to cr85-2 — Honda CR85, Olympia_94 704792
 single0, single1 — single cylinder motorcycle, richwise 361407
+Motor Bebek uses the two takes above, mixed by throttle and four simulated gears.
+Source https://freesound.org/s/361407/ (CC0). Exact make and model unverified.
+Its warning horn uses the same recording as Motor Matic.
 
 From https://github.com/reneodlt/civitas/blob/cd618f4cc77595e792501e7b234e2824c2c55064/packages/client/src/audio/CREDITS.md
 siren — Fire Truck Siren, contramundum 315758
