@@ -1337,6 +1337,7 @@ nav button { transition-property: color, background, transform; }
 }
 .trainLines { margin: 8px 0 18px; justify-content: center; }
 .trainLines button { flex: 1 1 110px; }
+#returnTrip[hidden] { display:none; }
 #returnTrip[aria-pressed="true"] { background: #ffcc28; color: #15232b; }
 #returnTrip[aria-pressed="true"]::before { content: '✓ '; }
 #railStops { margin: 14px 0; }
@@ -1587,4 +1588,54 @@ dialog:has(.bstJob) .heading { margin-bottom: 14px; }
   .bstJob .bill .saveInfo { grid-column:1; grid-row:5; margin:2px 0; }
   .bstJob .bill footer { grid-column:1; grid-row:6 / 8; }
   .bstJob .bill .income b { font-size:18px; }
+}
+
+/* Dinas masinis Batara Kresna */
+.jobLinks { display:flex; gap:8px; }
+.jobLinks button { flex:1; }
+#closeDoors[hidden] { display:none; }
+#closeDoors { background:#72ecd3; color:#102b35; }
+#closeDoors:disabled { background:#1b2837; color:#b5bdc4; }
+#cancelDuty, #endDuty { color:#ffb29a; }
+#cancelDuty { margin-top:8px; }
+.railJob .shiftHero { background:linear-gradient(105deg,#213757,#804444); }
+.railJob .shiftHero div { color:#ffe5a1; }
+.railJob .shiftHero > span { font-size:13px; }
+.railJob .coachArt { width:38%; }
+.railJob .receiptLine { font-size:20px; }
+.dutyRoutes { margin:12px 0; gap:6px; }
+.dutyRoutes button { flex:1; padding:0 3px; font-size:16px; height:40px; }
+.dutyStops { margin:14px 0; font:15px B; color:#cfdae7; line-height:1.4; }
+.dutyStops span { white-space:nowrap; }
+.dutyStops span + span:before { content:' › '; color:var(--y); white-space:normal; }
+.dutyStops .passed { color:#71e8ca; }
+@media (max-width:550px), (max-height:485px) {
+  .railJob .shiftHero strong { font-size:19px; }
+  .dutyRoutes { gap:4px; margin:8px 0; }
+  .dutyRoutes button { font-size:14px; height:37px; }
+  .dutyStops { margin:8px 0; font-size:13px; }
+  .railJob .shiftStats strong { font-size:16px; }
+  .railJob .receiptLine { font-size:18px; }
+}
+@media (max-width:365px), (max-height:485px) and (max-width:650px) {
+  .railJob .shiftHero strong { font-size:17px; }
+  .railJob .shiftHero > span { font-size:12px; }
+  .railJob .coachArt { width:33%; }
+  .railJob .shiftHero { padding:9px; }
+  .railJob .shiftHero div { font-size:11px; }
+  .railJob .shiftStats div:first-child { flex:1.35; }
+  .railJob .shiftStats strong { font-size:15px; }
+  .railJob .shiftInfo p { font-size:12px; }
+  #railJob span { font-size:11px; }
+  #railControls:has(#closeDoors:not([hidden])) { gap:3px; }
+  #railControls:has(#closeDoors:not([hidden])) button { padding:0 5px; }
+}
+@media (max-width:365px), (max-height:355px) and (min-width:550px) {
+  dialog:has(.railJob .shiftRoute) { padding:9px; max-height:96dvh; }
+  dialog:has(.railJob) .heading { margin-bottom:5px; }
+  .railJob .dutyRoutes { margin:5px 0; }
+  .railJob .dutyStops { margin:6px 0; font-size:12px; line-height:1.25; }
+  .railJob .shiftInfo p { margin:6px 0; }
+  .railJob .shiftStats div { padding:5px 2px; }
+  .railJob .shiftHero strong { margin:3px 0 0; }
 }

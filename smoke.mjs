@@ -20,7 +20,7 @@ async function run() {
     hasTouch: !process.env.AVENUE && !process.env.PURWOSARI_ONLY && !process.env.SOLO_KOTA_ONLY,
     deviceScaleFactor: Number(process.env.TEST_DPR || 1),
     viewport:
-      process.env.SHIFT_ONLY || process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
+      process.env.DUTY_ONLY || process.env.SHIFT_ONLY || process.env.BUS_ONLY || process.env.GRAPHICS_ONLY || process.env.PERF_ONLY || process.env.RADAR_ONLY
         ? { width: 390, height: 780 }
         : { width: 1360, height: 790 },
   })
@@ -42,7 +42,7 @@ async function run() {
       return 1
     }
   }
-  if (process.env.OFFLINE && (process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY)) {
+  if (process.env.OFFLINE && (process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY || process.env.SHIFT_ONLY || process.env.DUTY_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)
@@ -125,6 +125,62 @@ async function run() {
       selector,
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  if (process.env.DUTY_ONLY) {
+    await p.addStyleTag({content:'* { transition:none !important }'})
+    const press = async selector => {
+      await p.locator(selector).scrollIntoViewIfNeeded({timeout:9000})
+      await tap(selector)
+    }
+    await resize(393,793)
+    await step()
+    await press('#rail')
+    assert(await p.locator('#returnTrip').isHidden())
+    await press('[data-line=back]')
+    await press('[data-stop="1"]')
+    assert(await p.locator('#returnTrip').isHidden())
+    await press('[data-stop="0"]')
+    await press('#returnTrip')
+    await press('#railJob')
+    assert.match(await p.innerText('.shiftHero'),/Wonogiri ↔ Purwosari/)
+    await shot('balik')
+    await press('#close')
+    await press('#work')
+    await shot('pilihan')
+    await press('#jobRail')
+    await press('[data-contract=out]')
+    await press('[data-contract=outPP]')
+    assert.match(await p.innerText('.shiftStats'),/500.000/)
+    for (const [w,h] of [[320,568],[393,793],[793,393],[568,320]]) {
+      await resize(w,h)
+      assert(await p.locator('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth && d.scrollHeight<=d.clientHeight), 'dinas '+w)
+      await shot('rute-'+w)
+    }
+    await press('#dutyGo')
+    for (const [w,h] of [[568,320],[793,393],[320,568],[393,793]]) {
+      await resize(w,h)
+      await step()
+      await shot('hud-'+w)
+      const controls=await p.locator('#railControls').boundingBox()
+      assert(controls.x>=0 && controls.x+controls.width<=w,JSON.stringify(controls))
+      assert.match(await p.innerText('#shiftData'),/0.8 ruas/)
+      assert(await p.locator('#closeDoors').isDisabled())
+      assert(await p.locator('#alight').isHidden())
+    }
+    await press('#switchDuty')
+    await press('#cancelDuty')
+    await press('#resumeDuty')
+    await press('#cancelDuty')
+    await press('#endDuty')
+    await step()
+    assert(await p.locator('#closeDoors').isHidden())
+    assert(await p.locator('#alight').isVisible())
+    await press('#switchDuty')
+    await step()
+    assert.match(await p.innerText('#duty'),/PENUMPANG/)
+    assert.equal(await p.evaluate(()=>localStorage.getItem('numpak-opo:dompet:v2')),null)
+    assert.deepEqual(errors,[])
+    return
   }
   if (process.env.SHIFT_ONLY) {
     await p.addStyleTag({ content: '* { transition:none !important }' })

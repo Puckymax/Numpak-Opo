@@ -1,3 +1,4 @@
+import { railContracts } from './rail-duty.mjs'
 import { rupiah } from './economy.mjs'
 
 // A small vector illustration keeps the job board self-contained offline.
@@ -24,7 +25,7 @@ const illustration = `<svg viewBox="0 0 210 100" aria-hidden="true">
   <path stroke="#ffde71" stroke-width="3" d="M109 29 164 25"/>
   </g></svg>`
 
-export function jobBoard({ trips, dialog, close, begin, time, openBST }) {
+export function jobBoard({ trips, dialog, close, begin, time, openBST, openRail }) {
   const $ = (selector) => document.querySelector(selector)
   const { jobs, account } = trips
   const route = (job) => `${job.point.name} <b>→</b> ${job.end}`
@@ -56,6 +57,11 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST }) {
     const list = history
       ? account.data.history
           .map((item) => {
+            if (item.kind === 'rail') {
+              const c = railContracts[item.code]
+              return `<div class="offer"><div>${c.title}<small>Masinis · ${c.legs} ruas</small></div>
+                <div>+${rupiah(item.total)}<small><b>★ ${item.stars}</b></small></div></div>`
+            }
             if (item.kind === 'bst') return `<div class="offer"><div>BST 01 <b>→</b> Gladag<small>${item.passengers} penumpang · ${5-item.skipped.length} halte</small></div>
               <div>+${rupiah(item.total)}<small><b>★ ${item.stars}</b></small></div></div>`
             const job = jobs[item.job]
@@ -78,7 +84,7 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST }) {
             .join('')
     show(
       back ? 'Riwayat dompet' : 'Pekerjaan',
-      `${summary()}${back ? '' : '<button id="jobBST" class="bstLink"><b>BST 01</b> Shift sopir <span>Sriwedari → Gladag ›</span></button>'}
+      `${summary()}${back ? '' : '<div class="jobLinks"><button id="jobBST" class="bstLink"><b>BST 01</b> Sopir</button><button id="jobRail" class="bstLink"><b>KA</b> Masinis</button></div>'}
       ${back ? '' : `<h3 class="cabLabel">Becak Solo</h3><div class="jobTabs">${tabs}</div>`}
       <p>${history ? 'Lima perjalanan terakhir' : current ? 'Ikuti garis kuning. Berhenti dalam jarak 8 m lalu tekan B atau ketuk Antar.' : 'Pilih rute untuk langsung berangkat bersama penumpang dari pangkalan.'}</p>
       <div class="offers">${list}</div>
@@ -87,6 +93,7 @@ export function jobBoard({ trips, dialog, close, begin, time, openBST }) {
     )
     if (back) { $('#reportBack').onclick = back; return }
     $('#jobBST').onclick = openBST
+    $('#jobRail').onclick = openRail
     document.querySelectorAll('[data-pane]').forEach((b) => (b.onclick = () => board(+b.dataset.pane)))
     document.querySelectorAll('[data-job]').forEach((b) => (b.onclick = () => begin(jobs[+b.dataset.job])))
     if ($('#keepRide')) {

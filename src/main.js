@@ -1,3 +1,4 @@
+import { railJob } from './rail-job'
 import { bstJob } from './bst-job'
 import { clockText, shiftPay } from './shift.mjs'
 import { jobBoard } from './jobs'
@@ -808,6 +809,7 @@ async function main() {
   }
   const jobs = jobBoard({
     trips, dialog, close, time: () => clock, openBST: () => paidBus.overview(),
+    openRail: () => paidRail.overview(),
     begin(job) {
       if (trips.ride || job.point.ready > clock) return
       // Find space in the eastbound lane inside the normal pickup radius.
@@ -1068,7 +1070,19 @@ async function main() {
     }
   }
   $('#bus').onclick = busMenu
+  const paidRail = railJob({
+    line, trips, dialog, close, leave: alight,
+    history: back => jobs.board(2, back),
+    start(code) {
+      if (trips.current || bus.role || foot.taxi || foot.transition || !line.startDuty(code)) return
+      train.preferredLine = line.route
+      close()
+      rideTrain(firstDoor)
+    },
+  })
+  $('#closeDoors').onclick = () => line.closeDoors()
   function trainMenu() {
+    if (line.duty) return paidRail.overview()
     if (bus.role) return busMenu()
     if (foot.transition) return
     if (foot.taxi) return toast('Turun dari becak terlebih dahulu')
@@ -1103,9 +1117,12 @@ async function main() {
         <button id="ride"><strong>Naik sebagai penumpang</strong><small>Otomatis • C ganti kamera</small></button>
         <button class="yellow" id="drive"><strong>Jadi masinis</strong><small>W maju • S rem • Spasi rem darurat</small></button>
       </div>
+      <button class="bstLink" id="railJob"><b>KA</b> Dinas masinis <span>Gaji hingga Rp500.000 ›</span></button>
       <p id="railHint"></p>
       <p>Tekan E untuk turun atau meminta berhenti di stasiun berikutnya.${trips.ride ? ' Naik kereta membatalkan perjalanan becak.' : ''}</p>`)
     const round = $('#returnTrip')
+    const roundTrip = () => !round.hidden && round.getAttribute('aria-pressed') === 'true'
+    $('#railJob').onclick = () => paidRail.overview(key + (roundTrip() ? 'PP' : ''))
     function choose(i) {
       start = i
       const terminal = i === stops.length-1
@@ -1138,7 +1155,7 @@ async function main() {
       goPlatform(train.platforms.findIndex(p=>p.station===stops[start]))
     }
     function board(mode) {
-      if (!line.board(start,mode,key,round.getAttribute('aria-pressed')==='true')) return
+      if (!line.board(start,mode,key,roundTrip())) return
       train.preferredLine = key
       close()
       rideTrain(firstDoor)
@@ -1169,6 +1186,7 @@ async function main() {
     $('#railCamera').textContent = views[railView] + ' · C'
   }
   function changeDuty() {
+    if (line.duty) return paidRail.overview()
     if (bus.shift) return paidBus.overview()
     if (bus.role) {
       bus.change()
@@ -1179,6 +1197,7 @@ async function main() {
     motionView(line.role === 'driver' ? 0 : 1)
   }
   function alight() {
+    if (line.duty) return paidRail.overview()
     if (bus.role) return leaveBus()
     if (!line.role) return
     if (!line.leave()) {
@@ -1275,7 +1294,8 @@ async function main() {
           ['Y', 'Batik Solo Trans • penumpang atau pengemudi'],
           ['N', 'Batara Kresna • penumpang atau masinis'],
           ['H', 'Sirene damkar'],
-          ['4', 'Pekerjaan becak, shift BST dan dompet'],
+          ['4', 'Pekerjaan becak, BST, masinis dan dompet'],
+          ['K', 'Tutup pintu saat dinas masinis'],
           ['B', 'Becak • Berhenti untuk jemput / antar'],
           ['C', 'Kejar, pengemudi, sinematik, bebas'],
           ['T', 'Lihat 360° • A / D untuk memilih'],
@@ -1802,6 +1822,7 @@ async function main() {
       ;({
         c: camera,
         n: trainMenu,
+        k: () => line.closeDoors(),
         e: alight,
         h: changeDuty,
         p: pause,
@@ -2005,6 +2026,13 @@ async function main() {
       x = u
       z = v
       velocity = line.speed
+      if (line.duty && !line.next) {
+        const slip = line.finishDuty(trips.account)
+        if (slip) {
+          updateWallet()
+          paidRail.report(slip)
+        }
+      }
       if (requestedStop && line.canLeave) alight()
     } else if (foot.transition) {
       velocity = 0
@@ -2224,10 +2252,14 @@ async function main() {
   function hud(now) {
     const speed = Math.round(Math.abs(velocity) * 3.6),
       ratio = speed / (bus.role ? 40 : line.role ? 48 : fleet[id][1])
-    if ($('#shiftData').hidden === !!bus.shift) {
-      $('#shiftData').hidden = !bus.shift
-      $('#alight').hidden = !!bus.shift
+    const onDuty = !!(bus.shift || line.duty)
+    if ($('#shiftData').hidden === onDuty) {
+      $('#shiftData').hidden = !onDuty
+      $('#alight').hidden = onDuty
     }
+    const doors = $('#closeDoors')
+    if (doors.hidden === !!line.duty) doors.hidden = !line.duty
+    if (line.duty && doors.disabled === line.readyToClose) doors.disabled = !line.readyToClose
     if (bus.role) {
       const manual = bus.role === 'driver'
       document.body.classList.toggle('manualRail', manual)
@@ -2295,15 +2327,21 @@ async function main() {
     if (line.role) {
       const manual = line.role === 'driver'
       document.body.classList.toggle('manualRail', manual)
-      writeText('#duty', 'BATARA KRESNA   /   ' + (manual ? 'MASINIS' : 'PENUMPANG'))
+      const duty = line.duty
+      writeText('#duty', 'BATARA KRESNA   /   ' + (duty ? 'DINAS' : manual ? 'MASINIS' : 'PENUMPANG'))
+      if (duty) {
+        const left = duty.contract.deadline - duty.seconds
+        const time = (left < 0 ? 'Lewat ' : 'Sisa ') + clockText(Math.abs(left))
+        writeText('#shiftData', duty.arrivals + '/' + duty.contract.legs + ' ruas  ·  ★ ' + Math.max(1, 5 - duty.emergency) + '  ·  ' + time)
+      }
       writeText('#station', line.current?.name ?? '→ ' + line.next.name + '  ·  ' + Math.ceil(line.remaining) + ' m')
       writeText('#boarding', line.current
         ? line.phase + (line.next ? '  ·  Lanjut ke ' + line.next.name : '')
         : manual
-          ? 'W maju  ·  S rem  ·  Spasi darurat'
+          ? (duty && !line.speed ? 'Pintu tertutup · Tahan W / Maju' : 'W maju  ·  S rem  ·  Spasi darurat')
           : 'Perjalanan otomatis')
       $('#railProgress').value = line.progress
-      writeText('#switchDuty', manual ? 'Jadi penumpang' : 'Jadi masinis')
+      writeText('#switchDuty', duty ? 'Dinas · N' : manual ? 'Jadi penumpang' : 'Jadi masinis')
       writeText('#alight', requestedStop ? 'Batal turun' : line.current ? 'Turun' : 'Pesan turun')
     }
     const gear = bus.role || line.role

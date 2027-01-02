@@ -12,7 +12,13 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 4C • Masinis Batara Kresna
 
-**Dalam pengembangan.** Simulasi dan dompet sudah mendukung lima pilihan tugas. Menu dan rilis HTML masih dikerjakan.
+Tekan **4 → Masinis** atau **N → Dinas masinis**. Pilih arah dan jenis perjalanan. Dinas selalu dimulai dari stasiun pertama pada rute yang dipilih. Selesaikan pekerjaan becak lebih dulu.
+
+Tunggu delapan detik sampai penumpang naik. Tekan **K** atau ketuk **Tutup pintu**, lalu tahan **W / Maju**. Pintu memerlukan satu detik untuk menutup. Kereta berhenti otomatis di peron. Ulangi di setiap keberangkatan. Untuk pulang pergi, kabin aktif berganti setelah 12 detik di ujung lintasan. Tunggu sampai tombol pintu aktif kembali.
+
+Tekan **N** atau ketuk **Dinas** untuk memeriksa waktu, ruas yang selesai dan perkiraan gaji. **H**, **E** dan **X** juga membuka status. Untuk beralih peran atau turun lebih awal, batalkan dinas dan konfirmasi. Pembatalan atau memuat ulang halaman saat dinas berlangsung tidak menghasilkan gaji.
+
+Gaji dibayarkan satu kali setelah penumpang turun selama 4,5 detik di stasiun akhir. Saat pulang pergi, gaji baru dibayarkan setelah kembali ke asal. Buka **Riwayat** untuk melihat lima transaksi terakhir dari ketiga pekerjaan. Rilis HTML masih 4B selama pengujian.
 
 | Tugas | Perjalanan | Target simulasi | Gaji maksimum |
 | --- | --- | --- | --- |
@@ -619,11 +625,12 @@ Purwosari dan Solo Kota terinspirasi stasiun nyata. Lima perhentian di antaranya
 | W / ↑ atau Maju | Tahan untuk menutup pintu setelah penumpang naik dan mempercepat kereta |
 | S / ↓ atau Rem | Rem biasa |
 | Spasi | Rem darurat |
-| H | Berganti peran di tengah perjalanan |
+| H | Berganti peran dalam mode bebas atau membuka status dinas |
+| K | Tutup pintu setelah pelayanan peron saat dinas masinis |
 | C | Beralih antara kabin, gerbong, luar, pintu dan jendela |
 | Seret | Menoleh dari posisi kamera saat ini |
 | E | Turun saat pintu terbuka, atau minta turun di perhentian berikutnya. Tekan lagi untuk membatalkan permintaan |
-| N / Esc | Jeda dan panduan perjalanan |
+| N / Esc | Jeda dan panduan perjalanan atau status dinas |
 
 Di kabin, perhatikan kecepatan, nama stasiun berikutnya dan sisa jarak. Lepaskan **W** untuk meluncur. Bantuan rem membatasi kecepatan hingga 48 km/jam dan menghentikan kereta di peron. Kereta memberi jalan kepada pejalan kaki yang sudah menyeberang. Jika berhenti di tengah lintasan sebagai masinis, tahan **W** untuk melanjutkan saat jalur kosong.
 
@@ -750,7 +757,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | H | Beralih peran di bus atau kereta, atau nyalakan sirene damkar |
 | E | Turun atau pesan turun dari angkutan umum |
 | N | Pilih stasiun dan peran di Batara Kresna |
-| 4 | Pekerjaan becak, shift BST dan dompet bersama |
+| 4 | Pekerjaan becak, shift BST, dinas masinis dan dompet bersama |
 | B | Jemput atau antar penumpang saat becak berhenti |
 | T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari sepuluh kendaraan |

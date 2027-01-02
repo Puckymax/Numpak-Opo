@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- febbbfb • Fondasi 4C, pintu dan ekonomi lima pilihan dinas.
 - 89fa93e • Rilis HTML 4B dan titik awal 4C.
 - b5b81a5 • Sumber gim rilis HTML 4B, laporan gaji ringkas dan galeri. Lihat git log untuk hash rilis.
 - 5579306 • Waktu antrean proporsional dan uji perjalanan berbayar dengan dompet 4A.
@@ -379,7 +380,8 @@ G = garasi
 M = peta
 Y = menu Batik Solo Trans
 N = menu Batara Kresna
-4 = pekerjaan becak, shift BST, dompet dan riwayat bersama
+4 = pekerjaan becak, shift BST, dinas masinis, dompet dan riwayat bersama
+K = tutup pintu saat dinas masinis
 B = melayani penumpang becak
 E = turun atau pesan turun di bus dan kereta
 H = sirene damkar atau berganti peran di kereta atau bus
@@ -433,7 +435,7 @@ Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 7. HASIL PENGUJIAN DAN PEKERJAAN TERSISA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Progres terbaru • Lihat TAHAP 4B dan TITIK LANJUT SETELAH 4B di bagian ini. Pengujian 4B mencakup 108 tes otomatis termasuk audio.
+Progres terbaru • Lihat TITIK LANJUT 4C di bagian ini. Pengujian 4B mencakup 108 tes otomatis termasuk audio.
 
 Riwayat pengujian sebelum perluasan peta
 
@@ -590,7 +592,9 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 
 TITIK LANJUT 4C • TUGAS MASINIS BATARA KRESNA
 - Fondasi • src/rail-duty.mjs, src/transit-sim.mjs dan src/economy.mjs menangani Lintas kota, dua arah antarkota dan dua pilihan PP. Setelah delapan detik pelayanan, masinis menutup pintu secara manual. Bayar sekali sesudah 4,5 detik di tujuan akhir. Pergantian kabin PP tidak memicu pembayaran. Dompet v2 mengenali jenis rail dan tarif plan 1.
-- Build dan 56 tes lulus melalui node --test batara.test.mjs economy.test.mjs transit.test.mjs. Berikutnya menu N dan 4, tombol pintu K, HUD, struk, riwayat, pengujian Chromium dan HTML. Rilis masih 4B.
+- Build dan 56 tes lulus melalui node --test batara.test.mjs economy.test.mjs transit.test.mjs.
+- Integrasi • 4 → Masinis atau N → Dinas masinis. K untuk menutup pintu, W untuk berangkat. N, H, E dan X membuka status. Pembatalan butuh konfirmasi. Menu bebas tetap terpisah. Tombol PP disembunyikan di Lintas kota dan di luar stasiun pertama.
+- Uji • DUTY=1 node journey.mjs dari Purwosari ke Solo Kota lulus di Chromium. Gaji Rp90.000 sekali, saldo contoh dari Rp65.000 menjadi Rp155.000 dan pulih sesudah muat ulang. Riwayat berisi masinis, BST dan becak. Dinas terkunci bila pekerjaan becak aktif. Sebanyak 116 tes otomatis lulus termasuk audio. Rilis HTML masih 4B. DUTY=1 DUTY_TOUCH=1 node journey.mjs juga lulus, PP dari Purwosari kembali ke asal, delapan ruas, Rp500.000 sekali. Jam simulasi dipercepat di antara stasiun. Selesaikan regresi dan rilis HTML.
 
 TAHAP 4B • SHIFT SOPIR BATIK SOLO TRANS
 - Fondasi 4B • src/shift.mjs menghitung pendapatan dan penilaian. src/economy.mjs menyalin numpak-opo:dompet:v1 ke numpak-opo:dompet:v2 satu kali. Jangan menghapus data v1 atau mengubah urutan pekerjaan becak. Build dan 17 tes ekonomi serta BST lulus saat fondasi dibuat.

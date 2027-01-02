@@ -3,6 +3,7 @@ import { vendors, promenades, parkedBecak } from './src/keraton-layout.mjs'
 import { palaceAxis, palacePoint, palaceLocal, palaceStops } from './src/map.mjs'
 import { runnerAt, lapLength } from './src/manahan-track.mjs'
 import { seatRows, walkingLanes } from './src/balapan-layout.mjs'
+import { railJourney, seedRailWallet } from './rail-journey.mjs'
 import { shiftJourney, seedWallet } from './shift-journey.mjs'
 import { parkingRush } from './parking-rush.mjs'
 import { blockedDoors } from './blocked-doors.mjs'
@@ -22,6 +23,16 @@ const control = `
     activity,traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
     trips,
+    // Same manual key state and railway logic as the game, with accelerated travel between platforms.
+    nextPlatform(){
+      if (!keys.w || line.current) throw Error('Kereta belum berangkat')
+      for (let i=0; i<16000 && !line.current; i++) {
+        line.advance(.1,x,z,0,keys.w ? 1 : 0)
+        for(const gate of network.gates) gate.update(.1,line)
+        world.lights.update(.1,[],0,0,null)
+      }
+      return this.step(.15)
+    },
     cycleJob() {
       const {Y,finish} = trips.current
       // Supply only the player's controls along the real driving lane.
@@ -221,9 +232,9 @@ const browser = await chromium.launch({
 })
 try {
   const p = await browser.newPage({
-    viewport: process.env.MOBILE_METRICS || process.env.SHIFT_TOUCH ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !(process.env.SHIFT && !process.env.SHIFT_TOUCH) && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
-    deviceScaleFactor: process.env.SHIFT || process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
+    viewport: process.env.DUTY_TOUCH || process.env.MOBILE_METRICS || process.env.SHIFT_TOUCH ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
+    hasTouch: !(process.env.DUTY && !process.env.DUTY_TOUCH) && !(process.env.SHIFT && !process.env.SHIFT_TOUCH) && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
+    deviceScaleFactor: process.env.DUTY || process.env.SHIFT || process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
   p.on('pageerror', (e) => {
@@ -252,6 +263,7 @@ try {
   }
   if (process.env.SHADOWS) params.set('shadows', process.env.SHADOWS)
   if (process.env.QUALITY) params.set('quality', process.env.QUALITY)
+  if (process.env.DUTY) await seedRailWallet(p)
   if (process.env.SHIFT) await seedWallet(p)
   await p.goto('http://localhost:3000/?' + params)
   await p.waitForFunction(
@@ -287,6 +299,9 @@ try {
       }
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
+    assert.deepEqual(errors, [])
+  } else if (process.env.DUTY) {
+    await railJourney(p, screenshots, !!process.env.DUTY_TOUCH)
     assert.deepEqual(errors, [])
   } else if (process.env.SHIFT) {
     await shiftJourney(p, screenshots, !!process.env.SHIFT_TOUCH)
