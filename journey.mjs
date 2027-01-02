@@ -1,3 +1,4 @@
+import { corridorJourney, spillbackJourney } from "./corridor-journey.mjs"
 import { junctionJourney } from './junction-journey.mjs'
 import { fuelJourney } from './fuel-journey.mjs'
 import { marketJourney, marketMetrics } from './market-journey.mjs'
@@ -340,6 +341,8 @@ try {
   } else if (process.env.SOLAR) {
     if (process.env.SOLAR === "street") await streetViews(p, screenshots)
     else if (process.env.SOLAR === "junction") await junctionJourney(p, screenshots)
+    else if (process.env.SOLAR === "corridor") await corridorJourney(p, screenshots)
+    else if (process.env.SOLAR === "spillback") await spillbackJourney(p,screenshots)
     else if (process.env.SOLAR === "city") await cityViews(p, screenshots)
     else if (process.env.SOLAR === "front") await forecastJourney(p, screenshots)
     else if (process.env.SOLAR === "drive") await forecastDrive(p, screenshots)

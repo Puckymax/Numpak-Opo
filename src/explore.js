@@ -92,7 +92,7 @@ export function explore(scene, world, train, traffic, trips, soft) {
     return closest(ranks, (r) => (r.returnIn ? Infinity : distance(x, z, world.mainAt(r.X, curb))))
   }
   function position(car) {
-    if (car.branch) {
+    if (car.branch || car.depart) {
       const { x, z } = car.g.position
       return { x, z, angle: car.g.rotation.y, half: car.half, width: car.half < 1 ? 0.42 : 1 }
     }
@@ -130,7 +130,9 @@ export function explore(scene, world, train, traffic, trips, soft) {
     if (line.blocks(x, z, radius) || world.blocked(x, z, radius)) return false
     if (state.parked && clearance(state.parked, x, z) < radius) return false
     if (
-      traffic.some((c) => !c.returnIn && Math.abs(c.X - x) < 12 && clearance(position(c), x, z) < radius)
+      traffic.some(
+        (c) => !c.returnIn && (c.depart || Math.abs(c.X - x) < 12) && clearance(position(c), x, z) < radius,
+      )
     )
       return false
     return !world.lights.crossings.some((c) => c.blocks(x, z, radius))

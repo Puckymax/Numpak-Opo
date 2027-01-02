@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import data from './assets/solo.json' with { type: 'json' }
-import { junction, arrive, advanceBranch, lane } from './src/junction.mjs'
+import { junction, arrive, advanceBranch, lane, advanceExit, exitBlocked } from './src/junction.mjs'
 import { makeCrossing } from './src/crossings.mjs'
 import { linkCorridor, exitPath, teuku, gatot, inner } from './src/corridor.mjs'
 import { track, trainMotion } from './src/transit-sim.mjs'
@@ -129,4 +129,62 @@ test('Batara mengunci belok kanan sampai ekor lewat dan menunggu mobil yang suda
     if (line.front < at + 40) assert(gate.trainWaiting)
   }
   assert(!gate.trainWaiting)
+})
+
+test('Ban mobil tetap di aspal saat keluar dan saat melintasi rel', () => {
+  const { side } = setup()
+  for (const [path, frame] of [
+    [exitPath(road, lane), teuku],
+    [side.right.path, gatot],
+  ]) {
+    const [x, z, a, b] = frame(0)
+    const [, , tx, tz] = road(x)
+    for (let d = 0; d < (path.length ?? path.end); d += 0.02) {
+      const [u, v, p, q] = path.at(d)
+      for (const f of [-1.34, 1.34])
+        for (const r of [-0.89, 0.89]) {
+          const dx = u + f * p - r * q - x,
+            dz = v + f * q + r * p - z
+          const s = dz * a - dx * b,
+            t = dx * a + dz * b
+          const corner = frame === teuku && t < 10.5 && s > -7.94 && Math.hypot(t - 10.5, s + 7.94) >= 4.1
+          assert(Math.abs(dz * tx - dx * tz) <= 6.9 || Math.abs(s) <= 3.9 || corner)
+        }
+    }
+  }
+})
+test('Pengemudi tidak memotong antrean Teuku Umar, pemain atau kendaraan parkir', () => {
+  const path = exitPath(road, lane),
+    car = { half: 2.17, spd: 8 }
+  const [x, z, a, b] = path.at(8)
+  const body = { x, z, half: 1.9, width: 1, angle: Math.atan2(-a, -b) }
+  const front = { half: 2.17, depart: { d: 10 } }
+  assert(exitBlocked(path, car, [front], null, null))
+  assert(exitBlocked(path, car, [], body, null))
+  assert(exitBlocked(path, car, [], null, body))
+  assert(!exitBlocked(path, car, [], null, null))
+  arrive(car, -2)
+  car.branch = null
+  car.offset = lane
+  car.depart = { d: 0 }
+  for (let i = 0; i < 500; i++) advanceExit(path, car, [front], 0.016, null, null, 0.8)
+  assert(car.lamps.brake && car.lamps.side === -1)
+  assert(car.depart.d <= front.depart.d - 2 * car.half - 1.399)
+  for (let i = 0; i < 500; i++) advanceExit(path, car, [], 0.016, null, null, 0.8)
+  assert(car.offset !== lane && car.depart.d > 30 && !car.lamps.side)
+})
+test('Antrean yang menutup jalur tujuan mengalihkan giliran ke Gatot Subroto', () => {
+  const { west, flow, side } = setup()
+  const north = { half: 2.17, spd: 8 },
+    south = { ...north, right: true }
+  arrive(north, -7)
+  arrive(south, -7)
+  const cars = [north, south, { X: 225, offset: lane, half: 2, spd: 8, lamps: { speed: 0 } }]
+  for (let i = 0; i < 1150; i++) {
+    flow.update(cars)
+    west.update(0.01, cars, 0, 0, null)
+    advanceBranch(side, north, cars, 0.01, null, null)
+    advanceBranch(side.right, south, cars, 0.01, null, null)
+  }
+  assert(south.branch.entered && !north.branch.entered)
 })

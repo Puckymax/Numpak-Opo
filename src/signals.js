@@ -1,16 +1,21 @@
-import { junction, incoming } from './junction.mjs'
+import { junction, incoming, lane } from './junction.mjs'
+import { linkCorridor, exitPath } from './corridor.mjs'
 import * as T from 'three'
 import { makeCrossing } from './crossings.mjs'
 
 // Static hardware joins the street chunks. Only the LED lenses change colour.
 export function signals(scene, junctions, mainAt, strip, bar) {
   const crossings = junctions.map((X, i) => makeCrossing(X, mainAt, i, X < -820 ? 12.6 : 10.3))
-  const branch = junction(mainAt)
-  crossings.find((c) => c.X === 204).branch = branch
+  const west = crossings.find((c) => c.X === 204)
+  const east = crossings.find((c) => c.X === 345)
+  const branch = (west.branch = junction(mainAt, true))
+  const flow = linkCorridor(west, east)
+  branch.flow = branch.right.flow = flow
+  const exit = exitPath(mainAt, lane)
   const lenses = new T.InstancedMesh(
     new T.CircleGeometry(1, 20),
     new T.MeshBasicMaterial(),
-    crossings.length * 6 + 3,
+    crossings.length * 6 + 6,
   )
   const obj = new T.Object3D(),
     color = new T.Color()
@@ -37,7 +42,11 @@ export function signals(scene, junctions, mainAt, strip, bar) {
         'paint',
       )
       const pt = (s, y, d = 0) =>
-        point((2.6 + d) * dir, dir < 0 && s === 7.7 ? (crossing.X < -820 ? 12.6 : 10.3) : -s * dir, y)
+        point(
+          (2.6 + d) * dir - (crossing === east && dir > 0 ? 6 : 0),
+          dir < 0 && s === 7.7 ? (crossing.X < -820 ? 12.6 : 10.3) : -s * dir,
+          y,
+        )
       const dark = 0x232b30,
         gold = 0xf4aa26
       const lane = dir > 0 ? 2.05 : 1.55
@@ -105,8 +114,46 @@ export function signals(scene, junctions, mainAt, strip, bar) {
     obj.updateMatrix()
     lenses.setMatrixAt(slot++, obj.matrix)
   }
+  // Southbound-facing head and a right arrow behind the rail stop line.
+  const south = branch.right.at
+  const pole = (d, s, y) => {
+    const [u, v] = south(d, s)
+    return [u, y, v]
+  }
+  const [sx, sz, sa, sb] = south(0)
+  strip(sx, sz, sa, sb, branch.right.path.stop, 0, 0.34, 7.6, 0.054, 0xfffae7, 'paint')
+  strip(sx, sz, sa, sb, -24, 1.35, 3.6, 0.23, 0.054, 0xfffae7, 'paint')
+  strip(sx, sz, sa, sb, -20.6, 1.25, 0.23, 1.39, 0.054, 0xfffae7, 'paint')
+  for (const k of [-1, 1]) {
+    const [u, v] = south(-20.48, 2.7)
+    strip(u, v, (sa * k + sb) * 0.707, (sb * k - sa) * 0.707, 0, 0, 1, 0.22, 0.055, 0xfffae7, 'paint')
+  }
+  for (let d = 9; d < branch.right.path.end; d += 2.4) {
+    const [u, v, p, q] = branch.right.path.at(d)
+    strip(u, v, p, q, 0, -1.68, 1.1, 0.11, 0.053, 0xf8edba, 'paint')
+  }
+  for (let d = 0; d < exit.length; d += 2.35) {
+    const [u, v, p, q] = exit.at(d)
+    strip(u, v, p, q, 0, 1.68, 1.05, 0.115, 0.053, 0xf8edba, 'paint')
+  }
+  bar(pole(-13, 4.8, 0), pole(-13, 4.8, 7), 0.15, dark)
+  for (let j = 0; j < 5; j++)
+    bar(pole(-13, 4.8, 0.25 + j * 0.4), pole(-13, 4.8, 0.45 + j * 0.4), 0.16, 0xf3ac22)
+  bar(pole(-13, 4.8, 6.88), pole(-13, 0.7, 6.88), 0.12, dark)
+  bar(pole(-13, 4.8, 5.5), pole(-13, 3.2, 6.88), 0.08, dark)
+  bar(pole(-13, 1.35, 4.82), pole(-13, 1.35, 6.88), 0.54, dark)
+  for (let j = 0; j < 3; j++) {
+    const y = 5.19 + j * 0.57
+    bar(pole(-13.46, 1.03, y + 0.26), pole(-13.46, 1.67, y + 0.26), 0.073, dark)
+    obj.position.set(...pole(-13.56, 1.35, y))
+    obj.rotation.y = Math.atan2(-sa, -sb)
+    obj.scale.setScalar(0.215)
+    obj.updateMatrix()
+    lenses.setMatrixAt(slot++, obj.matrix)
+  }
   scene.add(lenses)
   function update(dt, traffic, x, z, r) {
+    flow.update(traffic)
     crossings.forEach((crossing, i) => {
       crossing.update(dt, traffic, x, z, r)
       if (crossing.displayed === crossing.light) return
@@ -117,12 +164,13 @@ export function signals(scene, junctions, mainAt, strip, bar) {
       }
       lenses.instanceColor.needsUpdate = true
     })
-    if (branch.displayed !== branch.light) {
-      branch.displayed = branch.light
+    for (const [index, head] of [branch, branch.right].entries()) {
+      if (head.displayed === head.light) continue
+      head.displayed = head.light
       for (let j = 0; j < 3; j++)
-        lenses.setColorAt(slot - 3 + j, color.set(j === branch.light ? on[j] : off[j]))
+        lenses.setColorAt(slot - 6 + index * 3 + j, color.set(j === head.light ? on[j] : off[j]))
       lenses.instanceColor.needsUpdate = true
     }
   }
-  return { crossings, update, branch }
+  return { crossings, update, branch, exit, flow }
 }

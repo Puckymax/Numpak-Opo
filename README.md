@@ -10,6 +10,14 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 6F • Ngarsopuro–Teuku Umar
+
+[Galeri, arah jalan dan hasil uji](docs/verifikasi/koridor-6f) · [Antrean dua simpang](docs/verifikasi/koridor-6f/padat.jpg)
+
+![Antrean belok kanan dari Gatot Subroto](docs/verifikasi/koridor-6f/gatot.jpg)
+
+Tekan **M → Zebra Cross** di luar perjalanan aktif. Perhatikan motor dan mobil yang menyeberangi rel dari Jl. Gatot Subroto, lalu belok kanan ke lajur dalam. Dari seberang, kendaraan Jl. Diponegoro mendapat giliran sendiri. Ikuti kendaraan di lajur kiri menuju Gladag melewati halte Pasar Pon. Sebagian berbelok ke utara di Jl. Teuku Umar. Bila lajur tujuan penuh, kendaraan menunggu sebelum simpang. Lampu Teuku Umar bisa memperpanjang hijau hingga tujuh detik untuk membantu mengurai antrean atau melayani BST.
+
 ## Tahap 6E • Simpang Ngarsopuro
 
 [Galeri simpang dan hasil uji](docs/verifikasi/simpang-6e) · [Antrean Diponegoro](docs/verifikasi/simpang-6e/antrean.jpg) · [Penyeberang](docs/verifikasi/simpang-6e/penyeberang.jpg)

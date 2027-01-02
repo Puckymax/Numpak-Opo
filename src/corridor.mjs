@@ -42,7 +42,13 @@ export function exitPath(mainAt, lane) {
     const f = (d - lengths[i - 1]) / (lengths[i] - lengths[i - 1])
     return points[i - 1].map((v, j) => v + (points[i][j] - v) * f)
   }
-  return { start, at, length, scale: a }
+  return {
+    start,
+    at,
+    length,
+    scale: a,
+    sweep: Array.from({ length: Math.ceil(length + 9) }, (_, i) => at(i)),
+  }
 }
 
 // Hold a green for an approaching platoon or a departing BST, with a

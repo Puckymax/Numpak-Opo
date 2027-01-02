@@ -1,3 +1,4 @@
+import { gatot, teuku } from './corridor.mjs'
 import { corner, incoming } from './junction.mjs'
 import { buildStation } from './spbu-view'
 import { buildMarket } from './market-view'
@@ -404,6 +405,8 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
         main.push(seg)
       }
       const approach = n === 'Jl. Diponegoro' && Math.abs(x + a * l - 211.8) < 0.1
+      const exit = n === 'Jl. Teuku Umar' && Math.abs(x - 352.7) < 0.1
+      const south = n === 'Jl. Jenderal Gatot Subroto' && z < 230
       let y = 0.001 * w
       if (w >= 7) strip(x, z, a, b, -0.3, 0, l + 0.6, sr ? 28 : w + 5, -0.007, 0xeee9dd, 'pavers')
       if (sr)
@@ -422,22 +425,30 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
         w,
         y,
         sr ? 0xa1a5a9 : w >= 7 ? 0x898e94 : 0xa3a5a5,
-        sr || approach ? 'avenueRoad' : 'asphalt',
+        sr || approach || south || exit ? 'avenueRoad' : 'asphalt',
       )
       if (w >= 8 && n !== 'Bundaran Kartasura' && !clockArc(x, z, a, b, l)) {
         // Break the edge lines at the mouth. Keep the centre dash out
         // of the rail crossing and both painted pedestrian paths.
-        const south = n === 'Jl. Jenderal Gatot Subroto' && z < 40
+        const mouth = (u) => Math.abs(u - 211.8) < 0.1 || Math.abs(u - 352.7) < 0.1
         for (const side of [-1, 1]) {
-          const from = sr && Math.abs(x - 211.8) < 0.1 ? 5 : 0
-          const to = sr && Math.abs(x + a * l - 211.8) < 0.1 ? l - 5 :
-            approach ? l + corner.d : south ? l - 8 : l
+          const from = exit ? 12 : sr && mouth(x) ? 5 : 0
+          const to =
+            sr && mouth(x + a * l)
+              ? l - 5
+              : approach
+                ? l + corner.d
+                : south && z < 40
+                  ? 0
+                  : south && z < 90
+                    ? l - 8
+                    : l
           if (to > from)
             strip(x, z, a, b, from, side * (w / 2 - 0.38), to - from, 0.11, 0.028, 0xe4ded0, 'paint')
         }
-        const end = approach ? l - 13 : south ? l - 8 : l
-        if (!sr)
-          for (let d = 0; d < end; d += 8)
+        const end = approach ? l - 13 : l
+        if (!sr && !south)
+          for (let d = exit ? 14 : 0; d < end; d += 8)
             strip(x, z, a, b, d, 0, Math.min(end - d, 3.5), 0.105, 0.029, 0xf4ebc5)
       }
     })
@@ -1008,27 +1019,63 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
   }
   cityWalk({ lamp, mat, texture, place, close, stops, row })
   const lights = signals(scene, junctions, mainAt, strip, bar)
+  // The inside corner of the one-way exit mirrors Diponegoro.
+  // Both signs use the same size, local lettering and reflective border.
+  for (const [frame, name, d, s] of [
+    [gatot, 'JL. GATOT SUBROTO', -13, 4.8],
+    [teuku, 'JL. TEUKU UMAR', 10, 5.2],
+  ]) {
+    const at = (u, v, h) => {
+      const [x, z] = frame(u, v)
+      return [x, h, z]
+    }
+    const sign = 'road' + name
+    board(sign, name, '#075444')
+    if (frame === teuku) bar(at(d,s,0),at(d,s,4.1),.14,0x314144)
+    furniture.circle(...frame(d,s).slice(0,2),.17,4.1)
+    for (const k of [-1,1]) {
+      const u = d - k*.16
+      quad(sign,0xffffff,at(u,s-1.8*k,3.05),at(u,s+1.8*k,3.05),at(u,s+1.8*k,3.99),at(u,s-1.8*k,3.99))
+    }
+    for(const distance of [26,56,86]) {
+      const u = frame === gatot ? -distance : distance
+      const v = distance === 56 ? -4.65 : 4.65
+      furniture.circle(...frame(u,v).slice(0,2),.15,7)
+      bar(at(u,v,0),at(u,v,7.23),.132,0x39484c)
+      bar(at(u,v,7.18),at(u,v*.28,7.18),.106,0x39484c)
+      bar(at(u,v,6.04),at(u,v*.62,7.18),.065,0x39484c)
+      bar(at(u-.45,v*.28,7.06),at(u+.45,v*.28,7.06),.19,0xfff4d3)
+      lamp(at(u,v*.28,6.95),'road')
+    }
+  }
   // Local street hardware. The lettering is shared by both faces.
   {
     const point = (d, s, y) => {
       const [x, z] = incoming(d, s)
       return [x, y, z]
     }
-    const arc = (i, width, y) => {
-      const angle = i * PI / 24
-      const r = corner.radius - width
-      return point(corner.d + r * sin(angle), corner.s + r * cos(angle), y)
+    function roundCorner(point) {
+      const arc = (i, width, y) => {
+        const angle = i * PI / 24
+        const r = corner.radius - width
+        return point(corner.d + r * sin(angle), corner.s + r * cos(angle), y)
+      }
+      const apex = point(-6.47, -3.91, .016)
+      const uv = ([x,,z]) => [x / 32, z / 14]
+      for (let i = 0; i < 12; i++) {
+        const u = arc(i, 0, .016), v = arc(i + 1, 0, .016)
+        tri('avenueRoad', 0xa1a5a9, apex, u, v, [...uv(apex), ...uv(u), ...uv(v)])
+        const c = i % 2 ? 0x373735 : 0xdedbd0
+        quad('flat', c, arc(i, 0, .025), arc(i+1, 0, .025), arc(i+1, 0, .116), arc(i, 0, .116))
+        quad('flat', c, arc(i, 0, .116), arc(i+1, 0, .116), arc(i+1, .18, .116), arc(i, .18, .116))
+        quad('flat', c, arc(i, .18, .116), arc(i+1, .18, .116), arc(i+1, .18, .008), arc(i, .18, .008))
+      }
     }
-    const apex = point(-6.47, -3.91, .016)
-    const uv = ([x,,z]) => [x / 32, z / 14]
-    for (let i = 0; i < 12; i++) {
-      const u = arc(i, 0, .016), v = arc(i + 1, 0, .016)
-      tri('avenueRoad', 0xa1a5a9, apex, u, v, [...uv(apex), ...uv(u), ...uv(v)])
-      const c = i % 2 ? 0x373735 : 0xdedbd0
-      quad('flat', c, arc(i, 0, .025), arc(i+1, 0, .025), arc(i+1, 0, .116), arc(i, 0, .116))
-      quad('flat', c, arc(i, 0, .116), arc(i+1, 0, .116), arc(i+1, .18, .116), arc(i, .18, .116))
-      quad('flat', c, arc(i, .18, .116), arc(i+1, .18, .116), arc(i+1, .18, .008), arc(i, .18, .008))
-    }
+    roundCorner(point)
+    roundCorner((d,s,y) => {
+      const [x,z] = teuku(-d,s)
+      return [x,y,z]
+    })
     const sign = mat(
       'guideDiponegoro',
       texture(1024, 200, (c) => {
@@ -1124,6 +1171,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors, networ
     quad(m, 0xffffff, face(-5.1, 5.52), face(2.15, 5.52), face(2.15, 7.95), face(-5.1, 7.95))
   }
   guide(169, 'Mangkunegaran', 'Gladag')
+  guide(323, 'Teuku Umar', 'Gladag')
   guide(-349, 'Gajah Mada', 'Gladag')
   guide(-705, 'Dr. Soepomo', 'Ngarsopuro')
   // The west entrance to Pasar Triwindu faces Jalan Diponegoro. Its deep eaves

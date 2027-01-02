@@ -46,8 +46,8 @@ export function neighbourhood(scene, world) {
       const n = people.length,
         run = n % 7 === 2
       add(
-        // The controlled foot crossing below takes over across Diponegoro.
-        side < 0 && X === 237 ? 235 : side < 0 && X === 199 ? 188 : X + side * 7,
+        // End each walking loop before the active side streets.
+        side < 0 && X === 237 ? 235 : X === 199 ? 188 : side < 0 && X === 351 ? 329 : X + side * 7,
         side < 0 ? -10.54 : X < -800 ? 13.55 : 11.37,
         run ? 'run' : 'walk',
         0,

@@ -116,8 +116,8 @@ export function junction(mainAt, dual = false) {
         if (!c.branch || c.returnIn) continue
         if (c.branch.entered) committed = true
         else if (c.branch.d > -21) {
-          if (c.right) southQueue = !gate.trainWaiting
-          else northQueue = true
+          if (c.right) southQueue = !gate.trainWaiting && !side.flow?.blocked(inner)
+          else northQueue = !side.flow?.blocked(lane)
         }
       }
       for (const w of walkers) {
@@ -245,4 +245,36 @@ export function advanceBranch(side, car, traffic, dt, player, parked, wet = 0) {
     car.branch = null
   }
   return point
+}
+
+// Keep longitudinal occupancy until the rear is clear of Slamet Riyadi.
+// Drivers behind can then continue even when the exit is backed up.
+export function advanceExit(path, car, traffic, dt, player, parked, wet) {
+  const state = car.depart
+  const pose = path.at(state.d)
+  let room = Infinity
+  for (const other of traffic) {
+    if (other.depart?.d > state.d)
+      room = Math.min(room, other.depart.d - state.d - car.half - other.half - 1.4)
+  }
+  for (const body of [player, parked]) {
+    if (body) room = Math.min(room, obstacle(pose, body, car))
+  }
+  const limit = state.d < path.length ? 4.2 - wet * 0.65 : car.spd
+  const step = follow(car.lamps.speed, limit, Math.max(0, room), dt, 2.1, wet)
+  state.d += step
+  updateLamps(car.lamps, dt, dt ? step / dt : 0, room, false, state.d < path.length ? -1 : 0)
+  car.X = path.start + state.d * path.scale
+  if (state.d > path.length + car.half) car.offset = -1000
+  return path.at(state.d)
+}
+
+export function exitBlocked(path, car, traffic, player, parked) {
+  for (const other of traffic)
+    if (other.depart && other.depart.d < path.length + other.half + car.half + 2) return true
+  for (const body of [player, parked]) {
+    if (!body || Math.abs(body.x - 353) > 24) continue
+    for (const [x, z] of path.sweep) if (Math.hypot(x - body.x, z - body.z) < body.half + 1.55) return true
+  }
+  return false
 }

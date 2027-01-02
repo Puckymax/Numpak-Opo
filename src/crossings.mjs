@@ -19,6 +19,9 @@ export function makeCrossing(junction, mainAt, index, south = 8.1) {
     at,
     walkers,
     trainWaiting: false,
+    get greenExtension() {
+      return extension
+    },
     get inProgress() {
       return walkers.some((p) => p.s > -8.1 && p.s < south)
     },
@@ -27,10 +30,16 @@ export function makeCrossing(junction, mainAt, index, south = 8.1) {
     },
     update(dt, traffic, px, pz, radius) {
       if (crossing.inbound?.extend && elapsed >= 16 && elapsed < 17 && extension < 7) {
-        extension += dt
+        const extra = Math.min(dt, 7 - extension)
+        elapsed += dt - extra
+        extension += extra
       } else elapsed += dt
       const occupied = traffic.some(
-        (car) => !car.branch && !car.returnIn && Math.abs(car.X - X) / a < car.half + 1.8,
+        (car) =>
+          !car.branch &&
+          !car.returnIn &&
+          !(car.depart && car.offset === -1000) &&
+          Math.abs(car.X - X) / a < car.half + 1.8,
       )
       const dx = px - x,
         dz = pz - z

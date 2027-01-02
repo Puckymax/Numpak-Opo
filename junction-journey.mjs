@@ -97,11 +97,11 @@ export async function junctionJourney(page, shots) {
       minGap = Infinity
     const start = performance.now()
     for (let i = 0; i < 15000; i++) {
-      const n = traffic.filter((t) => t.branch).length
+      const n = traffic.filter((t) => t.branch && !t.right).length
       const ahead = traffic.filter((t) => !t.branch && !t.returnIn && t.X <= 224 && t.spd > 0)
       tick(0.016)
       through += ahead.filter((t) => !t.branch && t.X > 224).length
-      const cars = traffic.filter((t) => t.branch)
+      const cars = traffic.filter((t) => t.branch && !t.right)
       if (cars.length < n) merged++
       if (c.trainWaiting) {
         if (c.inProgress) throw Error('Konflik penyeberang dengan Batara')
