@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 8092fcc • HTML 5C versi uji identik dengan dist, sebelas gambar dan langkah uji lanjutan.
 - 351c284 • Sumber gim HTML 5C versi uji, optik lampu kendaraan dan pantulan. Periksa git log untuk commit HTML berikutnya.
 - 29c2086 • Logika rem dan sein kendaraan, halte serta tanggapan terhadap sirene damkar.
 - 0dd6a38 • Regresi akhir HTML 5B terverifikasi.
@@ -667,6 +668,7 @@ TITIK LANJUT 5C
 - src/npc-optics.js menggambar lensa dan pijar kendaraan menghadap kamera dalam satu kelompok instans. Pasang sesudah weather dan cityLights. Material avenueRoad memakai posisi dunia, normal riak dan kelembapan 5B untuk sorot dan pantulan. Batas sumber terdekat 6 di Low, Medium dan profil ponsel, 10 di High dan Ultra desktop. Tidak ada lampu Three.js tambahan per kendaraan. Jangan pisahkan jam kedipan dari langkah simulasi.
 - Build dan OFFLINE=1 node --test *.test.mjs lulus 164 tes termasuk audio. Uji SOLAR=npc mengatur posisi lalu lintas di sekitar Ngarsopuro dan Pasar Pon, memeriksa lampu siang dan malam, hujan, rem, sein BST dan respons terhadap H pada damkar. Lihat docs/verifikasi/lalu-lintas-5c. Pertahankan lampu pemain, sirene, sinyal jalan dan warna lampu kereta. SOLAR=npc lulus. Sebelas screenshot sudah ditinjau.
 - Titik simpan atas permintaan pemilik sebelum limit akun. HTML 5C versi uji sudah disalin dan dibandingkan dengan dist, 20.817.696 byte, 54 aset termasuk 47 MP3 serta lima font. Versi stabil 5B dapat diambil dari 0dd6a38. Low SOLAR=quick pada WebGL 592 × 354 menghasilkan 587 panggilan render siang dan 588 malam, bukan ukuran FPS.
+- Uji sentuh offline 5C terhenti setelah panel-pc, panel-393 dan jalan-393 saat rotasi ke 793 × 393. Playwright kehabisan waktu 15 detik pada scrollIntoViewIfNeeded untuk #solarTime di solar-journey.mjs baris 110 saat beberapa Chromium berjalan bersamaan. Penyebab belum dipastikan. Ulangi terpisah dan periksa tombol serta ukuran canvas setelah rotasi sebelum mengubah kode.
 - Prioritas sesi selanjutnya • Verifikasi HEAD dengan main, jalankan npm run build dan npm start. Ikuti perintah di docs/verifikasi/lalu-lintas-5c/README.md. Selesaikan SOLAR=quick Medium, High, Ultra, ulangi SOLAR=city, pastikan OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs dan OFFLINE=1 TEST_DPR=.45 npm test selesai serta tinjau screenshot. Pengujian yang belum tercatat lulus perlu diulang jika sesi berubah. Setelah lulus, cocokkan HTML, perbarui status di README dan prompt, commit, push dan verifikasi main. Jangan mulai 5D sebelum regresi 5C selesai.
 - Peta cahaya 5B memperkirakan penerangan permukaan statis sekitar kamera, tanpa bayangan individual dari lampu jalan. Periksa kembali apabila mengubah shader hujan atau urutan inisialisasi weather dan cityLights. Jangan gunakan jam visual untuk mengatur hari misi atau gaji.
 
