@@ -25,6 +25,14 @@ export function bebekGear(speed) {
   return kph < .6 ? 0 : kph < 21 ? 1 : kph < 40 ? 2 : kph < 63 ? 3 : 4
 }
 
+// The analogue instrument and HUD use the same thresholds as the audio.
+// Reverse is a manoeuvring control, outside the four forward ratios.
+export function bebekIndicator(speed) {
+  const gear = bebekGear(speed)
+  return gear === 0 ? 'N' : speed < 0 ? 'R' : String(gear)
+}
+export const bebekKph = speed => Math.floor(Math.abs(speed) * 3.6)
+
 const bebekBands = [0, 21, 40, 63, 105]
 
 // [clip name, gain, playback speed]. Interpolate adjacent takes as the engine revs.

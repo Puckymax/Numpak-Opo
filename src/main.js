@@ -68,7 +68,7 @@ import {
   nearestDoor,
 } from './bus-sim.mjs'
 import { ambience, nearestSound, streetSound } from './ambience.mjs'
-import { soundscape } from './sfx.mjs'
+import { bebekIndicator, bebekKph, soundscape } from './sfx.mjs'
 import { explore } from './explore'
 import { transferGuide, busLanding, doorClear, shelterPoint } from './transfer.mjs'
 import { doorOffset } from './foot.mjs'
@@ -3184,7 +3184,8 @@ async function main() {
     updateTime()
     if (freight.current) freightHud(freight.current, writeText)
     if (operator.current) operatorHud(operator.current, writeText)
-    const speed = Math.round(Math.abs(velocity) * 3.6),
+    const bebek = id === 12 && !bus.role && !line.role && !foot.active && !foot.taxi
+    const speed = bebek ? bebekKph(velocity) : Math.round(Math.abs(velocity) * 3.6),
       ratio = speed / (bus.role ? 40 : line.role ? 48 : fleet[id][1])
     const onDuty = !!(bus.shift || line.duty)
     if ($('#shiftData').hidden === onDuty) {
@@ -3297,6 +3298,7 @@ async function main() {
     }
     const gear = bus.role || line.role
       ? (bus.role ? bus.speed : line.speed) ? 'D' : 'N'
+      : bebek ? bebekIndicator(velocity)
       : !speed ? 'N' : velocity < 0 ? 'R' : id === 5 ? 'D' : Math.min(6, 1 + Math.floor(ratio * 6))
     writeText('#speed', speed)
     writeText('#gear', gear)

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { texture } from './world'
-import { bebekGear } from './sfx.mjs'
+import { bebekIndicator, bebekKph } from './sfx.mjs'
 
 const { sin, cos, PI } = Math
 const sides = [-1, 1]
@@ -324,14 +324,14 @@ function controls(bars, parts, lamp, { paint, steel, box, rod, pipe, egg, part, 
   pipe(bars, steel, 0.008, [0.239, 1.033, -0.491], [0.29, 1.033, -0.54], [0.409, 1.018, -0.509])
   const canvas = texture(512, 256, () => {})
   const dial = new T.MeshBasicMaterial({ map: canvas })
-  box(bars, ink, 0, 1.091, -0.508, 0.246, 0.136, 0.068, 0.021).rotation.x = -0.7
-  part(bars, new T.PlaneGeometry(0.217, 0.107), dial, 0, 1.117, -0.479).rotation.x = -0.7
+  box(bars, ink, 0, 1.142, -0.49, 0.246, 0.136, 0.068, 0.021).rotation.x = -0.7
+  part(bars, new T.PlaneGeometry(0.217, 0.107), dial, 0, 1.168, -0.461).rotation.x = -0.7
   const ctx = canvas.image.getContext('2d')
   let last
   parts.gauge = (speed) => {
-    const kph = Math.round(Math.abs(speed) * 3.6)
-    const gear = bebekGear(speed)
-    const key = 10 * kph + gear
+    const kph = bebekKph(speed)
+    const gear = bebekIndicator(speed)
+    const key = kph + gear
     if (key === last) return
     last = key
     ctx.fillStyle = '#11191e'
@@ -366,9 +366,9 @@ function controls(bars, parts, lamp, { paint, steel, box, rod, pipe, egg, part, 
     ctx.arc(186, 196, 14, 0, PI * 2)
     ctx.fill()
     ctx.fillText('GIGI', 427, 65)
-    ctx.fillStyle = gear ? '#ffc454' : '#86ffac'
+    ctx.fillStyle = gear === 'N' ? '#86ffac' : '#ffc454'
     ctx.font = 'bold 104px Arial'
-    ctx.fillText(gear || 'N', 427, 169)
+    ctx.fillText(gear, 427, 169)
     ctx.font = 'bold 21px Arial'
     ctx.fillStyle = '#ddd'
     ctx.fillText('LARAS  110', 427, 218)

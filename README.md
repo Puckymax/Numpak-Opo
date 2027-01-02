@@ -14,6 +14,8 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 **Pratinjau pengembangan** • Tekan G dan pilih Motor Bebek di urutan ke-13. Tekan T untuk mengamati Laras 110 dari berbagai sudut dan C saat berkendara untuk melihat speedometer. Model memakai mesin horizontal bersirip, pelek jari-jari, dua peredam belakang dan pelindung kaki krem. Harga di dealer Rp95.000 dengan tangki 4,2 L untuk RON 90 atau 92. Kecepatan maksimum simulasi 105 km/jam.
 
+Panel analog dan indikator HUD menunjukkan N saat berhenti, R saat mundur dan gigi 1–4 saat maju. Perpindahan otomatis terjadi pada 21, 40 dan 63 km/jam mengikuti putaran audio. [Lihat panel saat melaju](docs/verifikasi/bebek-7a/gas.jpg).
+
 ![Motor Bebek di studio](docs/verifikasi/bebek-7a/depan.jpg)
 
 [Galeri pengujian Chromium](docs/verifikasi/bebek-7a) • Integrasi pekerjaan dan rilis HTML masih dalam pengerjaan. Tautan unduh di atas masih berisi audit Tahap 6.

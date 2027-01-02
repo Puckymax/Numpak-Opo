@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { bebekGear, hornClip, layers } from './src/sfx.mjs'
+import { bebekGear, bebekIndicator, bebekKph, hornClip, layers } from './src/sfx.mjs'
 
 const mix = (kph, throttle = true) => layers(12, kph / 3.6, kph / 105, throttle, false)
 
@@ -30,5 +30,15 @@ test('Bebek • putaran turun saat ganti gigi lalu naik lagi', () => {
   for (const kph of [21, 40, 63]) {
     assert(pitch(kph - 0.1) > pitch(kph))
     assert(pitch(kph + 3) > pitch(kph))
+  }
+})
+
+test('Bebek • HUD dan panel mengikuti gigi audio tepat pada ambang perpindahan', () => {
+  for (const [kph, expected] of [[0, 'N'], [0.59, 'N'], [-3, 'R'], [1, '1'], [20.99, '1'],
+    [21, '2'], [39.99, '2'], [40, '3'], [62.99, '3'], [63, '4'], [105, '4']]) {
+    const v = kph / 3.6
+    assert.equal(bebekIndicator(v), expected)
+    assert.equal(bebekKph(v), Math.floor(Math.abs(kph)))
+    if (kph > 0.59) assert.equal(Number(expected), bebekGear(v))
   }
 })

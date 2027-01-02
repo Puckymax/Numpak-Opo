@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 3307345 • Galeri armada offline, 15 moda.
 - 9f55fb4 • Model Laras 110, garasi, dealer dan BBM.
 - 8c5b921 • Audio Tahap 7A dan pengujian campuran putaran mesin.
 - 217424a • Rilis audit akhir Tahap 6.
@@ -722,8 +723,9 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 TITIK LANJUT 7A • MOTOR BEBEK
 - ID 12, gigi simulasi berpindah pada 21, 40 dan 63 km/jam. src/sfx.mjs mencampur cuplikan single0 dan single1 dari richwise 361407, CC0. Rekaman asli motor satu silinder tanpa konfirmasi model. Klakson memakai klakson-matic. node --test bebek.test.mjs audio.test.mjs lulus 3 tes, 58 MP3 diputar tanpa kesalahan. Model Laras 110, posisi pengendara, garasi, studio, dealer Rp95.000 dan BBM 4,2 L sudah terpasang. ID lama dipertahankan.
 - OFFLINE=1 node --test *.test.mjs lulus 253 tes. OFFLINE=1 BEBEK_ONLY=1 SHOTS=screenshots/7a/studio node smoke.mjs berhasil di Chromium. Sepuluh gambar ditinjau termasuk potret dan lanskap sentuh emulasi. Sebagian ada di docs/verifikasi/bebek-7a. SOLAR=audit-map dan SOLAR=audit-park lulus. Belum diuji di perangkat fisik.
-- Lanjutkan 7A sebelum 7B. Samakan indikator gigi HUD dengan bebekGear di src/sfx.mjs dan pastikan panel terlihat penuh. Ojek dan kurir masih memakai Motor Matic. Pertahankan Bebek jika dipilih, pindahkan boncengan dan rak mengikuti pengendara aktif, uji pekerjaan dan regresi Tahap 6. Perbarui HTML dan dokumentasi rilis setelah pengujian.
+- Lanjutkan 7A sebelum 7B. Panel sudah diperbaiki. Ojek dan kurir masih memakai Motor Matic. Pertahankan Bebek jika dipilih, pindahkan boncengan dan rak mengikuti pengendara aktif, uji pekerjaan dan regresi Tahap 6. Perbarui HTML dan dokumentasi rilis setelah pengujian.
 
+- Panel 7A • HUD dan dial memakai bebekIndicator, bersumber dari bebekGear. Kecepatan dibulatkan ke bawah agar angka 40 tidak muncul saat masih di gigi 2. OFFLINE=1 BEBEK_ONLY=1 SHOTS=screenshots/7a/panel node smoke.mjs lulus. Gambar menunjukkan panel penuh dan gigi 2 di kedua indikator pada 39 km/jam. Potret dan lanskap emulasi lulus.
 - Galeri 7A • MODELS=12,10,11 node fleet-studio.mjs lalu npm run build dan node gallery/check.mjs. Galeri-Armada.html di docs/armada sudah memuat Bebek serta dua truk 4H. Chromium tanpa jaringan lulus untuk 15 moda, 30 foto, 32 tombol audio, 27 rekaman unik dan empat ukuran layar. HTML gim utama menyusul sesudah integrasi.
 
 AUDIT AKHIR TAHAP 6
