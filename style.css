@@ -1331,3 +1331,7 @@ nav button { transition-property: color, background, transform; }
 }
 
 .kartasura-stops[hidden] { display: none; }
+
+@media (max-width: 520px) {
+  .map-regions button { height: 48px; font-size: 13px; line-height: 1.05; }
+}

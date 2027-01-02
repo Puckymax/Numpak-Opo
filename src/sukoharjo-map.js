@@ -1,14 +1,16 @@
+import { wonogiriView } from './wonogiri-layout.mjs'
 import { southView, southPin, southStops } from './sukoharjo-layout.mjs'
 
-export function drawSouth(c, data, footprint, playerX, playerZ, angle) {
-  const { width, height, x, z } = southView
+export function drawSouth(c, data, footprint, playerX, playerZ, angle, wonogiri) {
+  const { width, height, x, z, rotation = Math.PI / 2 } = wonogiri ? wonogiriView : southView
+  const area = wonogiri ? data.wonogiri : data.sukoharjo
   c.save()
   c.scale(c.canvas.width / width, c.canvas.height / height)
   c.fillStyle = '#15242e'
   c.fillRect(0, 0, width, height)
   c.save()
   c.translate(width / 2, height / 2)
-  c.rotate(-Math.PI / 2)
+  c.rotate(-rotation)
   c.translate(-x, -z)
   c.fillStyle = '#273c46'
   for (const [a, b, u, v] of footprint) c.fillRect(a, b, u - a, v - b)
@@ -23,8 +25,8 @@ export function drawSouth(c, data, footprint, playerX, playerZ, angle) {
     }
     c.stroke()
   }
-  lines(data.sukoharjo.rivers, '#4889a5', 21)
-  const streets = [...data.keraton.roads, ...data.sukoharjo.roads]
+  lines(area.rivers, '#4889a5', 21)
+  const streets = [...(wonogiri ? data.sukoharjo : data.keraton).roads, ...area.roads]
   lines(
     streets.map((r) => r[2]),
     '#50616c',
@@ -35,7 +37,7 @@ export function drawSouth(c, data, footprint, playerX, playerZ, angle) {
     '#acc0c6',
     13,
   )
-  lines([data.sukoharjo.spine], '#ffbf32', 33)
+  lines([area.spine], '#ffbf32', 33)
   c.restore()
   const text = (t, u, v, size, ink = '#f3f5f0') => {
     c.font = 'bold ' + size + 'px Arial'
@@ -45,37 +47,54 @@ export function drawSouth(c, data, footprint, playerX, playerZ, angle) {
     c.fillStyle = ink
     c.fillText(t, u, v)
   }
-  text('SOLO    →    SUKOHARJO', 375, 530, 264, '#ffca42')
-  text('11,52 km   •   Gading ke alun-alun', 385, 884, 169)
-  text('←  UTARA', 10560, 4970, 178, '#a4c4ce')
-  c.fillStyle = '#a4c4ce'
-  c.fillRect(10560, 4500, 1000, 24)
-  text('1 km', 11700, 4560, 148)
-  for (const [name, u, v] of [
-    ['Gading', 322, 2990],
-    ['Grogol', 2530, 3380],
-    ['Telukan', 4580, 4420],
-    ['Bulakrejo', 8280, 3200],
-    ['Sukoharjo', 9890, 2040],
-  ])
-    text(name, u, v, 173, '#baceda')
-  for (const site of southStops) {
-    const [u, v] = site.label
-    const [a, b] = southPin(site)
-    c.strokeStyle = c.fillStyle = '#ffdc82'
-    c.lineWidth = 15
-    c.beginPath()
-    c.moveTo(a, b)
-    c.lineTo(u + 980, v + (v > b ? -225 : 70))
-    c.stroke()
-    c.beginPath()
-    c.arc(a, b, 80, 0, 2 * Math.PI)
-    c.fill()
-    text(site.name, u, v, 201, '#ffdc82')
+  if (wonogiri) {
+    text('SUKOHARJO    →    WONOGIRI', 600, 830, 394, '#ffca42')
+    text('19,30 km   •   Jl. Veteran ke Jl. Pemuda', 610, 1390, 278)
+    text('↖  UTARA', 16940, 8050, 287, '#a4c4ce')
+    c.fillStyle = '#a4c4ce'
+    c.fillRect(16940, 7270, 2000, 36)
+    text('2 km', 19100, 7360, 245)
+    text('Sukoharjo', 600, 5370, 288)
+    text('Nguter', 7870, 5600, 288)
+    text('Wonogiri', 15940, 4180, 288)
+  } else {
+    text('SOLO    →    SUKOHARJO', 375, 530, 264, '#ffca42')
+    text('11,52 km   •   Gading ke alun-alun', 385, 884, 169)
+    text('←  UTARA', 10560, 4970, 178, '#a4c4ce')
+    c.fillStyle = '#a4c4ce'
+    c.fillRect(10560, 4500, 1000, 24)
+    text('1 km', 11700, 4560, 148)
+    for (const [name, u, v] of [
+      ['Gading', 322, 2990],
+      ['Grogol', 2530, 3380],
+      ['Telukan', 4580, 4420],
+      ['Bulakrejo', 8280, 3200],
+      ['Sukoharjo', 9890, 2040],
+    ])
+      text(name, u, v, 173, '#baceda')
+    for (const site of southStops) {
+      const [u, v] = site.label
+      const [a, b] = southPin(site)
+      c.strokeStyle = c.fillStyle = '#ffdc82'
+      c.lineWidth = 15
+      c.beginPath()
+      c.moveTo(a, b)
+      c.lineTo(u + 980, v + (v > b ? -225 : 70))
+      c.stroke()
+      c.beginPath()
+      c.arc(a, b, 80, 0, 2 * Math.PI)
+      c.fill()
+      text(site.name, u, v, 201, '#ffdc82')
+    }
   }
-  if (playerZ >= z - width / 2 && playerX >= x - height / 2 && playerX <= x + height / 2) {
-    c.translate(width / 2 + playerZ - z, height / 2 + x - playerX)
-    c.rotate(-angle - Math.PI / 2)
+  const dx = playerX - x,
+    dz = playerZ - z
+  const u = dx * Math.cos(rotation) + dz * Math.sin(rotation)
+  const v = dz * Math.cos(rotation) - dx * Math.sin(rotation)
+  if (Math.abs(u) < width / 2 && Math.abs(v) < height / 2) {
+    c.translate(width / 2 + u, height / 2 + v)
+    c.rotate(-angle - rotation)
+    if (wonogiri) c.scale(1.55, 1.55)
     c.beginPath()
     c.moveTo(0, -125)
     c.lineTo(90, 92)

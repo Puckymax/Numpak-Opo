@@ -10,6 +10,16 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 3J • Sukoharjo–Nguter–Wonogiri
+
+Buka **M → Sukoharjo → Wonogiri**. Garis kuning mengikuti 19,30 km jalan dari Jl. Veteran di Sukoharjo, melewati Nguter, jembatan di jalan raya utama dan Terminal Giri Adipura, hingga Jl. Pemuda di utara Alun-Alun Giri Krida Bakti. Di tab ini tenggara berada di kanan. Sentuh jalan untuk berpindah dan membatalkan perjalanan aktif. Unduhan HTML masih 3I selama pengerjaan 3J.
+
+Sembilan bidang peta menambah 2.939 ruas jalan, 1.842 tapak bangunan sekitar dari OSM serta 2.967 bidang simulasi. Cakupannya terbatas pada koridor dan pusat kota. Lebar jalan, tinggi bangunan, vegetasi, permukaan air dan tampilan lingkungan merupakan perkiraan. Jalur BST dan Batara Kresna tetap sama.
+
+Data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright) berlisensi [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Lihat [kueri Overpass](wonogiri.overpassql) dan [ekstrak](wonogiri-osm.json.gz). Dengan Shapely 2, jalankan `python3 wonogiri.py` setelah `sukoharjo.py`. Keduanya memakai [corridor.py](corridor.py). Berikan respons JSON mentah sebagai argumen pertama untuk menyegarkan ekstrak. Periksa kembali sambungan dan arah jalan saat mengganti data.
+
+Jalankan `WONOGIRI=1 QUALITY=medium SHOTS=screenshots/wg node journey.mjs` setelah build dengan server lokal aktif untuk menguji perjalanan.
+
 ## Tahap 3I • Koridor Sukoharjo
 
 [Galeri 29 gambar PC dan sentuh](docs/verifikasi/sukoharjo) · [Peta](docs/verifikasi/sukoharjo/peta.jpg) · [Patung Jamu Gendong](docs/verifikasi/sukoharjo/patung.jpg) · [Pasar Ir. Soekarno](docs/verifikasi/sukoharjo/pasar.jpg)

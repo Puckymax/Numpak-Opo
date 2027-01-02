@@ -566,3 +566,37 @@ test('Southern labels, pins and arrival streets agree on small maps', async () =
     }
   }
 })
+
+test('Wonogiri links Veteran, Nguter and Pemuda across each seam and river crossing', async () => {
+  const { inCity } = await import('./src/map.mjs')
+  const { projectWonogiri, wonogiriPoint, wonogiriView } = await import('./src/wonogiri-layout.mjs')
+  const { sukoharjo, wonogiri } = JSON.parse(readFileSync('assets/solo.json'))
+  const { spine, bridges } = wonogiri
+  assert.deepEqual(spine[0],sukoharjo.spine.at(-1))
+  assert.deepEqual(spine.at(-1),[11659.3,26981.2])
+  const network = new Set()
+  for (const [, , points] of [...sukoharjo.roads,...wonogiri.roads]) {
+    for (let i=1;i<points.length;i++) network.add(points[i-1]+'|'+points[i])
+  }
+  for (const [, , points] of wonogiri.roads) for (const [x,z] of points) {
+    assert(inCity(x,z,0))
+    const [u,v] = projectWonogiri(x,z)
+    const { width,height } = wonogiriView
+    assert(u>=0 && u<=width && v>=0 && v<=height)
+    const [a,b] = wonogiriPoint(u/width,v/height)
+    assert(Math.hypot(x-a,z-b)<1e-6)
+  }
+  let distance=0
+  for(let i=1;i<spine.length;i++) {
+    const a=spine[i-1], b=spine[i]
+    assert(network.has(a+'|'+b) || network.has(b+'|'+a))
+    assert(inCity(...b,18),String(b))
+    distance+=Math.hypot(a[0]-b[0],a[1]-b[1])
+  }
+  assert(Math.abs(distance-19296.83)<.1)
+  const route = new Set(spine.map(String))
+  assert.equal(bridges.filter(([,path])=>path.every(p=>route.has(String(p)))).length,9)
+  const reached = connectedPoints(wonogiri.roads.map(r=>r[2]),[2707.1,12900])
+  assert(reached.has('2699.6,12900'))
+  assert(reached.has('11659.3,26981.2'))
+})

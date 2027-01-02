@@ -1,3 +1,4 @@
+import { wonogiriPoint } from './wonogiri-layout.mjs'
 import { southPoint, southStops, southShortcut, southArea } from './sukoharjo-layout.mjs'
 import { drawSouth } from './sukoharjo-map'
 import { kartasuraStops, kartasuraArea } from './kartasura-layout.mjs'
@@ -142,7 +143,7 @@ async function main() {
   sun.shadow.normalBias = 0.027
   const shadowMode = sunlight(renderer, sun, quality.shadow, quality.mobile)
   const pipeline = lighting(renderer, scene, cam, quality)
-  data.roads.push(...data.west.roads, ...data.east.roads, ...data.north.roads, ...data.manahan.roads, ...data.keraton.roads, ...data.pasarGede.roads, ...data.heritage.roads, ...data.kartasura.roads, ...data.sukoharjo.roads)
+  data.roads.push(...data.west.roads, ...data.east.roads, ...data.north.roads, ...data.manahan.roads, ...data.keraton.roads, ...data.pasarGede.roads, ...data.heritage.roads, ...data.kartasura.roads, ...data.sukoharjo.roads, ...data.wonogiri.roads)
   const world = makeCity(scene, data, asphalt, shops, foliage, interiors)
   const multisample = pipeline.effects ? pipeline.samples > 0 : gl.getContextAttributes().antialias
   for (const key of ['trees', 'canopy']) world.materials[key].alphaToCoverage = multisample
@@ -544,7 +545,8 @@ async function main() {
       c.strokeStyle = '#4385aa'
       c.lineWidth = 10
       c.beginPath()
-      for (const river of data.sukoharjo.rivers) trace(c,river)
+      for (const district of [data.sukoharjo,data.wonogiri])
+        for (const river of district.rivers) trace(c,river)
       c.stroke()
     }
     c.fillStyle = '#284e41'
@@ -1322,33 +1324,33 @@ async function main() {
     const cv = $('#bigmap')
     const tabs = document.createElement('div')
     tabs.className = 'map-regions'
-    tabs.innerHTML = '<button id="cityView">Solo &amp; Kartasura</button><button id="southView">Solo → Sukoharjo</button>'
+    tabs.innerHTML = '<button id="cityView">Solo &amp; Kartasura</button><button id="southView">Solo → Sukoharjo</button><button id="wonogiriView">Sukoharjo → Wonogiri</button>'
     cv.before(tabs)
     const info = $('#content p')
     const legend = info.textContent
-    let south
+    let region
     function showRegion(value) {
-      south = value
-      destinations.hidden = south
-      southern.hidden = !south
-      $('#cityView').setAttribute('aria-pressed', !south)
-      $('#southView').setAttribute('aria-pressed', south)
+      region = value
+      destinations.hidden = region !== 'city'
+      southern.hidden = region !== 'south'
+      for (const name of ['city','south','wonogiri'])
+        $('#'+name+'View').setAttribute('aria-pressed', region === name)
       const c = cv.getContext('2d')
-      if (south) drawSouth(c, data, footprint, x, z, angle)
-      else mapDraw(c, true)
-      info.textContent = south
-        ? 'Utara di kiri. Garis kuning menunjukkan jalan dari Gading ke Sukoharjo. Ketuk jalan untuk pindah dan membatalkan perjalanan aktif.'
-        : legend
+      if (region === 'city') mapDraw(c, true)
+      else drawSouth(c, data, footprint, x, z, angle, region === 'wonogiri')
+      info.textContent = region === 'city' ? legend : (region === 'south'
+        ? 'Utara di kiri. Garis kuning menunjukkan jalan dari Gading ke Sukoharjo.'
+        : 'Ikuti garis kuning dari Jl. Veteran melalui Nguter ke pusat Wonogiri.')
+        + ' Ketuk jalan untuk pindah dan membatalkan perjalanan aktif.'
     }
-    $('#cityView').onclick = () => showRegion(false)
-    $('#southView').onclick = () => showRegion(true)
-    showRegion(z >= 1800)
+    for (const name of ['city','south','wonogiri']) $('#'+name+'View').onclick = () => showRegion(name)
+    showRegion(z >= 12900 ? 'wonogiri' : z >= 1800 ? 'south' : 'city')
     cv.onclick = (e) => {
       const rect = cv.getBoundingClientRect()
       const px = (e.clientX - rect.left) / rect.width, py = (e.clientY - rect.top) / rect.height
-      const destination = south && southShortcut(px,py)
+      const destination = region === 'south' && southShortcut(px,py)
       if (destination) return $('#'+destination).click()
-      const [u, v] = (south ? southPoint : mapPoint)(px,py)
+      const [u, v] = ({south:southPoint, wonogiri:wonogiriPoint, city:mapPoint})[region](px,py)
       if (!inCity(u, v, 0)) {
         $('#content p').textContent = 'Di luar area permainan. Pilih ruas jalan pada peta.'
         return
@@ -2217,7 +2219,7 @@ async function main() {
           : inStadium(x, z) ? 'Stadion Manahan'
           : kartasuraArea(x,z)?.name || southArea(x,z)?.name || (inHeritage(x,z) ? 'The Heritage Palace'
           : inPasar(x,z) ? 'Pasar Gede'
-          : palaceArea(x, z)?.name || location.n || (z >= 1800 ? 'Koridor Sukoharjo' : x < -7400 ? 'Jalan lokal • Kartasura' : 'Jalan lokal • Solo')))
+          : palaceArea(x, z)?.name || location.n || (z >= 12900 ? 'Koridor Wonogiri' : z >= 1800 ? 'Koridor Sukoharjo' : x < -7400 ? 'Jalan lokal • Kartasura' : 'Jalan lokal • Solo')))
       mapDraw(ctx, false)
       prevMap = now
     }

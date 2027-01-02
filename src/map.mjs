@@ -1,3 +1,4 @@
+import { wonogiriStrips } from './wonogiri-layout.mjs'
 import { southStrips } from './sukoharjo-layout.mjs'
 import { kartasuraShortcut } from './kartasura-layout.mjs'
 import { inHeritage } from './heritage-layout.mjs'
@@ -5,6 +6,7 @@ import { inPasar } from './pasar-layout.mjs'
 
 // Metres east and south of 110.82 E, 7.57 S. Overlapping rectangles keep
 // collision margins on the outside edge, never across an internal seam.
+const corridor = [...southStrips,...wonogiriStrips]
 export const footprint = [
   [-10380, -3250, -7400, -660], // Kartasura overlaps the two Ahmad Yani carriageways
   [-7780, -1900, -2700, -720], // overlap the Samratulangi seam
@@ -14,11 +16,11 @@ export const footprint = [
   [-1100, -880, 2110, 770], // Sudiroprajan, including the join to Sangkrah
   [0, -880, 2110, 870],
   [0, 230, 1210, 1800], // Keraton and Gading
-  ...southStrips,
+  ...corridor,
   // Span only the common width, so position margins remain at outside corners.
   [0, 1700, 1130, 1900],
-  ...southStrips.slice(1).map(([left, z, right], i) =>
-    [Math.max(left, southStrips[i][0]), z-100, Math.min(right, southStrips[i][2]), z+100]),
+  ...corridor.slice(1).map(([left, z, right], i) =>
+    [Math.max(left, corridor[i][0]), z-100, Math.min(right, corridor[i][2]), z+100]),
 ]
 export function inCity(x, z, margin = 5) {
   return footprint.some(([left, top, right, bottom]) =>

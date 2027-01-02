@@ -1,3 +1,4 @@
+import { wonogiriStrips } from './wonogiri-layout.mjs'
 import { sukoharjo } from './sukoharjo'
 import { southStrips } from './sukoharjo-layout.mjs'
 import { kartasura } from './kartasura'
@@ -352,17 +353,21 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   mat('palaceGrass')
   // A tiled ground plane, including a verge outside each clipping edge.
   // The first 350 metres already have paving under Gading.
-  for (let x = -1100; x <= 3300; x += 100)
-    for (let z = 1500; z < 13300; z += 100) {
-      if (!southStrips.some(([l,t,r,b]) => x >= l-400 && x < r+400 && z >= t-400 && z < b+400)) continue
+  const groundStrips = [...southStrips, ...wonogiriStrips]
+  for (let x = -1100; x <= 13400; x += 100)
+    for (let z = 1500; z < 28400; z += 100) {
+      if (!groundStrips.some(([l,t,r,b]) => x >= l-400 && x < r+400 && z >= t-400 && z < b+400)) continue
       strip(x,z,1,0,0,0,100.04,100.04,-.042,0x899b55,'palaceGrass')
     }
-  for (const p of data.sukoharjo.green) fill(p,-.023,0x699948,'palaceGrass')
-  for (const p of data.sukoharjo.rivers)
-    edges(p, (x,z,a,b,l) => {
-      strip(x,z,a,b,-1,0,l+2,15,-.021,0x5e8043)
-      strip(x,z,a,b,-1,0,l+2,10,-.019,0x4e8583)
-    })
+  for (const district of [data.sukoharjo, data.wonogiri]) {
+    for (const p of district.green) fill(p,-.023,0x699948,'palaceGrass')
+    for (const p of district.rivers)
+      edges(p, (x,z,a,b,l) => {
+        const width = z>19800 && z<20400 ? 70 : 10
+        strip(x,z,a,b,-1,0,l+2,width+5,-.021,0x5e8043)
+        strip(x,z,a,b,-1,0,l+2,width,-.019,0x4e8583)
+      })
+  }
   for (const p of data.kartasura.green) fill(p,-.024,0x8caa5b,'palaceGrass')
   for (const p of data.kartasura.river)
     edges(p, (x,z,a,b,l) => {
@@ -613,8 +618,9 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   shopsOnLots(data.heritage.buildings)
   shopsOnLots(data.kartasura.buildings)
   shopsOnLots(data.sukoharjo.buildings)
+  shopsOnLots(data.wonogiri.buildings)
   // Preserve the surveyed footprints. Four-sided houses get tiled roofs.
-  for (const [h, id, p] of [...data.kartasura.nearby, ...data.sukoharjo.nearby]) {
+  for (const [h, id, p] of [...data.kartasura.nearby, ...data.sukoharjo.nearby,...data.wonogiri.nearby]) {
     const xs = p.map(q=>q[0]), zs = p.map(q=>q[1])
     colliders.push({p,x:Math.min(...xs),u:Math.max(...xs),z:Math.min(...zs),v:Math.max(...zs)})
     const roof = [0xa65c3c,0x87412c,0xa04729,0x8f7566,0xbf6945][id%5]
@@ -1187,6 +1193,7 @@ export function makeCity(scene, data, asphalt, shops, foliage, interiors) {
   const districtKit = { mats, quad, tri, bar, strip, mat, texture, tree, flag, colliders, furniture, edges, fill, roads, nearest, parked: parkBike }
   const kartasuraSignals = kartasura(data.kartasura, districtKit)
   sukoharjo(data.sukoharjo, districtKit)
+  for (const [x,z,h] of data.wonogiri.trees) tree(x,z,h)
   const showTrees = grove(scene, roadsideTrees, mats, texture)
   const flagDepth = flutter(mats.flag, mats.canopy.userData.wind)
   let chunks = []

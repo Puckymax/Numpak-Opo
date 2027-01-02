@@ -106,11 +106,11 @@ const control = `
     },
     // Test driver only. Follow successive points via throttle, brake and
     // steering inputs, with a shorter look-ahead around the last roundabout.
-    southDrive(until) {
-      const path = data.sukoharjo.spine
+    southDrive(until,wonogiri) {
+      const path = (wonogiri ? data.wonogiri : data.sukoharjo).spine
       let i = this.nextSouth ?? 0
       for (let n = 0; n < 40000; n++) {
-        const tight = z > 12370
+        const tight = wonogiri ? (i<32 || i>=630 || (i>=505 && i<522)) : z > 12370
         const [u,v] = path[i]
         const gap = Math.hypot(u-x,v-z)
         if (gap < (tight ? 6 : 11)) {
@@ -200,7 +200,7 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO,
+    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI,
     deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
@@ -265,13 +265,14 @@ try {
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
     assert.deepEqual(errors, [])
-  } else if (process.env.SUKOHARJO) {
+  } else if (process.env.SUKOHARJO || process.env.WONOGIRI) {
+    const wonogiri = !!process.env.WONOGIRI
     const shot = async name => {
       if (!screenshots || (process.env.VIEWS && !process.env.VIEWS.split(',').includes(name))) return
       await p.evaluate(() => journey.render())
       await p.screenshot({path: screenshots + '/' + name + '.jpg', quality: 94})
     }
-    const { spine } = JSON.parse(readFileSync('assets/solo.json')).sukoharjo
+    const { spine } = JSON.parse(readFileSync('assets/solo.json'))[wonogiri?'wonogiri':'sukoharjo']
     const samples = await p.evaluate(path => {
       const { clipsShelter, fleet } = journey
       let count = 0
@@ -290,20 +291,27 @@ try {
       return count
     }, spine)
     console.log('Vehicle checks', samples)
-    await p.evaluate(() => journey.spawn(537.5,1782.8,-.335,.942))
-    for (const [i,name] of [[8,'gading'],[53,'grogol'],[120,'telukan'],[161,'selatan'],
-        [197,'bulakrejo'],[272,'sudirman'],[spine.length-1,'veteran']]) {
-      const state = await p.evaluate(i => journey.southDrive(i), i)
+    if (wonogiri) await p.evaluate(() => journey.spawn(2243,12416,.99,.135))
+    else await p.evaluate(() => journey.spawn(537.5,1782.8,-.335,.942))
+    const views = wonogiri
+      ? [[42,'batas'],[126,'jalan-raya'],[226,'nguter'],[291,'jembatan'],[371,'selatan'],
+         [432,'giri-adipura'],[532,'raden-mas-said'],[598,'achmad-yani'],[spine.length-1,'pemuda']]
+      : [[8,'gading'],[53,'grogol'],[120,'telukan'],[161,'selatan'],
+         [197,'bulakrejo'],[272,'sudirman'],[spine.length-1,'veteran']]
+    for (const [i,name] of views) {
+      const state = await p.evaluate(([i,w]) => journey.southDrive(i,w), [i,wonogiri])
       assert(state.velocity>0)
       console.log(name, state.x, state.z)
       await shot(name)
     }
     await p.keyboard.press('m')
-    assert.equal(await p.getAttribute('#southView','aria-pressed'), 'true')
+    const tab = wonogiri ? '#wonogiriView' : '#southView'
+    assert.equal(await p.getAttribute(tab,'aria-pressed'), 'true')
     await shot('peta')
     await p.locator('#cityView').click()
     assert.equal(await p.getAttribute('#cityView','aria-pressed'), 'true')
-    await p.locator('#southView').click()
+    await p.locator(tab).click()
+    if (!wonogiri) {
     const { mall, jamu, pasar, alun, southStops } = await import('./src/sukoharjo-layout.mjs')
     const step = (dt=.3) => p.evaluate(t => journey.step(t), dt)
     const walk = (site,x,z) => p.evaluate(q => journey.walk(q), site.at(x,z))
@@ -362,7 +370,8 @@ try {
       )
       await shot(name)
     }
-    console.log('Sukoharjo OK')
+    }
+    console.log(wonogiri ? 'Wonogiri OK' : 'Sukoharjo OK')
     assert.deepEqual(errors, [])
   } else if (process.env.KARTASURA) {
     const step = (t = 0.3) => p.evaluate((dt) => journey.step(dt), t)
