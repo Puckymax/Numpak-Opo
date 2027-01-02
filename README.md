@@ -12,13 +12,21 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6G • Kepadatan lalu lintas
 
+[Galeri dan pengukuran empat waktu](docs/verifikasi/arus-6g) · [Grafik jam sibuk](docs/verifikasi/arus-6g/jam-sibuk.jpg) · [Panel sentuh](docs/verifikasi/arus-6g/panel-393.jpg)
+
+| Ngarsopuro pukul 08.00 | Ngarsopuro pukul 02.00 |
+| --- | --- |
+| ![Arus pagi](docs/verifikasi/arus-6g/pagi.jpg) | ![Arus dini hari](docs/verifikasi/arus-6g/sepi.jpg) |
+
 Tekan **5** atau ketuk jam di layar. Geser waktu dan lihat titik kuning pada grafik arus lalu lintas. Untuk membandingkan kedua periode, pilih **08.00** atau **02.00**, bekukan jam dengan tombol jeda lalu tekan **Terapkan**. Di luar perjalanan aktif, buka **M → Zebra Cross** untuk mengamati simpang Ngarsopuro. Beri waktu agar kendaraan yang sudah di jalan melewati simpang.
 
 Pola simulasi memakai dua jam sibuk, pukul **06.30–09.00** dan **16.00–18.00 WIB**. Arus paling sepi terjadi pukul **23.00–04.00**. Waktu dan jumlah kendaraan merupakan pilihan desain gim. Grafik menunjukkan target kepadatan sesuai jam, sedangkan panjang antrean di jalan juga bergantung pada lampu, kereta, hujan dan hambatan.
 
-Di koridor Slamet Riyadi, target armada mobil dan motor NPC berubah bertahap dari 11 kendaraan pada dini hari menjadi 27 saat siang dan 42 pada jam sibuk. Angka ini mencakup kedua jalan masuk di simpang Ngarsopuro. Kendaraan yang sedang berbelok menyelesaikan manuvernya. Pengemudi di antara kedua simpang tetap mengikuti antrean hingga keluar koridor. Kamera, tabrakan dan lampu hanya menampilkan atau memperhitungkan kendaraan yang aktif.
+Di koridor Slamet Riyadi, target armada mobil dan motor NPC berubah bertahap dari 11 kendaraan pada dini hari menjadi 27 saat siang dan 42 pada jam sibuk. Angka ini mencakup kedua jalan masuk di simpang Ngarsopuro. Kendaraan yang sedang berbelok menyelesaikan manuvernya. Pengemudi di antara kedua simpang tetap mengikuti antrean hingga keluar koridor. Kendaraan yang dinonaktifkan tidak menghalangi lajur atau menyalakan lampu.
 
 Membekukan jam mempertahankan target arus. Kendaraan tetap bergerak dan penyesuaian armada berjalan. Mengubah jam tidak mempercepat kendaraan, jadwal BST, Batara Kresna, hitungan waktu pekerjaan atau kalender misi harian.
+
+Dalam pengamatan empat menit per periode di Chromium, 23 kendaraan melintas ke timur pukul 08.00, 16 pukul 12.00, 14 pukul 02.00 dan 19 pukul 17.00. Jalankan `SOLAR=density node journey.mjs` untuk mengulang perbandingan serta `SOLAR=density-reload node journey.mjs` untuk memeriksa pemulihan jam dan pergantian armada pada 120×.
 
 Pemeriksaan di Chromium untuk antrean BST, hujan, akses penyeberang dan anggaran bayangan sudah lulus. Rilis HTML masih 6F.
 

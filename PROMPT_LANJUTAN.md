@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- f08be05 • Integrasi arus dinamis, panel waktu dan perlindungan antrean koridor.
 - 42c8861 • Kurva permintaan WIB dan target armada 6G.
 - 104c39b • Rilis 6F dan awal pengembangan 6G.
 - c92176f • Galeri 6F dan beban bayangan. Commit rilis HTML 6F berikutnya, cocokkan git log dengan git ls-remote origin refs/heads/main.
@@ -702,7 +703,8 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 
 TITIK LANJUT 6G • KEPADATAN LALU LINTAS
 - src/density.mjs mengatur target untuk 30 kendaraan jalan utama, delapan dari Diponegoro dan empat dari Gatot Subroto. Jadwal simulasi WIB, puncak 06.30–09.00 dan 16.00–18.00, terendah 23.00–04.00. Pertahankan pola layanan BST, bus balik, becak dan Batara. node --test density.test.mjs corridor.test.mjs junction.test.mjs lulus 23 tes. Integrasi melalui src/main.js dan src/time-panel.js. Tekan 5 atau ketuk jam untuk melihat grafik. Tunda pengurangan kendaraan di X 108–402 hingga melewati simpang berikutnya. Tambahan satu tes perlindungan koridor lulus.
-- Ketika jam sibuk berakhir dalam uji SOLAR=spillback, satu mobil di luar jangkauan kamera sempat hilang sebelum simpang kedua. Setelah perbaikan, 24/24 lolos dengan jarak minimum 1,10 m tanpa mengubah uji 6F. RUSH=1 lulus 24/24 tanpa konflik. SOLAR=junction saat hujan lulus dengan jarak 1,40 m. MOBILE_METRICS=1 TEST_DPR=.5 lulus tiga kamera di Chromium, 242 panggilan dan 252.757 segitiga untuk bayangan. Lanjutkan pengukuran empat waktu dan regresi HTML. Unduhan masih 6F.
+- Ketika jam sibuk berakhir dalam uji SOLAR=spillback, satu mobil di luar jangkauan kamera sempat hilang sebelum simpang kedua. Setelah perbaikan, 24/24 lolos dengan jarak minimum 1,10 m tanpa mengubah uji 6F. RUSH=1 lulus 24/24 tanpa konflik. SOLAR=junction saat hujan lulus dengan jarak 1,40 m. MOBILE_METRICS=1 TEST_DPR=.5 lulus tiga kamera di Chromium, 242 panggilan dan 252.757 segitiga untuk bayangan. Lihat docs/verifikasi/arus-6g untuk galeri 13 gambar dan perintah uji.
+- OFFLINE=1 node --test *.test.mjs lulus 224 tes. Uji SOLAR=density melalui panel 5 menghitung arus ke timur di X 260 selama empat menit sesudah empat menit penyesuaian. Hasil 08.00, 12.00, 02.00 dan 17.00 berturut-turut 23, 16, 14 dan 19 kendaraan. Jarak antarkendaraan satu lajur dalam sampel minimal 1,10 m. SOLAR=density-reload memulihkan jam 02.00 dan 11 kendaraan. Pada 120× dari 03.59, 31 kendaraan dijadwalkan kembali dengan selang minimum 1,536 detik. OFFLINE=1 SOLAR_ONLY=1 TEST_DPR=.85 node smoke.mjs lulus empat ukuran layar di Chromium termasuk sentuh, rotasi dan tengah malam. Regresi umum HTML lulus dengan 39 gambar. Terbitkan HTML ke docs setelah verifikasi. Unduhan masih 6F.
 
 TITIK LANJUT 6F • NGARSOPURO–TEUKU UMAR
 - GraphML OSMnx Surakarta 5 Februari 2026 di README.md, bagian 3F. Simpul 821431266 dan 5566209568. Jalan Diponegoro 57952128 dua arah. Gatot Subroto 151233612 dan 1367621967 masuk dari selatan, Slamet Riyadi 1372974655 ke timur, Teuku Umar 542223420 keluar ke utara. Pemeriksaan OSM terkini ditolak HTTP 403. Larangan belok terkini dan waktu sinyal belum terverifikasi. Pertahankan arus balik gim.
