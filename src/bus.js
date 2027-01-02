@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { batchTransit as batch, modelling } from './vehicles'
 import { commuter, bake, exchangeActors } from './railway'
-import { busStops, busDoors } from './bus-sim.mjs'
+import { busDoors } from './bus-sim.mjs'
 import { texture } from './world'
 
 const { box, put, rod, label, blob } = modelling
@@ -160,7 +160,7 @@ export function transitBus(soft) {
     for (const { door: panel, z, s } of doors) panel.position.z = z + s * (0.266 + 0.511 * door)
     for (const wheel of wheels) wheel.rotation.x = -service.car.X / 0.443
     driver.body.visible = !(role && view === 0)
-    exchange(busStops.indexOf(current ?? next), !!current, dwell, !next)
+    exchange(service.exchangeIndex, !!current, dwell, !next)
     if (!role) return
     const value = Math.round(speed * 3.6) + ' km/h    ' + (next?.name ?? 'Gladag')
     if (value !== previous) {

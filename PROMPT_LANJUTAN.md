@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 3527ef2 • Migrasi dompet 4A dan perhitungan pendapatan BST.
 - 167e36e • Rilis 4A dan awal pengembangan 4B.
 - b768ca0 • Sumber HTML Tahap 4A dengan penyesuaian layar kecil. Lihat git log untuk commit rilis.
 - 302f2ee • Menu Kerja becak, bukti pembayaran, delapan rute serta pengujian PC dan sentuh.
@@ -582,6 +583,8 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 
 TAHAP 4B • SHIFT SOPIR BATIK SOLO TRANS
 - Fondasi 4B • src/shift.mjs menghitung pendapatan dan penilaian. src/economy.mjs menyalin numpak-opo:dompet:v1 ke numpak-opo:dompet:v2 satu kali. Jangan menghapus data v1 atau mengubah urutan pekerjaan becak. Build dan 17 tes ekonomi serta BST lulus. Lanjutkan simulasi shift, menu, uji perjalanan dan rilis HTML.
+
+- Simulasi 4B • src/bus-sim.mjs menangani shift manual dari Sriwedari sampai pertukaran terakhir di Gladag. Dua penumpang tetap dan satu penumpang per keberangkatan. Pengereman otomatis tidak mengurangi kenyamanan. Penggantian peran, turun dan kembali ke halte perlu pembatalan shift. Build dan 107 tes otomatis lulus, termasuk pembayaran tunggal, pembatalan, benturan, halte terlewat dan pergantian penumpang. Berikutnya integrasikan menu, HUD dan struk.
 
 TAHAP 4A • PENGEMUDI BECAK DAN DOMPET
 - Sumber ekonomi di src/economy.mjs dan src/transit-sim.mjs. Empat pangkalan berbagi waktu tunggu 40 detik antara pilihan pendek dan jauh. Pertahankan rute taksi NPC lama. Simpan hanya hasil antar yang selesai di numpak-opo:dompet:v1. Baca aturan di README. Build dan 40 tes ekonomi serta transit lulus. Menu Kerja becak (4), pilihan jarak dekat dan jauh, rincian pembayaran, riwayat dan pembatalan tersedia di src/jobs.js. B masih menjemput untuk rute dekat.

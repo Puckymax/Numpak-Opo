@@ -14,6 +14,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Dompet pemain v2 menyatukan pendapatan becak dan BST. Saat pertama kali dibuka dengan asal halaman yang sama, saldo, jumlah perjalanan, bintang dan lima transaksi terakhir dari v1 disalin. Kunci lama dipertahankan. Setiap transaksi menyimpan jenis pekerjaan dan nilai saat perjalanan selesai.
 
+Aturan simulasi BST 01 memakai gaji pokok Rp25.000, Rp2.500 per penumpang, bonus Rp10.000 untuk rute lengkap dalam 4 menit 30 detik dan bonus kenyamanan Rp5.000 atau Rp2.500 untuk lima atau empat bintang. Dua penumpang sudah duduk, satu lagi naik di setiap halte keberangkatan yang dilayani. Satu shift penuh mengantar enam orang dan menghasilkan maksimal Rp55.000.
+
+Melewatkan halte mengurangi pendapatan Rp5.000, satu bintang dan bonus ketepatan waktu. Benturan mengurangi Rp7.500 dan dua bintang. Pengereman keras mengurangi satu bintang. Penghasilan tidak bisa negatif. Uji dengan `node --test bus.test.mjs economy.test.mjs exchange.test.mjs`.
+
 ## Tahap 4A • Pengemudi becak dan dompet
 
 [Galeri 11 gambar](docs/verifikasi/becak-4a) · [Rute dekat](docs/verifikasi/becak-4a/pekerjaan.jpg) · [Rute jauh](docs/verifikasi/becak-4a/jauh.jpg) · [Struk](docs/verifikasi/becak-4a/struk.jpg) · [Riwayat](docs/verifikasi/becak-4a/riwayat.jpg)

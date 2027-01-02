@@ -1,3 +1,4 @@
+import { newShift } from './shift.mjs'
 // Fictional one-way service. X is the bus centre, 2.9 m behind the front door.
 export const busStops = [
   { name: 'Sriwedari', X: -901, key: 'sri' },
@@ -66,7 +67,12 @@ export const timetable = busStops.map((stop, i) =>
   busStops.slice(1, i + 1).reduce((sum, b, k) => sum + dwellTime + seconds(b.X - busStops[k].X), 0),
 )
 
+// Covers dwell, the terminal exchange and some ordinary city traffic.
+export const shiftDeadline = 270
 export function busService(car) {
+  let shift = null,
+    lastStop = null,
+    visit = 0
   let current = null,
     next = busStops.find((s) => stopCenter(s) > car.X),
     dwell = 0,
@@ -75,13 +81,50 @@ export function busService(car) {
     closing = 0,
     origin = car.X
   function arrive(stop) {
-    current = stop
+    visit = shift ? shift.stops.length : busStops.indexOf(stop)
+    shift?.record(busStops.indexOf(stop))
+    lastStop = current = stop
     car.X = stopCenter(stop)
     next = busStops[busStops.indexOf(stop) + 1]
     speed = dwell = closing = 0
   }
   return {
     car,
+    get shift() {
+      return shift
+    },
+    // Keep the same actor seated across a skipped stop.
+    get exchangeIndex() {
+      return lastStop ? visit + Number(!current) : busStops.indexOf(next)
+    },
+    startShift() {
+      if (role) return false
+      shift = newShift(shiftDeadline)
+      return this.start(busStops[0], 'driver')
+    },
+    get canSkip() {
+      return !!shift && !current && next !== busStops.at(-1) && stopCenter(next) - car.X > 25
+    },
+    skipStop() {
+      if (!this.canSkip) return false
+      const index = busStops.indexOf(next)
+      shift.skipped.push(index)
+      next = busStops[index + 1]
+      return true
+    },
+    cancelShift() {
+      if (!shift) return false
+      shift = null
+      if (!current) next = busStops.find((stop) => stopCenter(stop) > car.X)
+      return true
+    },
+    finishShift(account) {
+      const receipt = shift?.receipt()
+      if (!receipt) return null
+      shift = null
+      account.credit(receipt)
+      return receipt
+    },
     get current() {
       return current
     },
@@ -143,24 +186,27 @@ export function busService(car) {
       return true
     },
     change() {
-      if (role) role = role === 'driver' ? 'passenger' : 'driver'
+      if (role && !shift) role = role === 'driver' ? 'passenger' : 'driver'
     },
     get lastStop() {
-      return current ?? busStops[busStops.indexOf(next) - 1]
+      return lastStop ?? busStops[busStops.indexOf(next) - 1]
     },
     // Explicit menu reset. The bus stays in traffic and resumes automatic service.
     returnToStop() {
-      if (!role) return null
+      if (!role || shift) return null
       role = null
       return this.lastStop
     },
     leave() {
-      if (!role || !this.ready) return false
+      if (!role || !this.ready || shift) return false
       role = null
       return true
     },
     advance(dt, input, room, waiting = false) {
       const manual = role === 'driver'
+      if (shift && (next || !shift.stops.at(-1).served)) {
+        shift.update(dt, input, speed, room, !!current, dwell + dt >= (next ? dwellTime : 4.9))
+      }
       if (current) {
         dwell += dt
         if (role && (!next || (waiting && !closing))) return
@@ -185,6 +231,7 @@ export function busService(car) {
       if (next && stopCenter(next) - car.X < 0.001) arrive(next)
       if (!role && car.X > 962) {
         car.X = -1075
+        lastStop = null
         next = busStops[0]
       }
     },
