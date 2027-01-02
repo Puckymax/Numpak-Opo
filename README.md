@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 7B • Motor Trail
+
+**Dalam pengembangan** • Merapi 125 adalah motor enduro dua tak orisinal dengan enam gigi simulasi. Tiga rekaman Honda CR85 dari Olympia_94 (Freesound 704792, CC0) mengikuti putaran, beban gas dan gigi. Klakson berbagi rekaman dengan Motor Balap. Versi unduhan di atas masih 7A.
+
 ## Tahap 7A • Motor Bebek
 
 Tekan **G** dan pilih Motor Bebek di urutan ke-13. Tekan T untuk mengamati Laras 110 dari berbagai sudut dan C saat berkendara untuk melihat speedometer. Model memakai mesin horizontal bersirip, pelek jari-jari, dua peredam belakang dan pelindung kaki krem. Harga di dealer Rp95.000 dengan tangki 4,2 L untuk RON 90 atau 92. Kecepatan maksimum simulasi 105 km/jam.
@@ -1063,7 +1067,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 7A selesai di Chromium.** Usulan 7B adalah Motor Trail. Pertahankan [uji Motor Bebek](docs/verifikasi/bebek-7a) dan simpanan kendaraan sebelumnya. Pertahankan [uji jam sibuk Tahap 6](docs/verifikasi/audit-6) saat menambah armada.
+**Tahap 7A selesai di Chromium.** Tahap 7B Motor Trail sedang dikerjakan. Pertahankan [uji Motor Bebek](docs/verifikasi/bebek-7a) dan simpanan kendaraan sebelumnya. Pertahankan [uji jam sibuk Tahap 6](docs/verifikasi/audit-6) saat menambah armada.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

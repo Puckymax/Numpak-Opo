@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5A–5E teruji di Chromium. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Regresi akhir 5C dan rilis HTML offline selesai di Chromium. Tahap 5D cuaca dinamis dan HTML offline lulus regresi Chromium. Tahap 5E suara lingkungan nyata dan HTML offline lulus regresi Chromium. Tahap 6A fasad, lapak, aktivitas warga dan HTML offline teruji di Chromium. Tahap 6B Warung Sari serta 6C Laras Mart dan HTML mandiri lulus di Chromium. 6D SPBU Manahan, sistem BBM dan HTML mandiri lulus di Chromium. 6E simpang aktif Ngarsopuro dan HTML mandiri teruji di Chromium. 6F Ngarsopuro–Teuku Umar dan HTML offline lulus di Chromium. 6G kepadatan dinamis dan HTML offline teruji di Chromium. 6H perpindahan lajur di Danar Hadi dan HTML offline teruji di Chromium. 6I kembali ke lajur asal dan HTML mandiri teruji di Chromium. Tahap 6J Jawa 4–Gambir Anom serta HTML mandiri lulus di Chromium. Audit akhir Tahap 6 dan rilis HTML selesai di Chromium. Lihat AUDIT AKHIR TAHAP 6 di bagian 7. Tahap 7A Motor Bebek dan HTML offline selesai di Chromium. Usulan 7B Motor Trail belum dimulai. Lihat TITIK LANJUT 7A di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5A–5E teruji di Chromium. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Regresi akhir 5C dan rilis HTML offline selesai di Chromium. Tahap 5D cuaca dinamis dan HTML offline lulus regresi Chromium. Tahap 5E suara lingkungan nyata dan HTML offline lulus regresi Chromium. Tahap 6A fasad, lapak, aktivitas warga dan HTML offline teruji di Chromium. Tahap 6B Warung Sari serta 6C Laras Mart dan HTML mandiri lulus di Chromium. 6D SPBU Manahan, sistem BBM dan HTML mandiri lulus di Chromium. 6E simpang aktif Ngarsopuro dan HTML mandiri teruji di Chromium. 6F Ngarsopuro–Teuku Umar dan HTML offline lulus di Chromium. 6G kepadatan dinamis dan HTML offline teruji di Chromium. 6H perpindahan lajur di Danar Hadi dan HTML offline teruji di Chromium. 6I kembali ke lajur asal dan HTML mandiri teruji di Chromium. Tahap 6J Jawa 4–Gambir Anom serta HTML mandiri lulus di Chromium. Audit akhir Tahap 6 dan rilis HTML selesai di Chromium. Lihat AUDIT AKHIR TAHAP 6 di bagian 7. Tahap 7A Motor Bebek dan HTML offline selesai di Chromium. Tahap 7B Motor Trail aktif. Lihat TITIK LANJUT 7B di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 15 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 473c47e • Rilis 7A Motor Bebek dan HTML offline.
 - 69bec7f • Sumber rilis 7A, tampilan dan uji pengisian offline Laras 110.
 - 57fdf49 • Jok berengsel, tangki dan nosel Laras 110.
 - 8bac804 • Ojek dan kurir dengan Laras 110, pembelian, BBM dinas dan pemulihan simpanan.
@@ -540,7 +541,7 @@ Pastikan semua aset audio memiliki izin penggunaan dan redistribusi yang sesuai.
 7. HASIL PENGUJIAN DAN PEKERJAAN TERSISA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Progres terbaru • Lihat TITIK LANJUT 7A di bagian ini. Pengujian 4B mencakup 108 tes otomatis termasuk audio.
+Progres terbaru • Lihat TITIK LANJUT 7B di bagian ini. Pengujian 4B mencakup 108 tes otomatis termasuk audio.
 
 Riwayat pengujian sebelum perluasan peta
 
@@ -723,6 +724,10 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 - Papan arah, pohon, sorot Keraton dan Balapan disesuaikan. Pantulan lampu memakai sudut pandang, kekasaran dan riak pada jalan dan trotoar basah. SOLAR=city lulus lagi dengan 13 gambar di docs/verifikasi/lampu-5b. Uji memastikan 966 pijar dalam satu kelompok, padam siang, menyala senja, toko dan rumah meredup dini hari. Pemain dan dompet tidak berubah. SOLAR=quick awal lulus Low hingga Ultra, satu panggilan render tambahan saat malam. Hasil build 8240378 cocok dengan docs/Numpak-Opo.html melalui cmp serta node verify-offline.mjs docs/Numpak-Opo.html. Semua 54 aset termasuk 47 MP3 dan lima font cocok.
 
 - Verifikasi akhir 5B • OFFLINE=1 node --test *.test.mjs lulus 159 tes. OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs lulus termasuk tombol 5, sentuh, rotasi, pergantian hari dan muat ulang. HTML disajikan Playwright tanpa jaringan. Perangkat fisik dan file:// belum diuji. SOLAR=quick TEST_DPR=.5 dengan QUALITY=low, medium, high dan ultra lulus lagi. Pada posisi awal 587 panggilan render siang dan 588 malam. SwiftShader 592 × 354, bukan angka FPS. Lihat galeri 26 tampilan di docs/verifikasi/lampu-5b. OFFLINE=1 TEST_DPR=.45 npm test lulus 158 tes dan regresi umum HTML 5B, 39 gambar sudah ditinjau. Salinan HTML di origin/main cocok dengan dist menurut cmp.
+
+TITIK LANJUT 7B • MOTOR TRAIL
+- Merapi 125, motor enduro dua tak orisinal, ID 13. Pondasi enam rasio, tarikan dan suspensi di src/trail-motion.mjs dan src/sfx.mjs. Tiga rekaman CR85 Olympia_94 704792 CC0 dari pustaka lokal, juga dipakai Motor Mberr. Klakson Motor Balap. OFFLINE=1 node --test trail.test.mjs bebek.test.mjs audio.test.mjs lulus 7 tes termasuk pemutaran 58 MP3 di Chromium.
+- Lanjutkan model, pengendara, HUD, garasi, dealer, BBM, galeri, tes dan HTML. Jaga harga dan ID lama 0–12.
 
 TITIK LANJUT 7A • MOTOR BEBEK
 - ID 12, gigi simulasi berpindah pada 21, 40 dan 63 km/jam. src/sfx.mjs mencampur cuplikan single0 dan single1 dari richwise 361407, CC0. Rekaman asli motor satu silinder tanpa konfirmasi model. Klakson memakai klakson-matic. node --test bebek.test.mjs audio.test.mjs lulus 3 tes, 58 MP3 diputar tanpa kesalahan. Model Laras 110, posisi pengendara, garasi, studio, dealer Rp95.000 dan BBM 4,2 L sudah terpasang. ID lama dipertahankan.
@@ -1251,7 +1256,7 @@ Audit akhir Tahap 6 • Dua ruas, misi jam sibuk, jarak parkir, pemulihan antrea
 TAHAP 7 — KENDARAAN TAMBAHAN
 
 - 7A Motor Bebek Laras 110 • Selesai dan teruji di Chromium, termasuk HTML offline.
-- 7B Motor Trail • Usulan berikutnya, belum dimulai.
+- 7B Motor Trail • Dalam pengembangan.
 - Sepeda ontel.
 - Delman.
 - Angkot.

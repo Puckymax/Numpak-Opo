@@ -35,6 +35,24 @@ export const bebekKph = speed => Math.floor(Math.abs(speed) * 3.6)
 
 const bebekBands = [0, 21, 40, 63, 105]
 
+// Gear limits in km/h. Low gears favour acceleration, sixth is for cruising.
+const limits = [0, 24, 43, 60, 78, 96, 116]
+export const trailTop = limits[6]
+export function trailGear(speed) {
+  const kph = Math.abs(speed) * 3.6
+  if (kph < .6) return 0
+  let i = 1
+  while (i < 6 && kph >= limits[i]) i++
+  return i
+}
+export function trailRevs(speed) {
+  return Math.min(1, Math.abs(speed) * 3.6 / limits[trailGear(speed) || 1])
+}
+export function trailIndicator(speed) {
+  const gear = trailGear(speed)
+  return !gear ? 'N' : speed < 0 ? 'R' : String(gear)
+}
+
 // [clip name, gain, playback speed]. Interpolate adjacent takes as the engine revs.
 export function layers(id, speed, ratio, throttle, siren) {
   ratio = limit(ratio)
@@ -44,7 +62,17 @@ export function layers(id, speed, ratio, throttle, siren) {
   function add(name, gain, rate = 1) {
     if (gain > 0.001) mix.push([name, gain, rate])
   }
-  if (id === 12) {
+  if (id === 13) {
+    // The three real two-stroke recordings crossfade at the power band.
+    const rev = trailRevs(speed)
+    const tone = Math.min(2, rev * (throttle ? 2.12 : 1.82))
+    const load = throttle ? .39 : .25
+    for (let i = 0; i < 3; i++) {
+      const weight = Math.max(0, 1 - Math.abs(tone - i))
+      add('cr85-' + i, load * Math.sqrt(weight), [.88, .65, .54][i] + .61 * rev)
+    }
+    add('road', .14 * limit(v / 14), .72 + .53 * ratio)
+  } else if (id === 12) {
     // Blend the two CC0 single-cylinder takes in equal power. Keep a
     // little idle under load, with a pitch drop after each upshift.
     const gear = Math.max(1, bebekGear(speed))
@@ -119,7 +147,7 @@ export function prepareClip(buffer, oneShot) {
   return n / buffer.sampleRate
 }
 
-const horns = ['gt', 'matic', 'sport', 'sepeda', 'papan', 'exc', 'damkar', 'tangki', 'mberr', 'becak', 'tangki', 'tangki', 'matic']
+const horns = ['gt', 'matic', 'sport', 'sepeda', 'papan', 'exc', 'damkar', 'tangki', 'mberr', 'becak', 'tangki', 'tangki', 'matic', 'sport']
 export function hornClip(id) {
   const name = id === 'bus' ? 'bst' : id === 'rail' ? 'rel' : horns[id]
   return name && 'klakson-' + name
