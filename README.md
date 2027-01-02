@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 5A](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,80 MB, versi gim dari [`454c2a7`](https://github.com/Puckymax/Numpak-Opo/commit/454c2a71d34c2c2c14b914e2970475c5e98d7c76)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 5B](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,81 MB, versi gim dari [`8240378`](https://github.com/Puckymax/Numpak-Opo/commit/8240378ed558f343cf3f05a06ebc137c7eb9c166)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -12,13 +12,15 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 5B • Lampu malam Kota Solo
 
-Tekan **5 → Malam** dan terapkan pilihan jam. Coba juga senja dengan laju **120×**. Lampu di Slamet Riyadi, City Walk, Keraton, Pasar Gede, Manahan, The Heritage Palace dan sejumlah stasiun mengikuti ketinggian matahari. Saat hujan lampu mulai menyala lebih awal. Lampu etalase dan jendela meredup larut malam. Jadwal dan intensitas merupakan simulasi.
+Tekan **5 → Malam → Terapkan**. Tekan **3** untuk mencoba hujan. Coba juga senja dengan laju **120×**. Lampu di Slamet Riyadi, City Walk, Keraton, Pasar Gede, Manahan, The Heritage Palace dan sejumlah stasiun mengikuti ketinggian matahari. Saat hujan lampu mulai menyala lebih awal. Lampu etalase dan jendela meredup larut malam. Jadwal dan intensitas merupakan simulasi.
 
 [Galeri malam dan cara menguji 5B](docs/verifikasi/lampu-5b) · [Pasar Gede](docs/verifikasi/lampu-5b/pasar-gede.jpg) · [Keraton](docs/verifikasi/lampu-5b/keraton.jpg) · [Hujan di Ngarsopuro](docs/verifikasi/lampu-5b/hujan-ngarsopuro.jpg)
 
 ![Jalan Slamet Riyadi pukul 21.00](docs/verifikasi/lampu-5b/malam.jpg)
 
 Warna pantulan mengikuti sumber cahaya di sekitar permukaan basah. Arah pandang, kekasaran dan riak hujan memengaruhi bentuknya. Peta cahaya lokal dan satu kelompok pijar menggantikan kebutuhan menghitung ratusan lampu dinamis per permukaan. Bayangan tiap lampu tidak dihitung secara terpisah.
+
+**Rilis 5B** • HTML mandiri 20.808.826 byte, 54 aset termasuk 47 MP3 dan lima font terverifikasi. Pada posisi awal di Chromium, jumlah panggilan render naik dari 587 saat siang menjadi 588 saat malam di Low, Medium, High dan Ultra. Lihat [26 tampilan dan hasil pengukuran](docs/verifikasi/lampu-5b). Uji sentuh dilakukan lewat emulasi tanpa jaringan. Pembukaan langsung melalui `file://` dan performa ponsel fisik belum diuji.
 
 ## Tahap 5A • Waktu dan matahari di Solo
 

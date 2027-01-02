@@ -34,4 +34,23 @@ OFFLINE=1 SOLAR_ONLY=1 SHOTS=screenshots/kota-offline node smoke.mjs
 node verify-offline.mjs docs/Numpak-Opo.html
 ```
 
-Jam uji menggunakan tanggal simulasi 21 Maret 2027 di Solo. Kamera uji berpindah tanpa memindahkan pemain. Antarmuka disembunyikan hanya untuk pengambilan gambar lokasi. Uji membandingkan keadaan pemain dan dompet sebelum serta sesudah pergantian jam dan cuaca.
+Jam uji web menggunakan tanggal simulasi 21 Maret 2027 di Solo. Kamera uji berpindah tanpa memindahkan pemain. Antarmuka disembunyikan hanya untuk pengambilan gambar lokasi. Uji membandingkan keadaan pemain dan dompet sebelum serta sesudah pergantian jam dan cuaca.
+
+## Beban render
+
+Chromium dengan SwiftShader, kamera awal, buffer 592 × 354 piksel. Pengukuran pukul 12.00 dan 21.00 memakai jalur yang sama dengan uji 5A. Satu panggilan tambahan menggambar 966 pijar dalam satu kelompok berisi 1.932 segitiga. Jumlah segitiga menunjukkan geometri yang dikirim ke GPU, termasuk pijar yang tidak tampak di layar. Angka ini tidak mengukur waktu shader atau FPS di perangkat fisik.
+
+| Kualitas | Panggilan siang → malam | Segitiga siang → malam |
+| --- | --- | --- |
+| [Low](low.jpg) | 587 → 588 | 528.599 → 530.531 |
+| [Medium](medium.jpg) | 587 → 588 | 528.599 → 530.531 |
+| [High](high.jpg) | 587 → 588 | 526.861 → 528.793 |
+| [Ultra](ultra.jpg) | 587 → 588 | 526.861 → 528.793 |
+
+## HTML offline
+
+[Panel PC](panel-pc.jpg) · [Pagi 393 × 793](jalan-393.jpg) · [Siang 793 × 393](jalan-793.jpg) · [Senja 320 × 568](jalan-320.jpg) · [Malam 568 × 320](jalan-568.jpg)
+
+[Panel pagi](panel-393.jpg) · [Panel siang](panel-793.jpg) · [Panel senja](panel-320.jpg) · [Panel malam](panel-568.jpg)
+
+Playwright menyajikan isi HTML mandiri ke Chromium dengan jaringan dimatikan. Navigasi file:// diblokir di lingkungan pengujian. Pengujian sentuh menggunakan emulasi. Uji iPhone fisik masih ditunda.
