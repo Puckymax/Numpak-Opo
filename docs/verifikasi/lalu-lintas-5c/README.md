@@ -21,6 +21,19 @@ Lampu tengah di bawah spoiler mobil ikut menyala saat pengereman. Bandingkan [se
 
 Ketika mengemudikan damkar, nyalakan sirene dengan **H**. Kendaraan searah di depan memberi sein ke kiri sebelum bergeser sedikit dalam lajur. Setelah sirene berlalu, mereka memberi sein kanan untuk kembali. Kendaraan dari arah berlawanan tetap di jalurnya. Kedipan 90 kali per menit memakai waktu simulasi, sehingga mempercepat atau membekukan jam matahari tidak mengubah frekuensinya.
 
+## Rotasi layar tanpa jaringan
+
+[Panel PC](panel-pc.jpg) · [Potret 393 × 793](panel-393.jpg) · [Lanskap 793 × 393](panel-793.jpg) · [Potret 320 × 568](panel-320.jpg) · [Lanskap 568 × 320](panel-568.jpg)
+
+| Setelah menerapkan jam | Potret | Lanskap |
+| --- | --- | --- |
+| Layar besar | [Pagi](jalan-393.jpg) | [Siang](jalan-793.jpg) |
+| Layar kecil | [Senja](jalan-320.jpg) | [Malam](jalan-568.jpg) |
+
+![Jam malam setelah memutar layar kecil](jalan-568.jpg)
+
+Uji Chromium menggunakan emulasi sentuh. Pada DPR 1, ukuran area gambar WebGL dan kanvas CSS cocok dengan keempat ukuran layar. Uji memeriksa titik tengah tombol sebelum mengetuk tanpa menggulir, batas dialog serta jarak pesan dari jam, Pekerjaan, Turun, radar dan spidometer. Jam melewati tengah malam pada laju 120×. Setelah diatur ulang ke 19.06 dengan laju 0×, pengaturan pulih saat halaman dimuat ulang.
+
 ## Cara memeriksa perubahan
 
 Gambar di atas berasal dari Chromium dan SwiftShader. Skenario `SOLAR=npc` mengatur posisi awal lalu lintas, kamera dan jam serta menyembunyikan HUD untuk perbandingan. Lampu, pengereman, gerakan, hujan dan pantulan dijalankan oleh kode gim. Kontrol uji hanya disisipkan oleh `journey.mjs`.

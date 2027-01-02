@@ -67,17 +67,24 @@ export async function solarJourney(p, shots, quick) {
   })
   for (const v of accelerated) assert(Math.abs(v - 1) < 0.00001)
   if (quick) {
+    if (process.env.QUALITY) {
+      const level = await p.evaluate(() => journey.gpu[3])
+      assert.equal(['low', 'medium', 'high', 'ultra'][level], process.env.QUALITY)
+    }
     const metrics = await p.evaluate(() => {
+      const lamps = journey.scene.getObjectByName('Lampu kendaraan NPC')
       const frames = []
       for (const hour of [12,21]) {
         journey.climate.daylight.set(hour * 60,0)
         const frame = journey.workload(null)
-        frames.push({hour,calls:frame.calls,triangles:frame.triangles,width:frame.width,height:frame.height,shadow:frame.shadow})
+        const { calls, triangles, width, height, shadow } = frame
+        frames.push({ hour, calls, triangles, width, height, shadow, lamps: lamps.geometry.instanceCount })
       }
       return frames
     })
     console.log('Grafis',process.env.QUALITY,JSON.stringify(metrics))
     assert(metrics.every(frame=>frame.calls>100 && frame.triangles>0))
+    assert(metrics[1].lamps > metrics[0].lamps, 'Lampu NPC tidak bertambah pada malam hari')
   }
   if (!quick) {
     await p.keyboard.press('3')
@@ -90,7 +97,13 @@ export async function solarJourney(p, shots, quick) {
 
 export async function solarControls(p,resize,step,tap,shot) {
   const press=async selector=>{
-    await p.locator(selector).scrollIntoViewIfNeeded({timeout:15000})
+    // The controls must be usable without scrolling, even after a rotation.
+    const reachable = await p.locator(selector).evaluate(el => {
+      const rect = el.getBoundingClientRect()
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+      return !el.disabled && el.contains(hit)
+    })
+    assert(reachable, selector + ' terhalang pada lebar ' + p.viewportSize().width)
     await tap(selector)
   }
   const hour=()=>p.innerText('#solarTime time')
@@ -107,6 +120,14 @@ export async function solarControls(p,resize,step,tap,shot) {
   for(const [w,h,i] of [[393,793,0],[793,393,1],[320,568,2],[568,320,3]]){
     await resize(w,h)
     await step()
+    const view = await p.evaluate(() => {
+      const canvas = document.querySelector('#game')
+      return [innerWidth, innerHeight, canvas.clientWidth, canvas.clientHeight, canvas.width, canvas.height]
+    })
+    console.log('Layar, kanvas CSS dan WebGL', view)
+    assert.deepEqual(view.slice(0,4), [w,h,w,h])
+    // At DPR 1 all four viewports fit within even the Low pixel budget.
+    if (Number(process.env.TEST_DPR || 1) === 1) assert.deepEqual(view.slice(4), [w,h])
     await press('#solarTime')
     await press('[data-hour="'+i+'"]')
     await press('[data-rate="0"]')
@@ -116,6 +137,15 @@ export async function solarControls(p,resize,step,tap,shot) {
     await press('#solarApply')
     await step()
     assert.equal(await hour(),target)
+    const covered = await p.evaluate(() => {
+      const message = document.querySelector('#notice').getBoundingClientRect()
+      return ['#solarTime', '#work', '#interact', '#left', '#cluster'].filter(selector => {
+        const box = document.querySelector(selector).getBoundingClientRect()
+        return message.left < box.right && message.right > box.left &&
+          message.top < box.bottom && message.bottom > box.top
+      })
+    })
+    assert.deepEqual(covered, [], 'Pesan menutupi ' + covered.join(', ') + ' pada lebar ' + w)
     await shot('jalan-'+w)
   }
   await press('#solarTime')

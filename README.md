@@ -12,7 +12,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 5C • Lalu lintas
 
-**Versi uji** • 164 tes otomatis dan skenario lampu NPC di Chromium lulus. Isi HTML mandiri terverifikasi. Regresi lengkap HTML offline dan pengujian grafis belum selesai. Uji sentuh perlu diulang karena waktu tunggu tombol jam habis setelah rotasi. [Unduh rilis 5B sebelumnya](https://github.com/Puckymax/Numpak-Opo/raw/0dd6a3891db7992858b8e910f29ef8d876ee3c37/docs/Numpak-Opo.html).
+**Versi uji** • 164 tes otomatis dan skenario lampu NPC di Chromium lulus. Isi HTML mandiri terverifikasi. Regresi lengkap HTML offline dan pengujian grafis belum selesai. Rotasi layar dan sentuhan sudah lulus uji ulang pada build lokal. Pesan jam di layar kecil kini berada di bawah tombol Pekerjaan. [Unduh rilis 5B sebelumnya](https://github.com/Puckymax/Numpak-Opo/raw/0dd6a3891db7992858b8e910f29ef8d876ee3c37/docs/Numpak-Opo.html).
 
 Coba **5 → Malam → Terapkan**, lalu **3** untuk hujan di Jalan Slamet Riyadi. Sorot mobil dan bus menyala bertahap menjelang malam dan saat hujan. Lampu depan motor tetap redup pada siang cerah. Pantulan di aspal mengikuti posisi lampu, arah pandang, riak dan sisa air setelah hujan.
 
