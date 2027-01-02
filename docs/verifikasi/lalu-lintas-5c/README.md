@@ -21,6 +21,34 @@ Lampu tengah di bawah spoiler mobil ikut menyala saat pengereman. Bandingkan [se
 
 Ketika mengemudikan damkar, nyalakan sirene dengan **H**. Kendaraan searah di depan memberi sein ke kiri sebelum bergeser sedikit dalam lajur. Setelah sirene berlalu, mereka memberi sein kanan untuk kembali. Kendaraan dari arah berlawanan tetap di jalurnya. Kedipan 90 kali per menit memakai waktu simulasi, sehingga mempercepat atau membekukan jam matahari tidak mengubah frekuensinya.
 
+## Lampu kota dan lalu lintas
+
+[Siang](kota/siang.jpg) · [Senja](kota/senja.jpg) · [Malam](kota/malam.jpg) · [Dini hari](kota/dini-hari.jpg)
+
+| Lokasi | Jalan kering | Saat hujan |
+| --- | --- | --- |
+| Slamet Riyadi | [Sorot depan](kota/slamet-riyadi.jpg) | [Pantulan lampu](kota/hujan.jpg) |
+| Ngarsopuro | [Halte](kota/ngarsopuro.jpg) | [Jalan basah](kota/hujan-ngarsopuro.jpg) |
+
+[Etalase](kota/etalase.jpg) · [Pasar Pon](kota/pasar-pon.jpg) · [Keraton](kota/keraton.jpg) · [Solo Balapan](kota/balapan.jpg) · [Pasar Gede](kota/pasar-gede.jpg)
+
+![Suasana malam di Jl. Slamet Riyadi](kota/slamet-riyadi.jpg)
+
+Uji **SOLAR=city** memakai tanggal simulasi 21 Maret 2027. Kamera berpindah untuk mengambil gambar. Kondisi pemain dan dompet tetap sama. Sebanyak 966 pijar kota dalam satu kelompok padam saat siang dan menyala bertahap menjelang malam. Intensitas toko dan rumah menurun dini hari.
+
+Uji **RUSH** meloloskan 24 kendaraan dengan jarak minimum 1,10 m dan tanpa konflik dengan penyeberang. Lihat [antrean](jam-queue.jpg) dan [penyeberangan](jam-crossing.jpg).
+
+## Perbandingan grafis
+
+| Grafis | Pukul 12.00 | Pukul 21.00 | Panggilan render siang → malam | Segitiga siang → malam |
+| --- | --- | --- | ---: | ---: |
+| Low | [Siang](low-siang.jpg) | [Malam](low-malam.jpg) | 587 → 588 | 526.869 → 528.821 |
+| Medium | [Siang](medium-siang.jpg) | [Malam](medium-malam.jpg) | 587 → 588 | 526.869 → 528.821 |
+| High | [Siang](high-siang.jpg) | [Malam](high-malam.jpg) | 588 → 590 | 526.871 → 530.771 |
+| Ultra | [Siang](ultra-siang.jpg) | [Malam](ultra-malam.jpg) | 588 → 590 | 526.871 → 530.771 |
+
+Pada tiap pengukuran SOLAR=quick, uji memastikan tingkat grafis yang dipilih benar-benar aktif. Jumlah elemen cahaya dalam kelompok lampu kendaraan NPC meningkat dari 5 menjadi 15. Pengukuran memakai kamera awal, Chromium dengan SwiftShader, DPR 0,5 dan buffer 592 × 354. Angka ini menghitung beban geometri per bingkai. FPS di perangkat fisik masih perlu diukur terpisah.
+
 ## Rotasi layar tanpa jaringan
 
 [Panel PC](panel-pc.jpg) · [Potret 393 × 793](panel-393.jpg) · [Lanskap 793 × 393](panel-793.jpg) · [Potret 320 × 568](panel-320.jpg) · [Lanskap 568 × 320](panel-568.jpg)
@@ -33,6 +61,16 @@ Ketika mengemudikan damkar, nyalakan sirene dengan **H**. Kendaraan searah di de
 ![Jam malam setelah memutar layar kecil](jalan-568.jpg)
 
 Uji Chromium menggunakan emulasi sentuh. Pada DPR 1, ukuran area gambar WebGL dan kanvas CSS cocok dengan keempat ukuran layar. Uji memeriksa titik tengah tombol sebelum mengetuk tanpa menggulir, batas dialog serta jarak pesan dari jam, Pekerjaan, Turun, radar dan spidometer. Jam melewati tengah malam pada laju 120×. Setelah diatur ulang ke 19.06 dengan laju 0×, pengaturan pulih saat halaman dimuat ulang.
+
+## Uji HTML mandiri
+
+[Langit cerah pukul 19.06](malam-offline.jpg) · [Hujan pukul 19.06](hujan-offline.jpg)
+
+![Hujan malam di HTML offline](hujan-offline.jpg)
+
+Sesudah muat ulang, tombol **3** memulai hujan dan ketukan pada tombol cuaca mengembalikan langit cerah. Jam tetap 19.06. Kedua gambar berasal dari antarmuka gim dalam HTML mandiri tanpa pengendali kamera uji.
+
+Seluruh 164 tes otomatis termasuk uji audio 47 MP3 lulus. Perintah npm test menjalankan 163 tes di antaranya serta regresi umum dengan 39 tangkapan layar yang ditinjau. Playwright memuat HTML hasil build dengan jaringan dimatikan. Kebijakan Chromium Cloud memblokir navigasi langsung melalui file://. Pengujian fisik iPhone masih tertunda.
 
 ## Cara memeriksa perubahan
 

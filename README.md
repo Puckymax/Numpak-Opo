@@ -12,7 +12,7 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 5C • Lalu lintas
 
-**Versi uji** • 164 tes otomatis dan skenario lampu NPC di Chromium lulus. Isi HTML mandiri terverifikasi. Regresi lengkap HTML offline dan pengujian grafis belum selesai. Rotasi layar dan sentuhan sudah lulus uji ulang pada build lokal. Pesan jam di layar kecil kini berada di bawah tombol Pekerjaan. [Unduh rilis 5B sebelumnya](https://github.com/Puckymax/Numpak-Opo/raw/0dd6a3891db7992858b8e910f29ef8d876ee3c37/docs/Numpak-Opo.html).
+**Regresi 5C lulus di Chromium** • 164 tes otomatis termasuk audio, empat tingkat grafis, rotasi sentuh dan regresi umum HTML tanpa jaringan sudah diperiksa. Lihat [45 gambar dan pengukuran](docs/verifikasi/lalu-lintas-5c). Tautan di atas masih memakai versi uji hingga salinan rilis diperbarui. [Unduh rilis 5B sebelumnya](https://github.com/Puckymax/Numpak-Opo/raw/0dd6a3891db7992858b8e910f29ef8d876ee3c37/docs/Numpak-Opo.html).
 
 Coba **5 → Malam → Terapkan**, lalu **3** untuk hujan di Jalan Slamet Riyadi. Sorot mobil dan bus menyala bertahap menjelang malam dan saat hujan. Lampu depan motor tetap redup pada siang cerah. Pantulan di aspal mengikuti posisi lampu, arah pandang, riak dan sisa air setelah hujan.
 
@@ -831,7 +831,7 @@ Tekan **X** untuk keluar dari kendaraan yang berhenti di luar rel. Berjalan deng
 
 ## Usulan pengembangan berikutnya
 
-**Tahap 5C** • Selesaikan regresi HTML tanpa jaringan, kontrol sentuh, galeri kota dan empat tingkat grafis sebelum menandai rilis final.
+**Tahap 5C** • Terbitkan HTML mandiri yang telah melewati regresi dan cocokkan salinan GitHub dengan build.
 
 1. **Jalan kaki dan pindah moda.** Lanjutkan pemeriksaan jalur pejalan kaki, penempatan properti dan animasi interaksi di lokasi lain.
 2. **Batik Solo Trans.** Ulangi perjalanan di ponsel dengan uji performa aktif. Verifikasi jalur dan jadwal serta cari rekaman asli armada dengan lisensi yang sesuai.

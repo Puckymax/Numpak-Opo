@@ -167,7 +167,21 @@ export async function solarControls(p,resize,step,tap,shot) {
   assert.equal(await hour(),'19:06')
   await press('#solarTime')
   assert.equal(await p.getAttribute('[data-rate="0"]','aria-pressed'),'true')
-  console.log('Jam, tombol 5, sentuh, rotasi, laju, tengah malam dan pemulihan lulus')
+  // Compare the same frozen hour through the shipping UI, without journey hooks.
+  await press('#close')
+  await resize(1024, 610)
+  await step()
+  await shot('malam-offline')
+  await p.keyboard.press('3')
+  await step()
+  assert.match(await p.getAttribute('#weather', 'aria-label'), /Hujan/)
+  assert.equal(await hour(), '19:06')
+  await shot('hujan-offline')
+  await press('#weather')
+  await step()
+  assert.match(await p.getAttribute('#weather', 'aria-label'), /Cerah/)
+  assert.equal(await hour(), '19:06')
+  console.log('Jam, tombol 5, sentuh, rotasi, laju, tengah malam, pemulihan dan hujan malam lulus')
 }
 
 // Keep the same camera poses for visual regression after lighting changes.

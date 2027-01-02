@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5 aktif. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Tahap 5C tersimpan sebagai versi uji, regresi akhir masih diperlukan. Lihat TITIK LANJUT 5C di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4A–4J TERUJI DI CHROMIUM. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Tahap 4G operator alat berat dan HTML offline teruji di Chromium. Tahap 4H pengiriman barang dan HTML offline teruji di Chromium. Tahap 4I misi harian dan HTML offline teruji di Chromium. Dealer dan garasi pribadi 4J teruji di Chromium. Tahap 5 aktif. Regresi 5A dan 5B beserta rilis HTML selesai di Chromium. Regresi akhir 5C lulus di Chromium. Salinan HTML rilis menyusul. Lihat TITIK LANJUT 5C di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- e838cc4 • Perbaikan pesan waktu dan uji rotasi layar 5C.
 - cb5f0d5 • Catatan rotasi layar dan regresi HTML 5C.
 - 8092fcc • HTML 5C versi uji identik dengan dist, sebelas gambar dan langkah uji lanjutan.
 - 351c284 • Sumber gim HTML 5C versi uji, optik lampu kendaraan dan pantulan. Periksa git log untuk commit HTML berikutnya.
@@ -671,7 +672,9 @@ TITIK LANJUT 5C
 - Titik simpan atas permintaan pemilik sebelum limit akun. HTML 5C versi uji sudah disalin dan dibandingkan dengan dist, 20.817.696 byte, 54 aset termasuk 47 MP3 serta lima font. Versi stabil 5B dapat diambil dari 0dd6a38. Low SOLAR=quick pada WebGL 592 × 354 menghasilkan 587 panggilan render siang dan 588 malam, bukan ukuran FPS.
 - Uji sentuh offline 5C terhenti setelah panel-pc, panel-393 dan jalan-393 saat rotasi ke 793 × 393. Playwright kehabisan waktu 15 detik pada scrollIntoViewIfNeeded untuk #solarTime di solar-journey.mjs baris 110 saat beberapa Chromium berjalan bersamaan. Penyebab belum dipastikan. Ulangi terpisah dan periksa tombol serta ukuran canvas setelah rotasi sebelum mengubah kode.
 - Uji ulang terpisah setelah cb5f0d5 • OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs lulus sebelum perubahan, kegagalan waktu tunggu tidak terulang. Gambar menunjukkan pesan jam menimpa Pekerjaan pada 568 × 320 dan 320 × 568. Perbaikan CSS dan pemeriksaan tap tanpa gulir otomatis lulus. Kanvas CSS dan WebGL sesuai layar pada DPR 1 di empat ukuran. Jam beku 19.06 pulih sesudah muat ulang. Lihat docs/verifikasi/lalu-lintas-5c.
-- Prioritas • Selesaikan grafik Low hingga Ultra, kota, NPC, RUSH, regresi umum HTML offline dan rilis. Pertahankan 164 tes termasuk audio. Jangan mulai 5D sebelum 5C lulus.
+- Regresi 5C lulus • SOLAR=quick TEST_DPR=.5 memeriksa QUALITY low, medium, high dan ultra. Lampu NPC 5 → 15 elemen, panggilan render siang → malam 587 → 588 pada Low dan Medium, 588 → 590 pada High dan Ultra. WebGL 592 × 354, bukan pengukuran FPS. SOLAR=city lulus untuk 966 pijar kota, pemain dan dompet tetap. SOLAR=npc lulus, sebelas gambar identik dengan galeri. RUSH=1 meloloskan 24 kendaraan dengan jarak minimum 1,10 m tanpa konflik penyeberang.
+- OFFLINE=1 TEST_DPR=.45 npm test lulus 163 tes dan 39 gambar regresi umum ditinjau. OFFLINE=1 SOLAR_ONLY=1 node smoke.mjs juga lulus dengan uji tambahan cuaca cerah → hujan → cerah sesudah muat ulang pada 19.06. Galeri docs/verifikasi/lalu-lintas-5c memuat 45 gambar dan perintah uji. Chromium Cloud memblokir file:// dengan ERR_BLOCKED_BY_ADMINISTRATOR. Playwright memuat HTML lokal dengan jaringan dimatikan. Uji fisik iPhone tetap ditunda.
+- Prioritas • Rilis HTML yang sudah diuji dan cocokkan main dengan build sebelum 5D.
 - Peta cahaya 5B memperkirakan penerangan permukaan statis sekitar kamera, tanpa bayangan individual dari lampu jalan. Periksa kembali apabila mengubah shader hujan atau urutan inisialisasi weather dan cityLights. Jangan gunakan jam visual untuk mengatur hari misi atau gaji.
 
 TITIK LANJUT 5A • WAKTU DAN MATAHARI
@@ -1014,7 +1017,7 @@ TAHAP 5 — WAKTU, CUACA DAN PENCAHAYAAN
 
 5A • Siklus waktu, arah matahari dan transisi langit teruji khusus di Chromium pada empat tingkat grafis. Regresi umum, karier dan misi harian lulus.
 5B • Lampu jalan, toko dan bangunan otomatis serta HTML offline teruji di Chromium.
-5C aktif • Lampu depan dan belakang NPC, rem, sein dan pantulan aspal basah. Regresi dan rilis HTML sedang dikerjakan.
+5C aktif • Lampu depan dan belakang NPC, rem, sein dan pantulan aspal basah. Regresi lulus, rilis HTML menyusul.
 
 - Siklus pagi, siang, sore dan malam.
 - Matahari dinamis.
