@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 29c2086 • Logika rem dan sein kendaraan, halte serta tanggapan terhadap sirene damkar.
 - 0dd6a38 • Regresi akhir HTML 5B terverifikasi.
 - e32efc3 • Rilis HTML 5B, galeri 26 tampilan dan verifikasi empat tingkat grafis.
 - 8240378 • Sumber gim HTML 5B, pantulan hujan, transisi dini hari dan galeri malam. Lihat git log untuk commit rilis.
@@ -661,7 +662,9 @@ TITIK LANJUT 5B • LAMPU OTOMATIS KOTA SOLO
 
 TITIK LANJUT 5C
 - Tahap 5C aktif. src/npc-lamps.mjs mengatur rem sesuai perlambatan aktual, berhenti dan pedal BST manual. Sein kiri sebelum halte dan kanan saat berangkat, 90 kedipan/menit waktu simulasi. Mobil dan motor memberi jalan pada sirene searah dari belakang dalam lajur sendiri (maks. 28 dan 46 cm). ID lajur antrean tetap. Becak kayuh tidak mendapat lampu motor.
-- Build serta 29 pengujian lampu NPC, bus, persimpangan dan damkar lulus. RUSH=1 di Chromium meloloskan 24 kendaraan, jarak minimal 1,10 m, tanpa konflik penyeberang. Berikutnya pasang optik lampu depan, belakang, sein dan pantulan basah. HTML unduhan masih versi 5B. Pertahankan lampu depan pemain 5A, lampu rem, sein, sirene, sinyal jalan dan warna lampu kereta. Ukur ulang SOLAR=quick di Low hingga Ultra dan jalankan SOLAR=city, uji hujan, kontrol sentuh dan HTML offline. Hindari menambahkan satu sumber cahaya dinamis per kendaraan.
+- Build serta 29 pengujian lampu NPC, bus, persimpangan dan damkar lulus. RUSH=1 di Chromium meloloskan 24 kendaraan, jarak minimal 1,10 m, tanpa konflik penyeberang.
+- src/npc-optics.js menggambar lensa dan pijar kendaraan menghadap kamera dalam satu kelompok instans. Pasang sesudah weather dan cityLights. Material avenueRoad memakai posisi dunia, normal riak dan kelembapan 5B untuk sorot dan pantulan. Batas sumber terdekat 6 di Low, Medium dan profil ponsel, 10 di High dan Ultra desktop. Tidak ada lampu Three.js tambahan per kendaraan. Jangan pisahkan jam kedipan dari langkah simulasi.
+- Build dan OFFLINE=1 node --test *.test.mjs lulus 164 tes termasuk audio. Uji SOLAR=npc mengatur posisi lalu lintas di sekitar Ngarsopuro dan Pasar Pon, memeriksa lampu siang dan malam, hujan, rem, sein BST dan respons terhadap H pada damkar. Lihat docs/verifikasi/lalu-lintas-5c. Pertahankan lampu pemain, sirene, sinyal jalan dan warna lampu kereta. HTML unduhan masih versi 5B sampai regresi selesai. Lanjutkan SOLAR=quick empat tingkat, SOLAR=city dan HTML tanpa jaringan termasuk sentuh.
 - Peta cahaya 5B memperkirakan penerangan permukaan statis sekitar kamera, tanpa bayangan individual dari lampu jalan. Periksa kembali apabila mengubah shader hujan atau urutan inisialisasi weather dan cityLights. Jangan gunakan jam visual untuk mengatur hari misi atau gaji.
 
 TITIK LANJUT 5A • WAKTU DAN MATAHARI
@@ -1004,7 +1007,7 @@ TAHAP 5 — WAKTU, CUACA DAN PENCAHAYAAN
 
 5A • Siklus waktu, arah matahari dan transisi langit teruji khusus di Chromium pada empat tingkat grafis. Regresi umum, karier dan misi harian lulus.
 5B • Lampu jalan, toko dan bangunan otomatis serta HTML offline teruji di Chromium.
-5C aktif • Logika pengereman dan sein. Pengujian visual dan rilis masih diperlukan.
+5C aktif • Lampu depan dan belakang NPC, rem, sein dan pantulan aspal basah. Regresi dan rilis HTML sedang dikerjakan.
 
 - Siklus pagi, siang, sore dan malam.
 - Matahari dinamis.

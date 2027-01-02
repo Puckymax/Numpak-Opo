@@ -85,6 +85,10 @@ export function trafficDetail(g, bike, color, brake, { rod, box, windowMat, pain
             )
           }
         }
+        for (const u of [0.57, 0.72])
+          rod(trim, 0xbdced5, [s * u, 0.65, -2.16], [s * u, 0.65, -2.172], 0.061, 10)
+        box(trim, ivory, s * 0.65, 0.724, -2.164, 0.35, 0.019, 0.013)
+        box(trim, amber, s * 0.837, 0.645, -2.166, 0.064, 0.124, 0.014)
         box(trim, amber, s * 0.828, 0.774, 2.201, 0.075, 0.09, 0.023)
         box(trim, ivory, s * 0.51, 0.774, 2.2, 0.092, 0.057, 0.019)
         box(trim, 0xc32218, s * 0.731, 0.312, 2.146, 0.227, 0.048, 0.02)

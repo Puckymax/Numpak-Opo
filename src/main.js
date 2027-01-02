@@ -1,3 +1,4 @@
+import { npcOptics } from './npc-optics'
 import { lampState, updateLamps, stopSignal, yieldSignal } from './npc-lamps.mjs'
 import { cityLights } from './city-lights'
 import { clockLabel } from './solar.mjs'
@@ -295,7 +296,12 @@ async function main() {
     quality.level < 2,
     [coach.g, ...train.cabins],
   )
-  world.illuminate = cityLights(scene, world, climate)
+  const illuminateCity = cityLights(scene, world, climate)
+  const illuminateTraffic = npcOptics(scene, world, climate, traffic, cam, quality)
+  world.illuminate = (x, z) => {
+    illuminateCity(x, z)
+    illuminateTraffic()
+  }
   const mist = roadMist(scene, quality.level < 2)
   const daylight = climate.daylight
   let displayedMinute = -1
@@ -2700,7 +2706,7 @@ async function main() {
       const dir = Math.sign(car.spd)
       const lights = car.lampKind && (car.lamps ??= lampState())
       const [cx, cz, tx, tz] = world.mainAt(car.X, car.offset - dir * (lights?.shift ?? 0))
-      const ahead = ((x - cx) * tx + (z - cz) * tz) * Math.sign(car.spd)
+      const ahead = ((x - cx) * tx + (z - cz) * tz) * dir
       const lateral = Math.abs((z - cz) * tx - (x - cx) * tz)
       let stopDistance = Infinity
       let step = Math.abs(car.spd) * dt
@@ -2715,15 +2721,15 @@ async function main() {
       }
       if (car.stops && car !== bus.car) {
         const stop = car.stops.find((X) => X !== car.served && (X - car.X) * dir >= 0)
-        const distance = stopDistance = Math.abs(stop - car.X)
+        stopDistance = stop == null ? Infinity : Math.abs(stop - car.X)
         if (car.pause > 0) {
           car.pause -= dt
           step = 0
-        } else if (distance < 0.065) {
+        } else if (stopDistance < 0.065) {
           car.served = stop
           car.pause = 5
           step = 0
-        } else if (distance < 19) step = Math.min(step, dt * Math.sqrt(4.8 * distance), distance)
+        } else if (stopDistance < 19) step = Math.min(step, dt * Math.sqrt(4.8 * stopDistance), stopDistance)
       }
       let spaceLeft = Infinity
       for (const other of traffic) {
@@ -2745,8 +2751,8 @@ async function main() {
       for (const crossing of world.lights.crossings)
         spaceLeft = Math.min(spaceLeft, crossing.distance(car, spaceLeft))
       step = Math.min(step, spaceLeft, dt * Math.sqrt(7 * spaceLeft))
-      const previousX = car.X
       if (car === bus.car) {
+        const previousX = car.X
         const command = keys[' '] ? -2 : keys.s ? -1 : keys.w ? 1 : 0
         bus.advance(
           dt,
@@ -2755,7 +2761,8 @@ async function main() {
           bus.role ? stopRequested : foot.active && groundStop(x, z) === bus.current,
         )
         const distance = bus.next ? stopCenter(bus.next) - car.X : Infinity
-        const side = stopSignal(lights, distance, bus.current, bus.dwell > 1 && bus.door < 1, Math.abs(car.X - previousX))
+        const closing = bus.dwell > 1 && bus.door < 1
+        const side = stopSignal(lights, distance, bus.current, closing, Math.abs(car.X - previousX))
         updateLamps(lights, dt, bus.speed, spaceLeft, bus.role === 'driver' && command < 0, side)
       } else {
         car.X += dir * step
@@ -2771,7 +2778,6 @@ async function main() {
       if (car.X > 962) car.X = -1075
       if (car.X < -1080) car.X = 962
       let [u, v, a, b] = world.mainAt(car.X, car.offset - dir * (lights?.shift ?? 0))
-      if (lights) car.brake.emissiveIntensity = lights.brake ? 3.6 : .4
       car.g.visible = !car.returnIn && Math.hypot(u - x, v - z) < (car.parts ? 90 : 222)
       if (car.parts && car.g.visible) {
         const cycle = car.parts.pedal(step)

@@ -12,7 +12,13 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 5C • Lalu lintas
 
-Sumber gim sedang dikembangkan. Lampu rem mobil, motor dan bus NPC merespons perlambatan dan antrean. Bus memberi sein kiri saat mendekati halte dan kanan sebelum berangkat. Ketika damkar mendekat dari belakang dengan sirene aktif (**H**), mobil dan motor searah memberi isyarat sebelum bergeser sedikit ke kiri dalam lajur, kemudian kembali setelah sirene menjauh.
+Coba **5 → Malam → Terapkan**, lalu **3** untuk hujan di Jalan Slamet Riyadi. Sorot mobil dan bus menyala bertahap menjelang malam dan saat hujan. Lampu depan motor tetap redup pada siang cerah. Pantulan di aspal mengikuti posisi lampu, arah pandang, riak dan sisa air setelah hujan.
+
+Lampu rem mobil, motor dan bus NPC merespons perlambatan dan antrean. Bus memberi sein kiri saat mendekati halte dan kanan sebelum berangkat. Ketika damkar mendekat dari belakang dengan sirene aktif (**H**), mobil dan motor searah memberi isyarat sebelum bergeser sedikit ke kiri dalam lajur, kemudian kembali setelah sirene menjauh.
+
+[Galeri 5C dan cara menguji](docs/verifikasi/lalu-lintas-5c) · [Lampu rem](docs/verifikasi/lalu-lintas-5c/rem.jpg) · [Sein saat memberi jalan kepada damkar](docs/verifikasi/lalu-lintas-5c/sein-kiri.jpg)
+
+![Sorot dan pantulan di dekat Ngarsopuro](docs/verifikasi/lalu-lintas-5c/hujan.jpg)
 
 ## Tahap 5B • Lampu malam Kota Solo
 

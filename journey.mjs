@@ -1,3 +1,4 @@
+import { npcJourney } from './npc-journey.mjs'
 import { solarJourney, cityViews } from './solar-journey.mjs'
 import { dailyJourney } from './daily-journey.mjs'
 import { freightJourney } from './freight-journey.mjs'
@@ -262,7 +263,7 @@ try {
   })
   p.on('console', (m) => {
     if (m.type() === 'error') {
-      errors.push(m.text().slice(0, 160))
+      errors.push(m.text().slice(0, 1600))
       console.error(errors.at(-1))
     }
   })
@@ -321,6 +322,7 @@ try {
     assert.deepEqual(errors, [])
   } else if (process.env.SOLAR) {
     if (process.env.SOLAR === "city") await cityViews(p, screenshots)
+    else if (process.env.SOLAR === "npc") await npcJourney(p, screenshots)
     else await solarJourney(p,screenshots,process.env.SOLAR === "quick")
     assert.deepEqual(errors,[])
   } else if (process.env.DAILY) {

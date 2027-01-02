@@ -1,0 +1,43 @@
+# Lampu kendaraan NPC • Tahap 5C
+
+![Pantulan mobil dan motor di depan Ngarsopuro](hujan.jpg)
+
+## Membandingkan satu posisi kamera
+
+| Kondisi | Kering | Hujan |
+| --- | --- | --- |
+| 12.00 | [Lampu siang motor](siang.jpg) | [Lampu kendaraan saat hujan siang](hujan-siang.jpg) |
+| 20.00 | [Sorot depan](sorot.jpg) | [Pantulan di jalan](hujan.jpg) |
+
+[Sudut rendah](aspal.jpg) · [Arus berlawanan](arus.jpg)
+
+Untuk mencoba sendiri, buka menu waktu dengan **5**, pilih **Malam** dan tekan **Terapkan**. Tekan **3** untuk hujan. Di Jalan Slamet Riyadi, amati pantulan dari kamera rendah. Saat hujan berhenti, pantulan memudar bersama genangan.
+
+## Rem dan sein
+
+![Mobil mengerem di samping BST yang berhenti di halte](rem.jpg)
+
+Lampu tengah di bawah spoiler mobil ikut menyala saat pengereman. Bandingkan [sein kanan BST](sein-bst.jpg) dan [jeda kedipan](jeda-bst.jpg) saat pintu menutup. Perhatikan juga [bus menjelang halte](halte.jpg) dan [mobil serta motor menepi](sein-kiri.jpg).
+
+Ketika mengemudikan damkar, nyalakan sirene dengan **H**. Kendaraan searah di depan memberi sein ke kiri sebelum bergeser sedikit dalam lajur. Setelah sirene berlalu, mereka memberi sein kanan untuk kembali. Kendaraan dari arah berlawanan tetap di jalurnya. Kedipan 90 kali per menit memakai waktu simulasi, sehingga mempercepat atau membekukan jam matahari tidak mengubah frekuensinya.
+
+## Cara memeriksa perubahan
+
+Gambar di atas berasal dari Chromium dan SwiftShader. Skenario `SOLAR=npc` mengatur posisi awal lalu lintas, kamera dan jam serta menyembunyikan HUD untuk perbandingan. Lampu, pengereman, gerakan, hujan dan pantulan dijalankan oleh kode gim. Kontrol uji hanya disisipkan oleh `journey.mjs`.
+
+Lampu yang menghadap kamera digambar dalam satu kelompok dengan uji kedalaman. Shader aspal menghitung berkas dan pantulan untuk enam kendaraan terdekat pada Low, Medium atau profil ponsel, hingga sepuluh pada High dan Ultra desktop. Jangkauan sorot berkurang saat antrean merapat. Pantulan menggunakan arah pandang, ketinggian lensa, kekasaran, air dan riak. Ini pendekatan grafis di permukaan jalan. Setiap lampu tidak menghitung bayangan atau pantulan pada bodi kendaraan lain.
+
+Jalankan `npm run build` dan `npm start`, kemudian gunakan terminal lain di akar repositori.
+
+```sh
+OFFLINE=1 node --test *.test.mjs
+SOLAR=npc SHOTS=screenshots/npc node journey.mjs
+RUSH=1 SHOTS=screenshots/antrean node journey.mjs
+SOLAR=city SHOTS=screenshots/kota node journey.mjs
+for q in low medium high ultra; do
+  SOLAR=quick TEST_DPR=.5 QUALITY=$q SHOTS=screenshots/ukur-$q node journey.mjs
+done
+OFFLINE=1 SOLAR_ONLY=1 SHOTS=screenshots/sentuh node smoke.mjs
+OFFLINE=1 TEST_DPR=.45 SHOTS=screenshots/umum npm test
+node verify-offline.mjs docs/Numpak-Opo.html
+```
