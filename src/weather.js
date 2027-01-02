@@ -1,3 +1,4 @@
+import { solarClock, sunAt } from './solar.mjs'
 import { clouds } from './atmosphere'
 import { tileSize, frameCount, period, rippleFrames } from './ripples.mjs'
 import * as T from 'three'
@@ -150,7 +151,7 @@ function wetSurface(material, pools, rain, time, ripples, storm) {
 }
 
 export function weather(renderer, scene, sky, street, sun, hemi, materials, compact, cabins) {
-  const bake = skyProbe(renderer, scene, sky, street, compact)
+  const { bake, probe } = skyProbe(renderer, scene, sky, street, compact)
   // Three uses scene.environmentIntensity for implicit envMaps. Bind the
   // probe explicitly so each surface can have its own reflection intensity.
   for (const key of ['shopGlass', 'avenueRoad', 'walk']) materials[key].envMap = scene.environment
@@ -162,7 +163,9 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
   pools.colorSpace = T.NoColorSpace
   const ripples = { value: null }
   const drops = rainfall(compact, time)
-  scene.add(drops, clouds(pools, time, storm))
+  const daylight = solarClock()
+  const solar = { value: new T.Vector3() }
+  scene.add(drops, clouds(pools, time, storm, probe, solar))
   for (const key of ['avenueRoad', 'walk', 'flat', 'plaster', 'shops', 'asphalt'])
     lightShafts(materials[key], haze, compact)
   for (const key of ['avenueRoad', 'walk']) wetSurface(materials[key], pools, rain, time, ripples, storm)
@@ -196,39 +199,78 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
     }
   }
   const direction = new T.Vector3()
-  let current = -1
-  function choose(index) {
-    if (index === current) return
-    current = index
-    const dawn = index === 1,
-      wet = index === 2
-    direction.set(...(dawn ? [72, 32, 19] : [-39, 76, 36]))
+  const lastShadow = new T.Vector3()
+  const warmSun = new T.Color(0xff9344),
+    warmSky = new T.Color(0xffc3ab)
+  const warmMist = new T.Color(0xffb277),
+    nightMist = new T.Color(0x394e6b)
+  const nightSky = new T.Color(0x9bc1ff),
+    nightGround = new T.Color(0x8193ad)
+  const smooth = T.MathUtils.smoothstep
+  let current = -1,
+    lastMinute = -1,
+    lastDate,
+    elevation = 0
+  function illuminate(force = false) {
+    if (!force && lastDate === daylight.date && lastMinute === daylight.minute) return
+    lastMinute = daylight.minute
+    lastDate = daylight.date
+    const p = sunAt(lastDate, lastMinute)
+    elevation = p.altitude
+    const wet = current === 2
+    solar.value.set(p.x, p.y, p.z)
+    const day = smooth(elevation, -6, 13)
+    const warmth = (1 - smooth(elevation, 3, 31)) * smooth(elevation, -9, 1) * (wet ? 0.08 : 1)
+    const direct = smooth(elevation, -0.83, 7)
+    direction.copy(solar.value).multiplyScalar(96)
     sun.position.copy(sun.target.position).add(direction)
-    sun.shadow.needsUpdate = true
-    sun.color.set(dawn ? 0xffbb77 : wet ? 0xdceaff : 0xffeccf)
-    sun.intensity = dawn ? 3.55 : wet ? 0.58 : 3.05
-    hemi.color.set(dawn ? 0xffe2cc : wet ? 0xb9d3f1 : 0xd7e9ff)
-    hemi.intensity = dawn ? 1.28 : wet ? 1.66 : 1.48
-    scene.fog.color.set(dawn ? 0xffcc99 : wet ? 0xa9bed3 : 0xd6e1e7)
-    scene.fog.density = dawn ? 0.007 : wet ? 0.012 : 0.00495
-    scene.environmentIntensity = wet ? 0.88 : dawn ? 0.78 : 0.92
-    if (wet && !ripples.value) ripples.value = rippleMap()
+    // Software shadows are cached while stationary. Limit invalidations to
+    // roughly 0.4 degrees of travel, even with the fastest clock setting.
+    if (force || (direct > 0 && lastShadow.distanceToSquared(direction) > 0.48)) {
+      lastShadow.copy(direction)
+      sun.shadow.needsUpdate = true
+    }
+    sun.color.set(wet ? 0xdceaff : 0xffeccf).lerp(warmSun, warmth)
+    sun.intensity = direct * (wet ? 0.58 : 3.05 + 0.48 * warmth)
+    hemi.color
+      .set(wet ? 0xb9d3f1 : 0xd7e9ff)
+      .lerp(warmSky, warmth * 0.56)
+      .lerp(nightSky, 1 - day)
+    hemi.groundColor.set(0xeacbaa).lerp(nightGround, 1 - day)
+    hemi.intensity = 0.51 + day * (wet ? 1.15 : 0.97 - 0.19 * warmth)
+    scene.fog.color
+      .set(wet ? 0xa9bed3 : 0xd6e1e7)
+      .lerp(warmMist, warmth)
+      .lerp(nightMist, 1 - smooth(elevation, -7, 6))
+    scene.fog.density = wet ? 0.012 : 0.00495 + 0.002 * warmth + 0.001 * (1 - day)
+    scene.environmentIntensity = 0.22 + day * (wet ? 0.66 : 0.7 - 0.17 * warmth)
+    materials.shopGlass.envMapIntensity = scene.environmentIntensity * 1.57
     for (const key of ['avenueRoad', 'walk'])
-      materials[key].envMapIntensity = wet ? 1.45 : scene.environmentIntensity
+      materials[key].envMapIntensity = wet ? 0.31 + day * 1.14 : scene.environmentIntensity
+    materials.shade.opacity = 0.43 * direct * (wet ? 0.35 : 1)
+    haze.value = 0.0022 * warmth * direct
+  }
+  function choose(index) {
+    if (index === 1) daylight.set(Math.round(daylight.date.dawn + 48))
+    const changed = (current === 2) !== (index === 2) || current === -1
+    current = index
+    const wet = index === 2
+    illuminate(true)
+    if (wet && !ripples.value) ripples.value = rippleMap()
     storm.value = Number(wet)
     if (wet) rain.value = 1
-    haze.value = dawn ? 0.0022 : 0
     drops.visible = wet
-    renderer.domElement.style.filter = dawn
-      ? 'contrast(1.06) saturate(1.09) sepia(.09)'
-      : wet
-        ? 'saturate(.76) contrast(1.06)'
-        : 'saturate(1.035)'
-    bake(index, direction)
+    renderer.domElement.style.filter = wet ? 'saturate(.76) contrast(1.06)' : 'saturate(1.035)'
+    if (changed) bake(wet ? 2 : 0, new T.Vector3(-39, 76, 36))
   }
   choose(0)
   return {
     names,
+    daylight,
+    probe,
+    get elevation() {
+      return elevation
+    },
     choose,
     direction,
     get current() {
@@ -238,9 +280,10 @@ export function weather(renderer, scene, sky, street, sun, hemi, materials, comp
       return rain.value
     },
     update(clock, interior) {
+      illuminate()
       if (!drops.visible) rain.value = Math.max(0, rain.value - Math.max(0, clock - time.value) / 36)
       time.value = clock
-      materials.canopy.userData.wind.value.set(clock, drops.visible ? .14 : .078)
+      materials.canopy.userData.wind.value.set(clock, drops.visible ? 0.14 : 0.078)
       if (!drops.visible) return
       for (const [i, cabin] of cabins.entries()) {
         const { position, rotation } = cabin

@@ -1,3 +1,4 @@
+import { solarJourney } from './solar-journey.mjs'
 import { dailyJourney } from './daily-journey.mjs'
 import { freightJourney } from './freight-journey.mjs'
 import { operatorJourney } from './operator-journey.mjs'
@@ -251,8 +252,8 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.FREIGHT_TOUCH || process.env.OPERATOR_TOUCH || process.env.FIRE_TOUCH || process.env.COURIER_TOUCH || process.env.OJEK_TOUCH || process.env.DUTY_TOUCH || process.env.MOBILE_METRICS || process.env.SHIFT_TOUCH ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.DAILY && !(process.env.FREIGHT && !process.env.FREIGHT_TOUCH) && !(process.env.OPERATOR && !process.env.OPERATOR_TOUCH) && !(process.env.FIRE && !process.env.FIRE_TOUCH) && !(process.env.COURIER && !process.env.COURIER_TOUCH) && !(process.env.OJEK && !process.env.OJEK_TOUCH) && !(process.env.DUTY && !process.env.DUTY_TOUCH) && !(process.env.SHIFT && !process.env.SHIFT_TOUCH) && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
-    deviceScaleFactor: process.env.FREIGHT || process.env.OPERATOR || process.env.FIRE || process.env.COURIER || process.env.OJEK || process.env.DUTY || process.env.SHIFT || process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
+    hasTouch: !process.env.SOLAR && !process.env.DAILY && !(process.env.FREIGHT && !process.env.FREIGHT_TOUCH) && !(process.env.OPERATOR && !process.env.OPERATOR_TOUCH) && !(process.env.FIRE && !process.env.FIRE_TOUCH) && !(process.env.COURIER && !process.env.COURIER_TOUCH) && !(process.env.OJEK && !process.env.OJEK_TOUCH) && !(process.env.DUTY && !process.env.DUTY_TOUCH) && !(process.env.SHIFT && !process.env.SHIFT_TOUCH) && !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
+    deviceScaleFactor: process.env.SOLAR || process.env.FREIGHT || process.env.OPERATOR || process.env.FIRE || process.env.COURIER || process.env.OJEK || process.env.DUTY || process.env.SHIFT || process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
   p.on('pageerror', (e) => {
@@ -318,6 +319,9 @@ try {
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
     assert.deepEqual(errors, [])
+  } else if (process.env.SOLAR) {
+    await solarJourney(p,screenshots,process.env.SOLAR === "quick")
+    assert.deepEqual(errors,[])
   } else if (process.env.DAILY) {
     await dailyJourney(p, screenshots)
     assert.deepEqual(errors, [])
@@ -1823,7 +1827,7 @@ try {
         const map = journey.world.materials.avenueRoad
         return {
           weather: journey.climate.current,
-          hdr: journey.scene.background.type,
+          hdr: journey.climate.probe.type,
           rain: rain?.visible,
           wet: map.envMapIntensity > 1,
           ...stats,

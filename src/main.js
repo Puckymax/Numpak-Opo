@@ -2363,8 +2363,8 @@ async function main() {
   }
   // One short-range beam follows the player. Keep it in the scene at zero
   // intensity when parked to avoid recompiling every lit material on exit.
-  const beam = quality.level > 0 ? new T.SpotLight(0xffefd6, 0, 28, 0.48, 0.67, 2) : null
-  if (beam) scene.add(beam, beam.target)
+  const beam = new T.SpotLight(0xffefd6, 0, 28, 0.48, 0.67, 2)
+  scene.add(beam, beam.target)
   function view(dt) {
     if (!line.role && !bus.role && !foot.active && !foot.taxi) roadView(dt)
     foot.draw(cam, x, z, angle, (foot.taxi ? angle : heading) + az, el, zoom, velocity, clock)
@@ -2384,10 +2384,12 @@ async function main() {
     const spray = driving && [0, 1, 2, 3, 6, 7, 8, 9, 10, 11].includes(id)
     mist.update(clock, climate, model, fleet[id], driving && mode === 1 && id === 0, spray ? velocity : 0)
     if (player.parts.wipers) player.parts.wipers.visible = !mist.pane.visible
-    const lamps = driving && climate.current !== 0 && [0, 1, 2, 6, 7, 8, 10, 11].includes(id)
-    if (player.parts.headlight) player.parts.headlight.emissiveIntensity = lamps ? 3.8 : 0.52
-    if (beam) {
-      beam.intensity = lamps ? (climate.current === 2 ? 84 : 46) : 0
+    const dark = 1 - T.MathUtils.smoothstep(climate.elevation, 0, 12)
+    const lamps = driving && [0, 1, 2, 6, 7, 8, 10, 11].includes(id)
+      ? Math.max(dark, climate.current === 2 ? .68 : 0) : 0
+    if (player.parts.headlight) player.parts.headlight.emissiveIntensity = .52 + 3.28 * lamps
+    beam.intensity = lamps * 145
+    if (lamps) {
       const nose = fleet[id][3]
       beam.position.set(x - sin(angle) * nose, id === 0 ? 0.64 : 0.94, z - cos(angle) * nose)
       beam.target.position.set(x - sin(angle) * (nose + 8), 0, z - cos(angle) * (nose + 8))
@@ -2418,6 +2420,7 @@ async function main() {
       if (clipsShelter(x,z,angle,personal) || world.blocked(x,z,fleet[personal][4]) || line.blocks(x,z,fleet[personal][4])) resetAt()
       select(personal)
     }
+    climate.daylight.advance(dt)
     clock += dt
     const [, , , base, r] = fleet[id]
     const person = foot.active || foot.taxi

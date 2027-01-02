@@ -14,6 +14,8 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 Jam visual memakai WIB dan koordinat acuan peta Solo (7,57° LS, 110,82° BT). Rumus pendekatan [NOAA](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) memperkirakan arah matahari, elevasi, terbit, tengah hari surya dan terbenam dari tanggal simulasi. Waktu terbit dan terbenam memakai horizon datar. Bangunan, pepohonan dan kondisi atmosfer bisa memengaruhi kapan matahari terlihat.
 
+Cahaya langsung, bayangan, kabut, pantulan, warna langit dan bintang mengikuti jam visual. Lampu depan kendaraan bermotor pemain mulai menyala saat matahari rendah atau hujan. Peta awan dan pantulan disiapkan saat kondisi hujan berubah agar perubahan waktu tidak memerlukan render ulang seluruh panorama.
+
 ## Tahap 4J • Dealer kendaraan dan garasi pribadi
 
 Dompet v4 menyalin data versi sebelumnya tanpa menghapusnya. Saldo, hadiah misi, bintang dan lima transaksi terakhir tetap tersedia. Harga simulasi mengikuti skala upah di dalam gim. Sepeda menjadi kendaraan awal gratis. Pembelian menyimpan kepemilikan dan memotong saldo dalam satu penulisan tanpa mengurangi penghasilan misi.
@@ -606,7 +608,7 @@ Ulangi perjalanan dari Radya Pustaka sampai Gladag dengan `TRANSFER=1 SHOTS=scre
 
 ![Cahaya pagi di Ngarsopuro](docs/pagi-25g.jpg)
 
-Langit HDR prosedural menggabungkan panorama JPEG yang sudah ada, matahari sintetis dan awan dengan 12 sampel volume. Game menghitung ulang langit dan peta pantulan saat pilihan cuaca berubah. Perangkat tanpa dukungan render float menggunakan rentang warna biasa. Cahaya pagi menggunakan peta bayangan untuk menghitung hamburan cahaya di udara. Dedaunan meneruskan sebagian cahaya dari belakang. Warna tampilan disesuaikan per suasana.
+Langit HDR prosedural menggabungkan panorama JPEG yang sudah ada, matahari sintetis dan awan dengan 12 sampel volume. Sejak 5A, posisi matahari dan warna langit diperbarui terpisah dari peta pantulan. Perangkat tanpa dukungan render float menggunakan rentang warna biasa. Cahaya pagi menggunakan peta bayangan untuk menghitung hamburan cahaya di udara. Dedaunan meneruskan sebagian cahaya dari belakang. Warna tampilan disesuaikan per suasana.
 
 Tekstur prosedural memberi variasi pada plester dan permukaan basah. Saat hujan, perhatikan genangan, riak dan butir air yang tertiup angin. Cuaca hanya memengaruhi tampilan. Jalankan `WEATHER=1 SHOTS=screenshots/cuaca node journey.mjs` untuk membandingkan ketiga suasana.
 
@@ -670,7 +672,7 @@ Angka ini tidak mengukur biaya shader PCSS, FPS atau memori ponsel. Periksa juga
 | Tinggi | `?quality=high` | PCSS | 1.800.000 | 10 |
 | Ultra | `?quality=ultra` | PCSS | 2.600.000 | 16 |
 
-Tanpa `EXT_color_buffer_float`, game melewati SSAO dan bloom. Peta pantulan langit tetap dihitung hanya saat berganti cuaca. Pada renderer perangkat lunak, peta bayangan dapat tertinggal saat angin bertiup karena pembaruannya dibatasi.
+Tanpa `EXT_color_buffer_float`, game melewati SSAO dan bloom. Peta pantulan langit dihitung saat memasuki atau meninggalkan hujan. Pada renderer perangkat lunak, peta bayangan dapat tertinggal saat angin bertiup karena pembaruannya dibatasi.
 
 **Beban visual.** Hasil `METRICS=1` di Chromium SwiftShader, 390 × 780, kualitas Rendah setelah pemanasan.
 

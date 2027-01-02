@@ -1,11 +1,10 @@
 import * as T from 'three'
 
-// Thin lower cloud deck. The sun and the HDR probe stay fixed while the
-// camera moves and the wind advects the two layers at different speeds.
-export function clouds(noise, time, storm) {
+// Draw only sky pixels at the far plane after opaque geometry. The weather
+// cube holds baked cloud scattering and transmittance, independent of time.
+export function clouds(noise, time, storm, probe, solar) {
   const material = new T.ShaderMaterial({
-    uniforms: { field: { value: noise }, time, storm },
-    transparent: true,
+    uniforms: { field: { value: noise }, time, storm, probe:{value:probe}, solar },
     depthWrite: false,
     side: T.BackSide,
     vertexShader: `
@@ -17,22 +16,57 @@ export function clouds(noise, time, storm) {
       }`,
     fragmentShader: `
       uniform sampler2D field;
+      uniform samplerCube probe;
+      uniform vec3 solar;
       uniform float time,storm;
       varying vec3 ray;
+      float star(vec3 d){
+        vec2 p=d.xz/(1.+d.y)*380.;
+        vec3 h=fract(floor(p).xyx*vec3(.1031,.1030,.0973));
+        h+=dot(h,h.yzx+33.33);
+        float k=fract((h.x+h.y)*h.z);
+        return smoothstep(.992,1.,k)*(1.-smoothstep(0.,.43,length(fract(p)-.5)));
+      }
       void main(){
         vec3 d=normalize(ray);
+        vec4 sky=textureCube(probe,d);
+        float day=smoothstep(-.085,.26,solar.y);
+        float twilight=smoothstep(-.18,.01,solar.y)*(1.-smoothstep(.04,.43,solar.y));
+        float high=smoothstep(0.,.75,d.y);
+        float facing=max(0.,dot(d,solar));
+        float halo=pow(facing,8.);
+        float warm=twilight*(1.-.88*storm);
+        vec3 clear=sky.rgb;
+        // Moving lower deck, independently advected at two scales.
         vec2 p=.18*d.xz/max(.07,d.y);
         vec2 wind=vec2(.003,.0012)*time;
         float n=texture2D(field,p-wind).r*.72+texture2D(field,p*2.8-wind*2.).r*.28;
         float opacity=smoothstep(.41,.69,n)*smoothstep(.04,.32,d.y);
-        gl_FragColor=vec4(mix(vec3(1.,.96,.9),vec3(.14,.19,.26),storm),opacity*.52);
+        clear=mix(clear,mix(vec3(1.,.96,.9),vec3(.14,.19,.26),storm),opacity*.52);
+        float through=sky.a*(1.-opacity*.75);
+        vec3 night=mix(vec3(.029,.043,.087),vec3(.003,.008,.025),high);
+        night*=.46+clear*.78;
+        if(solar.y<-.07 && d.y>.05 && storm<.5)
+          night+=vec3(.65,.77,1.)*star(d)*through*smoothstep(.05,.47,d.y)*(1.-smoothstep(-.23,-.07,solar.y));
+        vec3 colour=mix(night,clear,day);
+        vec3 dusk=mix(vec3(.94,.24,.082),vec3(.07,.12,.33),smoothstep(.0,.42,d.y));
+        colour=mix(colour,dusk*(.38+.62*clear)*(.39+.61*facing),warm*.81);
+        colour+=warm*(vec3(.34,.083,.032)+vec3(1.28,.31,.03)*halo)*exp(-max(0.,d.y)*6.);
+        // Solar angular radius ~0.266 degrees. A softened edge avoids aliasing.
+        float separation=length(d-solar);
+        float aa=clamp(fwidth(separation),.0003,.003);
+        float disc=1.-smoothstep(.00465-aa,.00465+aa,separation);
+        float glare=.24*pow(facing,15.)+.85*pow(facing,280.)+1.6*exp(-separation*75.);
+        vec3 tint=mix(vec3(1.,.95,.85),vec3(1.,.41,.095),twilight);
+        colour+=tint*(glare+disc*27.)*through*(1.-storm)*smoothstep(-.014,.013,solar.y);
+        gl_FragColor=vec4(colour,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   })
   const layer = new T.Mesh(new T.BoxGeometry(2, 2, 2), material)
   layer.frustumCulled = false
-  layer.renderOrder = -10
+  layer.renderOrder = 999
   return layer
 }
 
