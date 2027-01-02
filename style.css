@@ -1438,3 +1438,22 @@ dialog:has(.jobs) .heading { margin-bottom: 14px; }
   #fare kbd { display: none; }
   #fare:not([hidden]) { grid-template-columns: auto; }
 }
+/* The steering pads occupy the lower corners on short landscape screens. */
+@media (max-height: 355px) {
+  body:has(#fare:not([hidden])):not(.onRail,.onFoot,.byCab) #left { transform: scale(.47); }
+  body:has(#fare:not([hidden])) #work {
+    top: 66px;
+    right: 124px;
+    flex-direction: column;
+    gap: 0;
+    height: 38px;
+    font-size: 13px;
+  }
+  body:has(#fare:not([hidden])) #work svg { display: none; }
+  body:has(#fare:not([hidden])) #work b { border: none; padding: 0; }
+  #fare:not([hidden]) { padding: 5px 8px; top: 66px; }
+}
+@media (max-width: 368px) {
+  #work b { font-size: 12px; }
+  body:has(#fare:not([hidden])) #work { padding: 0 6px; }
+}

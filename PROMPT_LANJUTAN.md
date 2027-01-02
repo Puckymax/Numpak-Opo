@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4A AKTIF, lihat bagian 7. PROTOTIPE 3A–3K TERUJI DI CHROMIUM. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Prototipe 3G The Heritage Palace dan HTML offline lulus uji Chromium. Tahap 3H Kawasan Kartasura dan HTML offline lulus uji Chromium. Tahap 3I koridor Sukoharjo dan HTML offline lulus uji Chromium. Tahap 3J Sukoharjo–Nguter–Wonogiri dan HTML offline lulus uji Chromium. Tahap 3K Batara Kresna pulang pergi dan HTML offline lulus uji Chromium. Lihat bagian 7 untuk titik lanjut menuju Tahap 4. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 3K di bagian 7.
+Titik simpan terbaru • TAHAP 4A AKTIF, lihat bagian 7. PROTOTIPE 3A–3K TERUJI DI CHROMIUM. Prototipe 3A Purwosari dan 3B Solo Kota selesai di Chromium PC. Prototipe kunjungan 3C Solo Balapan dan HTML offline sudah lulus uji Chromium. Prototipe 3D Manahan sudah teruji di Chromium. Prototipe 3E Keraton Surakarta dan HTML offline teruji di Chromium. Prototipe 3F Pasar Gede dan HTML offline lulus uji Chromium. Prototipe 3G The Heritage Palace dan HTML offline lulus uji Chromium. Tahap 3H Kawasan Kartasura dan HTML offline lulus uji Chromium. Tahap 3I koridor Sukoharjo dan HTML offline lulus uji Chromium. Tahap 3J Sukoharjo–Nguter–Wonogiri dan HTML offline lulus uji Chromium. Tahap 3K Batara Kresna pulang pergi dan HTML offline lulus uji Chromium. Lihat bagian 7 untuk status Tahap 4. Pemilik memilih melanjutkan peta dan mencoba di browser PC dahulu. Pengujian fisik iPhone 14 Pro ditunda dan tidak menghalangi Tahap 3. Tahap 2.5M dan uji profil Prioritaskan FPS selesai di Chromium. Baca TAHAP 4A di bagian 7.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 302f2ee • Menu Kerja becak, bukti pembayaran, delapan rute serta pengujian PC dan sentuh.
 - 52f3189 • Tarif, tip, rating dan penyimpanan lokal 4A.
 - 332d379 • Rilis 3K dan titik awal Tahap 4A.
 - 1ea97bc • Sumber rilis HTML 3K, akses peron, lingkungan lintasan dan jarak aman palang. Periksa git log untuk hash commit rilis.
@@ -579,7 +580,9 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 
 TAHAP 4A • PENGEMUDI BECAK DAN DOMPET
 - Sumber ekonomi di src/economy.mjs dan src/transit-sim.mjs. Empat pangkalan berbagi waktu tunggu 40 detik antara pilihan pendek dan jauh. Pertahankan rute taksi NPC lama. Simpan hanya hasil antar yang selesai di numpak-opo:dompet:v1. Baca aturan di README. Build dan 40 tes ekonomi serta transit lulus. Menu Kerja becak (4), pilihan jarak dekat dan jauh, rincian pembayaran, riwayat dan pembatalan tersedia di src/jobs.js. B masih menjemput untuk rute dekat.
-- Uji 4A • 99 tes otomatis lulus. JOBS=1 SHOTS=screenshots/jobs node journey.mjs memakai kemudi, gas dan rem dengan jam simulasi dipercepat di Chromium. Delapan rute selesai dan total penghasilan Rp110.000 dengan tip maksimum. OFFLINE=1 JOBS_ONLY=1 SHOTS=screenshots/jobs-m node smoke.mjs lulus pada emulasi 393 × 793, 793 × 393 dan 320 × 568. Chromium memblokir navigasi file langsung. HTML mandiri diuji tanpa jaringan lewat Playwright route.fulfill. Lanjutkan pemeriksaan saldo setelah muat ulang, regresi dan rilis offline.
+- Uji 4A • 99 tes otomatis lulus. JOBS=1 SHOTS=screenshots/jobs node journey.mjs memakai kemudi, gas dan rem dengan jam simulasi dipercepat di Chromium. Delapan rute selesai dan total penghasilan Rp110.000 dengan tip maksimum. OFFLINE=1 JOBS_ONLY=1 SHOTS=screenshots/jobs-m node smoke.mjs lulus pada emulasi 393 × 793, 793 × 393 dan 320 × 568. Chromium memblokir navigasi file langsung. HTML mandiri diuji tanpa jaringan lewat Playwright route.fulfill. Uji muat ulang di browser PC lulus. Saldo, total bintang, jumlah perjalanan dan urutan lima transaksi terakhir sama setelah dimuat ulang.
+
+- Perbaikan layar kecil 4A • Pada 568 × 320, tombol dompet dipindah di samping Turun dan peta diperkecil saat mengemudikan becak. JOBS_ONLY pada HTML mandiri memeriksa benturan posisi tombol, peta dan panel di keempat ukuran. Regresi OFFLINE=1 TEST_DPR=.45 npm test sebelum penyesuaian CSS layar pendek lulus 98 tes dan 39 gambar. Gunakan OFFLINE=1 node --test *.test.mjs agar tes audio juga dijalankan. Lanjutkan rilis HTML dan galeri.
 
 TAHAP 3K • BATARA KRESNA
 
@@ -594,8 +597,8 @@ TAHAP 3K • BATARA KRESNA
 - Rilis 3K • HTML dari 1ea97bc cocok dengan dist menurut cmp. Seluruh 54 aset cocok dengan sumber. Regenerasi batara.py dengan Shapely 2 dari ekstrak lokal menghasilkan src/batara-data.json yang identik. Geometri 35 ruas OSM dari Sangkrah hingga ujung rel di Wonogiri sepanjang 31,81 km termasuk jalur setelah peron. Jarak antarterminal dalam gim 36,63 km sekali jalan. Segmen lama Solo mengikuti peta gim. Bangunan dan fasilitas adalah interpretasi. Sebanyak 78 titik perlintasan terhubung jalan memakai palang simulasi, status palang sebenarnya belum diverifikasi.
 - Reproduksi • npm run build lalu OFFLINE=1 node --test *.test.mjs. Dengan server hidup jalankan BATARA=1 TEST_DPR=.86 SHOTS=screenshots/k3 node journey.mjs, TRANSFER=1 node journey.mjs serta WONOGIRI=1 node journey.mjs. OFFLINE=1 BATARA_ONLY=1 TEST_DPR=1 SHOTS=screenshots/k-touch node smoke.mjs lulus di Chromium tanpa jaringan via setContent. Uji layar sentuh 393 × 793 dan 793 × 393 mencakup arah, peron, peran masinis dan penumpang. Galeri docs/verifikasi/batara memuat 14 gambar PC dan 5 emulasi sentuh. Belum diuji di ponsel fisik.
 
-TITIK LANJUT SETELAH 3K
-- Prioritas roadmap berikutnya adalah Tahap 4 pekerjaan dan ekonomi sesuai arahan pemilik. Usulan awal adalah misi berbayar pengemudi becak dengan tarif, saldo dan penyimpanan lokal. Belum diimplementasikan sebagai bagian 3K. Pertahankan perjalanan bebas, layanan Lintas kota, Batara Kresna dua arah dan lima halte BST. Detail fasad dan verifikasi fasilitas perlintasan masih terbuka.
+CATATAN SETELAH 3K
+- Pekerjaan pengemudi becak kini ada di 4A. Pertahankan perjalanan bebas, layanan Lintas kota, Batara Kresna dua arah dan lima halte BST. Detail fasad dan verifikasi fasilitas perlintasan masih terbuka.
 
 TAHAP 3J • SUKOHARJO–NGUTER–WONOGIRI
 
@@ -973,7 +976,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TAHAP 3K dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Baca TITIK LANJUT SETELAH 3K dan lanjutkan sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TAHAP 4A dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A di bagian 7 dan lanjutkan sesuai arahan pemilik. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 

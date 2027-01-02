@@ -18,6 +18,8 @@ Tarif simulasi terdiri dari Rp5.000 ditambah Rp500 per 25 meter rute yang dibula
 
 Saldo rupiah gim, jumlah perjalanan, total bintang dan lima transaksi terakhir disimpan di localStorage setelah penumpang turun. Pekerjaan aktif tidak dipulihkan saat dimuat ulang. Jika penyimpanan diblokir, penuh atau rusak, hasil baru hanya berlaku selama sesi itu. Uji dengan `node --test economy.test.mjs transit.test.mjs`.
 
+Setelah build, jalankan server lokal lalu `JOBS=1 SHOTS=screenshots/jobs node journey.mjs` untuk menguji pembatalan, delapan perjalanan dan pemulihan saldo setelah memuat ulang. Untuk HTML mandiri, gunakan `OFFLINE=1 JOBS_ONLY=1 SHOTS=screenshots/jobs-m node smoke.mjs`. Penyimpanan mengikuti browser dan asal halaman. Gunakan browser dan lokasi berkas yang sama. Membuka salinan baru atau menghapus data browser dapat membuat dompet tampak kosong.
+
 ## Tahap 3K • Batara Kresna
 
 [Galeri 19 gambar PC dan sentuh](docs/verifikasi/batara) · [Sukoharjo](docs/verifikasi/batara/sukoharjo.jpg) · [Pasarnguter](docs/verifikasi/batara/pasarnguter-peron.jpg) · [Wonogiri](docs/verifikasi/batara/wonogiri.jpg) · [Palang otomatis](docs/verifikasi/batara/palang.jpg)
