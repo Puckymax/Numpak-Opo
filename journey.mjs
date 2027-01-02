@@ -20,6 +20,27 @@ const control = `
     network,sun,showCabs,heritagePoint,pasarPoint,palacePoint,stadiumPoint,balapanPoint,stationPoint,world,foot,line,train,bus,busStops,waitingPoint,waitingPoints,coachPitch,doorOffset,
     activity,traffic,cam,climate,scene,mist,T,select,spawn,clipsShelter,fleet,
     toFoot:onFoot,rideTrain,firstDoor,clearBerth,rideBus,resetAt,stopCenter,gpu:[dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL),renderer.shadowMap.type,shadowMode,quality.level,pipeline.effects],
+    trips,
+    cycleJob() {
+      const {Y,finish} = trips.current
+      // Supply only the player's controls along the real driving lane.
+      for (let i=0;i<9000;i++) {
+        const remaining = Math.hypot(x-finish[0],z-finish[1])
+        if(remaining < 6) {
+          keys={' ':1}
+          this.step(.6)
+          keys={}
+          return this.state
+        }
+        const [u,v] = world.mainAt(Math.min(x+6,Y),-2.05)
+        const delta = Math.atan2(x-u,z-v)-angle
+        const steer = Math.atan2(sin(delta),cos(delta))
+        const wait=world.lights.crossings.some(c=>c.X-x>4 && c.X-x<9 && c.light!==0)
+        keys={w:!wait && velocity<5,' ':wait,a:steer>.018,d:steer<-.018}
+        tick(.04)
+      }
+      throw Error('Blocked '+[x,z,Y,velocity,angle,clock])
+    },
     approachShelter(stop,i,deg){
       select(i)
       const [u,v,a,b]=world.mainAt(stop.X,-8.95)
@@ -200,7 +221,7 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({
     viewport: process.env.MOBILE_METRICS ? { width: 393, height: 793 } : process.env.METRICS ? { width: 390, height: 780 } : { width: 1184, height: 708 },
-    hasTouch: !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
+    hasTouch: !process.env.JOBS && !process.env.PURWOSARI && !process.env.SOLO_KOTA && !process.env.BALAPAN && !process.env.MANAHAN && !process.env.KERATON && !process.env.PASAR_GEDE && !process.env.HERITAGE && !process.env.KARTASURA && !process.env.SUKOHARJO && !process.env.WONOGIRI && !process.env.BATARA,
     deviceScaleFactor: process.env.MOBILE_METRICS || process.env.SOLO_KOTA || process.env.BALAPAN || process.env.BATARA ? Number(process.env.TEST_DPR || 1) : 1,
   })
   const errors = []
@@ -265,6 +286,65 @@ try {
       if(screenshots) await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:95})
     }
     assert.deepEqual(errors, [])
+  } else if (process.env.JOBS) {
+    const shot=async name=>{
+      if(!screenshots)return
+      await p.evaluate(()=>journey.render())
+      await p.screenshot({path:screenshots+'/'+name+'.jpg',quality:94,animations:'disabled'})
+    }
+    const click = selector=>p.locator(selector).click({timeout:5000})
+    const press = key=>p.keyboard.press(key)
+    const data = ()=>p.evaluate(()=>journey.trips.account.data)
+    const step = ()=>p.evaluate(()=>journey.step(.1))
+    await p.addStyleTag({content:'* { transition:none !important }'})
+    await press('4')
+    await shot('pekerjaan')
+    assert.equal(await p.locator('[data-job]').count(),4)
+    await click('[data-job="2"]')
+    await step()
+    assert.match(await p.innerText('#fare'),/Pasar Pon/)
+    await press('4')
+    await click('#endRide')
+    assert.equal((await data()).balance,0)
+    await click('#close')
+    let total = 0
+    for (const [index,id] of [2,3,0,1,6,7,4,5].entries()) {
+      await click('#work')
+      if(id>=4) await click('[data-pane="1"]')
+      if(id===6) await shot('jauh')
+      await click('[data-job="'+id+'"]')
+      const initial=await step()
+      assert.equal(await p.evaluate(()=>journey.trips.current?.id),id,await p.innerText('#notice'))
+      if(id===2) await shot('antar')
+      const end=await p.evaluate(()=>journey.cycleJob())
+      assert(end.x>initial.x+90 && end.velocity===0)
+      if(id===2) await shot('tiba')
+      await press('b')
+      const account=await data()
+      const payment=account.history[0]
+      console.log(id,payment,account.balance)
+      assert.equal(account.count,index+1)
+      assert.equal(payment.job,id)
+      total+=payment.price+payment.tip
+      assert.equal(account.balance,total)
+      assert.equal(await p.locator('.bill').count(),1)
+      if(id===2) await shot('struk')
+      await click('#keepDriving')
+      await step()
+    }
+    await press('4')
+    await click('[data-pane="2"]')
+    await shot('riwayat')
+    assert.equal(await p.locator('.offer').count(),5)
+    const saved = await data()
+    assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('numpak-opo:dompet:v1'))),saved)
+    await p.reload()
+    await p.waitForFunction(()=>!!window.journey?.step,undefined,{polling:200})
+    assert.deepEqual(await data(),saved)
+    await press('4')
+    assert.match(await p.innerText('.walletCard'),/8 perjalanan/)
+    console.log('Saldo dan lima transaksi terakhir pulih',saved.balance)
+    assert.deepEqual(errors,[])
   } else if (process.env.BATARA) {
     const step=t=>p.evaluate(t=>journey.step(t),t)
     const click=selector=>p.locator(selector).click()

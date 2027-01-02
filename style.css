@@ -1340,3 +1340,101 @@ nav button { transition-property: color, background, transform; }
 #returnTrip[aria-pressed="true"] { background: #ffcc28; color: #15232b; }
 #returnTrip[aria-pressed="true"]::before { content: '✓ '; }
 #railStops { margin: 14px 0; }
+
+/* Pengemudi becak */
+#work {
+  position: fixed;
+  top: calc(var(--pad) + 70px);
+  left: var(--pad);
+  padding: 0 14px;
+  height: 42px;
+  font: 15px H;
+  border-radius: 13px;
+}
+body:has(#fare:not([hidden])) #work { left: auto; right: var(--pad); top: calc(var(--pad) + 109px); }
+#work svg { color: #62e1c1; width: 19px; }
+#work b { border-left: 1px solid #ffffff45; padding-left: 10px; }
+:is(.onFoot,.onRail,.byCab) #work { display: none; }
+#fare kbd { grid-row: span 3; }
+#fare span { font: 15px B; color: var(--y); }
+dialog:has(.jobs) { width: min(566px,94vw); }
+dialog:has(.bill) { width: min(430px,94vw); }
+dialog:has(.jobs) .heading { margin-bottom: 14px; }
+.jobs { font-variant-numeric: tabular-nums; }
+.jobs p { font-size: 14px; line-height: 1.35; margin: 10px 0; }
+.walletCard {
+  background: linear-gradient(110deg,#113d42,#0b746c);
+  border: 1px solid #60efce42;
+  border-radius: 14px;
+  display: grid;
+  gap: 4px;
+  padding: 15px 18px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.walletCard small { color: #87f4d5; font: 12px H; letter-spacing: 1.6px; }
+.walletCard strong { font: 29px R; }
+.walletCard span { font: 15px B; }
+.walletCard i { margin: 0 6px; color: #82b8b5; }
+.walletCard svg { position: absolute; width: 46%; height: auto; right: 0; bottom: 0; z-index: -1; }
+.jobTabs { display:flex; gap: 6px; margin-top: 14px; }
+.jobTabs button { flex: 1; height: 38px; font: 15px H; border-radius: 10px; }
+.jobTabs button[aria-pressed=true] { background: var(--y); color: #171b22; }
+.offers { display: grid; gap: 7px; }
+.offer {
+  padding: 10px 14px;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  background: #202d39;
+  height: auto;
+  border-radius: 12px;
+  text-align: left;
+  font: 17px H;
+}
+.offer small { color: #b3c5d0; display: block; font: 14px B; margin-top: 3px; }
+.offer > :last-child { text-align: right; white-space: nowrap; }
+.offer > :last-child small { color: #6ce6c8; }
+.offer:disabled { cursor: default; opacity:.58; transform: none; }
+.offer:not(:disabled):hover { border-color: #63e0c7; }
+.jobs details { font: 14px B; }
+.jobs summary { cursor: pointer; color: #77e0ca; }
+.jobs .saveInfo { color: #bdcdda; font: 13px B; }
+.bill { text-align: center; }
+.bill h3 { font: 24px C; margin: 8px 0 0; }
+.bill > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  align-items: center;
+}
+.bill .income { border-top: 1px dashed #799099; margin-top: 10px; padding-top: 14px; font: 22px C; }
+.income b { color: #68ebbe; font: 22px R; }
+.bill footer { display:flex; gap: 8px; margin-top: 18px; }
+.bill button { flex:1; padding: 0 6px; }
+.stars { color: var(--y); font: 32px Arial,sans-serif; letter-spacing: 3px; }
+.stars span { color: #50626b; }
+@media (pointer: coarse), (max-width: 780px), (max-height:540px) {
+  body:has(#fare:not([hidden])) #work { top: 111px; }
+  #work { top: 67px; height: 38px; font-size: 14px; gap: 6px; padding: 0 10px; }
+  #fare span { font-size: 14px; }
+}
+@media (max-width: 530px) {
+  .walletCard { padding: 12px; }
+  .walletCard strong { font-size: 23px; }
+  .walletCard svg { width: 43%; }
+  .offer { font-size: 15px; padding: 10px; }
+  .offer small, .jobs p { font-size: 13px; }
+  .jobTabs button { font-size: 14px; }
+  dialog:has(.jobs) h2 { font-size: 21px; }
+  #work { left: 10px; }
+  body:has(#siren:not([hidden])) #work { top: 111px; }
+  body:has(#fare:not([hidden])) #work { flex-direction: column; gap: 2px; height: 48px; font-size: 13px; right: 12px; }
+  body:has(#fare:not([hidden])) #work svg { display: none; }
+  body:has(#fare:not([hidden])) #work b { padding: 0; border: none; }
+  #fare:not([hidden]) { left: 10px; max-width: calc(100vw - 129px); gap: 2px 6px; }
+  #fare kbd { display: none; }
+  #fare:not([hidden]) { grid-template-columns: auto; }
+}

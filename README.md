@@ -12,6 +12,8 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 4A • Pengemudi becak dan dompet
 
+Tekan **4** atau ketuk **Kerja becak** saat mengemudi. Pilih **Jarak dekat** atau **Jarak jauh**, lalu pilih baris perjalanan. Kamu langsung pindah ke pangkalan dengan penumpang di becak. Ikuti garis kuning, berhenti paling jauh 8 meter dari penanda **TURUN** dan tekan **B** atau ketuk **Antar**. Setelah menerima bayaran, pilih **Cari penumpang** atau **Jalan bebas**. Buka **Riwayat** untuk memeriksa saldo dan rata-rata penilaian. Saat mengantar, menu ini memungkinkan pembatalan tanpa bayaran.
+
 Tarif simulasi terdiri dari Rp5.000 ditambah Rp500 per 25 meter rute yang dibulatkan ke kelipatan terdekat. Harga ditentukan sebelum berangkat. Rating awal lima bintang berkurang satu untuk setiap benturan mulai 2 m/s dengan jeda dua detik, dan satu jika jarak kayuh melebihi 135% rute. Nilai minimum satu. Tip lima bintang Rp2.000 dan empat bintang Rp1.000. Menunggu di jalan tidak mengurangi nilai.
 
 Saldo rupiah gim, jumlah perjalanan, total bintang dan lima transaksi terakhir disimpan di localStorage setelah penumpang turun. Pekerjaan aktif tidak dipulihkan saat dimuat ulang. Jika penyimpanan diblokir, penuh atau rusak, hasil baru hanya berlaku selama sesi itu. Uji dengan `node --test economy.test.mjs transit.test.mjs`.
@@ -531,12 +533,12 @@ Model tiga roda ini memiliki bangku beralur, kap merah berpenyangga lipat, roda 
 3. Kayuh ke timur mengikuti garis kuning di peta kecil. Jarak yang tertera adalah jarak lurus. Beri jalan kepada penyeberang.
 4. Dekati penanda **TURUN** di Pasar Pon, rem dengan **Spasi**, lalu tekan **B** atau ketuk **Antar**. Penghitung perjalanan bertambah satu. Penumpang baru tersedia di pangkalan asal setelah 40 detik simulasi.
 
-| Pangkalan | Tujuan |
-| --- | --- |
-| Sriwedari | Museum Radya Pustaka |
-| Radya Pustaka | Danar Hadi |
-| Ngarsopuro | Pasar Pon |
-| Pasar Pon | Masdon Library |
+| Pangkalan | Jarak dekat | Jarak jauh melalui menu pekerjaan |
+| --- | --- | --- |
+| Sriwedari | Museum Radya Pustaka | Danar Hadi |
+| Radya Pustaka | Danar Hadi | Ngarsopuro |
+| Ngarsopuro | Pasar Pon | Masdon Library |
+| Pasar Pon | Masdon Library | Gladag |
 
 Membuka peta menjeda simulasi. Pindah lokasi, reset atau mengganti kendaraan membatalkan perjalanan aktif. Pembatalan tidak menghasilkan uang dan tidak menghapus saldo.
 
@@ -692,6 +694,7 @@ Mulai di Jl. Slamet Riyadi, menghadap simpang Ngarsopuro. Coba lurus ke Gladag a
 | H | Beralih peran di bus atau kereta, atau nyalakan sirene damkar |
 | E | Turun atau pesan turun dari angkutan umum |
 | N | Pilih stasiun dan peran di Batara Kresna |
+| 4 | Pekerjaan dan dompet becak |
 | B | Jemput atau antar penumpang saat becak berhenti |
 | T | Lihat kendaraan 360° |
 | G | Pilih salah satu dari sepuluh kendaraan |

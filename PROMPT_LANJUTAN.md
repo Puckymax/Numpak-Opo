@@ -18,6 +18,7 @@ Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhal
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 52f3189 • Tarif, tip, rating dan penyimpanan lokal 4A.
 - 332d379 • Rilis 3K dan titik awal Tahap 4A.
 - 1ea97bc • Sumber rilis HTML 3K, akses peron, lingkungan lintasan dan jarak aman palang. Periksa git log untuk hash commit rilis.
 - 4d2f5a2 • Integrasi stasiun, peron, perlintasan dan perjalanan 3K di Chromium.
@@ -287,7 +288,7 @@ FITUR KOTA DAN NPC
 - NPC menyeberang mengikuti lampu lalu lintas.
 - Antrean kendaraan dan pengereman.
 - Simulasi jemput antar penumpang becak.
-- Empat rute pekerjaan becak.
+- Delapan rute pekerjaan becak di empat pangkalan.
 - Minimap dan peta interaktif.
 - Garasi kendaraan.
 - Preview kendaraan 360 derajat.
@@ -369,6 +370,7 @@ G = garasi
 M = peta
 Y = menu Batik Solo Trans
 N = menu Batara Kresna
+4 = pekerjaan, dompet dan riwayat becak
 B = melayani penumpang becak
 E = turun atau pesan turun di bus dan kereta
 H = sirene damkar atau berganti peran di kereta atau bus
@@ -576,7 +578,8 @@ GALERI ARMADA OFFLINE SESUDAH 2.5M
 - Regresi gim • 58 tes dan 39 gambar per versi web dan offline, BUS_ONLY offline lulus. Uji ulang node --test *.test.mjs lulus 59 tes termasuk audio. OFFLINE=1 node audio.test.mjs lulus untuk 47 MP3. Uji perangkat fisik dan pendengaran masih terbuka.
 
 TAHAP 4A • PENGEMUDI BECAK DAN DOMPET
-- Sumber ekonomi di src/economy.mjs dan src/transit-sim.mjs. Empat pangkalan berbagi waktu tunggu 40 detik antara pilihan pendek dan jauh. Pertahankan rute taksi NPC lama. Simpan hanya hasil antar yang selesai di numpak-opo:dompet:v1. Baca aturan di README. Build dan 40 tes ekonomi serta transit lulus. Lanjutkan antarmuka pekerjaan, bukti pembayaran, uji Chromium dan rilis offline.
+- Sumber ekonomi di src/economy.mjs dan src/transit-sim.mjs. Empat pangkalan berbagi waktu tunggu 40 detik antara pilihan pendek dan jauh. Pertahankan rute taksi NPC lama. Simpan hanya hasil antar yang selesai di numpak-opo:dompet:v1. Baca aturan di README. Build dan 40 tes ekonomi serta transit lulus. Menu Kerja becak (4), pilihan jarak dekat dan jauh, rincian pembayaran, riwayat dan pembatalan tersedia di src/jobs.js. B masih menjemput untuk rute dekat.
+- Uji 4A • 99 tes otomatis lulus. JOBS=1 SHOTS=screenshots/jobs node journey.mjs memakai kemudi, gas dan rem dengan jam simulasi dipercepat di Chromium. Delapan rute selesai dan total penghasilan Rp110.000 dengan tip maksimum. OFFLINE=1 JOBS_ONLY=1 SHOTS=screenshots/jobs-m node smoke.mjs lulus pada emulasi 393 × 793, 793 × 393 dan 320 × 568. Chromium memblokir navigasi file langsung. HTML mandiri diuji tanpa jaringan lewat Playwright route.fulfill. Lanjutkan pemeriksaan saldo setelah muat ulang, regresi dan rilis offline.
 
 TAHAP 3K • BATARA KRESNA
 

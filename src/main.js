@@ -1,3 +1,5 @@
+import { jobBoard } from './jobs'
+import { rupiah } from './economy.mjs'
 import { prepareRail, crossingVisuals } from './batara-south'
 import batara from './batara-data.json'
 import { wonogiriPoint, wonogiriStops, wonogiriShortcut, wonogiriArea } from './wonogiri-layout.mjs'
@@ -40,6 +42,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import * as T from 'three'
 import {
   createIcons,
+  Wallet,
   CloudSun,
   BusFront,
   CarFront,
@@ -65,6 +68,7 @@ const asset = (file) => window.localAssets?.[file] || 'assets/' + file
 const icons = () =>
   createIcons({
     icons: {
+      Wallet,
       CloudSun,
       BusFront,
       CarFront,
@@ -358,8 +362,13 @@ async function main() {
   }
   $('#interact').onclick = interact
   function serve() {
-    if (foot.active || foot.taxi) return
-    if (id === 9) toast(trips.act(x, z, velocity, clock))
+    if (foot.active || foot.taxi || line.role || bus.role || id !== 9 || modal.open) return
+    const active = trips.current
+    const message = trips.act(x, z, velocity, clock)
+    if (active && !trips.current) {
+      updateWallet()
+      jobs.receipt()
+    } else toast(message)
   }
   $('#fare').onclick = serve
   // Include mirrors beyond the nominal traffic width. Reserve the full
@@ -792,6 +801,34 @@ async function main() {
     keys = {}
     last = performance.now()
   }
+  function updateWallet() {
+    $('#work b').textContent = rupiah(trips.account.data.balance)
+  }
+  const jobs = jobBoard({
+    trips, dialog, close, time: () => clock,
+    begin(job) {
+      if (trips.ride || job.point.ready > clock) return
+      // Find space in the eastbound lane inside the normal pickup radius.
+      const berth = [0, 3, -3, 5, -5, 7, -7].map(dx => world.mainAt(job.point.X + dx, -2.05))
+        .find(([u,v,a,b]) => Math.hypot(u-job.point.start[0], v-job.point.start[1]) <= 8 &&
+          !clipsShelter(u,v,Math.atan2(-a,-b),9) && !world.blocked(u,v,.81) &&
+          !world.lights.crossings.some(c => c.blocks(u,v,1.79)) &&
+          !traffic.some(car => !car.returnIn && Math.abs(car.offset + 2.05) < 2.3 &&
+            Math.abs(car.X - u) < car.half + 2.4))
+      close()
+      if (!berth) return toast('Pangkalan padat • Coba lagi setelah jalan kosong')
+      select(9)
+      spawn(...berth)
+      trips.start(job,clock)
+      toast(job.passenger + ' • Ke ' + job.end)
+    },
+  })
+  function workMenu() {
+    if (foot.transition || foot.taxi || bus.role || line.role) return
+    jobs.board()
+  }
+  updateWallet()
+  $('#work').onclick = workMenu
   const titles = ['Rendah', 'Sedang', 'Tinggi', 'Ultra']
   const graphicsLabel =
     titles[quality.level] + ' · ' + shadowMode.toUpperCase() + (pipeline.effects ? ' · SSAO + Bloom' : '')
@@ -1209,6 +1246,7 @@ async function main() {
           ['Y', 'Batik Solo Trans • penumpang atau pengemudi'],
           ['N', 'Batara Kresna • penumpang atau masinis'],
           ['H', 'Sirene damkar'],
+          ['4', 'Pekerjaan dan dompet becak'],
           ['B', 'Becak • Berhenti untuk jemput / antar'],
           ['C', 'Kejar, pengemudi, sinematik, bebas'],
           ['T', 'Lihat 360° • A / D untuk memilih'],
@@ -1713,7 +1751,7 @@ async function main() {
       return
     }
     if (modal.open) {
-      if (!e.repeat && (k === 'm' || k === 'g' || k === 'p' || k === 'n' || k === 'y')) close()
+      if (!e.repeat && (k === 'm' || k === 'g' || k === 'p' || k === '4' || k === 'n' || k === 'y')) close()
       return
     }
     if ([' ', 'w', 's', 'a', 'd', 'escape'].includes(k)) e.preventDefault()
@@ -1748,6 +1786,7 @@ async function main() {
       n: trainMenu,
       h: toggleSiren,
       b: serve,
+      4: workMenu,
       c: camera,
       t: foot.taxi ? null : inspect,
       g: garage,
@@ -2233,20 +2272,16 @@ async function main() {
       lastLit = lit
     }
     if (!line.role && !bus.role && !foot.active && !foot.taxi && id === 9) {
-      const { count, label, distance } = trips.status(x, z, clock)
+      const { count, label, distance, job } = trips.status(x, z, clock)
       const action = trips.ride ? 'Antar' : 'Jemput'
-      $('#fare strong').textContent = label
-        ? action + ' • ' + label + '  ' + Math.round(distance) + ' m'
-        : 'Menunggu penumpang'
-      $('#fare small').textContent =
-        (distance <= 8
-          ? Math.abs(velocity) > 0.15
-            ? 'Berhenti dulu'
-            : 'Tekan B atau ketuk'
-          : 'Ikuti garis kuning') +
-        '  ·  ' +
-        count +
-        ' selesai'
+      writeText('#fare strong', label
+        ? action + ' • ' + label + '  ' + Math.ceil(distance) + ' m'
+        : 'Menunggu penumpang')
+      writeText('#fare span', job ? (trips.ride ? job.passenger : 'Ke ' + job.end) +
+        '  ·  ' + rupiah(job.price) : 'Pangkalan belum siap')
+      writeText('#fare small', (distance <= 8
+          ? Math.abs(velocity) > 0.15 ? 'Berhenti dulu' : 'Tekan B atau ketuk'
+          : 'Ikuti garis kuning') + '  ·  ' + count + ' selesai')
       $('#fare').classList.toggle('ready', distance <= 8 && Math.abs(velocity) <= 0.15)
     }
     if (now - prevMap > 95) {

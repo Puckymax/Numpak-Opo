@@ -42,7 +42,7 @@ async function run() {
       return 1
     }
   }
-  if (process.env.OFFLINE && process.env.GRAPHICS_ONLY) {
+  if (process.env.OFFLINE && (process.env.GRAPHICS_ONLY || process.env.JOBS_ONLY)) {
     // The quality picker navigates to the same standalone file with a query.
     // setContent would reload about:blank and lose the game.
     await p.context().setOffline(true)
@@ -123,6 +123,49 @@ async function run() {
       selector,
     )
     await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  if(process.env.JOBS_ONLY){
+    await p.addStyleTag({content:'* { transition:none !important }'})
+    const press=async selector=>{
+      await p.locator(selector).scrollIntoViewIfNeeded()
+      await tap(selector)
+    }
+    const check=async()=>{
+      const box=await p.locator('#fare').boundingBox()
+      const wallet=await p.locator('#work').boundingBox()
+      const radar=await p.locator('#map').boundingBox()
+      assert(box.x+box.width<=wallet.x && box.y+box.height<=radar.y,JSON.stringify({box,wallet,radar}))
+    }
+    await resize(393,793)
+    await step()
+    await press('#work')
+    await shot('pilih-potret')
+    await press('[data-pane="1"]')
+    await press('[data-job="7"]')
+    await step()
+    assert.match(await p.innerText('#fare'), /Antar • Gladag/)
+    await check()
+    await shot('antar-potret')
+    await resize(793,393)
+    await step()
+    await check()
+    await shot('antar-lanskap')
+    await press('#work')
+    await press('#endRide')
+    await press('[data-pane="2"]')
+    assert.match(await p.innerText('.walletCard'),/0 perjalanan/)
+    await press('[data-pane="0"]')
+    await press('[data-job="2"]')
+    await step()
+    assert.match(await p.innerText('#fare'), /Antar • Pasar Pon/)
+    await resize(320,568)
+    await step()
+    await check()
+    await press('#work')
+    assert(await p.evaluate(()=>document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth))
+    await shot('aktif-kecil')
+    assert.deepEqual(errors,[])
+    return
   }
   if(process.env.BATARA_ONLY){
     // Capture the selected route after the button and notification transitions.
