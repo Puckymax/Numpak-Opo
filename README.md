@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 4E](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,67 MB, versi gim dari [`5cbb7bd`](https://github.com/Puckymax/Numpak-Opo/commit/5cbb7bd1645f044ce0d81abe1e88b52fecc09335)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 4F](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (20,70 MB, versi gim dari [`27dbea2`](https://github.com/Puckymax/Numpak-Opo/commit/27dbea268bbe411b94d500d830740805aca6045a)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -24,7 +24,11 @@ Tekan **4 → Pemadam kebakaran** atau buka menu **Pekerjaan** di layar sentuh. 
 | Lapak kayu Slamet Riyadi | 2 | 330 L | 65 dtk | Rp85.000 |
 | Kios Gladag | 2 | 540 L | 95 dtk | Rp100.000 |
 
-Di luar gaji pokok, kamu mendapat Rp10.000 per warga, Rp12.000 jika turun tepat waktu dan Rp6.000 jika selesai selambatnya 60 detik setelah target respons. HTML offline masih versi 4E.
+Di luar gaji pokok, kamu mendapat Rp10.000 per warga, Rp12.000 jika turun tepat waktu dan Rp6.000 jika selesai selambatnya 60 detik setelah target respons. Pastikan memakai versi 4F atau lebih baru untuk membaca transaksi damkar.
+
+**[Galeri dan hasil uji 4F](docs/verifikasi/damkar-4f)** • Tiga panggilan di Chromium menghasilkan Rp245.000 untuk lima warga selamat. Uji sentuh Gladag memakai emulasi Chromium. HTML offline identik dengan build 20.697.406 byte.
+
+![Petugas menyemprot api di Sriwedari](docs/verifikasi/damkar-4f/selang.jpg)
 
 ## Tahap 4E • Kurir
 

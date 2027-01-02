@@ -13,11 +13,12 @@ GitHub
 https://github.com/Puckymax/Numpak-Opo
 
 Branch: main
-Titik simpan terbaru • TAHAP 4 AKTIF. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Gameplay damkar 4F teruji di Chromium, HTML 4F menyusul. Lihat TITIK LANJUT 4F di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
+Titik simpan terbaru • TAHAP 4 AKTIF. Prototipe 4A pengemudi becak dan 4B sopir BST beserta dompet bersama selesai di Chromium. Tahap 4C masinis dan rilis HTML selesai di Chromium. Tahap 4D ojek online dan HTML offline selesai di Chromium. Tahap 4E kurir dan HTML offline teruji di Chromium. Tahap 4F damkar dan HTML offline teruji di Chromium. Lihat TITIK LANJUT 4F di bagian 7. Prototipe 3A–3K dan 2.5A–2.5M sudah teruji di Chromium. Pemilik memprioritaskan browser PC dan menunda pengujian fisik iPhone 14 Pro.
 Setelah 2.5M, kontinuitas NPC, kamera, uji performa, akses pintu BST saat terhalang parkir dan verifikasi visual parkir menyudut di kelima halte saat antrean padat selesai di Chromium. Lihat docs/verifikasi/parkir-padat dan PARKING_RUSH di bagian 7. Galeri offline 12 moda dan uji klakson selesai di Chromium. Lihat docs/armada/Galeri-Armada.html.
 Lanjutkan prioritas di bagian 7. Setiap laporan progres harus menyebut tahap yang selesai, yang masih diuji dan hash push terverifikasi di main.
 
 Progres di main:
+- 27dbea2 • Sumber HTML 4F, pemadaman, evakuasi dan kontrol PC serta sentuh. Lihat git log untuk hash rilis.
 - bc77d33 • Tiga panggilan darurat, air, waktu, evakuasi dan dompet damkar.
 - 9647227 • Rilis HTML 4E, kurir.
 - 5cbb7bd • Sumber HTML 4E, pemeriksaan benturan dan galeri kurir. Lihat git log untuk hash rilis.
@@ -627,7 +628,7 @@ TITIK LANJUT 4E • KURIR
 TITIK LANJUT 4F • PEMADAM KEBAKARAN
 - src/fire.mjs menangani tiga panggilan simulasi, respons, tangki 360 L, pengisian ulang, penyelamatan dan satu pembayaran setelah warga terakhir. Pertahankan ID dan tarif plan 1 untuk riwayat dompet v2.
 - Build dan OFFLINE=1 node --test *.test.mjs lulus 129 tes. FIRE=1 node journey.mjs lulus tiga panggilan, lima evakuasi dan pembayaran Rp245.000. FIRE=1 FIRE_TOUCH=1 node journey.mjs lulus Gladag, isi ulang dan pemulihan saldo. Tombol Lari dipindah agar tidak menutupi Semprot. Uji kontrol pada 320×568, 393×793, 568×320 dan 793×393. OFFLINE=1 FIRE_ONLY=1 node smoke.mjs lulus. COURIER, OJEK, JOBS, SHIFT, DUTY, BATARA serta TRANSFER lulus di Chromium.
-- Berikutnya simpan galeri, periksa hasil build dan perbarui HTML offline.
+- Galeri docs/verifikasi/damkar-4f. HTML offline identik dengan dist menurut cmp, 54 aset termasuk 47 MP3 dan lima font tambahan terverifikasi. Emulasi Chromium, belum diuji langsung lewat file:// atau di iPhone. Usulan berikutnya 4G operator alat berat.
 
 TAHAP 4B • SHIFT SOPIR BATIK SOLO TRANS
 - Fondasi 4B • src/shift.mjs menghitung pendapatan dan penilaian. src/economy.mjs menyalin numpak-opo:dompet:v1 ke numpak-opo:dompet:v2 satu kali. Jangan menghapus data v1 atau mengubah urutan pekerjaan becak. Build dan 17 tes ekonomi serta BST lulus saat fondasi dibuat.
@@ -767,7 +768,7 @@ TAHAP 3A • KORIDOR BARAT DAN PURWOSARI
 
 UNDUHAN HTML OFFLINE PC DAN PONSEL
 
-- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 5cbb7bd (20.671.954 byte) dengan pengiriman kurir, order ojek, dinas masinis, shift sopir BST, pekerjaan becak, dompet bersama, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
+- Gunakan tautan unduh gim di awal README.md. docs/Numpak-Opo.html adalah salinan hasil npm run build dari 27dbea2 (20.697.406 byte) dengan panggilan damkar, pengiriman kurir, order ojek, dinas masinis, shift sopir BST, pekerjaan becak, dompet bersama, Batara Kresna pulang pergi, Wonogiri, Nguter, Sukoharjo, Kartasura, The Heritage Palace, Pasar Gede, Keraton Surakarta, kedua alun-alun, Manahan, Solo Balapan, Solo Kota, Purwosari, Prioritaskan FPS dan pencatatan kestabilan per detik. Berkas memuat peta dan aset. Salinan di docs identik dengan dist menurut cmp. Untuk menerbitkan versi uji baru, uji dist/Numpak-Opo.html, salin ke docs/Numpak-Opo.html, cocokkan dengan cmp dan perbarui versi sumber pada README.md.
 - Riwayat versi sebelum Tahap 3 • Uji HTML offline pada Ultra Full HD lanskap, viewport 793 × 393, DPR 3, WebGL 1920 × 1080 dan Prioritaskan FPS aktif. Laporan unduhan memuat ambang 30 FPS. Bukti visual di docs/verifikasi/fps/offline. Pengujian memakai Chromium dengan jaringan dimatikan dan respons dokumen dari dist/Numpak-Opo.html. Kebijakan Chromium cloud memblokir file://. Pembukaan langsung dari penyimpanan iPhone masih perlu diperiksa.
 - OFFLINE=1 PERF_ONLY=1 TEST_DPR=.6 node smoke.mjs lulus di Chromium. Menu uji, rotasi layar dan unduhan laporan berfungsi dengan waktu simulasi. Angkanya tidak mewakili performa ponsel.
 
@@ -913,12 +914,12 @@ TAHAP 4 — SISTEM PEKERJAAN DAN EKONOMI (AKTIF)
 - 4C • Dinas masinis dan HTML offline selesai di Chromium.
 - 4D • Lima order ojek online dan HTML offline teruji di Chromium.
 - 4E • Kurir dan HTML offline teruji di Chromium.
-- 4F • Pemadam kebakaran teruji di Chromium, HTML menyusul.
-- Operator alat berat.
+- 4F • Pemadam kebakaran dan HTML offline teruji di Chromium.
+- 4G • Operator alat berat, usulan berikutnya.
 - Pengiriman barang.
-- Sistem uang dan tarif sudah tersedia untuk becak, BST, masinis, ojek dan kurir.
+- Sistem uang dan tarif sudah tersedia untuk becak, BST, masinis, ojek, kurir dan damkar.
 - Misi harian.
-- Penyimpanan progres ekonomi lokal tersedia untuk becak, BST, masinis, ojek dan kurir.
+- Penyimpanan progres ekonomi lokal tersedia untuk becak, BST, masinis, ojek, kurir dan damkar.
 - Pembelian kendaraan.
 
 TAHAP 5 — WAKTU, CUACA DAN PENCAHAYAAN
@@ -1049,7 +1050,7 @@ Aturan tetap lintas akun • Baca juga AGENTS.md. Setiap laporan akhir, termasuk
 11. MULAI PEKERJAAN SEKARANG
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Periksa main terbaru, TITIK LANJUT 4F dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4E di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
+Periksa main terbaru, TITIK LANJUT 4F dan VERIFIKASI SETELAH 2.5M di bagian 7. Baca hasil PENGUJIAN PINTU BST TERHALANG KENDARAAN, PERLINDUNGAN PENUMPANG BST SETELAH 2.5M dan CATATAN UJI PERFORMA LOKAL. Periksa hasil uji 4A–4F di bagian 7 dan lanjutkan sesuai arahan pemilik. Untuk 4C baca juga TAHAP 3K dan TAHAP 4A sebelum mengubah perjalanan atau dompet. Utamakan browser PC dan simpan verifikasi iPhone untuk nanti. Pertahankan pengujian yang sudah lulus di bagian 7. Jangan mengklaim hasil ponsel fisik dari emulasi Chromium.
 
 Simpan progres setelah tiap perubahan stabil dengan commit dan push ke main, lalu verifikasi hash di GitHub. Perbarui README.md dan prompt ini sesuai pengujian yang benar-benar sudah dilakukan.
 
