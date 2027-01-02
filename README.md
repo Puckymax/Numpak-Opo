@@ -2,7 +2,7 @@
 
 Jelajahi Solo, Kartasura dan koridor Sukoharjo–Nguter–Wonogiri di browser dengan mobil sport, motor, sepeda, becak, skateboard, excavator, mobil pemadam, truk tangki, truk boks, truk bak, bus Batik Solo Trans atau kereta Batara Kresna. Kamu juga bisa turun dan menjelajahi trotoar dengan berjalan kaki.
 
-**[Unduh HTML offline Numpak Opo? • Tahap 6C](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,48 MB, versi gim dari [`ccf6a51`](https://github.com/Puckymax/Numpak-Opo/commit/ccf6a51a8b3b9fa74c50b8121f870a68f68b33d7)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
+**[Unduh HTML offline Numpak Opo? • Tahap 6D](https://github.com/Puckymax/Numpak-Opo/raw/refs/heads/main/docs/Numpak-Opo.html)** (22,50 MB, versi gim dari [`7c1cb7c`](https://github.com/Puckymax/Numpak-Opo/commit/7c1cb7c59f91f0a14494c38de1c717281ce3d60c)). Simpan `Numpak-Opo.html` lalu buka di browser PC dengan JavaScript dan WebGL 2 aktif. Peta, model, tekstur, dan audio sudah ada di dalam berkas. Pratinjau berkas di beberapa ponsel tidak menjalankan gim. Lihat [cara mengukur performa](#uji-performa-di-perangkat).
 
 Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak Opo?](PROMPT_LANJUTAN.md).
 
@@ -12,7 +12,9 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ## Tahap 6D • SPBU Manahan
 
-[Galeri SPBU Manahan di Chromium](docs/verifikasi/spbu-6d)
+[Galeri SPBU Manahan di Chromium](docs/verifikasi/spbu-6d) • [Pengisian malam](docs/verifikasi/spbu-6d/pengisian.jpg) • [Panel sentuh](docs/verifikasi/spbu-6d/lanskap.jpg)
+
+![SPBU Manahan dan papan harga di Solo](docs/verifikasi/spbu-6d/harga.jpg)
 
 Peta **M → SPBU Manahan** membawa kendaraan ke jalur 01 di dekat Jl. Mayor Jenderal MT. Haryono. Tapak mengikuti [OpenStreetMap way 329257083](https://www.openstreetmap.org/way/329257083) © kontributor OpenStreetMap. Arsitektur, tata pompa, petugas dan antrean motor merupakan interpretasi untuk gim.
 
@@ -32,6 +34,8 @@ Konsumsi mengikuti laju, akselerasi dan muatan. Untuk excavator, gerak rantai da
 | Truk Boks, Truk Bak | 120, 140 L | Solar / Diesel 51 |
 
 Setelah `npm run build` dan `npm start`, jalankan `FUEL=pc node journey.mjs` atau `FUEL=touch node journey.mjs` di terminal lain. Uji HTML tanpa jaringan dengan `OFFLINE=1 FUEL_ONLY=1 TEST_DPR=.33 node smoke.mjs`. Tambahkan `LOCAL_FILE=1` hanya di lingkungan yang mengizinkan Chromium membuka berkas lokal.
+
+Rilis 6D diuji dengan Chromium PC dan emulasi sentuh. Sebanyak 200 tes otomatis lulus. HTML diuji tanpa jaringan melalui Playwright. Kebijakan Chromium di Cloud memblokir pembukaan langsung lewat `file://`. Belum ada uji ponsel fisik.
 
 ## Tahap 6C • Minimarket
 
