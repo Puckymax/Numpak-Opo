@@ -10,6 +10,10 @@ Untuk melanjutkan pengembangan di sesi Codex baru, baca [prompt lanjutan Numpak 
 
 ![Tampilan dari Jl. Slamet Riyadi di Numpak Opo?](docs/solo.jpg)
 
+## Tahap 4J • Dealer kendaraan dan garasi pribadi
+
+Dompet v4 menyalin data versi sebelumnya tanpa menghapusnya. Saldo, hadiah misi, bintang dan lima transaksi terakhir tetap tersedia. Harga simulasi mengikuti skala upah di dalam gim. Sepeda menjadi kendaraan awal gratis. Pembelian menyimpan kepemilikan dan memotong saldo dalam satu penulisan tanpa mengurangi penghasilan misi.
+
 ## Tahap 4I • Misi harian
 
 Hari berganti pukul 00.00 WIB sesuai jam perangkat. Selesaikan pekerjaan berbayar dari tiga profesi berbeda dan kumpulkan Rp100.000 dari pekerjaan untuk mendapat bonus Rp20.000. Masing-masing dari delapan profesi memberi Rp2.500 untuk penyelesaian pertama hari itu. Pekerjaan berulang tetap menambah penghasilan. Mulai hari kedua berturut-turut, bonus tambahan naik Rp5.000 per hari hingga Rp30.000. Hadiah yang belum diambil tetap tersedia setelah pergantian hari.
